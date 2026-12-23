@@ -2,13 +2,17 @@
 // and wherever two flat faces lie in the same place, facing the same way, brings the one drawn later forward by a hair.
 const HAIR = .0016, SAME = 1e-4, NEAR = .0009;
 
-export function apart(k) {
-  const { p, cl, u, x, i: id, ni } = k, skip = k.skip || [], L = new Map(); let s = 0, moved = 0;
+/** the whole of a room at once. Gives the number of faces moved */
+export function apart(k) { const g = parting(k); let r; do r = g.next(); while (!r.done); return r.value; }
+/** the same, a few thousand triangles at a time */
+export function* parting(k) {
+  const { p, cl, u, x, i: id, ni } = k, skip = k.skip || [], L = new Map(); let s = 0, moved = 0, rest = 21000;
   const N = [0, 0, 0, 0], way = t => { const a = id[t] * 3, b = id[t + 1] * 3, c = id[t + 2] * 3, ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.sqrt(x * x + y * y + z * z); if (l < 2e-5) return false; N[0] = x / l; N[1] = y / l; N[2] = z / l; N[3] = l; return true; };
   const near = (F, d) => { const q = Math.round(d / .002), o = []; for (let j = -1; j <= 1; j++) { const l = F.get(q + j); if (l) o.push(l); } return o; };
   const shift = (f, d) => { const by = d - f.d; f.F.get(f.q)?.splice(f.F.get(f.q).indexOf(f), 1); for (const v of f.v) { p[v * 3] += f.nx * by; p[v * 3 + 1] += f.ny * by; p[v * 3 + 2] += f.nz * by; } f.d = d; moved++; put(f); };
   const put = f => { f.q = Math.round(f.d / .002); const l = f.F.get(f.q); l ? l.push(f) : f.F.set(f.q, [f]); };
   for (let t = 0; t < ni;) {
+    if (t > rest) { rest = t + 21000; yield; }
     // a face: triangles one after another that hold on to the same corners and look the same way
     if (!way(t)) { t += 3; continue; } const a = id[t], nx = N[0], ny = N[1], nz = N[2], size = N[3], V = [a, id[t + 1], id[t + 2]]; t += 3;
     while (t < ni && V.length < 40) { const q = id[t], r = id[t + 1], w = id[t + 2]; if (!(V.includes(q) || V.includes(r) || V.includes(w)) || !way(t) || N[0] * nx + N[1] * ny + N[2] * nz < .9999) break; for (const j of [q, r, w]) if (!V.includes(j)) V.push(j); t += 3; }
