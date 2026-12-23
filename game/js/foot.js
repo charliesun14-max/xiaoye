@@ -1,4 +1,5 @@
 // Off the scooter: walking, doorways, furniture you can't walk through, and a camera that keeps up indoors.
+import { swap } from './acts.js';
 import { THREE, clamp, lerp, damp, angDiff } from './core.js';
 import { heightAt, kerbAt, solidsNear } from './plan.js';
 import { person } from './models.js';
@@ -8,7 +9,7 @@ export class Foot {
   constructor(scene, inner, cam) {
     this.inner = inner; this.cam = cam; this.scene = scene; this.look = { hair: '#1d1719', shirt: '#4f79a8', pants: '#2b3040', pack: '#d8362a', shoe: '#f2efe8' }; this.dress(); this.on = false; this.x = this.z = this.y = this.h = this.v = 0; this.va = 0; this.room = null; this.w = .5; this.l = .5; this.yaw = 0; this.pitch = .16; this.d = 3; this.fp = false; this.odo = 0; this.stepT = 0; this.near = []; this.on2 = null; this.auto = null; this.fk = 0; this.er = [0, 0, 0]; this.lo = null; this.lt = 0; this.lifts = null; this.fov = 62; this.lock = null; this.armed = 0; this.duck = 0; this.dk = 0;
   }
-  dress(o = {}) { Object.assign(this.look, o); const vis = this.m?.visible; if (this.m) { this.scene.remove(this.m); this.m.geometry.dispose(); } this.m = person(this.look); this.out = this.m.material; this.ind ||= person.indoor(); this.m.visible = !!vis; this.scene.add(this.m); }
+  dress(o = {}) { Object.assign(this.look, o); const vis = this.m?.visible; if (this.m) { this.scene.remove(this.m); this.m.geometry.dispose(); } const was = this.m; this.m = person(this.look); swap(was, this.m); this.out = this.m.material; this.ind ||= person.indoor(); this.m.visible = !!vis; this.scene.add(this.m); }
   place(x, z, h, room = null, y) { Object.assign(this, { x, z, h, room, v: 0, yaw: h, on2: null, auto: null, lo: null, er: [0, 0, 0] }); this.y = room ? room.fy : y ?? heightAt(x, z) + kerbAt(x, z); this.d = 2; }
   get lean() { return 0; }
   doorsNear() { const o = this.near; o.length = 0; if (this.lifts) for (const c of this.lifts.cars) if (c.door.hw && c.bay && Math.abs(c.y - this.y) < 1.2 && Math.abs(c.door.x - this.x) < 3 && Math.abs(c.door.z - this.z) < 3) o.push(c.door); for (const R of this.inner.live) { if (Math.abs(R.fy - this.y) > 1.2 || !R.built) continue; for (const d of R.built.doors) if (d.hw && Math.abs(d.x - this.x) < d.hw + 2 && Math.abs(d.z - this.z) < d.hw + 2) o.push(d); } return o; }
@@ -45,7 +46,7 @@ export class Foot {
     if (this.v < .3) this.h += angDiff(this.h, Math.atan2(e.dx, e.dz)) * Math.min(1, dt * 3); const end = u <= 0 ? e.a : u >= e.L ? e.b : null; if (end) { this.on2 = null; this.y = end.fy; if (end !== this.room) this.enter(end); this.resolve(); }
   }
   pose(dt, amp) {
-    const m = this.m; m.position.set(this.x, this.y, this.z); m.rotation.y = this.h; const A = this.act; if (A) { A.t += dt; if (A.t >= A.T) this.act = null; } m.walk(this.act ? this.act.k + clamp(Math.sin(this.act.t / this.act.T * PI), 0, .99) : this.armed ? (this.dk > .04 ? 17 + Math.min(.99, this.dk) : 16 + Math.min(.99, amp)) : this.guard && amp < .3 ? 12 : amp > .05 ? .35 + amp * .75 : .05); const R = this.room, B = R?.built; if (B) { person.light(this.ind, B.mat.uniforms); m.material = this.ind; } else m.material = this.out;
+    const m = this.m; m.position.set(this.x, this.y, this.z); m.rotation.y = this.h; const H = this.hop; if (H) { const k = H.t / H.T, e = 1 - k * k * (3 - 2 * k); m.position.x += H.dx * e; m.position.y += H.dy * e + Math.sin(k * PI) * .12; m.position.z += H.dz * e; m.rotation.y = this.h + H.dh * e; if ((H.t += dt) >= H.T) this.hop = null; } const A = this.act; if (A) { A.t += dt; if (A.t >= A.T) this.act = null; } m.walk(this.act ? this.act.k + clamp(Math.sin(this.act.t / this.act.T * PI), 0, .99) : this.armed ? (this.dk > .04 ? 17 + Math.min(.99, this.dk) : 16 + Math.min(.99, amp)) : this.guard && amp < .3 ? 12 : amp > .05 ? .35 + amp * .75 : .05); const R = this.room, B = R?.built; if (B) { person.light(this.ind, B.mat.uniforms); m.material = this.ind; } else m.material = this.out;
   }
   drag(dx, dy) { this.yaw -= dx * .0052; this.pitch = clamp(this.pitch + dy * .0035, -.55, .8); }
   /** how far back the camera can sit before something gets in its way */

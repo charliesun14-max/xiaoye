@@ -28,14 +28,17 @@ export function personGeo(o = {}) {
 /** neon on a face: keep its brightness, lose half of its colour, so that skin still looks like skin */
 const soft = c => { const g = (c.x + c.y + c.z) / 3, k = .55; return c.set(c.x + (g - c.x) * k, c.y + (g - c.y) * k, c.z + (g - c.z) * k); };
 /** people under a room's own lamps instead of the street's */
-person.indoor = u => { const m = material({ COLONLY: 1, PERSON: 1, INDOOR: 1 }); m.uniforms.uRc = { value: new THREE.Vector3(1, 1, 1) }; m.uniforms.uRa = { value: new THREE.Vector3(.3, .3, .3) }; m.uniforms.uRo = { value: 1 }; m.uniforms.uRn = { value: new THREE.Vector3() }; m.uniforms.uRm = { value: new THREE.Vector3() }; if (u) person.light(m, u); return m; };
+person.indoor = u => { const m = material({ COLONLY: 1, PERSON: 1, POSE: 1, INDOOR: 1 }); m.uniforms.uRc = { value: new THREE.Vector3(1, 1, 1) }; m.uniforms.uRa = { value: new THREE.Vector3(.3, .3, .3) }; m.uniforms.uRo = { value: 1 }; m.uniforms.uRn = { value: new THREE.Vector3() }; m.uniforms.uRm = { value: new THREE.Vector3() }; if (u) person.light(m, u); return m; };
 person.light = (m, u) => { const a = m.uniforms, L = u.uLn.value; a.uRc.value.copy(u.uLc.value).multiplyScalar(L.z * .4 * Math.sqrt(L.x * L.y) / (1 + L.w * 4)); a.uRa.value.copy(u.uAm.value); const nk = u.uNk ? u.uNk.value.y * 1.7 : 0; if (nk) { soft(a.uRn.value.copy(u.uNa.value).multiplyScalar(nk)); soft(a.uRm.value.copy(u.uNb.value).multiplyScalar(nk)); a.uRa.value.addScalar(.05); } else { a.uRn.value.set(0, 0, 0); a.uRm.value.set(0, 0, 0); } a.uRo = u.uOn; };
 let pmat; export const personMat = () => pmat ||= material({ COLONLY: 1, PERSON: 1 });
+/** the same, with joints (pose.js): needs iP iQ iR iS on the geometry, which joints() puts there for n people */
+let qmat; export const poseMat = () => qmat ||= material({ COLONLY: 1, PERSON: 1, POSE: 1 });
+export const joints = (g, n) => { g.J = ['iP', 'iQ', 'iR', 'iS'].map(k => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a; }); return g.J; };
 /** one posed character. returns the mesh and a setter for walking, plus colours */
 export function person(o = {}) {
   const geo = personGeo({ detail: 1, ...o }), g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
-  const a = new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1, Math.random() * 6]), 4), b = new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1, .06]), 4); g.setAttribute('iA', a); g.setAttribute('iB', b); g.instanceCount = 1;
-  const m = new THREE.Mesh(g, personMat()); m.frustumCulled = false; m.walk = v => { b.array[3] = v; b.needsUpdate = true; }; const s = o.h || 1; m.scale.set(s * (o.wide || 1), s, s * (o.wide || 1)); return m;
+  const a = new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1, Math.random() * 6]), 4), b = new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1, .06]), 4); g.setAttribute('iA', a); g.setAttribute('iB', b); joints(g, 1); g.instanceCount = 1;
+  const m = new THREE.Mesh(g, poseMat()); m.frustumCulled = false; m.joints = g.J; m.walk = v => { m.code = v; b.array[3] = v; b.needsUpdate = true; }; const s = o.h || 1; m.scale.set(s * (o.wide || 1), s, s * (o.wide || 1)); return m;
 }
 
 // ================= scooters =================

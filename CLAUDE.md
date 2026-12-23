@@ -34,6 +34,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `foot.js` `walk.js` `lifts.js` | walking, escalators, what E does, lifts |
 | `life.js` `story.js` `ui.js` | what people say, orders, panels |
 | `quests.js` `tasks.js` `tales.js` `gifts.js` | everybody else's jobs, the long stories, and what they leave behind |
+| `pose.js`, `acts.js` | joints for people, and the 60 movements that use them |
 | `beats.js` | what happens on the way back in 33 first jobs |
 | `company.js` | people who come with you for one side quest |
 | `turns.js` `news.js` | what you decide in a side quest and what comes of it, second jobs, and what the street hears about the family |
@@ -64,6 +65,7 @@ They need Node and Playwright with Chromium.
 | `bash tools/ride.sh` | lifts and escalators, and the biggest jump in any one frame |
 | `node tools/save.cjs` | Continue, Start again and free ride across real reloads |
 | `node venues.mjs` and others, in `tools/quests` | everybody else's jobs, without a browser |
+| `node acts.mjs`, `node body.mjs steps` or `rooms` | that every action moves somebody's body, smoothly |
 | `tools/fam.js` | the family story to each ending |
 | `tools/s.sh st '\|window.FT_N=3;1' "\|$(cat tools/story.js)"` | the whole story, start to ending. `FT_GAO=1` tell Gao nothing, `FT_WRONG=1` name the wrong person, `FT_END=0..2`, `FT_N` relatives helped on each floor |
 | `tools/storykit.js`, then `tools/fights.js` | how hard the fights are, with and without friends, standing still or shooting |

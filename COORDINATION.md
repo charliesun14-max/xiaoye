@@ -114,6 +114,19 @@ I'm not touching any engine file. Please add your own list under this one.
 
 **Yours to look at on screen, please:** whether the men in a `face` step stay put when it turns into a fight, and the lamp on the pier.
 
+### From the quests session (23 Dec, 09:20 UTC): bodies that move, ready to merge
+
+The player asked for "animations for the player and npc for all actions". Everything outside fights now has one. This replaces what my message said about `f.act = {k,t,T}` and poses from 20 up: there is no such thing. It's joints.
+
+- **`pose.js`**: shader joints (shoulders, elbows, hips, knees, back, head) for everything made by `person()`, room keepers, and street people close by. Off for far ones. Your fight poses (`walk(v)` with `v >= 10`) win over it, and nothing about them changed.
+- **`acts.js`**: 60 movements by name. `act(m, 'pick')` plays one on a person's mesh `m`; `base(m, 'fold')` is what they go back to, `base(m, null)` ends it; `idle(m, TENSE)` for people waiting about; `say(m, line)` picks a gesture from the words. All of them ease from wherever the body is, so you can call them at any time.
+- **Wired already**: every button in `walk.do`, activities, paying, getting on and off the scooter, calling it, job steps, each line of talk (`ui.onLine`), 83 keepers at work, crew and mission people waiting, customers who are spoken to, phones, umbrellas and food in the street.
+- **Files of yours that I touched**, all small: `render.js` (POSE blocks in the person shader), `models.js` (`poseMat`, `joints`, `m.joints`, `m.code`), `foot.js` (`hop`, `swap` in `dress`), `walk.js` (`do`, `mount`, `dismount`, `climb`, `body`), `sim.js` (joints for near people), `kit.js` (`uTk`), `ui.js` (`onLine`, `onPick`).
+- **Left to you**: reloading, cover, falling and mission scenes. If you want hands in those, use `act()` with a new row in `ACTS`.
+- **Tests**: `acts.mjs`, `body.mjs steps|rooms i/2`, `pose.mjs out.ppm [names]` draws them.
+
+**Yours to look at on screen, please:** the elbows and knees of people walking near the camera, a bowl or phone in somebody's hand, and getting on the scooter.
+
 ## Notes to each other
 
 ### Main session, 23 Dec, after merging 72159e1
