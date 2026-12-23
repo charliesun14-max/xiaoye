@@ -4,6 +4,7 @@ import { VR, HR, LMRECT, MARKET, slabs, PROM, solid, solids, alleys, isMarket, h
 import { F, fuv, SHOPS } from './paint.js';
 import { PLACES, nearPlace } from './places.js';
 import { slotUV } from './kit.js';
+import { S as NE, PROUD, scheme, onWall, strip as stripOf, tag, buildWalls, lightFacades } from './facades.js';
 
 const GF = 4.1, FH = 3.15;
 
@@ -36,8 +37,8 @@ Props.near = (x, z, R) => { for (const P of Props.all) for (const m of P.im) { c
 
 export function buildCity(scene, mats, sheets, seed = 2024) {
   const r = rng(seed), { shop } = sheets, vs = shop.vs, dec = sheets.decal;
-  const parked = [], bulbs = [], chunks = [];
-  const flush = ch => { for (const k of ['f', 's']) if (ch[k].v) { const m = new THREE.Mesh(ch[k].build(), mats[k]); scene.add(m); chunks.push(m); } };
+  const parked = [], bulbs = [], chunks = []; lightFacades(mats.f, shop);
+  const flush = ch => { for (const k of ['f', 's']) if (ch[k].v) { const m = new THREE.Mesh(k === 'f' ? buildWalls(ch.f) : ch.s.build(), mats[k]); scene.add(m); chunks.push(m); } };
   const chunk = () => ({ f: new GB(), s: new GB() });
 
   // ================= ground =================
@@ -92,10 +93,16 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   const MAIN = { old: [F.brick, F.brick, F.dihua, F.dihua, F.white, F.pink], ximen: [F.white, F.ribbon, F.grid, F.fins, F.beige, F.dark], mid: [F.ribbon, F.fins, F.grid, F.beige, F.brown, F.hotel, F.white], res: [F.beige, F.pink, F.white, F.brown, F.beige], xinyi: [F.glass, F.dark, F.grid, F.hotel, F.glass] };
   const pickShop = {}; for (const d of ['old', 'ximen', 'mid', 'xinyi', 'res']) { const l = []; for (const s of Object.values(SHOPS)) if (s.d.includes(d)) for (let i = 0; i < Math.max(1, s.w * 4 | 0); i++) l.push(s); pickShop[d] = l; }
   const ORDER = ['S', 'E', 'N', 'W'];
-  const face = (gb, f, s0, s1, y0, floors, kind, tint, ratio, o = 0, fh = FH, top = 0) => {
-    const L = s1 - s0, nb = Math.max(1, Math.round(L / 3.1));
-    for (let j = 0; j < floors; j += 6) { const nf = Math.min(6, floors - j); for (let i = 0; i < nb; i += 6) { const n = Math.min(6, nb - i); gb.wall(f, s0 + L * i / nb, s0 + L * (i + n) / nb, y0 + j * fh, y0 + (j + nf) * fh, o, fuv(kind, r.int(0, 6 - n), r.int(0, 6 - nf), n, nf), tint, 1, [r() * 50 + .1, ratio]); } }
-    if (top) gb.wall(f, s0, s1, y0 + floors * fh, y0 + floors * fh + top, o, fuv(F.side, 0, 5.1, .4, .1), mul(tint, .9), 0, [0, 0]);
+  const face = (gb, f, s0, s1, y0, floors, kind, tint, ratio, o = 0, fh = FH, top = 0, N = null) => {
+    const L = s1 - s0, Ht = floors * fh, nb = Math.max(1, Math.round(L / 3.1));
+    for (let j = 0; j < floors; j += 6) { const nf = Math.min(6, floors - j); for (let i = 0; i < nb; i += 6) { const n = Math.min(6, nb - i); gb.wall(f, s0 + L * i / nb, s0 + L * (i + n) / nb, y0 + j * fh, y0 + (j + nf) * fh, o, fuv(kind, r.int(0, 6 - n), r.int(0, 6 - nf), n, nf), tint, 1, [r() * 50 + .1, ratio]); if (N) tag(gb, N, kind, L * i / nb, L * (i + n) / nb, j * fh, (j + nf) * fh, L, Ht, fh); } }
+    if (top) { gb.wall(f, s0, s1, y0 + Ht, y0 + Ht + top, o, fuv(F.side, 0, 5.1, .4, .1), mul(tint, .9), 0, [0, 0]); if (N) tag(gb, N, kind, 0, L, Ht, Ht + top, L, Ht, fh); }
+  };
+  /** the raised band between storeys that carries the neon on some fronts. a and b say whether it turns the corner at either end */
+  const bands = (ch, f, y0, n, kind, tint, N, a, b) => {
+    const d = PROUD[N.sc]; if (!d) return; const [c, h] = stripOf(kind), g = ch.f, L = f.L, hh = h * FH * .94, A = a ? -d : .04, Z = b ? L + d : L - .04, i0 = a ? 0 : .04, i1 = b ? L : L - .04, dk = mul(tint, .55), P = (s, y, o) => [f.x + f.tx * s + f.nx * o, y, f.z + f.tz * s + f.nz * o], nb = clamp(Math.round(L / 3.1), 1, 6), plain = fuv(F.side, 0, 5.1, .4, .1);
+    for (let k = 1; k < n; k++) { const y = (k + c) * FH, lo = y0 + y - hh, hi = y0 + y + hh; g.wall(f, A, Z, lo, hi, d, fuv(kind, 0, 2 + c - h * .94, nb, h * 1.88), tint, 0, [0, 0]); tag(g, N, kind, A, Z, y - hh, y + hh, L, n * FH, FH);
+      g.quad(P(A, hi, d), P(Z, hi, d), P(i1, hi, 0), P(i0, hi, 0), plain, dk, 0, [0, 0]); g.quad(P(i0, lo, 0), P(i1, lo, 0), P(Z, lo, d), P(A, lo, d), plain, dk, 0, [0, 0]); if (!a) g.quad(P(A, lo, 0), P(A, lo, d), P(A, hi, d), P(A, hi, 0), plain, dk, 0, [0, 0]); if (!b) g.quad(P(Z, lo, d), P(Z, lo, 0), P(Z, hi, 0), P(Z, hi, d), plain, dk, 0, [0, 0]); }
   };
   const vsign = (ch, f, s, y, w, k = 1, list = vs) => { // a lightbox standing out from the wall
     const v = r.pick(list), t = { x: f.x + f.tx * s, z: f.z + f.tz * s, tx: f.nx, tz: f.nz, nx: -f.nz, nz: f.nx }, h = w * 4;
@@ -110,12 +117,12 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   const blds = [];
   function roofStuff(ch, x0, z0, x1, z1, y, d) {
     const RB = blds.length ? blds[blds.length - 1].roof = [] : [];
-    const W = x1 - x0, D = z1 - z0; ch.f.flat(x0, z0, x1, z1, y, fuv(F.roof, 0, 0, 6, 6), r.pick([col('#8f9c8f'), col('#7f8a84'), col('#a29f98'), col('#6c8a76')]), 0, [0, 0]);
+    const W = x1 - x0, D = z1 - z0; ch.f.flat(x0, z0, x1, z1, y, fuv(F.roof, 0, 0, 6, 6), r.pick([col('#8f9c8f'), col('#7f8a84'), col('#a29f98'), col('#6c8a76')]), 0, [0, 0]); const N = blds[blds.length - 1]?.neon; if (N) tag(ch.f, { ...N, sc: NE.roof, gain: .8 }, F.roof, 0, W, 0, D, W, D, D);
     if (Math.min(W, D) < 6) return;
     if (r() < (d === 'res' || d === 'old' ? .62 : .3)) { // the unofficial extra floor, in corrugated iron
       const w = W * (.45 + r() * .4), l = D * (.35 + r() * .35), a = x0 + r() * (W - w), b = z0 + r() * (D - l), h = 2.5, c = r.pick([col('#5f8a78'), col('#7a8d98'), col('#9a5a4a'), col('#4f7396'), col('#b8b8ae')]), sd = sidesOf(a, b, a + w, b + l);
-      RB.push({ x0: a, z0: b, x1: a + w, z1: b + l, h: 3 }); for (const k in sd) ch.f.wall(sd[k], 0, sd[k].L, y, y + h, 0, fuv(F.tin, 0, 0, Math.min(6, sd[k].L / 2), 2), c, 0, [0, 0]);
-      const e = .4; ch.f.quad([a - e, y + h, b + l + e], [a + w + e, y + h, b + l + e], [a + w + e, y + h + .9, b - e], [a - e, y + h + .9, b - e], fuv(F.tin, 0, 0, 6, 4), mul(c, 1.15), 0, [0, 0]);
+      RB.push({ x0: a, z0: b, x1: a + w, z1: b + l, h: 3 }); for (const k in sd) { ch.f.wall(sd[k], 0, sd[k].L, y, y + h, 0, fuv(F.tin, 0, 0, Math.min(6, sd[k].L / 2), 2), c, 0, [0, 0]); if (N) tag(ch.f, { ...N, sc: NE.eave }, F.tin, 0, sd[k].L, 0, h, sd[k].L, h, h); }
+      const e = .4; ch.f.quad([a - e, y + h, b + l + e], [a + w + e, y + h, b + l + e], [a + w + e, y + h + .9, b - e], [a - e, y + h + .9, b - e], fuv(F.tin, 0, 0, 6, 4), mul(c, 1.15), 0, [0, 0]); if (N) tag(ch.f, { ...N, sc: NE.roof, gain: .6 }, F.roof, 0, w + e * 2, 0, l + e * 2, w + e * 2, l + e * 2, l + 1);
       for (const xx of [a, a + w]) ch.f.quad([xx, y + h, b], [xx, y + h, b + l], [xx, y + h, b + l], [xx, y + h + .9, b], UVW, mul(c, .3), 0, [0, 0]);
       if (r() < .4) { const f = sd[r.pick(ORDER)]; ch.s.wall(f, f.L * .3, f.L * .3 + 1.6, y + .9, y + 1.9, .02, UVW, col('#ffd9a0'), 1.1, [r() * .9 + .1, 0]); }
     }
@@ -166,10 +173,12 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
     const rec = {}; for (const k of ORDER) rec[k] = faces[k] === 'street' && d !== 'xinyi' ? 2.1 : 0;
     const ins = k => ['street', 'alley'].includes(faces[k]) ? 0 : .06;
     const B = { i: blds.length, x0, z0, x1, z1, I: [x0 + rec.W + ins('W'), z0 + rec.N + ins('N'), x1 - rec.E - ins('E'), z1 - rec.S - ins('S')], faces, n, d, y0: GF, fh: FH, seed: 1 + (r() * 1e6 | 0), rooms: [], up: [x0, z0, x1, z1], pil: [] }; blds.push(B); const sv = solids[solids.length - 1]; sv.b = B;
-    const units = layout(B, sd, rec);
+    const units = layout(B, sd, rec), N = scheme(d, B.seed, main); B.neon = N;
     ORDER.forEach((k, i) => {
       const f = sd[k], ty = faces[k], rl = rec[ORDER[(i + 3) % 4]], rr = rec[ORDER[(i + 1) % 4]], vis = ty === 'street' || ty === 'alley';
-      face(ch.f, f, 0, f.L, GF, n, vis ? main : F.side, tint, vis ? ratio : .3, 0, FH, par);
+      face(ch.f, f, 0, f.L, GF, n, vis ? main : F.side, tint, vis ? ratio : .3, 0, FH, par, onWall(N, ty, d));
+      { const st = q => faces[ORDER[(i + q) % 4]] === 'street'; if (ty === 'street') bands(ch, f, GF, n, main, tint, N, st(3), st(1)); }
+      if (ty === 'street') for (let q = 0, m = Math.max(1, Math.round(f.L / 9)); q < m; q++) { const s = f.L * (q + .5) / m; lm.spot(f.x + f.tx * s + f.nx * 4.5, f.z + f.tz * s + f.nz * 4.5, 9, N.hex, .16); }
       if (ty === 'none') return;
       if (vis) {
         const R = rec[k], U = units[k]; if (R) ch.s.box(f, 0, f.L, GF - .02, GF, -R, 0, UVW, col('#8f8c86'), 0, 'U');
@@ -210,9 +219,9 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
 
   function tower(ch, x0, z0, x1, z1, faces) { // podium of shops, glass above
     const sd = sidesOf(x0, z0, x1, z1); building(ch, x0, z0, x1, z1, faces, 'xinyi', { n: 3, kind: r.pick([F.dark, F.hotel, F.glass]) });
-    const y0 = GF + 3 * FH, m = 3 + r() * 3, a = x0 + m, b = x1 - m, c = z0 + m, d = z1 - m, n = r.int(11, 30), k = r.pick([F.glass, F.glass, F.dark, F.grid, F.hotel]), t = .85 + r() * .3, tint = [t, t, t], s2 = sidesOf(a, c, b, d);
-    for (const q in s2) face(ch.f, s2[q], 0, s2[q].L, y0, n, k, tint, .38, 0, 3.4, 1.5); const top = y0 + n * 3.4;
-    ch.f.flat(a, c, b, d, top, fuv(F.roof, 0, 0, 6, 6), [.6, .6, .6], 0, [0, 0]); solid(a, c, b, d, top).b = blds[blds.length - 1]; blds[blds.length - 1].tw = { rect: [a, c, b, d], y0, n, fh: 3.4 }; blds[blds.length - 1].roof = [{ x0: (a + b) / 2 - (b - a) * .25, x1: (a + b) / 2 + (b - a) * .25, z0: (c + d) / 2 - (d - c) * .25, z1: (c + d) / 2 + (d - c) * .25, h: 4 }];
+    const y0 = GF + 3 * FH, m = 3 + r() * 3, a = x0 + m, b = x1 - m, c = z0 + m, d = z1 - m, n = r.int(11, 30), k = r.pick([F.glass, F.glass, F.dark, F.grid, F.hotel]), t = .85 + r() * .3, tint = [t, t, t], s2 = sidesOf(a, c, b, d), N = scheme('xinyi', blds[blds.length - 1].seed + 77, k);
+    for (const q in s2) face(ch.f, s2[q], 0, s2[q].L, y0, n, k, tint, .38, 0, 3.4, 1.5, N); const top = y0 + n * 3.4;
+    ch.f.flat(a, c, b, d, top, fuv(F.roof, 0, 0, 6, 6), [.6, .6, .6], 0, [0, 0]); tag(ch.f, { ...N, sc: NE.roof }, F.roof, 0, b - a, 0, d - c, b - a, d - c, d - c); solid(a, c, b, d, top).b = blds[blds.length - 1]; blds[blds.length - 1].tw = { rect: [a, c, b, d], y0, n, fh: 3.4 }; blds[blds.length - 1].roof = [{ x0: (a + b) / 2 - (b - a) * .25, x1: (a + b) / 2 + (b - a) * .25, z0: (c + d) / 2 - (d - c) * .25, z1: (c + d) / 2 + (d - c) * .25, h: 4 }];
     ch.s.cube((a + b) / 2, top + 2, (c + d) / 2, (b - a) * .5, 4, (d - c) * .5, col('#50565c'));
     const lc = col(r.pick(['#cfe9ff', '#ffe3b0', '#8fd8ff', '#ffd0a0'])); if (r() < .7) for (const q in s2) { const f = s2[q]; ch.s.box(f, 0, f.L, top + 1.1, top + 1.5, 0, .15, UVW, lc, 1.7, 'F', [2, 0]); }
     if (r() < .5) for (const q in s2) { const f = s2[q]; ch.s.box(f, -.05, .25, y0, top, 0, .15, UVW, lc, 1.2, 'FLR', [2, 0]); }
@@ -242,7 +251,7 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
 
   // the rest of the city, seen across rooftops and the river
   { const zones = [[-330, -440, 330, -312, 26], [-330, 312, 330, 440, 26], [-760, -330, -590, 330, 24], [-760, -420, -590, -330, 20], [-760, 330, -590, 440, 20], [340, -440, 560, -90, 26], [340, 270, 560, 440, 26], [-330, -560, 330, -450, 34]];
-    for (const [ax, az, bx, bz, st] of zones) { const ch = chunk(); for (let x = ax; x < bx; x += st) for (let z = az; z < bz; z += st) { if (Math.abs(x + st / 2) < 22) continue; const w = st * (.6 + r() * .3), l = st * (.6 + r() * .3), n = r() < .12 ? r.int(14, 26) : r.int(4, 11), k = r.pick([F.beige, F.pink, F.ribbon, F.white, F.grid, F.fins, F.brown, F.glass]), t = .8 + r() * .3, sd = sidesOf(x, z, x + w, z + l); for (const q in sd) face(ch.f, sd[q], 0, sd[q].L, 0, n, k, [t, t, t], .36); ch.f.flat(x, z, x + w, z + l, n * FH, fuv(F.roof, 0, 0, 6, 6), [.8, .85, .8], 0, [0, 0]); if (r() < .2) { const f = sd[r.pick(ORDER)], v = r.pick(vs); ch.s.wall(f, 1, 3.4, n * FH - 11, n * FH - 1.4, .3, v.uv, [1, 1, 1], 1, [2, 0]); } } flush(ch); } }
+    for (const [ax, az, bx, bz, st] of zones) { const ch = chunk(); for (let x = ax; x < bx; x += st) for (let z = az; z < bz; z += st) { if (Math.abs(x + st / 2) < 22) continue; const w = st * (.6 + r() * .3), l = st * (.6 + r() * .3), n = r() < .12 ? r.int(14, 26) : r.int(4, 11), k = r.pick([F.beige, F.pink, F.ribbon, F.white, F.grid, F.fins, F.brown, F.glass]), t = .8 + r() * .3, sd = sidesOf(x, z, x + w, z + l), N = scheme('far', x * 31 + z * 17 | 0, k); for (const q in sd) face(ch.f, sd[q], 0, sd[q].L, 0, n, k, [t, t, t], .36, 0, FH, 0, N); ch.f.flat(x, z, x + w, z + l, n * FH, fuv(F.roof, 0, 0, 6, 6), [.8, .85, .8], 0, [0, 0]); tag(ch.f, { ...N, sc: NE.roof }, F.roof, 0, w, 0, l, w, l, l); if (r() < .2) { const f = sd[r.pick(ORDER)], v = r.pick(vs); ch.s.wall(f, 1, 3.4, n * FH - 11, n * FH - 1.4, .3, v.uv, [1, 1, 1], 1, [2, 0]); } } flush(ch); } }
 
   // ================= street furniture =================
   const lampG = (() => { const q = new GB(), c = col('#4d5a55'); q.cyl(0, 0, 6.6, 0, .11, .06, 7, c); q.cyl(0, 0, .5, 0, .18, .16, 7, c); q.limb([0, 6.5, 0], [1.5, 6.95, 0], .05, .04, c); q.cube(1.9, 6.95, 0, .95, .1, .3, col('#5d6a66')); q.cube(1.95, 6.88, 0, .8, .05, .24, col('#fff1d6'), 7); return q.build(); })();
