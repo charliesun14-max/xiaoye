@@ -70,6 +70,7 @@ They need Node and Playwright with Chromium.
 | `tools/trouble.js` | how often trouble finds you in fifteen minutes, and whether it ends |
 | `tools/ready.js` | the longest pieces of room building in any one frame |
 | `tools/jumps.js` through `tools/s.sh` | the biggest camera move in one frame whenever the view is handed over |
+| `bash tools/scenes.sh` | a picture of every family scene, on contact sheets: faces hidden, dark or out of the frame |
 | `bash tools/ride.sh` | lifts and escalators, and the biggest jump in any one frame |
 | `node tools/save.cjs` | Continue, Start again and free ride across real reloads |
 | `node venues.mjs` and others, in `tools/quests` | everybody else's jobs, without a browser |

@@ -6,7 +6,7 @@
   put(-20, 150); const r = G.rider(); r.x = f.x + 1.5; r.z = f.z; r.v = 0; T('on the scooter', () => W.mount()); T('off the scooter', () => W.dismount()); T('pause', () => { S.mode = 'ride'; }); 
   const talk = (o, t) => { T(t + ' begins', o); next(); run(100, t + ' ends'); };
   const Q = G.quests(); for (const k of ['lan', 'huang', 'mei']) { const n = Q.npcs[k]; if (!n) continue; n.visible = true; put(n.position.x + 1.5, n.position.z + 1.5); f.yaw = f.h = Math.atan2(n.position.x - f.x, n.position.z - f.z); for (let i = 0; i < 40; i++) G.step(1 / 60); talk(() => G.inp.on.KeyE(), 'talking to ' + k + ' ' + (f.action()?.id || '-')); }
-  S.fam.met = { kun: 1 }; J.crew.want(['kun']); put(-20, 150); for (let i = 0; i < 120; i++) G.step(1 / 60); talk(() => J.speak([['Ah-Kun', 'One line.'], ['Ah-Kun', 'And another.']], () => 0), 'a scene');
-  Object.assign(S.fam, { guns: ['pistol'], op: 1, lan: 1, ph: 1 }); T('a gunfight starts', () => B.set({ x: f.x + 9, z: f.z, n: 2, guns: 2, now: 1, who: 'x', waves: [] })); T('taking cover', () => { B.duck = 1; }); T('the last one goes down', () => { for (const e of [...B.up]) B.shotAt(e, 9, 0); }, 200);
+  S.fam.met = { kun: 1 }; J.crew.want(['kun']); J.crew.want = () => 0; put(-20, 150); for (let i = 0; i < 120; i++) G.step(1 / 60); talk(() => J.speak([['Ah-Kun', 'One line.'], ['Ah-Kun', 'And another.']], () => 0), 'a scene');
+  delete J.crew.want; Object.assign(S.fam, { guns: ['pistol'], op: 1, lan: 1, ph: 1 }); T('a gunfight starts', () => B.set({ x: f.x + 9, z: f.z, n: 2, guns: 2, now: 1, who: 'x', waves: [] })); T('taking cover', () => { B.duck = 1; }); T('the last one goes down', () => { for (const e of [...B.up]) B.shotAt(e, 9, 0); }, 200);
   const key = () => G.inp.on.KeyP?.(); T('photo mode', key); T('photo mode off', key);
   st.render = rr; return out.join('\n'); })()

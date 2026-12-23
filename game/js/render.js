@@ -8,7 +8,7 @@ export const U = {
   uAT: { value: V3() }, uAB: { value: V3() }, uSC: { value: V3() }, uSD: { value: V3(0, 1, 0) },
   uFC: { value: V3() }, uZen: { value: V3() }, uHor: { value: V3() }, uGlow: { value: V3() }, uCityGlow: { value: V3() },
   uNight: { value: 1 }, uLate: { value: 0 }, uWet: { value: .3 }, uRain: { value: 0 }, uTime: { value: 0 }, uFD: { value: .002 },
-  uHP: { value: V3() }, uHD: { value: V3(0, 0, 1) }, uHI: { value: 0 },
+  uHP: { value: V3() }, uHD: { value: V3(0, 0, 1) }, uHI: { value: 0 }, uKey: { value: .3 },
   uRT: { value: null }, uRM: { value: new THREE.Matrix4() }, uRefl: { value: 1 }, uNoise: { value: null },
   uCloud: { value: .5 }, uStars: { value: 0 },
 };
@@ -22,6 +22,9 @@ const COMMON = /* glsl */`
 uniform sampler2D uLM; uniform vec4 uLMR;
 uniform vec3 uAT,uAB,uSC,uSD,uFC,uGlow,uHP,uHD,uHor,uZen;
 uniform float uNight,uLate,uWet,uRain,uTime,uFD,uHI;
+#ifdef PERSON
+uniform float uKey; // people never go quite black: the darker it is where they stand, the more of this they get
+#endif
 #ifdef INDOOR
 uniform vec3 uRc,uRa,uRn,uRm; uniform float uRo;
 #endif
@@ -39,6 +42,9 @@ vec3 lightAt(vec3 p,vec3 n,float ao){
   vec3 d=p-uHP;float r=length(d);d/=max(r,.01);
   float c=dot(d,uHD);
   l+=vec3(1.,.93,.8)*uHI*smoothstep(.80,.985,c)/(1.+r*r*.012)*(max(dot(n,-d),0.)*.75+.25);
+  #ifdef PERSON
+  l+=vec3(.50,.50,.60)*uKey*(.45+.55*max(dot(n,normalize(cameraPosition-p)),0.))*exp(-3.2*dot(l,vec3(.3,.6,.1)));
+  #endif
   return l;
 }
 vec3 fogged(vec3 c,vec3 p){

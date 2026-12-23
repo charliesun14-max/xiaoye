@@ -34,6 +34,10 @@ const rect = s => s.b?.I ? { x0: s.b.I[0], z0: s.b.I[1], x1: s.b.I[2], z1: s.b.I
 export function clearTo(ax, az, bx, bz, R) {
   const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / .55)); for (let i = 1; i < n; i++) { const t = i / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; for (const s of boxesOf(R, x, z)) { if (top(s) < 1.45 || low(s) > 1.3) continue; const q = rect(s); if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1) return t; } } return 1;
 }
+/** can the lens see somebody's head and shoulders from here, with no post or pillar across them? */
+export function seen(ax, az, bx, bz, R, w = .24) {
+  const L = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / L, uz = (bz - az) / L; for (let d = .1; d < L - .35; d += .14) for (const o of [0, w * Math.min(1, d / L + .3), -w * Math.min(1, d / L + .3)]) { const x = ax + ux * d + uz * o, z = az + uz * d - ux * o; for (const s of boxesOf(R, x, z)) { if (top(s) < 1.25 || low(s) > 1.7) continue; const q = rect(s); if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1) return false; } } return true;
+}
 /** is there something waist high between you and them, close enough to hide behind? */
 export function cover(x, z, fx, fz, R) {
   const d = Math.hypot(fx - x, fz - z) || 1, ux = (fx - x) / d, uz = (fz - z) / d; for (let t = .3; t < Math.min(1.9, d); t += .3) { const px = x + ux * t, pz = z + uz * t; for (const s of boxesOf(R, px, pz)) { const h = top(s); if (h < .45 || low(s) > .7) continue; const q = rect(s); if (px > q.x0 - .16 && px < q.x1 + .16 && pz > q.z0 - .16 && pz < q.z1 + .16) return true; } } return false;
