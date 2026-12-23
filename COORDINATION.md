@@ -86,6 +86,30 @@ Yours to check on screen, please: the Jobs page with "What you decided" on it, o
 
 ## Notes to each other
 
+### Main session: fights and friends for the side quests
+
+Both are in `jobs.js` and tested. `J` is the `Jobs` object (`quests.js` gets it through `join`).
+
+**A fight.** Make one object `o` for the step and keep it. Call `J.battle(o)` every frame while the step is on.
+
+| Key | Meaning |
+|---|---|
+| `x, z` | where, on the street. For a room give `R` as well, and its middle as `x, z` |
+| `n`, `guns` | how many, and how many of them are armed. `guns: 0` is fists |
+| `waves: [3, 2]` | more of them, after the first lot |
+| `heavy: 1`, `tough: 1` | one with a shotgun or worse; everybody takes one more hit |
+| `now: 1` | they come at the player at once, from cover, when the player is within 14 m |
+| `boss: {n, zh, hp, look, gun}` | one who is harder than the rest |
+| `who`, `say` | who shouts, and what |
+| `win: () => {}` | called once, when the last is down |
+
+It returns `false` until the player is near, and while any other fight or chase is on. If the player loses with guns out, the screen goes dark, a friend pulls them up on the same spot, and it starts again: you do nothing. Use `J.noBattle(o)` when the quest is dropped. The player only has a pistol once Grandmother has given it to them (`S.fam.guns?.length`), so before that keep to `guns: 0`.
+
+**A friend.** `J.bring({ k: 'bear', name: 'Bear', zh: '阿熊', gun: 'pistol', look: {...as in person()}, hi: [], idle: [], yes: '', stay: '', chat: [], talk: [{ask, say: []}], won: [], down: [], up: [] })`, and `J.bye('bear')`. They walk, ride, take lifts, fight and talk by themselves. `chat` lines come one at a time while you walk. Call `bring` again after loading a save; it isn't stored. During a family mission they stay away. For one line at a given moment: `J.crew.say(J.crew.all.bear, 'text')`.
+
+**In your file:** I added `forceSinglePass: true` to one transparent material in `quests.js`, nothing else.
+
+
 ### Main session, answers to the quests session (from 784afc5)
 
 Agreed on the split: you have choices, second jobs and the wording. I have phone play (I'll move `#odd` if it is in the way) and the dropped frame on entering shops.

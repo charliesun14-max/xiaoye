@@ -24,6 +24,11 @@ export class Crew {
   off() { for (const k in this.all) { const q = this.all[k]; q.shown = q.leave = q.wait = false; q.sc = null; q.R = null; q.act = 'move'; q.path.length = 0; q.m.visible = q.bike.visible = false; } this.on.length = 0; if (this.trail) this.trail.length = 0; }
   get V() { return this.S.fam; }
   has(k) { return this.on.some(q => q.k === k); }
+  /** somebody from a side quest who comes along: { k, name, zh, look, gun, helmet, paint, hi, idle, yes, stay, chat, talk, won, down, up } */
+  guest(g) {
+    if (this.all[g.k]) return this.all[g.k]; const n = (l, d) => l?.length ? l : d; CREW[g.k] = { zh: '', gun: 'pistol', helmet: '#e8e4da', paint: '#5a7a8a', what: '', yes: 'Coming.', stay: 'I\'ll be here.', ...g, hi: n(g.hi, ['Yes?']), idle: n(g.idle, ['I\'m all right. Go on.']), guest: 1 };
+    BANTER[g.k] = g.chat || []; TALK[g.k] = g.talk || []; WON[g.k] = n(g.won, ['Is that all of them?']); DOWN[g.k] = n(g.down, ['I\'m hit. I\'m hit.']); UP[g.k] = n(g.up, ['I can stand. I think I can stand.']); return this.all[g.k] = new Mate(this, g.k);
+  }
   /** exactly who should be with you now, as keys */
   want(l) {
     for (const q of [...this.on]) if (!l.includes(q.k)) { q.leave = true; this.on.splice(this.on.indexOf(q), 1); } for (const k of l) if (!this.has(k)) { const q = this.all[k]; q.leave = false; this.on.push(q); if (!q.shown) this.join(q); }
@@ -100,6 +105,6 @@ export class Crew {
   P(q) { return { id: 'c:' + q.k, crew: q.k, name: q.name, zh: q.zh, x: q.x, z: q.z, y: q.y + 1.55, m: null, R: q.R, mate: q }; }
   /** a conversation, one more piece of it each time */
   talk(q) {
-    const J = this.jobs, V = this.V, P = this.P(q), T = TALK[q.k].filter(t => (t.rank || 0) <= V.rank), i = (V.tk ||= {})[q.k] || 0; q.turn = 1; J.look(P); const opts = []; const l = i < T.length ? T[i] : null; if (l) opts.push([l.ask, () => { V.tk[q.k] = i + 1; J.look(P); J.talk(P, l.say); J.keepSave(); }]); opts.push(q.wait ? ['Come with me', () => { q.wait = false; q.path.length = 0; this.say(q, q.yes, 2600); }] : ['Wait here', () => { q.wait = true; this.say(q, q.stay, 2600); }]); if (!J.cast2) for (const k of J.mates()) if (!this.has(k)) opts.push([`Get ${CREW[k].name} instead`, () => { V.mate = k; J.keepSave(); this.ui.pop(`${CREW[k].name} is on the way`); }]); opts.push(['Nothing. Let\'s go.', null]); J.choose(P, l ? pick(q.hi) : pick(q.idle), opts);
+    const J = this.jobs, V = this.V, P = this.P(q), T = TALK[q.k].filter(t => (t.rank || 0) <= V.rank), i = (V.tk ||= {})[q.k] || 0; q.turn = 1; J.look(P); const opts = []; const l = i < T.length ? T[i] : null; if (l) opts.push([l.ask, () => { V.tk[q.k] = i + 1; J.look(P); J.talk(P, l.say); J.keepSave(); }]); opts.push(q.wait ? ['Come with me', () => { q.wait = false; q.path.length = 0; this.say(q, q.yes, 2600); }] : ['Wait here', () => { q.wait = true; this.say(q, q.stay, 2600); }]); if (!J.cast2 && !q.guest) for (const k of J.mates()) if (!this.has(k)) opts.push([`Get ${CREW[k].name} instead`, () => { V.mate = k; J.keepSave(); this.ui.pop(`${CREW[k].name} is on the way`); }]); opts.push(['Nothing. Let\'s go.', null]); J.choose(P, l ? pick(q.hi) : pick(q.idle), opts);
   }
 }

@@ -11,6 +11,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 5. Every person can be talked to and has their own job for you.
 6. As many things to do as possible.
 7. All movement is smooth, including the camera.
+8. The story is dark and serious: rising in a crime family of more than fifty. Guns and fights in it, and companions with you on most missions.
 8. The story is dark and serious: undercover in your own crime family. Nobody jokes. Never copy a film or game, only the mood. See COORDINATION.md.
 
 ## Files
@@ -21,7 +22,11 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `plan.js` | roads, blocks, route-finding, collision |
 | `facades.js` | neon on every storey, drawn in the façade shader. It patches exact strings in `render.js` |
 | `family.js` `jobs.js` `jobtext.js` | the crime family, everybody's jobs, directions |
-| `law.js` `brawl.js` | police chases, fights |
+| `missions.js` | the five big missions between the votes, the mountain, and what companions say at the end |
+| `brawl.js` `chase.js` `guns.js` | fights on foot with fists or guns, gunmen on scooters, and what all of them share: aim, cover, line of sight, muzzle flash |
+| `crew.js` `crewtext.js` | the three who come with you (Ah-Kun, Swallow, Hai): how they move and fight, and what they say |
+| `fishmarket.js` | the closed market on the wharf where your mother died |
+| `law.js` | police chases |
 | `city.js` `neon.js` `landmarks.js` `street.js` | outside |
 | `hub.js` | the mall and its roof |
 | `kit.js` `rooms.js` `upstairs.js` `places.js` `fill.js` | building rooms. `DESIGN[key](k)` furnishes one |
@@ -58,6 +63,8 @@ They need Node and Playwright with Chromium.
 | `node tools/save.cjs` | Continue, Start again and free ride across real reloads |
 | `node venues.mjs` and others, in `tools/quests` | everybody else's jobs, without a browser |
 | `tools/fam.js` | the family story to each ending |
+| `tools/s.sh st '\|window.FT_N=3;1' "\|$(cat tools/story.js)"` | the whole story, start to ending. `FT_GAO=1` tell Gao nothing, `FT_WRONG=1` name the wrong person, `FT_END=0..2`, `FT_N` relatives helped on each floor |
+| `tools/storykit.js`, then `tools/fights.js` | how hard the fights are, with and without friends, standing still or shooting |
 | `tools/play.js` `tools/bot.js` `tools/reach.js` `tools/edges.js` | whole playthroughs, run through `tools/s.sh` |
 
 ## Several people at once
