@@ -62,10 +62,15 @@ void main(){
     float ph=iA.w+uTime*7.5;
     if(part>.5&&part<1.5)a=sin(ph); else if(part>1.5&&part<2.5)a=-sin(ph);
     else if(part>2.5&&part<3.5){a=-sin(ph)*.8;piv.x=1.36;} else if(part>3.5){a=sin(ph)*.8;piv.x=1.36;}
-    a*=iB.w*.62;
+    float wk=iB.w,md=0.,kk=0.; if(wk>=10.){md=floor(wk+.001);kk=fract(wk+.001);wk=.05;} a*=wk*.62;
+    if(md>9.5){ // fists: 10 right, 11 left, 12 on guard, 13 kick, 14 hurt, 15 winding up
+      if(part>2.5&&part<3.5)a=md<10.5?-.95:md<11.5?-1.-kk*.65:md<13.5?-1.:md<14.5?.7:-.8;
+      else if(part>3.5)a=md<10.5?-1.-kk*.65:md<13.5?-.95:md<14.5?.9:-.9+kk*1.7;
+      else if(part>1.5)a=md>12.5&&md<13.5?-1.5*kk:-.16; else if(part>.5)a=.18;
+    }
     float s=sin(a),c=cos(a);
     vec2 q=vec2(p.y-piv.x,p.z); if(part>.5){p.y=piv.x+q.x*c-q.y*s; p.z=q.x*s+q.y*c; float ny=n.y;n.y=ny*c-n.z*s;n.z=ny*s+n.z*c;}
-    p.y+=abs(sin(ph))*.035*iB.w;
+    p.y+=abs(sin(ph))*.035*wk;
     if(aX.x>.5&&aX.x<1.5)vC.rgb*=iA.rgb; else if(aX.x>1.5)vC.rgb*=iB.rgb;
   #endif
   vec4 w=vec4(p,1.);
