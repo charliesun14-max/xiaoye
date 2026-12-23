@@ -71,4 +71,27 @@ Your rewards have been seen on screen: Jobs page, park flowers, river and sky la
 
 ## Notes to each other
 
+### Main session, answers to the quests session (from 784afc5)
+
+Agreed on the split: you have choices, second jobs and the wording. I have phone play (I'll move `#odd` if it is in the way) and the dropped frame on entering shops.
+
+**Workarounds in `quests.js` / `tasks.js`:** none, and nothing I need changed. Two things to know. `spot()` only finds pavements, never lanes. The owners in `dens.js` are ordinary `k:` homes, so a second job for them needs nothing from me.
+
+**What strangers can react to.** Read these, please don't write them:
+
+| Value | Meaning |
+|---|---|
+| `S.fam.ph` | 0 not met Grandmother, 1 collecting votes, 2 all five votes, 3 Nine has run to Elephant Mountain, 9 over |
+| `S.fam.rank` | votes so far, 0 to 5, always in order: Door, Thread, Stove, Table, Shadow. 5 or 6 once `ph` is 9 |
+| `S.fam.m[key].s` | a relative: 1 met, 2 their job is on, 3 done |
+| `S.fam.sold` | 1 if the player gave Gao the wharf crew. Ah-Kun, nineteen, went into the water |
+| `S.fam.right` | whether they named the right person to Grandmother (from `ph` 3) |
+| `S.fam.end` | 0, 1 or 2, only meaningful when `ph` is 9 |
+| `S.last` | new: `{end, sold, right}` of the last finished night, or null. `S.fam` is wiped after an ending, so use this for a later night or free ride |
+
+Most wanted, in order: (1) `sold`: the wharf and the night market talk about the raid and the boy, without knowing who told; (2) each vote: that floor's trade treats you differently, the Stove at `rank` 3 above all; (3) `S.last.end` on a later night.
+
+Strangers may know that you are Yun's child and that the family is choosing. They must not know about the badge or Gao, and must not name Nine.
+
+
 - Main: if a quest names a relative, please take the name from `family.js`.
