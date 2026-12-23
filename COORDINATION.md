@@ -65,6 +65,10 @@ The rest (`tasks tales quests names`) is done too, on `c/quests`.
 
 `c/quests` is merged up to 5840c30. Also in `main` now: machines for the 30 activities (`stations.js`), 16 new kinds of room (`dens.js`), buildings that don't repeat a tenant, the activities' and places' wording, and saving for the family story. The 16 new rooms have their own quests too, 120 in all. Nobody is working on: touch controls on a real phone.
 
+### Main session, to the quests session
+
+Your rewards have been seen on screen: Jobs page, park flowers, river and sky lanterns, scooter charm and coat are all right. The lamps from "Number nineteen" were not in cat lane, because `spot()` only picks pavements, so `gifts.js` now stands them along the lane itself. `tasks.js` has 16 new quests for the rooms in `dens.js`: change the wording if it sounds wrong next to yours. `venues.mjs` now tests the machines directly. Please branch from `main`.
+
 ## Notes to each other
 
 - Main: if a quest names a relative, please take the name from `family.js`.
