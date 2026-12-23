@@ -58,7 +58,7 @@ export class Brawl {
   clean(q) { this.scene.remove(q.m); q.m.geometry.dispose(); }
   end() { for (const q of this.e) q.dead ? this.old.push(q) : this.clean(q); this.e = []; this.on = false; this.o = null; this.rest(); }
   /** put the guns away */
-  rest() { document.body.classList.remove('fight', 'guns', 'chase'); this.air.off(); const f = this.foot; f.armed = 0; f.lock = null; f.duck = 0; this.duck = 0; this.down = 0; if (f.m?.gun) f.m.gun.visible = false; this.sight.className = ''; this.tg = null; this.road = 0; this.hud(); }
+  rest() { document.body.classList.remove('fight', 'guns', 'chase'); this.air.off(); this.sides([]); const f = this.foot; f.armed = 0; f.lock = null; f.duck = 0; this.duck = 0; this.down = 0; if (f.m?.gun) f.m.gun.visible = false; this.sight.className = ''; this.tg = null; this.road = 0; this.hud(); }
   hudFor(v) { this.road = v ? 1 : 0; this.hud(); }
   get up() { return this.e.filter(q => q.hp > 0); }
   get gunfight() { return !!(this.o?.guns || this.o?.boss?.gun); }
@@ -158,13 +158,19 @@ export class Brawl {
       else if (q.st === 'run' || q.st === 'flee') { q.tilt = damp(q.tilt, 0, 6, dt); if (q.tilt < .2) { q.yaw += angDiff(q.yaw, q.ra) * Math.min(1, dt * 8); const sp = q.st === 'flee' ? 6.4 : 5; q.gx = Math.sin(q.yaw) * sp; q.gz = Math.cos(q.yaw) * sp; w = 1.35; } if (q.t < 0 || q.st === 'flee' && d > 45) q.m.visible = false; }
       q.dk = damp(q.dk, q.st === 'duck' ? 1 : 0, 9, dt); q.kick = Math.max(0, (q.kick || 0) - dt * 6); q.vx *= Math.exp(-7 * dt); q.vz *= Math.exp(-7 * dt); q.x += (q.gx + q.vx) * dt; q.z += (q.gz + q.vz) * dt; for (const p of this.e) if (p !== q && p.hp > 0 && q.hp > 0) { const ex = q.x - p.x, ez = q.z - p.z, l = hyp(ex, ez); if (l < .8 && l > .01) { q.x += ex / l * (.8 - l) * .3; q.z += ez / l * (.8 - l) * .3; } } if (q.hp > 0 && d < .62) { q.x -= dx / d * (.62 - d); q.z -= dz / d * (.62 - d); }
       if (!['run', 'flee'].includes(q.st) || q.t > 4.5) push(q, .28, R); const y = floorAt(q.x, q.z, R); q.y = q.y === undefined ? y : damp(q.y, y, 14, dt); if (R && q.st !== 'run') q.m.visible = !this.inner || this.inner.live.has(R); q.m.position.set(q.x, q.y + Math.sin(q.tilt) * .14, q.z); q.m.rotation.set(-q.tilt * (q.fd || 1), q.yaw, 0, 'YXZ'); q.m.walk(w); if (q.gun) hold(q.m, q.hp > 0 && (live || q.st === 'idle') && w >= 16 && w < 18, w >= 17 ? q.dk : 0, q.kick);
-      if (q.g > 0 && q.tg) { const T = q.tg, h = Math.atan2(T.x - q.x, T.z - q.z); lines.push([[q.x + Math.sin(h) * .85, q.y + 1.42, q.z + Math.cos(h) * .85], [T.x, T.y + (T.duck > .5 ? .8 : 1.2), T.z], T.me ? q.g : q.g * .4]); }
+      if (q.g > 0 && q.tg) { const T = q.tg, h = Math.atan2(T.x - q.x, T.z - q.z); lines.push([[q.x + Math.sin(h) * .85, q.y + 1.42, q.z + Math.cos(h) * .85], [T.x, T.y + (T.duck > .5 ? .8 : 1.2), T.z], T.me ? q.g : q.g * .4, T.me]); }
     }
-    this.air.lines(live ? lines : []);
+    this.air.lines(live ? lines : []); this.sides(live ? lines.filter(l => l[3]) : []);
     if (this.wt > 0 && (this.wt -= dt) <= 0) { this.wt = 0; const n = o.waves.shift(); this.spawn(n, false); const c = this.mates?.(); if (!o.waves.length && o.lastSay) this.ui.toast(o.lastSay[0], o.lastSay[1], 5000); else if (c) this.ui.toast(c, pick(MORE), 2800); }
     if (this.won > 0 && (this.won -= dt) <= 0) { this.won = 0; this.on = false; this.rest(); this.gone = 8; this.stale = 0; this.onWin?.(); o.done?.(); } if (!this.held && this.gone > 0 && (this.gone -= dt) <= 0) { this.gone = 0; if (!this.up.length) this.end(); }
   }
   // ================= what you see of it =================
+  /** a red mark towards anybody who is taking aim from outside the picture. l: [where from, where to, how far on] */
+  sides(l) {
+    const W = this.wr ||= [0, 1, 2].map(() => { const e = document.createElement('div'); e.className = 'aimer'; this.sight.after(e); return e; }), c = this.cam, v = this.v2 ||= new THREE.Vector3(); let n = 0;
+    for (const [a, , g] of l) { if (n > 2) break; v.set(a[0], a[1], a[2]).project(c); if (v.z < 1 && Math.abs(v.x) < .98 && Math.abs(v.y) < 1) continue; const d = c.getWorldDirection(v), h = hyp(d.x, d.z) || 1, X = a[0] - c.position.x, Z = a[2] - c.position.z, r = (-X * d.z + Z * d.x) / h, f = (X * d.x + Z * d.z) / h, q = Math.atan2(r, f), e = W[n++]; e.style.opacity = .35 + .65 * g; e.style.transform = `translate(${innerWidth * (.5 + Math.sin(q) * .36)}px,${innerHeight * (.45 - Math.cos(q) * .25)}px) translate(-50%,-50%) rotate(${q}rad)`; }
+    for (let i = 0; i < 3; i++) if (i >= n && W[i].style.opacity !== '0') W[i].style.opacity = '0';
+  }
   reticle(q) { const s = this.sight; if (!q) { if (s.className) s.className = ''; return; } const v = this.v ||= new THREE.Vector3(); v.set(q.x, (q.y || 0) + (q.keg ? .55 : q.dk > .5 ? .75 : 1.15), q.z).project(this.cam); if (v.z > 1 || Math.abs(v.x) > 1.05) { s.className = ''; return; } s.className = q.keg ? 'on keg' : q.open ? 'on' : 'on no'; const d = hyp(q.x - this.foot.x, q.z - this.foot.z), z = clamp(420 / (d + 3), 26, 84); s.style.transform = `translate(${((v.x * .5 + .5) * innerWidth).toFixed(1)}px,${((.5 - v.y * .5) * innerHeight).toFixed(1)}px) translate(-50%,-50%)`; s.style.width = s.style.height = z.toFixed(0) + 'px'; s.style.setProperty('--h', clamp(q.hp / q.top, 0, 1).toFixed(2)); }
   hud() { const e = this.am; if (!e) return; const G = GUNS[this.kind], n = this.mag[this.kind] ?? G.mag, t = this.armed || this.road ? `${G.s}|${this.re > 0 ? 'Reloading' : `${n} / ${G.mag}`}|${this.road ? '' : this.covered ? 'In cover' : this.duck ? 'Down, no cover' : ''}` : ''; if (t === this.ht) return; this.ht = t; const p = t.split('|'); e.innerHTML = t ? `<b>${p[0]}</b><span>${p[1]}</span>${p[2] ? `<i>${p[2]}</i>` : ''}` : ''; }
 }

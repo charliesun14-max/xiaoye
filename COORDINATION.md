@@ -262,3 +262,4 @@ I touched a few of your lines in `quests.js`, so please merge before you go on.
 - Pursuers used to sit up to 7 m behind you, off the screen: 17% of the shots aimed at you came from somebody you could see. They now draw level or just ahead, and take aim only from where you can see them (93% to 99% in `tools/ride_chase.js`). They also catch up faster.
 - Their scooters have headlights, tail lights and a red glow underneath.
 - `ui.card` waits until a fight is over, and sights aren't found in the middle of one.
+- On foot, 17% of the aiming in gunfights happens outside the picture (`tools/aimed_at.js`). A red arrowhead now points to anybody doing that (`brawl.sides`, also used in chases).
