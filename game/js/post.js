@@ -29,7 +29,9 @@ void main(){
 }`;
 /** the same again for reflections, wider the further they reach */
 const RBLUR = `uniform sampler2D t;uniform vec2 px;void main(){vec4 s=vec4(0.);for(int i=-2;i<2;i++)for(int j=-2;j<2;j++)s+=textureLod(t,v+(vec2(i,j)*1.25+.62)*px,0.);gl_FragColor=s/16.;}`;
-const SOFT = `uniform sampler2D t;uniform vec2 px;void main(){vec3 s=vec3(0.);float w=0.;for(int i=0;i<16;i++){float f=(float(i)+.5)/16.,a=float(i)*2.39996;vec3 c=min(texture2D(t,v+vec2(cos(a),sin(a))*sqrt(f)*px*5.).rgb,vec3(9.));float k=1.+max(c.r,max(c.g,c.b))*.6;s+=c*k;w+=k;}gl_FragColor=vec4(s/w,1.);}`;
+/** a quarter of the size, every pixel counted, so that a far-off bulb blurs to a disc and not to a ring of dots */
+const QUART = `uniform sampler2D t;uniform vec2 px;void main(){vec3 s=vec3(0.);for(int i=0;i<4;i++)s+=min(texture2D(t,v+(vec2(i&1,i>>1)*2.-1.)*px).rgb,vec3(14.));gl_FragColor=vec4(s*.25,1.);}`;
+const SOFT = `uniform sampler2D t;uniform vec2 px;void main(){vec3 s=vec3(0.);float w=0.;for(int i=0;i<16;i++){float f=(float(i)+.5)/16.,a=float(i)*2.39996;vec3 c=min(texture2D(t,v+vec2(cos(a),sin(a))*sqrt(f)*px*3.1).rgb,vec3(9.));float k=1.+max(c.r,max(c.g,c.b))*.6;s+=c*k;w+=k;}gl_FragColor=vec4(s/w,1.);}`;
 /** everything together, and out to the colours of a screen */
 const FINAL = `uniform sampler2D t,b,ao,sr,so;uniform float bloom,time,fade,warm,speed,dof,foc,lift;uniform vec2 px,hp;
 #ifdef FULL
@@ -73,18 +75,18 @@ void main(){vec3 m=texture2D(t,v).rgb,a=texture2D(t,v+vec2(-px.x,-px.y)).rgb,b=t
 export class Post {
   constructor(pass) {
     const T = () => ({ value: null }), P = () => ({ value: new THREE.Vector2() }), F = v => ({ value: v }), D = { d: T(), pj: { value: new THREE.Vector4() } }; this.D = D; const C = this.C = { t: T(), b: T(), ao: T(), sr: T(), so: T(), bloom: F(.2), time: F(0), fade: F(1), warm: F(0), speed: F(0), dof: F(0), foc: F(4), lift: F(0), px: P(), hp: P(), ...D };
-    const mk = (f, u, def = {}) => { const m = pass(f, u); m.defines = def; return m; }; this.ao = [8, 13].map(n => mk(AO, { ...D, px: P(), seed: F(0) }, { N: n, STR: '1.75' })); this.blur = mk(BLUR, { t: T(), px: P() }); this.ssr = mk(SSR, { ...D, t: T(), up: { value: new THREE.Vector3() }, px: P() }); this.rblur = mk(RBLUR, { t: T(), px: P() }); this.soft = mk(SOFT, { t: T(), px: P() }); this.edge = mk(EDGE, { t: T(), px: P(), time: C.time, fade: C.fade }); this.fin = [{}, { FULL: 1 }, { FULL: 1, MIRROR: 1 }].map(d => mk(FINAL, C, d));
+    const mk = (f, u, def = {}) => { const m = pass(f, u); m.defines = def; return m; }; this.ao = [8, 13].map(n => mk(AO, { ...D, px: P(), seed: F(0) }, { N: n, STR: '1.75' })); this.blur = mk(BLUR, { t: T(), px: P() }); this.ssr = mk(SSR, { ...D, t: T(), up: { value: new THREE.Vector3() }, px: P() }); this.rblur = mk(RBLUR, { t: T(), px: P() }); this.soft = mk(SOFT, { t: T(), px: P() }); this.quart = mk(QUART, { t: T(), px: P() }); this.edge = mk(EDGE, { t: T(), px: P(), time: C.time, fade: C.fade }); this.fin = [{}, { FULL: 1 }, { FULL: 1, MIRROR: 1 }].map(d => mk(FINAL, C, d));
   }
   size(W, H, q) {
     this.off(); this.q = q; this.C.px.value.set(W, H); if (!q) return; const w = Math.max(2, W >> 1), h = Math.max(2, H >> 1), o = { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false }, R = (a, b, e) => { const t = new THREE.WebGLRenderTarget(a, b, { ...o, ...e }); this.r.push(t); return t; }, L = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
-    this.a = R(w, h); this.b = R(w, h); this.s = R(w, h, L); this.s2 = R(w, h, L); this.f = R(w >> 1, h >> 1, L); this.o = R(W, H, { ...L, type: THREE.UnsignedByteType }); this.C.hp.value.set(1 / w, 1 / h); this.w = w; this.h = h; this.W = W; this.H = H;
+    this.a = R(w, h); this.b = R(w, h); this.s = R(w, h, L); this.s2 = R(w, h, L); this.f0 = R(w >> 1, h >> 1, L); this.f = R(w >> 1, h >> 1, L); this.o = R(W, H, { ...L, type: THREE.UnsignedByteType }); this.C.hp.value.set(1 / w, 1 / h); this.w = w; this.h = h; this.W = W; this.H = H;
   }
   off() { for (const t of this.r || []) t.dispose(); this.r = []; }
   /** S: the stage, once the picture is in S.main */
   before(S, cam, mirror) {
     const D = this.D, e = cam.projectionMatrix.elements; D.d.value = S.main.depthTexture; D.pj.value.set(1 / e[0], 1 / e[5], cam.near, cam.far); const C = this.C, q = this.q; C.t.value = S.main.texture; if (!q) return this.fin[0];
     const A = this.ao[q - 1].uniforms; A.px.value.set(1 / this.W, 1 / this.H); S.blit(this.ao[q - 1], this.a); this.blur.uniforms.t.value = this.a.texture; this.blur.uniforms.px.value.set(1 / this.w, 1 / this.h); S.blit(this.blur, this.b); C.ao.value = this.b.texture;
-    if (C.dof.value > .01) { const u = this.soft.uniforms; u.t.value = S.main.texture; u.px.value.set(2.2 / this.W, 2.2 / this.H); S.blit(this.soft, this.f); C.so.value = this.f.texture; }
+    if (C.dof.value > .01) { const o = this.quart.uniforms, u = this.soft.uniforms; o.t.value = S.main.texture; o.px.value.set(1 / this.W, 1 / this.H); S.blit(this.quart, this.f0); u.t.value = this.f0.texture; u.px.value.set(1 / this.f0.width, 1 / this.f0.height); S.blit(this.soft, this.f); C.so.value = this.f.texture; }
     if (mirror) { const u = this.ssr.uniforms; u.t.value = S.main.texture; u.px.value.set(1 / this.W, 1 / this.H); const M = cam.matrixWorldInverse.elements; u.up.value.set(M[4], M[5], -M[6]).normalize(); S.blit(this.ssr, this.s); this.rblur.uniforms.t.value = this.s.texture; this.rblur.uniforms.px.value.set(1 / this.w, 1 / this.h); S.blit(this.rblur, this.s2); C.sr.value = this.s2.texture; return this.fin[2]; } return this.fin[1];
   }
   after(S, mat) { if (!this.q) { S.blit(mat, null); return; } S.blit(mat, this.o); const u = this.edge.uniforms; u.t.value = this.o.texture; u.px.value.set(1 / this.W, 1 / this.H); S.blit(this.edge, null); }
