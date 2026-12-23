@@ -48,7 +48,7 @@ async function boot() {
   ends(); ground = new THREE.Mesh(city.ground.build(), mats.g0); scene.add(ground); city.lamps.build(scene); city.trees.build(scene); city.wood.build(scene);
   U.uLM.value = canvasTex(lm.c, { srgb: false, flip: false }); U.uLMR.value.set(LMRECT.x0, LMRECT.z0, 1 / (LMRECT.x1 - LMRECT.x0), 1 / (LMRECT.z1 - LMRECT.z0));
   Sound.prep();
-  await step('Furnishing the rooms', 76); inner = new Interiors(scene, city); stage.r.info.autoReset = false; { const t = inner.bake(stage.r, opt.q ? 4096 : 2048), f = new THREE.Mesh(city.fr.build(), material({ map: t })); f.frustumCulled = false; f.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage); scene.add(f); inner.setFronts(f); }
+  await step('Furnishing the rooms', 76); inner = new Interiors(scene, city); stage.r.info.autoReset = false; { const t = inner.bake(stage.r, opt.q ? 4096 : 2048), f = new THREE.Mesh(city.fr.build(), material({ map: t })); f.frustumCulled = false; f.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage); scene.add(f); inner.setFronts(f); } for (const R of inner.list) if (R.key === 'sky' || R.key === 'mall') inner.build(R);
   await step('Waking everyone up', 84);
   sky = makeSky(); scene.add(sky); rain = makeRain(); scene.add(rain); rain.layers.set(1); cam.layers.enable(1);
   const pm = playerScooter(); scene.add(pm.root); rider = new Rider(pm); chase = new Chase(cam); chase.snap(rider);

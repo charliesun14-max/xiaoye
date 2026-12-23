@@ -12,7 +12,7 @@ const FL = ['cy mg planet', 'pk vi gem', 'or cy bowl', 'vi mg gem', 'aq bl plane
 export const palette = R => { if (R.key === 'mall') { const [a, b, s] = FL[R.lvl].split(' '); return { a: N[a], b: N[b], s }; } const h = [...R.key].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) >>> 0, t = ['door', 'flat', 'roof'].includes(R.key) ? HOME[(R.up ? R.seed : R.v) % HOME.length] : T[R.key] || ANY[h % ANY.length]; const [a, b, s] = t.split(' '), f = R.up && R.key !== 'hallway' && R.seed % 3 === 1; return { a: f ? N[b] : N[a], b: f ? N[a] : N[b], s }; };
 // ---- pale paint becomes gunmetal, strong colour stays strong
 export function grade(k, A) {
-  const n = k.p.length / 3, sk = new Uint8Array(n); for (const [a, b] of k.skip) sk.fill(1, a, b); const ca = col(A), U = .0624;
+  const n = k.v, sk = new Uint8Array(n); for (const [a, b] of k.skip) sk.fill(1, a, b); const ca = col(A), U = .0624;
   for (let i = 0; i < n; i++) { const j = i * 4; if (sk[i] || k.cl[j + 3] > .02) continue; const u = k.u[i * 2]; const an = k.x[i * 2 + 1]; if (!(an >= 3 && an < 4) && (u < U - .001 || u > U + .003)) { if (k.x[i * 2] !== 1) k.cl[j + 3] = .16; continue; }
     const r = k.cl[j], g = k.cl[j + 1], b = k.cl[j + 2], mx = Math.max(r, g, b, .001), s = (mx - Math.min(r, g, b)) / mx, fl = k.x[i * 2] === 1, f = fl ? lerp(.075, .3, s * s) : lerp(.12, .72, s * s), t = (1 - s) * .5; k.cl[j] = r * f * lerp(.84, .5 + ca[0], t); k.cl[j + 1] = g * f * lerp(.93, .5 + ca[1], t); k.cl[j + 2] = b * f * lerp(1.22, .6 + ca[2], t); }
 }
@@ -20,9 +20,9 @@ export function grade(k, A) {
 const HO = { cup: [[.13, -.3], [.17, -.1], [.21, .2], [.22, .3], [.02, .52]], bowl: [[.1, -.2], [.2, -.12], [.33, .08], [.38, .2]], bottle: [[.13, -.34], [.14, 0], [.13, .1], [.05, .22], [.05, .38]], jar: [[.14, -.3], [.22, -.18], [.22, .12], [.13, .24], [.16, .32]], lantern: [[.1, -.3], [.25, -.16], [.3, 0], [.25, .16], [.1, .3]], gem: [[.01, -.34], [.3, .08], [.2, .24], [.01, .24]], planet: [[.12, -.24], [.23, -.13], [.27, 0], [.23, .13], [.12, .24]], drum: [[.24, -.24], [.24, .24], [.15, .24], [.15, -.24]], eye: [[.36, 0], [.26, .1], [.26, -.1], [.12, .02]], gear: [[.3, -.06], [.3, .06], [.14, .06], [.14, -.06]] };
 const RG = {}; const ring = (r, t) => RG[r + '/' + t] ||= new THREE.TorusGeometry(r, t, 3, 22);
 export function holo(k, x, y, z, P, s = 1) {
-  const s0 = k.p.length / 3, H = HO[P.s] || HO.planet, a = col(P.a), b = col(P.b), n = P.s === 'gear' ? 9 : 6; H.forEach(([r, h], i) => { if (r > .04) k.geo(ring(r, .007), M(x, y + h * s, z, Math.PI / 2, 0, 0, s), i % 2 ? b : a, 2.6); });
+  const s0 = k.v, H = HO[P.s] || HO.planet, a = col(P.a), b = col(P.b), n = P.s === 'gear' ? 9 : 6; H.forEach(([r, h], i) => { if (r > .04) k.geo(ring(r, .007), M(x, y + h * s, z, Math.PI / 2, 0, 0, s), i % 2 ? b : a, 2.6); });
   for (let i = 0; i < n; i++) { const c = Math.cos(i * TAU / n), d = Math.sin(i * TAU / n); for (let j = 0; j < H.length - 1; j++) k.limb([x + c * H[j][0] * s, y + H[j][1] * s, z + d * H[j][0] * s], [x + c * H[j + 1][0] * s, y + H[j + 1][1] * s, z + d * H[j + 1][0] * s], .005, .005, i % 2 ? b : a, 1.9, undefined, 3); } if (P.s === 'planet') k.geo(ring(.42, .009), M(x, y, z, 1.2, .3, 0, s), b, 2.8);
-  for (let i = s0; i < k.p.length / 3; i++) { k.u[i * 2] = x; k.u[i * 2 + 1] = z; k.x[i * 2] = 0; k.x[i * 2 + 1] = 3.7; }
+  for (let i = s0; i < k.v; i++) { k.u[i * 2] = x; k.u[i * 2 + 1] = z; k.x[i * 2] = 0; k.x[i * 2 + 1] = 3.7; }
 }
 export function drone(k, x, y, z, P) { const o = k.ax; k.ax = [2, 1.3 + k.r() * .5]; k.ball(x, y, z, .11, col('#1a1d28'), 0, undefined, .75, 10); k.ball(x, y - .01, z + .085, .038, col(P.a), 4, undefined, 1, 8); for (const s of [-1, 1]) { k.geo(ring(.085, .012), M(x + s * .19, y + .03, z, Math.PI / 2), col('#30364a')); k.geo(ring(.06, .006), M(x + s * .19, y + .03, z, Math.PI / 2), col(P.b), 3); k.limb([x + s * .08, y + .02, z], [x + s * .12, y + .03, z], .012, .01, col('#30364a')); } k.ax = o; }
 /** tube-light drawings high up on a wall L long */
