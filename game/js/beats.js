@@ -5,7 +5,8 @@ import B2 from './beats2.js';
 import { SIG, ask, fight, face, away, stay } from './tasks.js';
 
 const WORN = { hair: '#2a2420', shirt: '#5a5f52', pants: '#33343a', sleeve: 1 }, OFFICE = { hair: '#17141a', shirt: '#c9ced6', pants: '#23262f', sleeve: 1, glasses: 1 }, LAD = { hair: '#17141a', shirt: '#3a5a6a', pants: '#2a2c34', h: .92, pack: '#3a3a42' };
-const back = "Somebody's waiting for you on the way back";
+/** what the job list says while somebody's waiting on the road: not the same words twenty times */
+const WAY = ["Somebody's waiting for you on the way back", "Somebody on the corner has seen you", "There's someone standing by the road, watching you come", "Someone's called out to you, further along", "Somebody's stepped off the kerb in front of you", "You aren't the only one asking about this", "Somebody's been walking behind you since the lights", "There's someone up ahead who knows your scooter"], back = WAY[0];
 
 const B = {
   // ---- on the street
@@ -118,6 +119,7 @@ const B = {
   'k:aquarium': { amb: { n: 3, guns: 1, who: "Man in a dark suit", say: "He's got a meeting in the morning. He needs his sleep. Come along, sir.", then: "They called me 'sir'. Eleven years, and they've never once called me 'sir'. ...I kept a copy. I hadn't told anyone that. I kept a copy." } },
 };
 Object.assign(B, B2);
+let nth = 0; for (const k in B) for (const s of B[k].add || []) if (s.txt === back) s.txt = WAY[nth++ % WAY.length];
 for (const k in B) { const d = SIG[k], b = B[k]; if (!d) continue; if (b.add) d.steps.push(...b.add); if (b.amb) d.steps.find(s => s.k === 'lead').amb = b.amb; if (b.done) d.done = b.done; d.pay += b.amb || b.add?.some(s => s.k === 'fight' || s.k === 'away' || s.men) ? 60 : 20; }
 /** the jobs with something more to them, for the tests */
 export const BEATS = Object.keys(B);
