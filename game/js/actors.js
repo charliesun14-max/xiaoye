@@ -22,7 +22,7 @@ export function spot(x, z, rmin, rmax, seed) {
   return best || [x, z];
 }
 /** open ground such as the park, the wharf or a square */
-export function openSpot(x, z, rad, seed) { const r = rng(seed); for (let t = 0; t < 80; t++) { const a = r() * TAU, q = Math.sqrt(r()) * rad, X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q; if (clearAt(X, Z, .55)) return [X, Z]; } return [x, z]; }
+export function openSpot(x, z, rad, seed) { const r = rng(seed); for (let t = 0; t < 80; t++) { const a = r() * TAU, q = Math.sqrt(r()) * rad, X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q; if (clearAt(X, Z, .55)) return [X, Z]; } return spot(x, z, 0, rad * 1.5, seed); }
 export function clearAt(x, z, m) { for (const s of solidsNear(x, z)) if (s.h > .1 && x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m) return false; return x > PROM.x0 + .8 && x < 297 && Math.abs(z) < 262 || Math.hypot(x - HILL.x, z - HILL.z) < 9; }
 
 /** a road route pulled over to the pavement, for people on foot (side 1 or -1) or something rolling along the kerb */
@@ -91,7 +91,7 @@ const T = {
   jar: g => { g.cyl(0, .06, .3, 0, .11, .11, 14, col('#8fd8e8'), .5); g.cyl(0, .3, .34, 0, .11, .08, 14, col('#8fd8e8'), .5); g.cyl(0, .34, .39, 0, .085, .085, 14, col('#c9a46a'), .2); },
   trolley: g => { for (const s of [-1, 1]) { for (const y of [.42, .62, .82]) g.limb([s * .24, y, -.36], [s * .2, y, .36], .012, .012, col('#c8d0d4'), .1, undefined, 5); for (const z of [-.28, .28]) { g.geo(new THREE.CylinderGeometry(.06, .06, .035, 12), M(s * .2, .06, z, 0, 0, Math.PI / 2), col('#222')); g.limb([s * .2, .1, z], [s * .2, .41, z], .012, .012, col('#8f979c'), .1, undefined, 5); } for (const y of [.42, .62, .82]) g.limb([-.2, y, .36], [.2, y, .36], .012, .012, col('#c8d0d4'), .1, undefined, 5); g.limb([s * .2, .41, .36], [s * .2, .82, .36], .012, .012, col('#c8d0d4'), .1, undefined, 5); g.limb([s * .24, .41, -.34], [s * .24, .95, -.42], .016, .016, col('#c8d0d4'), .1, undefined, 5); } g.cube(0, .4, 0, .44, .02, .72, col('#a8b2b8')); g.limb([-.24, .95, -.42], [.24, .95, -.42], .022, .022, col('#d8302a'), .3); g.ball(0, .52, .05, .13, col('#3f8a3a'), .1); g.ball(.13, .5, -.12, .1, col('#e8a21c'), .1); },
 };
-const cache = {}; const geoOf = k => cache[k] ||= (() => { const g = new GB(); (T[k] || T.box)(g); return g.build(); })();
+const cache = {}; export const geoOf = k => cache[k] ||= (() => { const g = new GB(); (T[k] || T.box)(g); return g.build(); })();
 const glowMat = c => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uTime: U.uTime, c: { value: new THREE.Vector3(...c) }, k: { value: 1 } }, vertexShader: 'varying vec2 v;void main(){v=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float uTime,k;uniform vec3 c;varying vec2 v;void main(){float r=length(v);float q=smoothstep(.55,.62,r)*smoothstep(.72,.65,r)+.35*smoothstep(.62,.0,r)*(.7+.3*sin(uTime*3.));gl_FragColor=vec4(c*q*k,1.);}' });
 const disc = new THREE.CircleGeometry(.75, 28).rotateX(-Math.PI / 2);
 /** one thing lying in the street. kind 'get' floats and turns, 'put' is an empty place for something */

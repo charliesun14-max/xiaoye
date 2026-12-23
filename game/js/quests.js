@@ -3,7 +3,7 @@
 import { THREE, M, rng, clamp, angDiff, damp, col } from './core.js';
 import { heightAt, kerbAt, route, solidsNear } from './plan.js';
 import { PEOPLE } from './story.js';
-import { LIFE, KIN } from './life.js';
+import { LIFE, KIN, STREET } from './life.js';
 import { HUB, HUBEN } from './hub.js';
 import { EN } from './upstairs.js';
 import { PLACES } from './places.js';
@@ -11,6 +11,8 @@ import { Kit } from './kit.js';
 import { Actor, Prop, Runaway, Gate, Signs, spot, openSpot, walkway, along, ground, lookOf, randomLook } from './actors.js';
 import { SIG, OFF, AT, errand, TOTAL, HELLO, AGAIN, WAITING } from './tasks.js';
 import { ROLE as WHO } from './jobtext.js';
+import { TALES, chapter, RESPECT, MURMUR } from './tales.js';
+import { Gifts } from './gifts.js';
 import { $, money } from './ui.js';
 
 const PI = Math.PI, KEY = 'xiaoye-quests', pick = a => a[Math.random() * a.length | 0], hyp = Math.hypot, MAX = 6;
@@ -33,7 +35,7 @@ const HOME = ['door', 'family', 'flat', 'granny', 'student'], RANK = [[0, 'New f
 const NAT = { sing: 1, beat: 1, shrimp: 12, hoops: 6, bowl: 3, quiz: 30 }; // what the older games pay per point, to turn prize money back into a score
 
 export class Quests {
-  constructor(c) { Object.assign(this, c); const s = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })(); this.sv = { done: {}, act: [], home: {}, seen: [], n: 0, best: {}, met: 0, ...s }; this.act = []; this.leaving = []; this.t = 0; this.tk = 0; this.pt = null; this.actors = []; this.start(); }
+  constructor(c) { Object.assign(this, c); const s = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })(); this.sv = { done: {}, act: [], home: {}, seen: [], n: 0, best: {}, met: 0, tale: {}, ...s }; this.act = []; this.leaving = []; this.t = 0; this.tk = 0; this.pt = null; this.actors = []; this.start(); }
   save() { const act = this.act.map(q => ({ id: q.id, code: q.code, seed: q.seed, i: q.i, g: q.g, look: q.look, c: q.c, d: q.keep || {} })); try { localStorage.setItem(KEY, JSON.stringify({ ...this.sv, act, track: this.track?.id })); } catch { /* private window */ } }
 
   // ================= listening in =================
@@ -51,13 +53,23 @@ export class Quests {
     const ev = this.world.event; this.world.event = (k, v) => { ev(k, v); this.emit(k, v); };
     const page = ui.book.bind(ui); ui.book = f => { page(f); this.page(); const w = this.want || this.act.length > 0; this.want = 0; setTimeout(() => this.tab(w)); };
     const on = this.inp.on; on.KeyJ = () => { if (S.mode === 'ride') { this.want = 1; this.book(true); } else if (S.mode === 'book') this.book(false); }; on.KeyT = () => S.mode === 'ride' && this.next();
+    // what the long stories leave behind, and what people say about you
+    this.gifts = new Gifts({ scene: this.scene, mat: this.mat, rider: this.rider, walk: w, S }); const wear = w.wear.bind(w); w.wear = () => { wear(); if (this.gifts.on.table && !S.look?.jacket) { w.foot.dress({ shirt: '#8f1626', sleeve: 1, pants: '#1b1c22' }); this.rider.m.recolor?.({ jacket: '#8f1626' }); } else if (w.foot.look.sleeve) w.foot.dress({ sleeve: 0, pants: '#2b3040' }); };
+    for (const k in TALES) if (this.met('tale:' + k) || k === 'cats' && (this.sv.act || []).some(a => a.code === 'T:cats:2')) this.gifts.give(k, true); this.murmur();
+    const lift = ui.lift.bind(ui); ui.lift = (t, l, ...a) => { const g = this.track && this.goal; lift(t, g?.no ? l.map(f => f.no === g.no ? { ...f, what: `${f.what ? f.what + ', ' : ''}your job` } : f) : l, ...a); };
     // on the screen
     const el = document.createElement('button'); el.id = 'quest'; el.className = 'off'; el.innerHTML = '<b></b><span></span><i></i>'; $('hud').append(el); this.el = el; el.addEventListener('click', e => { e.stopPropagation(); this.want = 1; this.book(true); });
     const tb = document.createElement('button'); tb.id = 'bTab3'; tb.textContent = 'Jobs'; tb.setAttribute('aria-pressed', 'false'); $('bTab2').after(tb); const box = document.createElement('div'); box.id = 'jobs'; box.className = 'off'; $('rooms').after(box); tb.addEventListener('click', () => this.tab(true)); for (const id of ['bTab1', 'bTab2']) $(id).addEventListener('click', () => this.tab(false)); box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const q = this.act.find(q => q.id === b.dataset.q); if (!q) return; if (b.dataset.a === 'follow') { this.follow(q); this.page(); } else if (b.dataset.sure) { this.drop(q); this.page(); } else { b.dataset.sure = 1; b.textContent = 'Really drop it?'; } });
     // pick up where we left off
     for (const a of this.sv.act || []) { try { const def = this.def(a.id, a.code, a.seed, a.g); if (def) { const q = { ...a, def, i: Math.min(a.i, def.steps.length), d: {}, keep: a.d || {} }; this.act.push(q); if (q.c !== undefined && crowd.p[q.c]) this.wait(q, this.fromSave(q)); } } catch { /* the city has changed since */ } } this.track = this.act.find(q => q.id === this.sv.track) || this.act[0] || null; for (const q of this.act) this.enter(q, true);
   }
-  def(id, code, seed, g) { return code ? errand(code, seed, g) : SIG[id]; }
+  def(id, code, seed, g) { return !code ? SIG[id] : code.startsWith('T:') ? chapter(code) : errand(code, seed, g); }
+  /** the next chapter this person has for you, if there is one */
+  tale(id) { for (const k in TALES) { const T = TALES[k], n = this.sv.tale[k] || 0; if (T.ch[n]?.[0] !== id || OFF.has('tale:' + k)) continue; const c = `T:${k}:${n}`; if (T.need.every(d => this.met(d)) && !this.act.some(q => q.code === c || q.id === id)) return c; } return null; }
+  met(d) { return d.startsWith('tale:') ? (this.sv.tale[d.slice(5)] || 0) >= TALES[d.slice(5)].ch.length : !!this.sv.done[d]; }
+  /** how well known you are, 0 to 5. The family story can set this itself: quests.renown = () => n */
+  renown() { return this.rank(); }
+  murmur() { const l = STREET.any, n = MURMUR[Math.min(5, this.renown()) - 1] || []; if (this.mur) for (const m of this.mur) { const i = l.indexOf(m); if (i >= 0) l.splice(i, 1); } this.mur = [...n, ...n, ...n]; l.push(...this.mur); }
   rid(R) { return `${R.key}@${Math.round(R.cx)},${Math.round(R.cz)},${Math.round(R.fy)}`; }
   isHome(R, k) { const h = this.homes[k]; if (h) return h.R === R; const s = this.sv.home[k]; return s ? s === this.rid(R) : !!SIG['k:' + k]; }
 
@@ -108,7 +120,7 @@ export class Quests {
   lines(o, l, then) { this.open(o); this.ui.talk(o.n, o.zh, l, () => { if (then) then(); else this.close(o); }, () => this.snd.tick()); }
   ask(o, t, opts, f) { this.open(o); this.ui.choose(o.n, o.zh, t, opts, f); }
   /** somebody without a shop to run: hello, and whatever they need */
-  chat(o) { if (!o) return; const l = this.options(o), q = l.find(a => a.hot), hi = q?.hi || (o.cat ? '(It knows exactly who you are.)' : o.R && LIFE[this.walk.who(o.R)]?.hi?.length ? pick(LIFE[this.walk.who(o.R)].hi) : this.sv.done[o.id] ? pick(AGAIN) : (o.c !== undefined || o.folk) && Math.random() < .7 ? WHO[hash(o.id) % WHO.length] : pick(HELLO)); l.sort((a, b) => (b.hot || 0) - (a.hot || 0)); this.ask(o, hi, [...l.map(a => a.t), 'Goodbye'], i => { this.close(l[i] ? { ...o, actor: null } : o); if (l[i]) l[i].f(); }); }
+  chat(o) { if (!o) return; const l = this.options(o), q = l.find(a => a.hot), hi = q?.hi || (o.cat ? '(It knows exactly who you are.)' : o.R && LIFE[this.walk.who(o.R)]?.hi?.length ? pick(LIFE[this.walk.who(o.R)].hi) : this.sv.done[o.id] ? pick(AGAIN) : (o.c !== undefined || o.folk) && this.renown() && Math.random() < .35 ? pick(RESPECT[Math.min(5, this.renown()) - 1]) : (o.c !== undefined || o.folk) && Math.random() < .7 ? WHO[hash(o.id) % WHO.length] : pick(HELLO)); l.sort((a, b) => (b.hot || 0) - (a.hot || 0)); this.ask(o, hi, [...l.map(a => a.t), 'Goodbye'], i => { this.close(l[i] ? { ...o, actor: null } : o); if (l[i]) l[i].f(); }); }
   /** a passer-by stops, turns round and becomes a person */
   stop(i) {
     const p = this.crowd.p[i], o = this.whoCrowd(i), a = new Actor(this.scene, lookOf(p), p.x, p.z, p.yaw).tint(p.sh, p.pa), on = p.on; const f = this.walk.foot; p.on = 9; a.face = Math.atan2(f.x - p.x, f.z - p.z); this.actors.push(a); a.p = p; a.release = () => { a.release = null; p.on = on; p.yaw = a.yaw; p.vis = 1; a.off(); this.actors.splice(this.actors.indexOf(a), 1); }; o.actor = a; o.on = on; this.chat(o);
@@ -125,30 +137,34 @@ export class Quests {
     const out = [], ask = this.act.filter(q => q.def.steps[q.i]?.k === 'ask' && !(q.keep.asked || []).includes(o.id) && q.id !== o.id && !o.cat);
     for (const q of this.act) { const s = q.def.steps[q.i]; if (!s) { if (q.id === o.id) out.push({ hot: 2, t: q.def.back || (o.cat ? 'Report for duty' : 'It\'s done'), hi: o.cat ? '(It is waiting for your report.)' : pick(['Well?', 'You\'re back! And?', 'Tell me.']), f: () => this.finish(q, o) }); } else if (s.k === 'talk' && (s.who === o.id || s.who === o.key) && q.id !== o.id && !q.lost) out.push({ hot: 2, t: s.give ? `Hand over: ${s.give.toLowerCase()}` : s.got ? `Ask for: ${s.got.toLowerCase()}` : `About: ${q.def.t.toLowerCase()}`, f: () => this.told(q, s, o) }); }
     for (const q of ask) { const s = q.def.steps[q.i]; out.push({ hot: 1, t: s.q, f: () => { const l = q.keep.asked ||= [], a = s.a[l.length % s.a.length]; l.push(o.id); this.lines(o, [a], () => { this.close(o); this.ui.pop(`${l.length} of ${s.n}`); if (l.length >= s.n) this.advance(q); else this.save(); }); } }); }
-    const mine = this.act.find(q => q.id === o.id); if (mine && mine.def.steps[mine.i]) out.push({ t: 'What was it again?', f: () => this.lines(o, [...mine.def.ask.slice(-1), mine.def.steps[mine.i].txt + '.', ...(o.cat ? [] : [pick(WAITING)])]) }); else if (!mine && !this.off(o.id)) out.push({ t: o.cat ? 'Ask what it wants' : this.sv.done[o.id] ? 'Anything else I can do?' : 'Can I help with anything?', f: () => this.propose(o) }); return out;
+    const mine = this.act.find(q => q.id === o.id); if (mine && mine.def.steps[mine.i]) out.push({ t: 'What was it again?', f: () => this.lines(o, [...mine.def.ask.slice(-1), mine.def.steps[mine.i].txt + '.', ...(o.cat ? [] : [pick(WAITING)])]) }); else if (!mine && this.tale(o.id)) out.push({ hot: .5, t: o.cat ? 'See what it wants now' : 'You were looking for me?', hi: o.cat ? '(It has been waiting for you. It would like you to know that.)' : pick(['There you are! I\'ve been hoping you\'d come by.', 'You. Good. Sit down. No, there isn\'t a chair.', 'I didn\'t know who else to ask. And then I did.']), f: () => this.propose(o) }); else if (!mine && !this.off(o.id)) out.push({ t: o.cat ? 'Ask what it wants' : this.sv.done[o.id] ? 'Anything else I can do?' : 'Can I help with anything?', f: () => this.propose(o) }); return out;
   }
   told(q, s, o) {
     const go = () => { this.close(o); this.item(q, s); this.advance(q); }, Q = s.q, askit = () => this.ask(o, Q.t, Q.o, i => { if (i === Q.a) { s.after ? this.lines(o, s.after, go) : go(); } else this.lines(o, [Q.no], askit); }); this.lines(o, s.say, Q ? askit : go);
   }
   item(q, s) { if (s.got) { this.snd.ding(1); this.ui.pop(s.got); } else if (s.give) this.snd.ding(1); }
   propose(o) {
-    if (this.act.length >= MAX) { this.lines(o, [o.cat ? '(It can see you are busy. It is not impressed.)' : 'You\'ve got a pocketful of jobs already. Finish one, then come and see me.']); return; } let code, seed, def = null; if (!this.sv.done[o.id] && SIG[o.id]) def = SIG[o.id]; else { [code, seed] = this.deal(o); def = errand(code, seed, o.g); if (o.R && !HOME.includes(o.R.key) || o.cat) { } }
+    if (this.act.length >= MAX) { this.lines(o, [o.cat ? '(It can see you are busy. It is not impressed.)' : 'You\'ve got a pocketful of jobs already. Finish one, then come and see me.']); return; } let code = this.tale(o.id), seed = 0, def = code && chapter(code); if (def) { } else if (!this.sv.done[o.id] && SIG[o.id]) def = SIG[o.id]; else { [code, seed] = this.deal(o); def = errand(code, seed, o.g); if (o.R && !HOME.includes(o.R.key) || o.cat) { } }
     if (SIG[o.id] === def && !this.homes[this.keyOf(o.id)] && o.id.startsWith('k:') && o.R) { this.sv.home[o.id.slice(2)] = this.rid(o.R); }
-    this.lines(o, def.ask, () => this.ask(o, def.t + (def.pay ? `. ${money(def.pay)} when it's done.` : '.'), [o.cat ? 'Accept' : 'I\'ll do it', 'Maybe later'], i => { if (i) { this.close(o); return; } const q = { id: o.id, n: o.n, code, seed, def, g: this.where(o), i: 0, d: {}, keep: {} }; if (o.c !== undefined) { q.c = o.c; q.on = o.on; this.wait(q, o.actor); o = { ...o, actor: null }; } q.name = o.n; q.g.n = o.n; q.g.zh = o.zh; this.close(o); this.act.push(q); if (code) this.sv.seen.push(code); this.track = q; this.snd.ding(1); this.ui.card('', def.t, o.n); this.enter(q); this.save(); if (!this.sv.told) { this.sv.told = 1; this.help('Follow the blue light. J opens your jobs, T switches between them.', 'Follow the blue light. Tap the job on the left to see the rest.'); } }));
+    this.lines(o, def.ask, () => this.ask(o, def.t + (def.pay ? `. ${money(def.pay)} when it's done.` : '.'), [o.cat ? 'Accept' : 'I\'ll do it', 'Maybe later'], i => { if (i) { this.close(o); return; } const q = { id: o.id, n: o.n, code, seed, def, g: this.where(o), i: 0, d: {}, keep: {} }; if (o.c !== undefined) { q.c = o.c; q.on = o.on; this.wait(q, o.actor); o = { ...o, actor: null }; } q.name = o.n; q.g.n = o.n; q.g.zh = o.zh; this.close(o); this.act.push(q); if (code === 'T:cats:2') this.gifts.give('cats'); if (code && !code.startsWith('T:')) this.sv.seen.push(code); this.track = q; this.snd.ding(1); this.ui.card('', def.t, o.n); this.enter(q); this.save(); if (!this.sv.told) { this.sv.told = 1; this.help('Follow the blue light. J opens your jobs, T switches between them.', 'Follow the blue light. Tap the job on the left to see the rest.'); } }));
   }
   keyOf(id) { return id.slice(2); }
   where(o) { const g = { ...(o.R ? this.locR(o.R) : o.g) }; return g; }
   /** give out every kind of errand once before any comes round again */
-  deal(o) { const seen = new Set(this.sv.seen), h = hash(o.id + ':' + (this.sv.done[o.id] || 0)), busy = new Set(this.act.map(q => q.code?.split(':')[0])); let l = TOTAL.filter(c => !seen.has(c)); if (!l.length) { this.sv.seen = []; l = [...TOTAL]; } const n = l.filter(c => { const [k, v] = c.split(':'); if (busy.has(k)) return false; const d = errand(c, 1, o.g); return !d.steps.some(s => s.who && (s.who === o.id || s.who === o.key) || s.k === 'use' && !this.homes[s.key]); }); if (n.length) l = n; const kinds = [...new Set(l.map(c => c.split(':')[0]))], k = kinds[h % kinds.length], m = l.filter(c => c.startsWith(k + ':')); return [m[(h >>> 7) % m.length], h % 99991]; }
+  deal(o) { const seen = new Set(this.sv.seen), h = hash(o.id + ':' + (this.sv.done[o.id] || 0)), busy = new Set(this.act.map(q => q.code?.split(':')[0])); let l = TOTAL.filter(c => !seen.has(c)); if (!l.length) { this.sv.seen = []; l = [...TOTAL]; } const n = l.filter(c => { const [k, v] = c.split(':'); if (busy.has(k)) return false; const d = errand(c, h % 99991, o.g); return !d.steps.some(s => s.who && (s.who === o.id || s.who === o.key) || s.k === 'use' && !this.homes[s.key]); }); if (n.length) l = n; const kinds = [...new Set(l.map(c => c.split(':')[0]))], k = kinds[h % kinds.length], m = l.filter(c => c.startsWith(k + ':')); return [m[(h >>> 7) % m.length], h % 99991]; }
 
   finish(q, o) {
     const D = q.def, end = () => this.lines(o, D.done, () => { this.close(o); this.reward(q); }); if (D.end) { const Q = D.end, go = () => this.ask(o, Q.t, Q.o, i => i === Q.a ? end() : this.lines(o, [Q.no], go)); go(); } else end();
   }
   reward(q) {
-    const S = this.S, D = q.def, r0 = this.rank(), pay = Math.round(D.pay * (1 + r0 * .1) / 5) * 5; this.act.splice(this.act.indexOf(q), 1); this.clear(q); this.sv.done[q.id] = (this.sv.done[q.id] || 0) + 1; this.sv.n++; if (!q.code) this.sv.met++; S.money += pay; this.snd.cash(); this.ui.pop(`${D.t}: done  +${money(pay)}`); this.letGo(q); if (this.track === q) this.track = this.act[0] || null; const r = this.rank(); if (r > r0) { setTimeout(() => { this.ui.card('', RANK[r][1], `${this.sv.n} jobs done. The scooter feels quicker, and people pay you more`); this.snd.stamp(); }, 1700); } this.saveGame(); this.save();
+    const S = this.S, D = q.def, r0 = this.rank(), pay = Math.round(D.pay * (1 + r0 * .1) / 5) * 5; this.act.splice(this.act.indexOf(q), 1); this.clear(q); const tl = q.code?.startsWith('T:') && q.code.split(':'); if (tl) this.chapterDone(tl[1], +tl[2] + 1); else this.sv.done[q.id] = (this.sv.done[q.id] || 0) + 1; this.sv.n++; if (!q.code) this.sv.met++; S.money += pay; this.snd.cash(); this.ui.pop(`${D.t}: done  +${money(pay)}`); this.letGo(q); if (this.track === q) this.track = this.act[0] || null; const r = this.rank(); if (r > r0) { this.murmur(); setTimeout(() => { this.ui.card('', RANK[r][1], `${this.sv.n} jobs done. The scooter feels quicker, and people pay you more`); this.snd.stamp(); }, 1700); } this.saveGame(); this.save();
+  }
+  chapterDone(k, n) {
+    const T = TALES[k]; this.sv.tale[k] = n; const left = T.ch.length - n; if (left) { setTimeout(() => this.ui.pop(`${T.t}: ${left === 1 ? 'one chapter' : left + ' chapters'} to go`), 1200); return; }
+    this.gifts.give(k); setTimeout(() => { this.ui.card('', T.gift, `${T.t}: the end. It's there from now on`); this.snd.stamp(); }, 3600);
   }
   rank() { let r = 0; RANK.forEach(([n], i) => { if (this.sv.n >= n) r = i; }); return r; }
-  drop(q) { this.act.splice(this.act.indexOf(q), 1); this.clear(q); this.letGo(q); if (this.track === q) this.track = this.act[0] || null; this.save(); this.ui.pop('Job dropped'); }
+  drop(q) { if (q.code === 'T:cats:2') this.gifts.take('cats'); this.act.splice(this.act.indexOf(q), 1); this.clear(q); this.letGo(q); if (this.track === q) this.track = this.act[0] || null; this.save(); this.ui.pop('Job dropped'); }
   follow(q) { this.track = q; this.pt = null; this.tk = 0; this.save(); }
   next() { if (!this.act.length) { this.ui.pop('No jobs yet. Ask anybody.'); return; } this.follow(this.act[(this.act.indexOf(this.track) + 1) % this.act.length]); this.snd.tick(); }
 
@@ -159,7 +175,7 @@ export class Quests {
   outside(g) { return g.hub ? { x: -42, z: 13 } : g.d ? { x: g.d[0], z: g.d[1] } : { x: g.x, z: g.z }; }
   enter(q, again) {
     const s = q.def.steps[q.i], sc = this.scene, seed = hash(q.id + q.i + (q.seed || 0)); q.d = {}; if (!s) return; const d = q.d, k = q.keep; if (s.t) d.left = k.left = s.t; if (s.soft) d.cond = 1;
-    if (s.k === 'find' || s.k === 'put') { const c0 = this.centre(s, q), c = s.at === 'giver' ? this.outside(q.g) : c0, got = k.got ||= [], taken = []; d.c = c; d.props = []; for (let i = 0; i < s.n; i++) { let p; for (let t = 0; t < 9; t++) { p = s.open ? openSpot(c.x, c.z, s.rad, seed + i * 17 + t * 101) : spot(c.x, c.z, s.n < 2 ? s.rad * .35 : 3, s.rad, seed + i * 17 + t * 101); if (!taken.some(o => hyp(o[0] - p[0], o[1] - p[1]) < Math.min(7, s.rad * .45))) break; } taken.push(p); const o = new Prop(sc, this.mat, s.what, p[0], p[1], s.k === 'put'); if (got.includes(i)) { if (s.k === 'put') o.set(); else { o.off(); continue; } } o.i = i; d.props.push(o); } }
+    if (s.k === 'find' || s.k === 'put') { const c0 = this.centre(s, q), c = s.at === 'giver' ? this.outside(q.g) : c0, got = k.got ||= [], taken = []; d.c = c; d.props = []; for (let i = 0; i < s.n; i++) { let p; for (let t = 0; t < 9; t++) { p = s.open || s.at === 'park' ? openSpot(c.x, c.z, s.rad, seed + i * 17 + t * 101) : spot(c.x, c.z, s.n < 2 ? s.rad * .35 : 3, s.rad, seed + i * 17 + t * 101); if (!taken.some(o => hyp(o[0] - p[0], o[1] - p[1]) < Math.min(7, s.rad * .45))) break; } taken.push(p); const o = new Prop(sc, this.mat, s.what, p[0], p[1], s.k === 'put'); if (got.includes(i)) { if (s.k === 'put') o.set(); else { o.off(); continue; } } o.i = i; d.props.push(o); } }
     else if (s.k === 'race') { const a = this.road(s.a, q), b = this.road(s.b, q), { pts, L } = route(a.x, a.z, b.x, b.z), P = [[a.x, a.z], ...pts, [b.x, b.z]], n = clamp(Math.round(L / 62), 3, 9); d.L = L; d.sec = Math.round(L / 9.6 + 9); d.g = []; const len = (() => { let t = 0; for (let i = 1; i < P.length; i++) t += hyp(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return t; })(); for (let i = 0; i <= n; i++) { let [x, z, yaw] = along(P, len * i / n); d.g.push(new Gate(sc, this.mat, x, z, yaw, i === n)); } d.n = 0; d.on = 0; }
     else if (s.k === 'dash') { const a = this.loc(s.from, q); d.f = [a.x, a.z]; d.on = 0; }
     else if (s.k === 'lead') { const g = this.outside(this.giver(q)), f = s.from === 'near' || s.from === 'giver' ? spot(g.x, g.z, 14, 34, seed) : s.from === 'park' || AT[s.from] ? this.standing(s.from, seed) : Array.isArray(s.from) ? s.from : [g.x, g.z], p = k.met ? k.met : f, c = [p[0], p[1]]; d.a = new Actor(sc, { ...s.look }, c[0], c[1], seed % 6); d.met = 0; d.to = this.outside(s.at === 'giver' ? q.g : this.centre(s, q)); }
@@ -215,11 +231,11 @@ export class Quests {
     if (best !== p) { if (sx === 0 && gx > .5 && gx < 1.4) z = f.z + st(z - f.z, gz); else if (sx === 1 && gz > .5 && gz < 1.4) x = f.x + st(x - f.x, gx); } // step away from the rail before the pillar
     return { ...p, x, z, y: R.fy, r: .8 };
   }
-  liftIn(R) { const f = this.walk.foot, b = (R.built?.bays || []).slice().sort((a, c) => hyp(a.x - f.x, a.z - f.z) - hyp(c.x - f.x, c.z - f.z))[0]; if (b) return { x: b.x + b.nx * .6, z: b.z + b.nz * .6, y: R.fy, r: .8, in: 1 }; const a = R.built?.acts.find(q => q.id === 'lift'); return a ? { x: a.x, z: a.z, y: R.fy, r: .8, in: 1 } : null; }
+  liftIn(R) { const f = this.walk.foot, b = (R.built?.bays || []).slice().sort((a, c) => hyp(a.x - f.x, a.z - f.z) - hyp(c.x - f.x, c.z - f.z))[0]; if (b) { const u = this.walk.lifts?.cars.some(c => c.bay === b && c.o > .6 && !c.ride && !(c.go > 0)) ? -.95 : .7; return { x: b.x + b.nx * u, z: b.z + b.nz * u, y: R.fy, r: .6, in: 1 }; } /* wait at the doors, then step in */ const a = R.built?.acts.find(q => q.id === 'lift'); return a ? { x: a.x, z: a.z, y: R.fy, r: .8, in: 1 } : null; }
 
   // ================= every frame =================
   step(dt, playing) {
-    this.t += dt; const S = this.S, m = this.me(), foot = S.foot, live = S.mode === 'ride', my = m.y ?? 0, out = !(foot && m.room); if (!playing || S.mode === 'end') { this.signs.begin(); this.signs.end(); this.signs.hide(); this.arrows(null); this.ui.show('quest', false); return; }
+    this.t += dt; const S = this.S, m = this.me(), foot = S.foot; this.gifts.step(dt, m); const live = S.mode === 'ride', my = m.y ?? 0, out = !(foot && m.room); if (!playing || S.mode === 'end') { this.signs.begin(); this.signs.end(); this.signs.hide(); this.arrows(null); this.ui.show('quest', false); return; }
     this.rider.zip += this.rank() * .5; const cam = this.cam.position, to = { x: m.x, y: my, z: m.z };
     for (const a of this.actors) { const d = hyp(a.x - cam.x, a.z - cam.z); a.m.visible = d < 75; if (a.waiting && live && d < 7) a.face = Math.atan2(m.x - a.x, m.z - a.z); if (d < 80) a.step(dt); }
     for (let i = this.leaving.length - 1; i >= 0; i--) { const a = this.leaving[i]; a.step(dt); const d = hyp(a.x - cam.x, a.z - cam.z); if (d > 46 || !a.path && this.behind(a) || d > 9 && this.behind(a)) { a.off(); a.back?.(); this.leaving.splice(i, 1); const j = this.actors.indexOf(a); if (j >= 0) this.actors.splice(j, 1); } }
@@ -250,7 +266,7 @@ export class Quests {
   }
   show(dt, m, foot, live) {
     const G = this.signs, t = this.t; G.begin(); if (live) { // who is worth talking to
-      const R = foot && m.room, tag = []; const add = (x, y, z, id, key) => { const e = hyp(x - m.x, z - m.z); if (e > 24) return; const q = this.act.find(a => { const s = a.def.steps[a.i]; return !s ? a.id === id : s.k === 'talk' && (s.who === id || s.who === key); }); if (q) tag.push([e - 50, x, y, z, 'to']); else if (SIG[id] && !this.off(id) && !this.sv.done[id] && !this.act.some(a => a.id === id)) tag.push([e, x, y, z, 'ask']); };
+      const R = foot && m.room, tag = []; const add = (x, y, z, id, key) => { const e = hyp(x - m.x, z - m.z); if (e > 24) return; const q = this.act.find(a => { const s = a.def.steps[a.i]; return !s ? a.id === id : s.k === 'talk' && (s.who === id || s.who === key); }); if (q) tag.push([e - 50, x, y, z, 'to']); else if ((SIG[id] && !this.off(id) && !this.sv.done[id] || this.tale(id)) && !this.act.some(a => a.id === id)) tag.push([e, x, y, z, 'ask']); };
       if ((this.gt = (this.gt || 0) - dt) < 0 || !this.tags) { this.gt = .4; for (const r of this.inner.live) { const K = r.built?.keep; if (!r.street && r !== R && !(R?.key === 'mall' && r.b?.hub) && (R || r.up)) continue; const k = this.walk.who(r), l = LIFE[k]; if (!l?.n || Math.abs(r.fy - (m.y ?? 0)) > 2) continue; const o = K || r.built?.acts?.find(a => a.id === 'main'); if (o) add(o.x, r.fy + (K ? 2.02 * (K.look?.h || 1) : 2.1), o.z, this.isHome(r, k) ? 'k:' + k : 'r:' + this.rid(r), 'k:' + k); } if (!R) { for (const k in this.npcs) { const n = this.npcs[k]; if (n.visible) add(n.position.x, n.position.y + 2.05 * (PEOPLE[k].look.h || 1), n.position.z, 'p:' + k, 'p:' + k); } const c = this.live.cats[0].position; add(c.x, c.y + .75, c.z, 'cat', 'cat'); for (const a of this.actors) if (a.waiting) add(a.x, a.y + 2.05 * a.h, a.z, this.act.find(q => q.a === a)?.id, ''); for (const q of this.act) { const s = q.def.steps[q.i]; if ((s?.k === 'meet' || s?.k === 'lead' && !q.d.met) && q.d.a) tag.push([hyp(q.d.a.x - m.x, q.d.a.z - m.z) - 60, q.d.a.x, q.d.a.y + 2.05 * q.d.a.h, q.d.a.z, 'to']); } } this.tags = tag.sort((a, b) => a[0] - b[0]).slice(0, 14); }
       for (const q of this.tags) G.add(q[1], q[2], q[3], q[4], t); } G.end();
     if (this.track && !this.act.includes(this.track)) this.track = this.act[0] || null; const q = this.track; if (!q) { G.hide(); this.arrows(null); this.S.marks = null; this.S.qto = null; this.S.qpath = null; this.ui.show('quest', false); this.room(0); return; }
@@ -259,6 +275,10 @@ export class Quests {
     if ((this.ht = (this.ht || 0) - dt) < 0) { this.ht = .12; const s = q.def.steps[q.i], n = s ? s.txt : q.id === 'cat' ? 'Report to the ginger cat' : `Go back to ${q.g.n || q.name}`, st = this.state(q), D = this.dist, where = !a ? '' : p?.hint && !(p.in && D < 6) ? p.hint : D > 12 ? `${Math.round(D / 10) * 10} m` : '', wh = [st, where].filter(Boolean).join(', '); const e = this.el.children, set = (i, v) => { if (e[i].textContent !== v) e[i].textContent = v; }; set(0, q.def.t); set(1, s?.k === 'tail' && !q.d.on && s.t0 ? s.t0 : n); set(2, wh + (this.act.length > 1 ? `${wh ? '  ·  ' : ''}${this.act.length} jobs` : '')); this.ui.show('quest', true); this.room(1); }
   }
   /** keep the job under the delivery slip and the messages under both */
+  /** the long stories, as a list: how far you've got, who to see next, and what they left behind */
+  talePage(nm, esc) {
+    const l = Object.entries(TALES).filter(([k]) => !OFF.has('tale:' + k)).map(([k, T]) => { const n = this.sv.tale[k] || 0, N = T.ch.length, miss = T.need.filter(d => !this.met(d)), on = this.act.some(q => q.code === `T:${k}:${n}`), t = n >= N ? T.gift : miss.length ? (k === 'sunday' ? 'Finish the other five' : `First, do a job for ${miss.map(nm).join(' and ')}`) : on ? 'Under way' : `${nm(T.ch[n][0])} is looking for you`; return `<li class="${miss.length ? 'no' : n >= N ? 'done' : ''}">${esc(T.t)} <b>${n >= N ? 'Done' : `${n} of ${N}`}</b><i>${esc(t)}</i></li>`; }); return `<h3>Longer stories</h3><ul class="tale">${l.join('')}</ul>`;
+  }
   /** the slip, this job and the messages stack down the left. offsetTop already counts the phone's notch, 16px doesn't */
   room(on) { const sl = $('slip'), H = document.documentElement.style, off = sl.classList.contains('off'), low = sl.offsetTop + sl.offsetHeight + 8, v = `${off}|${on}|${low}|${this.el.offsetHeight}`; if (v === this.rm) return; this.rm = v; const a = off ? 'calc(16px + var(--st))' : low + 'px'; H.setProperty('--q0', a); H.setProperty('--q1', on ? `calc(${a} + ${this.el.offsetHeight + 8}px)` : off ? 'calc(196px + var(--st))' : a); }
   arrows(P) {
@@ -271,6 +291,6 @@ export class Quests {
   page() {
     const K = Object.keys(SIG).filter(k => !this.off(k) || this.sv.done[k]), nm = id => id === 'cat' ? 'The ginger cat' : id.startsWith('p:') ? PEOPLE[id.slice(2)].name : LIFE[id.slice(2)].n, wh = id => id === 'cat' ? 'Cat lane' : id.startsWith('p:') ? PLACES[PEOPLE[id.slice(2)].at]?.en || 'On the lorry' : (h => { if (!h) return `Upstairs somewhere: ${(EN[id.slice(2)] || '').toLowerCase()}`; const l = this.locR(h.R), k = id.slice(2); return l.hub ? `Yeguang City, ${l.no}` : cap(this.nameOf(h.R)); })(this.homes[id.slice(2)]);
     const cards = this.act.map(q => { const s = q.def.steps[q.i], on = q === this.track; return `<li class="${on ? 'on' : ''}"><b>${esc(q.def.t)}</b><span>${esc(q.g.n || q.name || '')}</span><p>${esc(s ? s.txt : 'Go back and tell them')}${this.state(q) ? ` (${esc(this.state(q))})` : ''}</p><div><button data-q="${esc(q.id)}" data-a="follow">${on ? 'Following' : 'Follow'}</button><button data-q="${esc(q.id)}" data-a="drop">Drop</button></div></li>`; }).join('');
-    const nx = RANK[this.rank() + 1], m = K.filter(k => this.sv.done[k]).length; $('jobs').innerHTML = `${cards ? `<ul class="now">${cards}</ul>` : '<p>Nothing on at the moment. Talk to anybody: people behind counters, at tables, waiting for the bus, walking past. They all need something.</p>'}<h3>People with a story: ${m} of ${K.length}</h3>${nx ? `<p>${nx[0] - this.sv.n} more job${nx[0] - this.sv.n === 1 ? '' : 's'} until you're "${esc(nx[1])}".</p>` : ''}<ul>${K.map(k => `<li class="${this.sv.done[k] ? '' : 'no'}">${esc(nm(k))}<i>${esc(this.sv.done[k] ? SIG[k].t : wh(k))}</i></li>`).join('')}</ul>`;
+    const nx = RANK[this.rank() + 1], m = K.filter(k => this.sv.done[k]).length; $('jobs').innerHTML = `${cards ? `<ul class="now">${cards}</ul>` : '<p>Nothing on at the moment. Talk to anybody: people behind counters, at tables, waiting for the bus, walking past. They all need something.</p>'}${this.talePage(nm, esc)}<h3>People with a job for you: ${m} of ${K.length}</h3>${nx ? `<p>${nx[0] - this.sv.n} more job${nx[0] - this.sv.n === 1 ? '' : 's'} until you're "${esc(nx[1])}".</p>` : ''}<ul>${K.map(k => `<li class="${this.sv.done[k] ? '' : 'no'}">${esc(nm(k))}<i>${esc(this.sv.done[k] ? SIG[k].t : wh(k))}</i></li>`).join('')}</ul>`;
   }
 }
