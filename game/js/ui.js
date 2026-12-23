@@ -83,6 +83,6 @@ export class UI {
   page(st, F, jobs) {
     const row = (a, b, c = '') => `<div class="r ${c}"><span>${a}</span><span>${b}</span></div>`, V = st.fam, n = Object.values(V.m).filter(v => v.s === 3).length, E = F.ENDS[V.end || 0];
     $('rBody').innerHTML = row('Mother', 'Kuei Yun') + row('Relatives who spoke for you', `${n} of ${F.MEMBERS.length - 2}`) + row('Strangers helped', jobs.quests?.sv.n || 0) + row('Meals carried for Auntie Lan', st.log.length) + '<hr>' + row('Given to the police', V.sold ? 'The wharf crew' : 'Nothing') + row('Named as the traitor', V.right ? 'Uncle Nine' : 'Not at first') + row('The ledger', ['Kept', 'Handed over', 'Burned'][V.end || 0]) + '<hr>' + row('Owed to you', money(st.money), 'tot');
-    $('rLot').innerHTML = `<p>${esc(['The page is in Uncle Nine\'s hand. The last line is in yours.', 'Exhibit 1, page 412. The name has been blacked out.', 'There is no such page. You remember it anyway.'][V.end || 0])}</p><p><b>${esc(E.t)}</b></p>`;
+    $('rLot').innerHTML = `<p>${esc(['Uncle Nine wrote this page. You wrote the last line.', 'Exhibit 1, page 412. The name has been blacked out.', 'You burned this page. You still remember what it said.'][V.end || 0])}</p><p><b>${esc(E.t)}</b></p>`;
   }
 }

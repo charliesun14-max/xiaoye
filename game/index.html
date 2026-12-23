@@ -17,7 +17,7 @@
   <div class="sign"><span>宵</span><span>夜</span></div>
   <div class="lead">
     <h1>Xiaoye</h1>
-    <p>Six years ago somebody in the Kuei family had your mother killed. Tonight you come home as one of them, with a police badge that nobody knows about. Five floors, five votes, until dawn.</p>
+    <p>You're an undercover cop, and the crime family you've been sent into is your own. Six years ago, one of them had your mother killed. Tonight they're choosing a new boss. Win all five votes before dawn, and find out who did it.</p>
     <div class="btns"><button id="bStart" class="go">Go home</button><button id="bCont" class="off">Continue <span></span></button><button id="bFree" class="off">Free ride</button></div>
     <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get on or off the scooter</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn</dd></div><div><dt>E</dt><dd>talk to anybody, use, hit</dd></div><div><dt>T</dt><dd>switch job</dd></div><div><dt>B</dt><dd>the family, places</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
     <p class="keys tc">Drag on the left to steer or walk, on the right to look. Hold Go to ride. Hold Go and Brake together to slide.</p>
@@ -59,7 +59,7 @@
 
 <section id="talk" class="off" role="dialog" aria-label="Conversation"><p class="nm"><b id="tName"></b> <span id="tZh"></span></p><p id="tText"></p><div id="tOpts" class="off"></div><p class="more">Next <kbd>E</kbd></p></section>
 
-<section id="lift" class="panel off" role="dialog" aria-label="Lift"><div class="sheet"><header><h2 id="lName">Lift</h2><button id="lClose">Stay here</button></header><ol id="lList"></ol></div></section>
+<section id="lift" class="panel off" role="dialog" aria-label="Elevator"><div class="sheet"><header><h2 id="lName">Elevator</h2><button id="lClose">Stay here</button></header><ol id="lList"></ol></div></section>
 
 <section id="game" class="panel off" role="dialog" aria-label="Activity"><div class="sheet play"><header><h2 id="gName"></h2><button id="gClose">Leave</button></header><p id="gHow"></p><canvas id="gCv" width="960" height="560"></canvas><p id="gMsg"></p></div></section>
 
@@ -67,9 +67,9 @@
   <div id="freeSet" class="off"><label>Time of night <input id="fHour" type="range" min="17.5" max="30.3" step="0.05" value="20.2"></label><label>Rain <input id="fRain" type="range" min="0" max="1" step="0.05" value="0"></label></div>
   <label>Music <input id="oMusic" type="range" min="0" max="1" step="0.05"></label><label>All sound <input id="oVol" type="range" min="0" max="1" step="0.05"></label>
   <label>Detail <select id="oQ"><option value="auto">Automatic</option><option value="2">High</option><option value="1">Medium</option><option value="0">Low</option></select></label>
-  <label>Trouble in the street <select id="oFights"><option value="2">Often</option><option value="1">Sometimes</option><option value="0">Rarely</option></select></label>
+  <label>Fights in the street <select id="oFights"><option value="2">Often</option><option value="1">Sometimes</option><option value="0">Rarely</option></select></label>
   <label class="ck"><input id="oCalm" type="checkbox"> Steady camera, no shake or tilt</label>
-  <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get on or off the scooter</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn, then let go for a boost</dd></div><div><dt>E</dt><dd>orders, people, lifts, activities</dd></div><div><dt>In a gunfight</dt><dd>E or click to shoot, C to get down, R to reload, Q to change gun</dd></div><div><dt>Shift</dt><dd>run, on foot</dd></div><div><dt>Drag, or left and right arrows</dt><dd>look around</dd></div><div><dt>T</dt><dd>switch job</dd></div><div><dt>B</dt><dd>the family, places</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>H</dt><dd>horn</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
+  <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get on or off the scooter</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn, then let go for a boost</dd></div><div><dt>E</dt><dd>talk to people, take orders, use elevators, play games</dd></div><div><dt>In a gunfight</dt><dd>E or click to shoot, C to get down, R to reload, Q to change gun</dd></div><div><dt>Shift</dt><dd>run, on foot</dd></div><div><dt>Drag, or left and right arrows</dt><dd>look around</dd></div><div><dt>T</dt><dd>switch job</dd></div><div><dt>B</dt><dd>the family, places</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>H</dt><dd>horn</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
   <div class="btns tc3"><button id="mRadio">Radio</button><button id="mView">Camera</button><button id="mPhoto">Photo</button></div>
   <div class="btns"><button id="pResume" class="go">Back to the road</button><button id="pSkip" class="off">Skip the opening</button><button id="pTitle">Quit to title</button></div></div></section>
 
