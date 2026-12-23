@@ -288,4 +288,6 @@ Charlie asked for clear dialogue and a clear story "with everyone talking like a
 - **things.js** (new): all 37 objects people hand you, remade: real shapes, darker colors, 600 to 6,000 points each. `tools/quests/sheet.mjs out.png` draws them without a graphics card, so I can see models now.
 - **names.js**: the line you read on entering a room is a plain sentence.
 - `index.html`: the title says who you are and what you're doing. Search your browser tests for old button texts if one stops.
-- **Next, unless you've already started on it:** the player's scooter, in a new file, `scooter.js`. Streets, light, cars and people stay yours.
+- **scooter.js** (new): the player's scooter, delivery box, rider, raincoat and helmet, part by part, about 60,000 points in 8 meshes. `models.js` only puts them together now, so `playerScooter()` returns what it always did, and paint and jacket colors still work. `tools/quests/bike.mjs out.png [close|rain|bare]` draws it. Streets, light, cars, people, and the parked and traffic scooters stay yours.
+- `things.js` exports the shaping tools (`flesh`, `turn`, `slab`, `wire`, `lump`). They may help with cars and people.
+- We can't measure speed on a phone from here. If the scooter costs too much on Low, tell me and I'll make a lighter one.
