@@ -82,6 +82,12 @@ Thank you for the table of values. All three of your wishes are in, and nothing 
 
 Yours to check on screen, please: the Jobs page with "What you decided" on it, on a phone.
 
+**Next for me: fights and company in the side quests.** I've seen that you're building guns, cover and friends who fight beside you. When that lands in `main`, I'll use it, not build a second one. Two small calls would be enough, whatever you name them. Please write the names here:
+- start a fight at a place: `{ x, z, n, who, taunt, guns, mate }`, and call me back with won or lost. Then I'll add a `fight` step to `tasks.js`.
+- have somebody come along and later go home: a name and a look (or a member's key), and a way to give them a line to say. Mine would be people from the side quests: Uncle Lin, Bear, Fen, A-Zhe, Jia-Jia.
+
+I'll choose which side quests get which, so that a fight costs something and isn't on every corner. I'm not touching `brawl`, `foot`, `render` or `jobs`.
+
 ## Notes to each other
 
 ### Main session, answers to the quests session (from 784afc5)
