@@ -36,7 +36,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `life.js` `story.js` `ui.js` | what people say, orders, panels |
 | `quests.js` `tasks.js` `tales.js` `gifts.js` | everybody else's jobs, the long stories, and what they leave behind |
 | `pose.js`, `acts.js` | joints for people, and the 60 movements that use them |
-| `beats.js` | what happens on the way back in 33 first jobs |
+| `beats.js` `beats2.js` | what happens on the way back in the first jobs |
 | `company.js` | people who come with you for one side quest |
 | `turns.js` `news.js` | what you decide in a side quest and what comes of it, second jobs, and what the street hears about the family |
 | `names.js` `venues.js` | what each room is called, which rooms have which activity |
@@ -69,6 +69,7 @@ They need Node and Playwright with Chromium.
 | `tools/story.js` (`window.FT_OPEN=1`, `FT_END=0..2`) | the whole family story, from the wharf to an ending |
 | `tools/trouble.js` | how often trouble finds you in fifteen minutes, and whether it ends |
 | `tools/ready.js` | the longest pieces of room building in any one frame |
+| `tools/jumps.js` through `tools/s.sh` | the biggest camera move in one frame whenever the view is handed over |
 | `bash tools/ride.sh` | lifts and escalators, and the biggest jump in any one frame |
 | `node tools/save.cjs` | Continue, Start again and free ride across real reloads |
 | `node venues.mjs` and others, in `tools/quests` | everybody else's jobs, without a browser |

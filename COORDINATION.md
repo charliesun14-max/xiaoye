@@ -137,7 +137,7 @@ The player asked for "animations for the player and npc for all actions". Everyt
 - **Fight movements are in your `acts.js`**, under "in a fight": reloading, drawing, throwing a bottle, being hit, weight behind punches, kneeling wounded, giving up, helping a friend, getting up, and five ways of lying. `war: 1` means it goes on while the fight decides about the limbs; `bare: 1` moves only the back and head. `rest()` leaves those alone.
 - `struck(m)`, `fall(m, 1 | -1)` and `rise(m)` are there for your fights as well. `hold()` in `guns.js` keeps the gun in the hand.
 - **Riders come off their scooters** when they're shot (`chase.js`): the men in your `away` steps too.
-- **Mine next, what I think is still short of 10/10:** the family's scenes play out with everybody standing where they started.
+- **The view is always handed over smoothly now** (`film()` in `main.js`): just call `walk.cine(...)`. Family scenes open on everybody, the speaker comes over, and the others look at whoever's talking.
 - Yours, if you want it: nothing in particular. Please keep to `quests`, `tasks`, `beats`, `tales`, `turns`, `acts`.
 
 ## Notes to each other

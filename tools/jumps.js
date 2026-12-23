@@ -1,0 +1,12 @@
+// the biggest camera move in any one frame, for everything that hands the view from one thing to another
+(() => { const c = G.cam(), st = G.stage(), rr = st.render; st.render = () => {}; G.begin(0, true); const J = G.jobs(), W = G.walk(), f = W.foot, S = G.S, B = G.brawl(), out = [], p = c.position.clone(), q = c.quaternion.clone(), next = () => { for (let i = 0; i < 60 && S.mode === 'talk'; i++) G.ui.next?.(); }; next();
+  const run = (n, t) => { let m = 0, at = 0, av = 0, aa = 0; p.copy(c.position); q.copy(c.quaternion); for (let i = 0; i < n; i++) { G.step(1 / 60); const d = c.position.distanceTo(p), a = q.angleTo(c.quaternion); if (d > m) { m = d; at = i; } if (a > av) { av = a; aa = i; } p.copy(c.position); q.copy(c.quaternion); } out.push(`${m > .45 || av > .16 ? 'JUMP' : 'ok  '} ${t}: ${m.toFixed(2)} m at ${at}, ${av.toFixed(2)} rad at ${aa} (${S.mode})`); };
+  const put = (x, z) => { S.foot = true; f.m.visible = true; G.inner().floor = null; f.place(x, z, 0, null); for (let i = 0; i < 50; i++) G.step(1 / 60); };
+  const T = (t, a, n = 100) => { try { a(); } catch (e) { out.push('ERR ' + t + ' ' + e.message); return; } run(n, t); };
+  put(-20, 150); const r = G.rider(); r.x = f.x + 1.5; r.z = f.z; r.v = 0; T('on the scooter', () => W.mount()); T('off the scooter', () => W.dismount()); T('pause', () => { S.mode = 'ride'; }); 
+  const talk = (o, t) => { T(t + ' begins', o); next(); run(100, t + ' ends'); };
+  const Q = G.quests(); for (const k of ['lan', 'huang', 'mei']) { const n = Q.npcs[k]; if (!n) continue; n.visible = true; put(n.position.x + 1.5, n.position.z + 1.5); f.yaw = f.h = Math.atan2(n.position.x - f.x, n.position.z - f.z); for (let i = 0; i < 40; i++) G.step(1 / 60); talk(() => G.inp.on.KeyE(), 'talking to ' + k + ' ' + (f.action()?.id || '-')); }
+  S.fam.met = { kun: 1 }; J.crew.want(['kun']); put(-20, 150); for (let i = 0; i < 120; i++) G.step(1 / 60); talk(() => J.speak([['Ah-Kun', 'One line.'], ['Ah-Kun', 'And another.']], () => 0), 'a scene');
+  Object.assign(S.fam, { guns: ['pistol'], op: 1, lan: 1, ph: 1 }); T('a gunfight starts', () => B.set({ x: f.x + 9, z: f.z, n: 2, guns: 2, now: 1, who: 'x', waves: [] })); T('taking cover', () => { B.duck = 1; }); T('the last one goes down', () => { for (const e of [...B.up]) B.shotAt(e, 9, 0); }, 200);
+  const key = () => G.inp.on.KeyP?.(); T('photo mode', key); T('photo mode off', key);
+  st.render = rr; return out.join('\n'); })()
