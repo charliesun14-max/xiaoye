@@ -29,6 +29,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `foot.js` `walk.js` `lifts.js` | walking, escalators, what E does, lifts |
 | `life.js` `story.js` `ui.js` | what people say, orders, panels |
 | `quests.js` `tasks.js` `tales.js` `gifts.js` | everybody else's jobs, the long stories, and what they leave behind |
+| `turns.js` `news.js` | what you decide in a side quest and what comes of it, second jobs, and what the street hears about the family |
 | `names.js` `venues.js` | what each room is called, which rooms have which activity |
 | `stations.js` | the machines and tables the newer activities are played on |
 | `dens.js` | sixteen more kinds of upstairs room |

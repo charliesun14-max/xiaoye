@@ -25,7 +25,7 @@ export function bot(G, D, W) {
   /** do one step for real */
   o.go = q => {
     const s = q.def.steps[q.i], i = q.i, moved = () => q.i !== i || !Q.act.includes(q); const near = (l, r) => o.at(l.x, l.z);
-    if (!s) { if (!o.greet(q.id)) return 'cannot get back to giver'; if (!o.choose(/It's done|Report/)) return 'no report: ' + G.ui.opts; for (let t = 0; t < 8 && S.mode === 'talk'; t++) { o.skip(); if (G.ui.opts) G.ui.pick(q.def.end.a); } return Q.act.includes(q) ? 'did not finish' : ''; }
+    if (!s) { if (!o.greet(q.id)) return 'cannot get back to giver'; if (!o.choose(/It's done|Report/)) return 'no report: ' + G.ui.opts; for (let t = 0; t < 8 && S.mode === 'talk'; t++) { o.skip(); if (G.ui.opts) G.ui.pick(q.def.end && !o.ended ? (o.ended = 1, q.def.end.a) : o.turn || 0); } o.ended = 0; return Q.act.includes(q) ? 'did not finish' : ''; }
     if (s.k === 'talk') { if (!o.greet(s.who)) return 'cannot greet ' + s.who; const O = G.ui.opts; if (!o.choose(/^(Hand over|Ask for|About)/)) return 'no option ' + O; for (let t = 0; t < 8 && S.mode === 'talk'; t++) { o.skip(); if (G.ui.opts) G.ui.pick(s.q.a); } }
     else if (s.k === 'find') { for (const p of [...q.d.props]) { if (Q.act.includes(q) && q.i === i) { o.at(p.x, p.z); if (hyp(f.x - p.x, f.z - p.z) > 1.1) return `prop blocked at ${p.x.toFixed(1)},${p.z.toFixed(1)} ended ${f.x.toFixed(1)},${f.z.toFixed(1)}`; o.st(3); } } }
     else if (s.k === 'put') { for (const p of [...q.d.props]) { if (moved()) break; const a = o.seek(a => /^Put/.test(a.label || ''), [[p.x, p.z, null, 0], ...o.around(p.x, p.z, null, [.7])]); if (!a) return 'cannot put'; w.do(a); o.st(2); } }
