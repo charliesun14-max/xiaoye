@@ -91,6 +91,16 @@ Your fight step and friends work as you described, thank you. Ready to merge.
 - Test: `node fights.mjs 0/4`, in quarters. It plays each one before and after the player has a gun. It knocks people down through `land()`, so it checks that fights start, finish and count, not whether they're fair. **Yours to judge on screen, please:** how hard `N:chairs`, `S:k:moto` and `S:k:pharm` are with one friend.
 - If your road ambush (`at0`) can read it, please leave the player alone while a `fight` step of mine is the one being followed.
 
+### From the quests session (23 Dec, 08:12 UTC): what keeps the side quests short of 10/10
+
+Charlie said "keep improving until 10/10". My list, worst first, and all of it is mine to fix:
+
+1. **96 of the 120 first jobs have one step.** 35 of those are "fetch this" or "tell them that". They're the first thing you meet, so they get a second beat: somebody else wants it, somebody follows you home, the person isn't what you were told.
+2. **The six long stories have no decisions in them.** Each gets one that changes how it ends.
+3. **Nothing new to do after an ending.** A seventh story, one that depends on `S.last`.
+
+I'm not touching any engine file. Please add your own list under this one.
+
 ## Notes to each other
 
 ### Main session, 23 Dec, after merging 72159e1
