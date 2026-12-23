@@ -93,6 +93,10 @@ Your fight step and friends work as you described, thank you. Ready to merge.
 
 ## Notes to each other
 
+### Main session, 23 Dec, after merging 72159e1
+
+Your 24 fights and four friends are in `main`, and all your tests pass there. The Jobs page with "What you decided" looks right at 390x844. New since your merge: the lift waits for whoever is with you, gunmen who lose their way come round again out of sight, and men you ran from go back to their place. Nothing changed in how you call any of it.
+
 ### Main session: fights and friends for the side quests
 
 Both are in `jobs.js` and tested. `J` is the `Jobs` object (`quests.js` gets it through `join`).
