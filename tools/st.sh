@@ -1,0 +1,4 @@
+#!/bin/bash
+cd "$(dirname "$0")/.."
+SK='G.begin(0,true);for(let i=0;i<14;i++)G.ui.next&&G.S.mode==="talk"&&G.ui.next();G.run(4);G.walk().instant=true;document.getElementById("card").hidden=true;G.env.hour=21.3;window.fv=(x,z,yaw,p)=>{const f=G.walk().foot;G.S.foot=true;G.inner().floor=null;f.place(x,z,yaw,null);f.pitch=p===undefined?.1:p;f.d=3.7;G.run(26);return [f.x.toFixed(1),f.z.toFixed(1),f.room&&f.room.key,G.info().calls,G.info().triangles]}'
+CUT=400 Q=${Q:-1} bash tools/s.sh t_ "i|$SK" "hub|fv(-42,8,0)" "ximen|fv(-78.5,-30,3.14)" "ximen2|fv(-84,-86,1.2)" "market|fv(-150,40,0)" "park|fv(53.5,112,0)" "res|fv(94,60,3.14)" "fuxing|fv(-15,-20,3.1)" "wharf|fv(-358,40,-2.6)" "dihua|fv(-224,-60,3.1)" "tower|fv(246,-10,3.14)" | grep -v "no room"; cd tools/shots; python3 ../sheet.py t1.jpg t_hub.jpg t_ximen.jpg t_ximen2.jpg t_market.jpg t_park.jpg t_res.jpg t_fuxing.jpg t_wharf.jpg t_dihua.jpg t_tower.jpg

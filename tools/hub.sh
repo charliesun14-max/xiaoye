@@ -1,0 +1,4 @@
+#!/bin/bash
+cd "$(dirname "$0")/.."
+SK='G.begin(0,true);for(let i=0;i<14;i++)G.ui.next&&G.S.mode==="talk"&&G.ui.next();G.run(4);G.walk().instant=true;document.getElementById("card").hidden=true;window.hv=(l,x,z,yaw,p)=>{const F=G.hub().floors[l],f=G.walk().foot;G.inner().floor=null;f.place(x,z,yaw,F.hall);f.pitch=p===undefined?.16:p;f.d=3.7;G.run(14);return [f.x.toFixed(1),f.z.toFixed(1),f.y.toFixed(1),G.info().calls,G.info().triangles]}'
+CUT=400 Q=${Q:-1} bash tools/s.sh h_ "spawn|$SK" "one|hv(0,-42,30,0,0.02)" "one2|hv(0,-52,52,2.4,-.2)" "two|hv(1,-52,36,1.2,.1)" "three|hv(2,-52,56,2.2,.1)" "four|hv(3,-52,40,1.5,.1)" "five|hv(4,-52,40,1.5,.1)" "roof|hv(5,-40,29,.3,.05)" "roof2|hv(5,-46,58,.5,.0)" "roof3|hv(5,-50,52,-1.6,.1)" | grep -v "no room"; cd tools/shots; python3 ../sheet.py h1.jpg h_spawn.jpg h_one.jpg h_one2.jpg h_two.jpg h_three.jpg h_four.jpg h_five.jpg h_roof.jpg h_roof2.jpg h_roof3.jpg

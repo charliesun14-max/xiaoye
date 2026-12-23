@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Xiaoye, a night in Taipei</title>
+<meta name="claude:search" content="Xiaoye (宵夜) is a 3D open-world game set in a neon, near-future Taipei. The player starts inside Yeguang City, a five-storey mall with a roof garden, big wheel, shops and minigames, then works one night shift bringing street food across the city on foot and by scooter. Every shop, flat and office can be entered, with people to talk to inside. Courier game, driving game, exploration and walking game with street life, karaoke, claw machines, bowling, train ride, observation deck, photo mode and collectable stamps.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl" aria-label="The city, seen from behind your scooter"></canvas>
+
+<section id="load"><div class="sign"><span>宵</span><span>夜</span></div><p id="loadT">Lighting the signs</p><div class="bar"><i id="loadB"></i></div></section>
+
+<main id="title" class="off">
+  <div class="sign"><span>宵</span><span>夜</span></div>
+  <div class="lead">
+    <h1>Xiaoye</h1>
+    <p>One night in Taipei, on foot and by scooter. Ten midnight snacks to deliver, and every door in the city is open.</p>
+    <div class="btns"><button id="bStart" class="go">Start the shift</button><button id="bCont" class="off">Continue <span></span></button><button id="bFree" class="off">Free ride</button></div>
+    <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get on or off the scooter</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn</dd></div><div><dt>E</dt><dd>talk, buy, use, take an order</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
+    <p class="keys tc">Drag on the left to steer or walk, on the right to look. Hold Go to ride. Hold Go and Brake together to slide.</p>
+  </div>
+</main>
+
+<div id="hud">
+  <section id="slip" class="off" aria-live="off">
+    <div class="pic" id="sIcon"></div>
+    <div><p class="step"><b id="sStep">Pick up</b> <span id="sZh"></span></p><p id="sDish"></p><p id="sWhere"></p><p id="sNote"></p>
+    <div id="heat" class="off"><i></i><p><span id="heatT"></span>, <span id="condT"></span></p></div></div>
+  </section>
+  <section id="stat"><p id="clock">6:00 pm</p><p id="cash">NT$0</p></section>
+  <nav id="btns"><button id="hFoot">Walk</button><button id="hBook">Places</button><button id="hRadio"><span id="radio">Radio</span></button><button id="hView">Camera</button><button id="hPhoto">Photo</button><button id="hPause">Menu</button></nav>
+  <section id="where"><canvas id="map" width="352" height="352" aria-label="Map"></canvas><div class="plate"><b id="stZh"></b><span id="stEn"></span></div></section>
+  <section id="spd"><b id="speed">0</b><span>km/h</span></section>
+  <section id="offer" class="off"><div class="pic" id="oIcon"></div><div><p><b id="oDish"></b></p><p id="oWho"></p><p id="oNote"></p><button id="oTake" class="go">Take the order <kbd>E</kbd></button></div></section>
+  <div id="toasts" aria-live="polite"></div>
+  <p id="help" class="off"></p>
+  <button id="act" class="off"><kbd>E</kbd><span id="actT"></span></button>
+  <div id="says" aria-hidden="true"></div>
+</div>
+<div id="fade" aria-hidden="true"></div>
+<div id="pops" aria-hidden="true"></div>
+<div id="card" aria-hidden="true"><b id="cZh"></b><span id="cEn"></span><i id="cSub"></i></div>
+<div id="paid" aria-hidden="true"></div>
+<div id="stampIn" aria-live="polite"></div>
+<div id="touch"><button id="tBr" aria-label="Brake">Brake</button><button id="tGo" aria-label="Go">Go</button></div>
+<div id="stick"><i></i></div>
+<button id="phDone">Done</button>
+
+<section id="talk" class="off" role="dialog" aria-label="Conversation"><p class="nm"><b id="tName"></b> <span id="tZh"></span></p><p id="tText"></p><div id="tOpts" class="off"></div><p class="more">Next <kbd>E</kbd></p></section>
+
+<section id="lift" class="panel off" role="dialog" aria-label="Lift"><div class="sheet"><header><h2 id="lName">Lift</h2><button id="lClose">Stay here</button></header><ol id="lList"></ol></div></section>
+
+<section id="game" class="panel off" role="dialog" aria-label="Activity"><div class="sheet play"><header><h2 id="gName"></h2><button id="gClose">Leave</button></header><p id="gHow"></p><canvas id="gCv" width="960" height="560"></canvas><p id="gMsg"></p></div></section>
+
+<section id="pause" class="panel off" role="dialog" aria-label="Menu"><div class="sheet"><h2>Pulled over</h2>
+  <div id="freeSet" class="off"><label>Time of night <input id="fHour" type="range" min="17.5" max="30.3" step="0.05" value="20.2"></label><label>Rain <input id="fRain" type="range" min="0" max="1" step="0.05" value="0"></label></div>
+  <label>Music <input id="oMusic" type="range" min="0" max="1" step="0.05"></label><label>All sound <input id="oVol" type="range" min="0" max="1" step="0.05"></label>
+  <label>Detail <select id="oQ"><option value="auto">Automatic</option><option value="2">High</option><option value="1">Medium</option><option value="0">Low</option></select></label>
+  <label class="ck"><input id="oCalm" type="checkbox"> Steady camera, no shake or tilt</label>
+  <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get on or off the scooter</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn, then let go for a boost</dd></div><div><dt>E</dt><dd>orders, people, lifts, activities</dd></div><div><dt>Shift</dt><dd>run, on foot</dd></div><div><dt>Drag, or left and right arrows</dt><dd>look around</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>H</dt><dd>horn</dd></div><div><dt>B</dt><dd>places</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
+  <div class="btns"><button id="pResume" class="go">Back to the road</button><button id="pHub">Go to Yeguang City</button><button id="pTitle">Quit to title</button></div></div></section>
+
+<section id="book" class="panel off" role="dialog" aria-label="Stamp book"><div class="sheet wide"><header><h2>Places</h2><p id="bookN"></p><button id="bClose">Close</button></header><div class="tabs"><button id="bTab1" aria-pressed="true">Stamps</button><button id="bTab2" aria-pressed="false">Rooms and activities</button></div><ul id="stamps"></ul><div id="rooms" class="off"></div></div></section>
+
+<section id="receipt" class="panel off" role="dialog" aria-label="End of shift"><div class="paper"><h2>統一發票</h2><p class="c">Auntie Lan's soy milk, night shift</p><hr><div id="rBody"></div><hr><div id="rLot"></div><div class="btns"><button id="rFree" class="go">Free ride</button><button id="rAgain">Another night</button></div></div></section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

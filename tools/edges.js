@@ -1,0 +1,2 @@
+// is the middle of every street, and the last bit to every place, clear of solid things?
+() => { const bad = []; for (const e of G.edges) { const A = G.nodes[e.a], B = G.nodes[e.b]; for (let t = 0; t <= e.L; t += 1) { const p = { x: A.x + (B.x - A.x) * t / e.L, z: A.z + (B.z - A.z) * t / e.L }, q = { ...p }; if (G.collide(q, .55) && Math.hypot(q.x - p.x, q.z - p.z) > .1) { bad.push([p.x | 0, p.z | 0]); } } } return bad; }

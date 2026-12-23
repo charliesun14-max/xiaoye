@@ -1,0 +1,7 @@
+{
+  "name": "xiaoye",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Xiaoye (宵夜): one night of deliveries in a neon Taipei. Three.js, no build step.",
+  "scripts": { "start": "npx --yes http-server game -p 8080 -c-1" }
+}

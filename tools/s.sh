@@ -1,0 +1,3 @@
+#!/bin/bash
+# quick shot helper: tools/s.sh prefix args...
+cd "$(dirname "$0")/.."; p=$1; shift; node tools/shot.cjs tools/shots/$p "$@" 2>&1 | cut -c1-${CUT:-900} | head -${HEAD:-40}

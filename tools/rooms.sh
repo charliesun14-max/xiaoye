@@ -1,0 +1,4 @@
+#!/bin/bash
+# tools/rooms.sh out key:n key:n ... : contact sheet of rooms seen from the door
+cd "$(dirname "$0")/.."; V="$(sed 's://.*$::' tools/view.js | tr '\n' ' ')"; o=$1; shift; a=("i|window.V=$V;1"); f=(); for q in "$@"; do k=${q%%:*}; n=${q##*:}; t=${q//:/_}; a+=("$t|(()=>{const L=G.inner().list.filter(R=>R.key==='$k'&&R.w>3.4);const R=L[$n%L.length]||(window.UPR||=[...new Set(G.inner().list.filter(R=>['stair','lobby'].includes(R.key)&&R.b).map(R=>R.b))].slice(0,160).flatMap(b=>G.walk().floors({b}).flatMap(f=>f.rooms))).filter(R=>R.key==='$k')[$n];return R?V(Object.assign(R,{id:R.id??1})):'none'})()"); f+=("n_$t.jpg"); done
+rm -f tools/shots/n_*; CUT=260 HEAD=80 Q=${Q:-1} SIZE=${SIZE:-800x480} bash tools/s.sh n_ "${a[@]}" | grep -v "no room"; cd tools/shots; python3 ../sheet.py $o.jpg "${f[@]}"

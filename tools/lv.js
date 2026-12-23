@@ -1,0 +1,3 @@
+window.LV = (R, n, turn = 0, side = 0) => { const w = G.walk(), f = w.foot, B = w.inner.build(R).bays[0]; G.S.foot = true; G.S.mode = 'ride'; f.place(B.x + B.nx * n + B.tx * side, B.z + B.nz * n + B.tz * side, B.yaw + Math.PI + turn, R); f.yaw = f.h; f.pitch = .12; };
+window.go = (n) => { const st = G.stage(), r = st.render; st.render = () => { }; for (let i = 0; i < n; i++) G.step(1 / 60); st.render = r; G.step(1 / 60); };
+window.SW = no => { const w = G.walk(), f = w.foot, c = w.lifts.inside || (f.room.b?.hub ? w.lifts.sky : w.lifts.box), b = c.bay; f.place(c.room.cx, c.room.cz, b.yaw, c.room); f.fk = 1; go(20); [...document.querySelectorAll('#lList button')].find(e => e.querySelector('b').textContent === no).click(); };

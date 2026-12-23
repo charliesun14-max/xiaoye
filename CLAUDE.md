@@ -1,0 +1,58 @@
+# Working on Xiaoye
+
+Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no image or sound files: pictures are drawn to canvases, sound is synthesised.
+
+## What the player has asked for
+
+1. No flickering floors. Two surfaces must never share a plane, and patterns must fade before they are smaller than a pixel.
+2. Escalators you can walk on. Real lifts: doors open, you walk in, the cabin travels, doors open on your floor. **Nobody is ever teleported.**
+3. Everything indoors is futuristic and neon lit. Neon on every floor of every building outside.
+4. Every room in every building can be entered, and each is different.
+5. Every person can be talked to and has their own job for you.
+6. As many things to do as possible.
+7. All movement is smooth, including the camera.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `main.js` | the loop, camera modes, deliveries, input |
+| `plan.js` | roads, blocks, route-finding, collision |
+| `city.js` `neon.js` `landmarks.js` `street.js` | outside |
+| `hub.js` | the mall and its roof |
+| `kit.js` `rooms.js` `upstairs.js` `places.js` `fill.js` | building rooms. `DESIGN[key](k)` furnishes one |
+| `interiors.js` | shows and hides rooms round the player |
+| `foot.js` `walk.js` `lifts.js` | walking, escalators, what E does, lifts |
+| `life.js` `story.js` `ui.js` | what people say, orders, panels |
+| `games.js` | the activities |
+| `render.js` `core.js` `models.js` | shaders and bloom, geometry builder, people and vehicles |
+| `audio.js` | music and sound |
+
+## Rules that save time
+
+- Rooms are built in room space: x along the front, z from 0 (front) to -D (back), y up.
+- `k.sol` adds something solid, `k.act` something E can use, `k.lift` a lift doorway.
+- Raise anything flat on a floor by at least 4 mm and never lay two flat things at one height.
+- Floor patterns go through `seam()`, `ln()` and `cel()` (render.js) so they do not shimmer.
+- Moving the camera a long way at once? Call `walk.ease()` first.
+- Do not write real brands or real people into signs.
+
+## Tests
+
+They need Node and Playwright with Chromium.
+
+| Command | Checks |
+|---|---|
+| `node tools/zf.cjs out hub street rooms up shops` | surfaces fighting for one plane, with pictures in `tools/shots` |
+| `MODES=move node tools/flick.cjs out` | shimmer as the camera creeps forward |
+| `bash tools/ride.sh` | lifts and escalators, and the biggest jump in any one frame |
+| `tools/play.js` `tools/bot.js` `tools/reach.js` `tools/edges.js` | whole playthroughs, run through `tools/s.sh` |
+
+## Two sessions at once
+
+Each session works on its own branch and in its own files, and opens a pull request into `main`. Pull `main` before starting anything new. If you need a change in the other session's files, keep it to a few lines and commit it separately.
+
+| Session | Branch | Work | Files |
+|---|---|---|---|
+| A | `a/people-and-movement` | talking to everyone, their jobs, lifts, escalators, floors, smooth movement | `foot walk lifts life story ui main interiors kit render models` |
+| B | `b/city-and-activities` | neon on every storey outside, more activities, rooms that are each different | `city neon landmarks street games rooms upstairs places fill hub audio` |
