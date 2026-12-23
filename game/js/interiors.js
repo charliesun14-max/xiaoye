@@ -3,6 +3,7 @@ import { fill, clearWay } from './fill.js';
 import { stations } from './stations.js';
 import { THREE, rng, clamp } from './core.js';
 import { Kit, setRoomMap, slots, slotGrid } from './kit.js';
+import './furnish.js';
 import { DESIGN } from './rooms.js';
 import { roomSheet } from './pics.js';
 import './upstairs.js';
