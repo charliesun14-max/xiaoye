@@ -23,15 +23,15 @@ export const PLACES = Object.fromEntries([
 ].map(p => [p.id, p]));
 
 export const STAMPS = [
-  { id: 'dihua', x: -230, z: -124, zh: '迪化街', en: 'Dihua Street', fact: 'Merchants here have sold tea, cloth and dried goods since the 1850s. The family\'s first door was on this street. It\'s bricked up now.' },
-  { id: 'market', x: -150, z: 22, zh: '夜市', en: 'The night market', fact: 'Most stalls sell one thing, and have done for decades. Every one of them pays somebody for the light it stands under.' },
-  { id: 'temple', x: -204, z: 81.5, zh: '天后宮', en: 'Tianhou Temple', fact: 'Mazu, goddess of the sea, came over with the first boats from Fujian. Fishermen\'s families still wait here when somebody\'s late.' },
-  { id: 'ximen', x: -75, z: -90, zh: '西門町', en: 'Ximending crossing', fact: 'Named for the old west gate of the city wall. The gate was pulled down in 1905. It\'s easy to lose somebody here, or to be lost.' },
-  { id: 'mrt', x: 7.5, z: 40, zh: '捷運', en: 'The elevated line', fact: 'The first MRT line opened in 1996. The last train goes at midnight. After that, everybody still out has a reason.' },
-  { id: 'tower', x: 226, z: -8, zh: '一〇一', en: 'The tower', fact: 'Eight stacked sections, eight floors each, because eight sounds lucky. From the top, you can see every street that you can\'t go back to.' },
-  { id: 'pier', x: -364, z: -30, zh: '碼頭', en: 'The wharf', fact: 'Tea left from here for the whole world. Other things came in. The fish market is behind you. She was walking this way.' },
-  { id: 'park', x: 53.5, z: 127, zh: '大安公園', en: 'The park', fact: 'By day there\'s tai chi, and children. By night there are lamps along the paths, and long dark pieces in between.' },
-  { id: 'cats', x: -40, z: 215.5, zh: '貓巷', en: 'Cat lane', fact: 'Nobody owns them. Everybody feeds them. It\'s the one thing on this street that nobody takes a cut of.' },
-  { id: 'summit', x: 436, z: 88, zh: '象山', en: 'Elephant Mountain', fact: 'From the city side the ridge looks like an elephant\'s head. From up here, the city looks like something you could hold. She told you that.' },
+  { id: 'dihua', x: -230, z: -124, zh: '迪化街', en: 'Dihua Street', fact: 'People here have sold tea, cloth and dried goods since the 1850s. Your family opened its first shop on this street. The door\'s bricked up now.' },
+  { id: 'market', x: -150, z: 22, zh: '夜市', en: 'The night market', fact: 'Most of these stalls have sold the same one dish for decades. Every one of them pays a gang to stay open.' },
+  { id: 'temple', x: -204, z: 81.5, zh: '天后宮', en: 'Tianhou Temple', fact: 'Mazu is the goddess of the sea. She came over with the first boats from Fujian. Fishermen\'s families still wait here when somebody\'s late coming home.' },
+  { id: 'ximen', x: -75, z: -90, zh: '西門町', en: 'Ximending crossing', fact: 'It\'s named for the old west gate of the city, which was torn down in 1905. It\'s always crowded, so it\'s a good place to lose somebody.' },
+  { id: 'mrt', x: 7.5, z: 40, zh: '捷運', en: 'The elevated line', fact: 'The first MRT line opened in 1996. The last train leaves around midnight.' },
+  { id: 'tower', x: 226, z: -8, zh: '一〇一', en: 'The tower', fact: 'Eight stacked sections, eight floors each, because eight is a lucky number. You can see the whole city from the top.' },
+  { id: 'pier', x: -364, z: -30, zh: '碼頭', en: 'The wharf', fact: 'Tea was shipped from here all over the world. Your family brought in other things. The old fish market, where your mother was killed, is right behind you.' },
+  { id: 'park', x: 53.5, z: 127, zh: '大安公園', en: 'The park', fact: 'In the daytime people do tai chi here, and kids play. At night there are lamps along the paths, with long dark stretches in between.' },
+  { id: 'cats', x: -40, z: 215.5, zh: '貓巷', en: 'Cat lane', fact: 'Nobody owns the cats here, and everybody feeds them. It\'s the one thing on this street the gangs don\'t take a cut of.' },
+  { id: 'summit', x: 436, z: 88, zh: '象山', en: 'Elephant Mountain', fact: 'From the city, the ridge looks like an elephant\'s head. Your mother used to bring you up here to watch the sunrise.' },
 ];
 export const nearPlace = (x, z, d = 6) => Object.values(PLACES).some(p => Math.hypot(p.ring[0] - x, p.ring[1] - z) < d || Math.hypot(p.npc[0] - x, p.npc[1] - z) < d);
