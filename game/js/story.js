@@ -53,4 +53,4 @@ export const ORDERS = [
 ];
 export const ENDING = ['Nobody there? Good. Then you\'re in the right place.', 'You\'ve been bringing everyone else theirs all night. Nobody ever delivers to the rider.', 'The second set\'s for whoever you feel like calling.', 'Eat it while it\'s hot.'];
 export const CHAT = [ // Lan texts while you ride
-  { h: 18.9, t: 'If a car honks once, it\'s hello. Twice, it\'s also hello.' }, { h: 19.8, t: 'You passed the temple. Did you nod? You should nod.' }, { h: 22.6, t: 'Your mother rang. I said you were studying.' }, { h: 24.9, t: 'Quiet now, isn\'t it. This is my favourite bit.' }, { h: 26.6, t: 'Steamers are on. Come by when you\'re hungry. You\'re always hungry.' }, { h: 28.6, t: 'Look east.' }];
+  { h: 18.9, t: 'If a car honks once, it\'s hello. Twice, it\'s also hello.' }, { h: 19.8, t: 'You passed the temple. Did you nod? You should nod.' }, { h: 22.6, t: 'Your cousins are taking bets on you. I put fifty on yes.' }, { h: 24.9, t: 'Quiet now, isn\'t it. This is my favourite bit.' }, { h: 26.6, t: 'Steamers are on. Come by when you\'re hungry. You\'re always hungry.' }, { h: 28.6, t: 'Look east.' }];
