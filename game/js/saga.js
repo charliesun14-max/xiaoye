@@ -7,6 +7,7 @@ import { heightAt, kerbAt } from './plan.js';
 import { Actor } from './actors.js';
 import * as F from './family.js';
 import { HOMES } from './safe.js';
+import { ROOFPAD } from './hub.js';
 
 const hyp = Math.hypot, NEW = ['take', 'ride', 'radio', 'away', 'come', 'home', 'run', 'end'], ROUND = { road: 10, water: 13, air: 9 };
 export const isNew = k => NEW.includes(k);
@@ -32,7 +33,7 @@ export const SAGA = {
   begin2(j, s, st, from) {
     const k = s[0], w = this.S.foot ? this.walk.foot : this.rider;
     if (k === 'take') { if (Array.isArray(s[2])) st.V = this.machine(j, s, j.i); else { st.V = j.V && !j.V.gone1 && !j.V.dead ? j.V : null; if (!st.V) { const a = j.at0 || (() => { const b = this.beside(w.x, w.z, 1.6, 6); return [b.x, b.z, 0]; })(); st.V = this.drive.add(s[1], (j.do.find(q => q[0] === 'take' && q[1] === s[1] && q[4]?.c)?.[4].c) || '#8d959c', a[0], a[1], a[2]); st.V.mine = st.V.job = 1; } } st.V.job = 1; j.V = st.V; this.takeT(st); }
-    if (k === 'ride') { st.to = this.where(s[1], j.last || from, j.id + j.i); st.T = st.to; j.last = { x: st.to.x ?? st.to.R.cx, z: st.to.z ?? st.to.R.cz }; j.lastT = st.to; if (s[3]?.sec) st.left = s[3].sec; }
+    if (k === 'ride') { st.to = this.where(s[1], j.last || from, j.id + j.i); st.T = st.to; j.last = { x: st.to.x ?? st.to.R.cx, z: st.to.z ?? st.to.R.cz }; j.lastT = st.to; if (st.to.R && st.to.R === this.sky) { const p = this.inner.world(this.sky, ...ROOFPAD); st.hub = this.sky; st.T = st.to = { x: p[0], z: p[1], name: st.to.name }; } if (s[3]?.sec) st.left = s[3].sec; }
     if (k === 'away') { st.left = s[2]; st.V = j.V; st.T = null; }
     if (k === 'come') { const [x, z, h] = s[2], V = this.drive.add(s[1], '#5a1f6a', x, z, h), y = under(x, z, 200).h; st.V = V; V.job = 1; st.to = { x, z, h, y }; st.t = 0; V.hold = 1; V.rpm = 1; V.put(x + 46, z + 30, h, y + 34); V.air = 0; this.drive.man(V, { hair: '#17141a', shirt: '#3a4454', cap: '#2a3038' }); st.T = { x, z, name: 'The helicopter' }; }
     if (k === 'radio') { const l = s[1].filter(([n]) => { const c = Object.values(this.crew.all).find(q => q.name === n && !q.guest); return !c || this.crew.has(c.k); }); (j.rq ||= []).push(...l.map(q => [...q])); }
@@ -51,7 +52,7 @@ export const SAGA = {
       const V = j.V, o = s[3] || {}, in1 = D.V === V && !D.seq; if (!V || V.dead || V.gone1) { this.retry(j, o.late && o.sec ? 'It\'s wrecked. Start again from where you got in.' : 'That one\'s finished. There\'s another one where you started.'); return true; } st.T = in1 ? st.to : { x: V.x, z: V.z, name: cap(the(V.k)) };
       if (o.chase && !st.ch && in1 && Math.abs(this.rider.v) > 5) { st.ch = 1; if (!C.on && !this.brawl.on) C.set({ n: o.chase[0], who: o.chase[1], say: o.chase[2], by: 'car', far: 1, done: () => { } }); }
       if (o.sec) { if (in1 || st.go) { st.go = 1; st.left -= dt; } if (st.left < 11 && Math.ceil(st.left) !== st.beep) { st.beep = Math.ceil(st.left); this.snd.tick?.(); } if (st.left <= 0) { this.retry(j, o.late, V); return true; } }
-      if (!in1) return false; const T = st.to, r = o.r || ROUND[V.q.med], hub = T.R && T.R === this.sky, at = hub ? V.y > 15 && V.x > T.R.rect[0] && V.x < T.R.rect[2] && V.z > T.R.rect[1] && V.z < T.R.rect[3] : hyp(V.x - T.x, V.z - T.z) < r;
+      if (!in1) return false; const T = st.to, r = o.r || ROUND[V.q.med], hub = st.hub, at = hub ? V.y > 15 && V.x > hub.rect[0] && V.x < hub.rect[2] && V.z > hub.rect[1] && V.z < hub.rect[3] && typeof D.spot(V) !== 'string' : hyp(V.x - T.x, V.z - T.z) < r && (V.q.med !== 'water' || !!D.shore(V));
       if (!at || Math.abs(this.rider.v) > (V.q.med === 'water' ? 4 : 3) || V.q.med === 'air' && V.air) return false; if (o.chase && C.on) C.end(); if (o.sec) this.ui.pop(`${Math.ceil(st.left)} seconds left`); this.next(j); if (j.px) j.px.out = 1; return true;
     }
     if (k === 'away') {

@@ -10,7 +10,12 @@ const hyp = Math.hypot, PI = Math.PI, rnd = (a, b) => a + Math.random() * (b - a
 /** road, water or air: what somebody is moving on */
 export const med = (S, r) => S.foot ? 'road' : r.car?.q.med || 'road';
 /** the way there over water: round the end of any pier that is between the two */
-export function sail(x0, z0, x1, z1) { const o = [], s = Math.sign(z1 - z0) || 1; for (const p of PIERS.filter(p => !p.pad).sort((a, b) => s * (a.z0 - b.z0))) { const m = (p.z0 + p.z1) / 2; if ((m - z0) * (m - z1) > 0) continue; const t = (m - z0) / (z1 - z0 || 1), x = x0 + (x1 - x0) * t, e = p.x0 < -410 ? -446 : p.x0 - 8; if (x > e) o.push([e, m - s * 6], [e, m + s * 6]); } o.push([x1, z1]); return o; }
+export function sail(x0, z0, x1, z1) {
+  const o = [], s = Math.sign(z1 - z0) || 1, notch = (x, z) => x > -444 && Math.abs(z) < 14; let x = x0, z = z0; // the platform at the end of the middle pier sticks out on both sides
+  if (notch(x, z) && (notch(x1, z1) ? z * z1 < 0 : 1)) { const e = Math.sign(z || 1) * 18; o.push([Math.max(x - 2, -430), e]); z = e; } const end = notch(x1, z1) ? [Math.max(x1 - 2, -430), Math.sign(z1 || 1) * 18] : null, zt = end ? end[1] : z1;
+  for (const p of PIERS.filter(p => !p.pad).sort((a, b) => s * (a.z0 - b.z0))) { const m = (p.z0 + p.z1) / 2; if ((m - z) * (m - zt) > 0) continue; const mid = p.x0 < -410, t = (m - z) / (zt - z || 1), xm = x + ((end ? end[0] : x1) - x) * t, e = mid ? -447 : p.x0 - 8, g = mid ? 17 : 6; if (xm > e) o.push([e, m - s * g], [e, m + s * g]); }
+  if (end && (z0 !== z || !notch(x0, z0) || o.length)) o.push(end); o.push([x1, z1]); return o;
+}
 /** a place to come from, out on the river */
 export function offshore(w, d0 = 55, d1 = 95) { for (let i = 0; i < 40; i++) { const a = Math.random() * PI * 2, d = rnd(d0, d1), x = w.x + Math.sin(a) * d, z = w.z + Math.cos(a) * d; if (x > RIVER.x0 + 12 && x < RIVER.x1 - 34 && Math.abs(z) < RIVER.z1 - 12 && !PIERS.some(p => x > p.x0 - 8 && z > p.z0 - 8 && z < p.z1 + 8)) return [x, z]; } return [clamp(w.x - 60, RIVER.x0 + 14, RIVER.x1 - 34), clamp(w.z + 60, -300, 300)]; }
 /** kept off banks and piers */

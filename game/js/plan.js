@@ -146,7 +146,6 @@ const lines = [];
 const MED = 5.6;
 VR.forEach(r => { for (const o of r.c === 0 ? [-MED, MED] : [0]) lines.push({ h: 0, c: r.c + o, a: -260, b: 260, w: r.w, road: r }); });
 HR.forEach((r, i) => lines.push({ h: 1, c: r.c, a: [2, 3, 4].includes(i) ? -356 : -330, b: r.c === 85 ? 297 : 290, w: r.w, road: r }));
-lines.push({ h: 0, c: -356, a: -200, b: 200, w: 8, slow: 1.1 });
 alleys.forEach(a => lines.push({ h: a.h, c: a.c, a: a.h && a.a === 0 ? MED : a.a, b: a.h && a.b === 0 ? -MED : a.b, w: a.w, slow: 1.12, alley: a }));
 export const nodes = []; export const edges = []; const nk = new Map();
 const node = (x, z) => { const k = Math.round(x * 2) + ',' + Math.round(z * 2); if (!nk.has(k)) { nk.set(k, nodes.length); nodes.push({ x, z, e: [], i: nodes.length }); } return nk.get(k); };
@@ -157,6 +156,8 @@ for (const l of lines) {
   const s = [...at].sort((a, b) => a - b);
   for (let i = 0; i < s.length - 1; i++) { if (s[i + 1] - s[i] < .6) continue; link(l.h ? node(s[i], l.c) : node(l.c, s[i]), l.h ? node(s[i + 1], l.c) : node(l.c, s[i + 1]), l.slow || 1, l); }
 }
+// the wharf: along the water, and round the stacked containers
+{ let prev = -1; const w = { h: 0, c: -356, a: -200, b: 200, w: 8 }; lines.push(w); for (const [x, z] of [[-356, -200], [-356, -90], [-356, 0], [-356, 85], [-350.3, 101], [-350.3, 150], [-356, 168], [-356, 200]]) { const n = node(x, z); if (prev >= 0) link(prev, n, 1.1, w); prev = n; } }
 { let prev = node(297, 85); for (let i = 0; i < hillPath.length; i += 3) { const n = node(...hillPath[i]); if (n !== prev) link(prev, n, 1); prev = n; } }
 
 const snap = (x, z) => {

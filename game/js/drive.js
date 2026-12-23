@@ -86,11 +86,11 @@ export class Drive {
   }
   /** a dry place beside a boat */
   shore(V) { for (const o of [.7, 1.3, 2, 2.7, 3.4]) for (const z of [V.q.s[0][2], 0, 2, -2, V.l / 2 - .4, -V.l / 2 + .4]) for (const s of [1, -1]) { const [x, y] = V.side(s, o, z); if (dry(x, y) && open(x, y, .3)) return [x, y]; } for (const e of [1, -1]) for (const o of [.6, 1.4, 2.2]) { const x = V.x + Math.sin(V.h) * e * (V.l / 2 + o), z = V.z + Math.cos(V.h) * e * (V.l / 2 + o); if (dry(x, z) && open(x, z, .3)) return [x, z]; } return null; }
-  /** somewhere to stand: [x, z, room] or a reason why not */
+  /** somewhere to stand: [x, z, room, floor] or a reason why not */
   spot(V) {
     const q = V.q.med; if (q === 'water') { const p = this.shore(V); return p ? [...p, null] : 'Bring her alongside a pier first'; } if (q === 'air' && V.air) return 'Land first';
     const s = under(V.x, V.z, V.y + .6), T = []; for (const o of [.62, 1.1, 1.8]) for (const z of [V.q.s[0][2], V.q.s[0][2] - 1.4, 0, -V.l * .3, V.l / 2 + .6, -V.l / 2 - .6]) for (const k of [1, -1]) T.push(V.side(k, o, z)); for (const e of [1, -1]) T.push([V.x + Math.sin(V.h) * e * (V.l / 2 + .7), V.z + Math.cos(V.h) * e * (V.l / 2 + .7)]);
-    if (q === 'air' && s.b) { const B = s.b, F = B.hub ? B.floors : floorsOf(B, Interiors.rec), fl = F?.at(-1), R = fl?.hall; if (!R || Math.abs(R.fy - V.y) > 1.2) return 'You can\'t get out here'; this.inner.show?.(R, 0); for (const [x, z] of T) { const k = R.rect; if (x > k[0] + .5 && x < k[2] - .5 && z > k[1] + .5 && z < k[3] - .5 && open(x, z, .3, R)) return [x, z, R, fl]; } return 'You can\'t get out here'; }
+    if (q === 'air' && s.b) { const B = s.b, F = B.hub ? null : floorsOf(B, Interiors.rec), fl = F?.at(-1), R = B.hub ? this.jobs.sky : fl?.hall; if (!R || Math.abs(R.fy - V.y) > 1.2) return 'You can\'t get out here'; this.inner.show?.(R, 0); for (const [x, z] of T) { const k = R.rect; if (x > k[0] + .5 && x < k[2] - .5 && z > k[1] + .5 && z < k[3] - .5 && open(x, z, .3, R)) return [x, z, R, fl]; } return 'You can\'t get out here'; }
     if (q === 'air' && s.h < 0) return 'That\'s the river'; for (const [x, z] of T) if (dry(x, z) && open(x, z, .28)) return [x, z, null]; return q === 'air' ? 'You can\'t get out here' : [...this.dryland(V), null];
   }
   leave(force) {

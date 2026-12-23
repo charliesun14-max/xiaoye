@@ -1,7 +1,7 @@
 // The new missions of Acts Four, Five and Seven. How steps are written: missions.js and acts1.js.
 const PI = Math.PI;
 
-export const SPOTS2 = { doc: [427.4, 95, 'The doctor\'s hut on Elephant Mountain'], start: [19, 15.6, 'The start of the race'], front2: [-47, 9.6, 'The front of Yeguang City'], lampS: [-363, 229.6, 'The lamp', 1] };
+export const SPOTS2 = { doc: [427.4, 95, 'The doctor\'s hut on Elephant Mountain'], start: [19, 15.6, 'The start of the race'], front2: [-47, 9.6, 'The front of Yeguang City'], pent: [121.9, 60.8, 'The top of Ren\'ai Tower'], lampS: [-363, 229.6, 'The lamp', 1] };
 export const FOLK2 = {
   'Mr. Lu': { hair: '#2a2624', shirt: '#d8d4cc', sleeve: 1, vest: '#3a3f4a', pants: '#23262e', glasses: 1, wide: 1.12, h: .97 },
   'Brother Mao': { hair: '#17141a', shirt: '#7a2a8a', sleeve: 1, pants: '#17181c', wide: 1.2, h: 1.02 },
