@@ -26,14 +26,15 @@ uniform vec3 uRc,uRa,uRn,uRm; uniform float uRo;
 #endif
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 ${SEAM}
-vec3 lamp(vec2 xz){vec3 l=texture2D(uLM,(xz-uLMR.xy)*uLMR.zw).rgb;l*=l*4.6;return l/(1.+l*.42);}
+float hg(vec3 p){vec2 h=p.xz-vec2(436.,88.);return dot(h,h)<1600.?p.y-54.:p.y;} // height over the street, or over the lookout on the mountain
+vec3 lamp(vec2 xz){vec3 l=texture2D(uLM,(xz-uLMR.xy)*uLMR.zw).rgb;l*=l*4.6;vec2 h=xz-vec2(436.,88.);float q=dot(h,h);if(q<2500.)l+=vec3(.62,.46,.32)*exp(-q/240.);return l/(1.+l*.42);}
 vec3 lightAt(vec3 p,vec3 n,float ao){
   #ifdef INDOOR
   return (uRa*(.75+.25*n.y)+uRc*(.42+.58*max(n.y*.7+n.z*.2+.25,0.))+uRn*(.5+.5*n.x)+uRm*(.5-.5*n.x))*mix(.2,1.,uRo);
   #endif
   vec3 l=mix(uAB,uAT,n.y*.5+.5)*ao;
   l+=uSC*max(dot(n,uSD),0.)*smoothstep(3.,17.,p.y);
-  l+=lamp(p.xz+n.xz*1.6)*exp(-max(p.y-1.5,0.)/7.)*(.75+.25*n.y)*uNight;
+  l+=lamp(p.xz+n.xz*1.6)*exp(-max(hg(p)-1.5,0.)/7.)*(.75+.25*n.y)*uNight;
   vec3 d=p-uHP;float r=length(d);d/=max(r,.01);
   float c=dot(d,uHD);
   l+=vec3(1.,.93,.8)*uHI*smoothstep(.80,.985,c)/(1.+r*r*.012)*(max(dot(n,-d),0.)*.75+.25);
@@ -43,7 +44,7 @@ vec3 fogged(vec3 c,vec3 p){
   vec3 d=p-cameraPosition;float L=length(d);d/=L;
   float f=1.-exp(-L*uFD*(1.+uRain*.9));
   vec3 g=uFC+uGlow*pow(max(dot(d,uSD),0.),6.)*.6;
-  g+=lamp(p.xz)*.028*uNight*exp(-max(p.y,0.)/14.);
+  g+=lamp(p.xz)*.028*uNight*exp(-max(hg(p),0.)/14.);
   return mix(c,g,f);
 }`;
 
@@ -68,9 +69,14 @@ void main(){
       else if(part>3.5)a=md<10.5?-1.-kk*.65:md<13.5?-.95:md<14.5?.9:-.9+kk*1.7;
       else if(part>1.5)a=md>12.5&&md<13.5?-1.5*kk:-.16; else if(part>.5)a=.18;
     }
+    float kn=0.;
+    if(md>15.5){ // 16 gun up, legs walking by the fraction. 17 down on one knee by the fraction, gun up. 18 the same with the hands down
+      if(part>2.5)a=md>17.5?-.35:part<3.5?-1.5:-1.12;
+      else if(part>.5){ if(md<16.5)a=(part<1.5?1.:-1.)*sin(ph*1.25)*.6*kk; else { a=part<1.5?-1.45*kk:.12*kk; kn=part<1.5?1.45*kk:1.35*kk; } }
+    }
     float s=sin(a),c=cos(a);
-    vec2 q=vec2(p.y-piv.x,p.z); if(part>.5){p.y=piv.x+q.x*c-q.y*s; p.z=q.x*s+q.y*c; float ny=n.y;n.y=ny*c-n.z*s;n.z=ny*s+n.z*c;}
-    p.y+=abs(sin(ph))*.035*wk;
+    vec2 q=vec2(p.y-piv.x,p.z); if(kn>0.&&q.x<-.38){float s2=sin(kn),c2=cos(kn);vec2 r=vec2(q.x+.38,q.y);q=vec2(r.x*c2-r.y*s2-.38,r.x*s2+r.y*c2);} if(part>.5){p.y=piv.x+q.x*c-q.y*s; p.z=q.x*s+q.y*c; float ny=n.y;n.y=ny*c-n.z*s;n.z=ny*s+n.z*c;}
+    p.y+=abs(sin(ph))*.035*wk; if(md>16.5)p.y-=.38*kk;
     if(aX.x>.5&&aX.x<1.5)vC.rgb*=iA.rgb; else if(aX.x>1.5)vC.rgb*=iB.rgb;
   #endif
   vec4 w=vec4(p,1.);

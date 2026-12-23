@@ -15,7 +15,7 @@ const SET = [
   [.8, .5, (k, r) => { k.folk(-.36, 0, PI / 2, 'stand', { free: 1 }); k.folk(.36, 0, -PI / 2, r() < .5 ? 'stand' : 'phone', { free: 1 }); }, 5],
 ];
 export function fill(k) {
-  const { R, w, D } = k; if (NOT.has(R.key) || w < 4 || D < 4 || w * D < 26 || R.street || (R.open && R.key !== 'roof' && R.key !== 'deck')) return;
+  const { R, w, D } = k; if (R.cells || NOT.has(R.key) || w < 4 || D < 4 || w * D < 26 || R.street || (R.open && R.key !== 'roof' && R.key !== 'deck')) return;
   const r = rng((R.seed | 0) + 991), G = .95, roof = R.key === 'roof', B = k.boxes.filter(b => b.y < 1.6).concat(roof ? (R.extra || []).map(b => ({ x: (b.x0 + b.x1) / 2 - R.x, z: (b.z0 + b.z1) / 2 - R.z, hx: (b.x1 - b.x0) / 2, hz: (b.z1 - b.z0) / 2, y: 0 })) : []);
   const pts = [...k.acts.map(a => [a.x, a.z, 1.0]), ...k.doors.filter(d => d.hw).map(d => [d.x, d.z, 1.7]), ...k.people.map(p => [p.x, p.z, .55]), ...(k.keep ? [[k.keep.x, k.keep.z, .8]] : [])];
   const ok = (x, z, hx, hz) => x - hx > .85 && x + hx < w - .85 && z + hz < -1.35 && z - hz > -D + .85 && !B.some(b => Math.abs(b.x - x) < b.hx + hx + G && Math.abs(b.z - z) < b.hz + hz + G) && !pts.some(([a, b, m]) => Math.abs(a - x) < hx + m && Math.abs(b - z) < hz + m);
@@ -25,7 +25,7 @@ export function fill(k) {
 }
 /** rooms with two doors, and roofs full of tanks: make sure one way in leads to the other, letting go of whatever small thing is in the way */
 export function clearWay(k) {
-  const { R, w, D } = k, roof = R.key === 'roof', ds = k.doors.filter(d => d.hw); if (!roof && ds.length < 2) return;
+  if (k.R.cells) return; const { R, w, D } = k, roof = R.key === 'roof', ds = k.doors.filter(d => d.hw); if (!roof && ds.length < 2) return;
   const ex = roof ? (R.extra || []).map(b => ({ x: (b.x0 + b.x1) / 2 - R.x, z: (b.z0 + b.z1) / 2 - R.z, hx: (b.x1 - b.x0) / 2, hz: (b.z1 - b.z0) / 2, y: 0, h: b.h })) : [], st = .15, m = .29, nx = Math.max(1, Math.floor((w - 2 * m) / st) + 1), nz = Math.max(1, Math.floor((D - 2 * m) / st) + 1);
   const X = i => m + i * st, Z = j => -D + m + j * st, goals = [...ds.map(d => [d.x - Math.sin(d.yaw) * .5, d.z - Math.cos(d.yaw) * .5, .45]), ...k.acts.map(a => [a.x, a.z, a.r + (a.wide || 0) - .1])]; if (goals.length < 2) return;
   let last = null; const miss = skip => { const bl = new Uint8Array(nx * nz); for (const b of [...k.boxes, ...ex]) { if (b === skip || b.y > 1.5 || b.y + b.h < .13) continue; for (let j = 0; j < nz; j++) { const dz = Math.max(0, Math.abs(Z(j) - b.z) - b.hz); if (dz < .23) for (let i = 0; i < nx; i++) if (Math.hypot(Math.max(0, Math.abs(X(i) - b.x) - b.hx), dz) < .23) bl[j * nx + i] = 1; } }

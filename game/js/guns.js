@@ -1,0 +1,59 @@
+// Guns: what they are, what they look like, what they do to the air, and what stops a bullet.
+import { THREE, GB, col, clamp } from './core.js';
+import { solidsNear, heightAt, kerbAt, PROM } from './plan.js';
+
+/** mag rounds, cd seconds between shots, dmg, re reload, far metres, pel pellets */
+export const GUNS = {
+  pistol: { n: 'Your mother\'s pistol', s: 'Pistol', mag: 8, cd: .3, dmg: 1, re: 1.15, far: 34 },
+  shotgun: { n: 'Mama Lin\'s shotgun', s: 'Shotgun', mag: 5, cd: .82, dmg: 3, re: 1.8, far: 13 },
+  auto: { n: 'Ruby\'s machine pistol', s: 'Machine pistol', mag: 24, cd: .1, dmg: .5, re: 1.6, far: 26, hold: 1 },
+};
+const geo = {};
+export function gunGeo(k) {
+  if (geo[k]) return geo[k]; const g = new GB(), m = col('#23252c'), s = col('#8f98a6'), w = col('#5a3420');
+  if (k === 'shotgun') { g.cube(0, 0, .16, .035, .045, .62, m, .12); g.cube(0, -.03, .2, .045, .035, .2, w, .1); g.cube(0, -.05, -.2, .04, .1, .2, w, .1); g.cube(0, .026, .46, .01, .012, .012, col('#ffb347'), 2); }
+  else if (k === 'auto') { g.cube(0, 0, .06, .045, .075, .3, m, .12); g.cube(0, -.12, .04, .035, .18, .05, m, .1); g.cube(0, -.08, -.05, .036, .12, .05, m, .1); g.cube(0, 0, .25, .02, .02, .1, s, .2); g.cube(.024, .015, .05, .004, .012, .12, col('#46e0ff'), 1.6); }
+  else { g.cube(0, 0, .06, .034, .05, .2, s, .16); g.cube(0, -.065, -.015, .032, .1, .05, w, .1); g.cube(0, -.01, .165, .014, .014, .012, col('#15161a')); g.cube(0, .029, .15, .006, .008, .008, col('#ffb347'), 2); }
+  return geo[k] = g.build();
+}
+/** a gun in the right hand of somebody whose arms are up */
+export function give(m, k, mats) { if (m.gun) m.remove(m.gun); if (!k) { m.gun = null; return; } const q = m.gun = new THREE.Mesh(gunGeo(k), mats.c); q.frustumCulled = false; q.position.set(-.232, 1.43, .62); q.k = k; q.visible = false; m.add(q); return q; }
+/** put it where the hands are: d is how far down on one knee, r the kick of the last shot */
+export function hold(m, on, d = 0, r = 0) { const q = m.gun; if (!q) return; q.visible = on; q.position.set(-.232, 1.43 - .38 * d + r * .05, .62 - r * .09); q.rotation.x = -r * .5; }
+
+// ================= what stops a bullet =================
+const boxesOf = (R, x, z) => R ? R.built?.boxes || [] : solidsNear(x, z);
+const top = s => s.y !== undefined ? s.y + s.h : s.h > 0 ? s.h : 3, low = s => s.y !== undefined ? s.y : s.lo || 0;
+const rect = s => s.b?.I ? { x0: s.b.I[0], z0: s.b.I[1], x1: s.b.I[2], z1: s.b.I[3] } : s;
+/** how far along the line from a to b (0 to 1) something tall stands in the way, or 1 */
+export function clearTo(ax, az, bx, bz, R) {
+  const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / .55)); for (let i = 1; i < n; i++) { const t = i / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; for (const s of boxesOf(R, x, z)) { if (top(s) < 1.45 || low(s) > 1.3) continue; const q = rect(s); if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1) return t; } } return 1;
+}
+/** is there something waist high between you and them, close enough to hide behind? */
+export function cover(x, z, fx, fz, R) {
+  const d = Math.hypot(fx - x, fz - z) || 1, ux = (fx - x) / d, uz = (fz - z) / d; for (let t = .3; t < Math.min(1.9, d); t += .3) { const px = x + ux * t, pz = z + uz * t; for (const s of boxesOf(R, px, pz)) { const h = top(s); if (h < .45 || low(s) > .7) continue; const q = rect(s); if (px > q.x0 - .16 && px < q.x1 + .16 && pz > q.z0 - .16 && pz < q.z1 + .16) return true; } } return false;
+}
+/** keep a body out of walls and furniture */
+export function push(q, r = .28, R = null) {
+  if (R) { const k = R.rect; q.x = clamp(q.x, k[0] + r + .06, k[2] - r - .06); q.z = clamp(q.z, k[1] + r + .06, k[3] - r - .06); } else q.x = Math.max(q.x, PROM.x0 + .9);
+  for (const s of boxesOf(R, q.x, q.z)) { if (low(s) > (R ? 1.5 : 3) || top(s) < .13 || !R && s.h < .3 && s.h > 0) continue; const b = rect(s), cx = clamp(q.x, b.x0, b.x1), cz = clamp(q.z, b.z0, b.z1), ex = q.x - cx, ez = q.z - cz, l = Math.hypot(ex, ez); if (l < r && l > 1e-4) { q.x += ex / l * (r - l); q.z += ez / l * (r - l); } else if (l <= 1e-4) { const e = [[q.x - b.x0, -1, 0], [b.x1 - q.x, 1, 0], [q.z - b.z0, 0, -1], [b.z1 - q.z, 0, 1]].sort((p, o) => p[0] - o[0])[0]; q.x += e[1] * (e[0] + r); q.z += e[2] * (e[0] + r); } }
+}
+export const open = (x, z, m, R = null) => { if (R) { const k = R.rect; if (x < k[0] + m || x > k[2] - m || z < k[1] + m || z > k[3] - m) return false; } else if (x < PROM.x0 + 1 || Math.abs(z) > 266) return false; for (const s of boxesOf(R, x, z)) { if (low(s) > (R ? 1.5 : 3) || top(s) < .13) continue; const b = rect(s); if (x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m) return false; } return true; };
+export const floorAt = (x, z, R) => R ? R.fy : heightAt(x, z) + kerbAt(x, z);
+
+// ================= light in the air =================
+const glow = c => { const m = new THREE.MeshBasicMaterial({ color: c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }); return m; };
+export class Fx {
+  constructor(scene, cam) {
+    this.cam = cam; this.a = []; const line = new THREE.BoxGeometry(.018, .018, 1).translate(0, 0, .5), star = new THREE.PlaneGeometry(1, 1), mk = (g, c) => { const m = new THREE.Mesh(g, glow(c)); m.visible = false; m.frustumCulled = false; m.layers.set(1); m.renderOrder = 7; scene.add(m); return m; };
+    this.line = Array.from({ length: 14 }, () => mk(line, '#ffd9a0')); this.aim = Array.from({ length: 6 }, () => mk(line, '#ff2030')); const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(.25, 'rgba(255,220,160,.9)'); r.addColorStop(1, 'rgba(255,120,30,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); g.fillStyle = 'rgba(255,240,210,.9)'; for (let i = 0; i < 4; i++) { g.save(); g.translate(32, 32); g.rotate(i * Math.PI / 4 + .2); g.fillRect(-1, -30 + (i % 2) * 8, 2, 60 - (i % 2) * 16); g.restore(); }
+    this.tex = new THREE.CanvasTexture(cv); this.star = Array.from({ length: 14 }, () => { const m = mk(star, '#ffe2b0'); m.material.map = this.tex; return m; }); this.li = this.si = 0;
+  }
+  put(m, a, b) { m.position.set(...a); m.lookAt(...b); m.scale.set(1, 1, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])); m.visible = true; }
+  tracer(a, b) { const m = this.line[this.li = (this.li + 1) % this.line.length]; this.put(m, a, b); m.t = m.T = .075; }
+  flash(p, s = .5, T = .06) { const m = this.star[this.si = (this.si + 1) % this.star.length]; m.position.set(...p); m.scale.setScalar(s * (.8 + Math.random() * .5)); m.quaternion.copy(this.cam.quaternion); m.rotateZ(Math.random() * 3); m.visible = true; m.t = m.T = T; }
+  /** the red lines of people taking aim: [[from, to, 0..1], …] */
+  lines(l) { this.aim.forEach((m, i) => { const q = l[i]; if (!q) { m.visible = false; return; } this.put(m, q[0], q[1]); m.scale.x = m.scale.y = .5 + q[2] * .9; m.material.opacity = .22 + q[2] * .75; }); }
+  step(dt) { for (const l of [this.line, this.star]) for (const m of l) if (m.visible) { m.t -= dt; m.material.opacity = clamp(m.t / m.T, 0, 1); if (m.t <= 0) m.visible = false; } }
+  off() { this.lines([]); }
+}
