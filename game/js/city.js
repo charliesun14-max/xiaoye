@@ -1,6 +1,6 @@
 // Builds the ordinary fabric of the city: ground, buildings, signs, lamps, trees and the baked light map.
 import { THREE, GB, M, rng, col, mul, sidesOf, UVW, clamp, lerp } from './core.js';
-import { VR, HR, LMRECT, MARKET, slabs, PROM, solid, solids, alleys, isMarket, heightAt } from './plan.js';
+import { VR, HR, LMRECT, MARKET, slabs, PROM, solid, solids, alleys, isMarket, heightAt, CROWNS } from './plan.js';
 import { F, fuv, SHOPS } from './paint.js';
 import { PLACES, nearPlace } from './places.js';
 import { slotUV } from './kit.js';
@@ -21,7 +21,7 @@ export const lm = new LightMap();
 // ---- instanced props, split by area so far ones are culled
 export class Props {
   constructor(geo, mat, cell = 65) { Props.all.push(this); this.im = []; this.geo = geo; this.mat = mat; this.cell = cell; this.m = new Map(); }
-  add(x, y, z, ry = 0, s = 1, c = null, sy = s) { const k = Math.floor(x / this.cell) + ',' + Math.floor(z / this.cell); (this.m.get(k) || this.m.set(k, []).get(k)).push([M(x, y, z, 0, ry, 0, s, sy, s), c]); }
+  add(x, y, z, ry = 0, s = 1, c = null, sy = s) { if (this.crown) CROWNS.push([x, y, z, s, sy]); const k = Math.floor(x / this.cell) + ',' + Math.floor(z / this.cell); (this.m.get(k) || this.m.set(k, []).get(k)).push([M(x, y, z, 0, ry, 0, s, sy, s), c]); }
   build(scene) {
     for (const l of this.m.values()) {
       const im = new THREE.InstancedMesh(this.geo, this.mat, l.length); const tint = l.some(e => e[1]);
@@ -256,7 +256,7 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   // ================= street furniture =================
   const lampG = (() => { const q = new GB(), c = col('#4d5a55'); q.cyl(0, 0, 6.6, 0, .11, .06, 7, c); q.cyl(0, 0, .5, 0, .18, .16, 7, c); q.limb([0, 6.5, 0], [1.5, 6.95, 0], .05, .04, c); q.cube(1.9, 6.95, 0, .95, .1, .3, col('#5d6a66')); q.cube(1.95, 6.88, 0, .8, .05, .24, col('#fff1d6'), 7); return q.build(); })();
   const mkTree = (n, det) => { const q = new GB(), R = rng(5); q.limb([0, 0, 0], [.12, 2.3, .05], .2, .14, col('#5f5145')); q.limb([.1, 2.1, 0], [.9, 3.4, .4], .11, .06, col('#5f5145')); q.limb([.1, 2.1, 0], [-.8, 3.3, -.4], .11, .06, col('#5f5145')); for (let i = 0; i < n; i++) { const g2 = new THREE.IcosahedronGeometry((det ? .85 : 1.15) + R() * .55, det), p = g2.attributes.position; for (let k = 0; k < p.count; k++) { const s = 1 + Math.sin(p.getX(k) * 7 + p.getY(k) * 5 + i) * .1; p.setXYZ(k, p.getX(k) * s, p.getY(k) * s * .8, p.getZ(k) * s); } const a = i * 2.4, d = i ? .5 + R() * 1.05 : 0; q.geo(g2, M(Math.cos(a) * d, 3.5 + R() * 1.5, Math.sin(a) * d), col(R.pick(['#365c2c', '#2b4c28', '#476b33', '#3b6230'])), 0, [1, 0]); } return q.build(); }; const treeG = mkTree(8, 1), woodG = mkTree(4, 0);
-  const lamps = new Props(lampG, mats.c), trees = new Props(treeG, mats.c), wood = new Props(woodG, mats.c, 90);
+  const lamps = new Props(lampG, mats.c), trees = new Props(treeG, mats.c), wood = new Props(woodG, mats.c, 90); trees.crown = wood.crown = 1;
   const crossing = (x, z, m) => { const nv = VR.some(v => Math.abs(x - v.c) < v.w / 2 + m), nh = HR.some(v => Math.abs(z - v.c) < v.w / 2 + m); return nv && nh; };
   const alleyMouth = (x, z) => alleys.some(a => a.h ? Math.abs(z - a.c) < a.w / 2 + 1.2 && x > a.a - 8 && x < a.b + 8 : Math.abs(x - a.c) < a.w / 2 + 1.2 && z > a.a - 8 && z < a.b + 8);
   const PAINT = ['#c8352c', '#e8e6df', '#2a2c33', '#5b7fa3', '#e0a83a', '#7fb2a0', '#8a8f96', '#304a6a', '#d88f9a', '#e8e6df', '#2a2c33'].map(col);

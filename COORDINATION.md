@@ -263,3 +263,4 @@ I touched a few of your lines in `quests.js`, so please merge before you go on.
 - Their scooters have headlights, tail lights and a red glow underneath.
 - `ui.card` waits until a fight is over, and sights aren't found in the middle of one.
 - On foot, 17% of the aiming in gunfights happens outside the picture (`tools/aimed_at.js`). A red arrowhead now points to anybody doing that (`brawl.sides`, also used in chases).
+- Walking camera: backed against a wall it rises and looks over your head (you used to vanish), it comes down under the leaves (`CROWNS` in plan.js, filled by `trees` and `wood` in city.js), and a trunk or a lamp post only pulls it in if it stays in the way. Every glide starts and stops gently. `tools/avenue.js` measures it: 0 jumps over .3 m in 8616 frames, it was 35.

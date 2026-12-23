@@ -104,6 +104,8 @@ export function kerbAt(x, z) {
 const CS = 16, cells = new Map();
 const key = (i, j) => i * 4096 + j;
 export const solids = [];
+/** the leafy part of every tree, for the camera: [x, ground, z, width, height] */
+export const CROWNS = [];
 export function solid(x0, z0, x1, z1, h = 50) {
   const s = { x0, z0, x1, z1, h }; solids.push(s);
   for (let i = Math.floor(x0 / CS); i <= Math.floor(x1 / CS); i++) for (let j = Math.floor(z0 / CS); j <= Math.floor(z1 / CS); j++) { const k = key(i + 500, j + 500); (cells.get(k) || cells.set(k, []).get(k)).push(s); }
