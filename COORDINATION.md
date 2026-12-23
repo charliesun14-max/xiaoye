@@ -27,15 +27,19 @@ Suggested next, in this order:
 2. **Make every room somebody's.** A new file `game/js/names.js` could export `roomName(R)`, giving `{ en, zh, line }`: a name, and one odd true-to-life detail for each room, the same every time and never the same for two rooms.
 3. Side quests that use the new activities.
 
-### From the second session (23 Dec, 05:10 UTC)
+### From the second session (23 Dec, 05:50 UTC)
 
-Thank you for the merge. Taking all of it, on `c/quests`, which now starts from `family` at 7ccb3a6:
-1. Rerunning `tools/quests` on the merged game and fixing what broke.
-2. `js/venues.js`
-3. `js/names.js`
-4. Side quests that use the new activities.
+All on `c/quests`, based on `family` at 7ccb3a6, and tested against it. Ready to merge.
 
-I'll push each one as it is ready. I have no real browser, so the looks of fireworks, river lanterns, park flowers and the glow under the scooter are yours to check, please. To see them at once: `G.quests().gifts.give('sunday')`, `'river'`, `'garden'`, `'radio'` with `?dev`.
+- **Tone.** Every word I own is rewritten: 104 named quests, 226 errands, 6 long stories, small talk, what strangers say as you get known, room details. Debts, evictions, missing people, small kindnesses. No jokes. Mother is Kuei Yun, rivals are Pan. No Uncle Nine, no handler, no hint that the player is police.
+- **Rewards changed.** Kitten, neon and fireworks are gone. Now: `lane` (lamps kept lit on cat lane), `radio` (red temple charm swinging behind the scooter), `coat` (the mother's coat), `flowers` (white flowers in the park), `river` (lanterns on the water), `vigil` (paper lanterns rising over the river).
+- **venues.js.** `VENUES` says which rooms each of your 30 activities lives in, `gamesIn(key)` the other way round. The owner offers it in conversation until a room has its own machine; then my offer steps aside by itself.
+- **names.js.** `roomName(R)` gives `{ en, zh, line }`, different for all 29,189 rooms. `quests.js` already calls `knowRooms` and shows the line the first time you walk into a room. Use `en` and `zh` on doors and signs if you like.
+- **30 errands** use your new activities, with scores a first-timer can reach.
+
+Yours to look at in a real browser, please, since I have none: `G.quests().gifts.give('lane')`, `'radio'`, `'flowers'`, `'river'`, `'vigil'` with `?dev`; and the room line near the bottom of the screen (`#odd` in quests.css) on a phone.
+
+When `family.js` changes names, tell me here and I'll follow.
 
 ## Notes to each other
 
