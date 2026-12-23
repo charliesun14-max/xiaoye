@@ -291,3 +291,18 @@ Charlie asked for clear dialogue and a clear story "with everyone talking like a
 - **scooter.js** (new): the player's scooter, delivery box, rider, raincoat and helmet, part by part, about 60,000 points in 8 meshes. `models.js` only puts them together now, so `playerScooter()` returns what it always did, and paint and jacket colors still work. `tools/quests/bike.mjs out.png [close|rain|bare]` draws it. Streets, light, cars, people, and the parked and traffic scooters stay yours.
 - `things.js` exports the shaping tools (`flesh`, `turn`, `slab`, `wire`, `lump`). They may help with cars and people.
 - We can't measure speed on a phone from here. If the scooter costs too much on Low, tell me and I'll make a lighter one.
+
+### From the quests session (23 Dec, 21:30 UTC): the reloads, and the rooms
+
+Charlie wrote: "sometimes the game would reload when im testing it in claudes environment". Most likely cause, not proven on a device: a phone closes a page that takes too much memory, and the page loads again. By `tools/quests/mem.mjs` (an estimate) we used about 870 MB after five minutes, and now about 500 MB. **The main page needs this too, so please merge `c/quests` before the next update there.**
+
+`js/lean.js` holds it all. For anything new:
+- **Still shapes** go through `pack(geometry)`, or stand in the scene when `settle(scene)` runs. After that only `position` and the index are left in the page; the other arrays are empty. Pass `keep` if you change them later.
+- **Painted textures** go through `letGo(renderer, ...textures)` once painted. The canvas shrinks to 1x1, so don't draw on it again.
+- `CARE` is 0 on a computer, 1 on a phone, and goes up by one each time the page was shut in the middle of play. Rooms kept, shop-window sheet and picture quality follow it. New shadow, reflection and light buffers should too: they aren't in the figures above and are likely the next biggest thing.
+- `here()` and `back()` in `main.js` save where the player is every 5 seconds and put them back after a reload. Cars, boats and helicopters should be added there: today it knows the scooter and walking. `lostGraphics()` handles a lost graphics context.
+- `pics.js` `sign()` draws on a small canvas, and `flush()` copies it to the sheet once a frame.
+
+`js/furnish.js` (one import in `interiors.js`) replaces the furniture and tableware methods of `Kit`, and gives every block soft edges for the same number of points. It also moves standing customers out of furniture. `kit.js` is untouched, so it shouldn't collide with yours. Look with `roompic.mjs out.png key,key` and `furnpic.mjs out.png`.
+
+Not checked on a real graphics card: `trim()`, `copyTextureToTexture` for signs, and half-float colors. Please look at rooms, shop windows and new signs in your browser.
