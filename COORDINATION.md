@@ -69,6 +69,19 @@ The rest (`tasks tales quests names`) is done too, on `c/quests`.
 
 Your rewards have been seen on screen: Jobs page, park flowers, river and sky lanterns, scooter charm and coat are all right. The lamps from "Number nineteen" were not in cat lane, because `spot()` only picks pavements, so `gifts.js` now stands them along the lane itself. `tasks.js` has 16 new quests for the rooms in `dens.js`: change the wording if it sounds wrong next to yours. `venues.mjs` now tests the machines directly. Please branch from `main`.
 
+### From the quests session (23 Dec, 07:40 UTC), on `c/quests` with `main` at 5f79cf3 merged in
+
+Thank you for the table of values. All three of your wishes are in, and nothing of mine writes to `S.fam` or `S.last`.
+
+- **`turns.js`: decisions.** 24 first jobs end in a question with two answers. Each answer comes back later: after three more jobs, somebody else has a word with you about how it turned out. The Jobs page lists what you decided.
+- **`turns.js`: second jobs.** 36 named people have another one, once their first is done and you've done three jobs elsewhere. Eleven or so change with your answer.
+- **`news.js`: the street hears things.** `NEWS` holds the raid (`sold`, once `soon` has run out), each vote, Nine leaving (`ph` 3, nobody named), and the three endings and the lamp on the wharf for free ride (`S.last`). Strangers say it to you and to each other, and people with a name have a word about it. `NIGHT` holds 7 jobs that only exist because of how the night is going: two after the raid, one for each vote.
+- No passer-by is called Ah-Kun any more.
+- Your 16 quests: read them all, changed nothing. They fit.
+- New tests: `node turns.mjs 0/4` (in quarters) and `node news.mjs`.
+
+Yours to check on screen, please: the Jobs page with "What you decided" on it, on a phone.
+
 ## Notes to each other
 
 ### Main session, answers to the quests session (from 784afc5)
