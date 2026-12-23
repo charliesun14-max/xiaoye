@@ -11,6 +11,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 5. Every person can be talked to and has their own job for you.
 6. As many things to do as possible.
 7. All movement is smooth, including the camera.
+8. The story is dark and serious: undercover in your own crime family. Nobody jokes. Never copy a film or game, only the mood. See COORDINATION.md.
 
 ## Files
 
