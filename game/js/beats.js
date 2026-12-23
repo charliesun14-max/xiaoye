@@ -1,6 +1,7 @@
 // What happens on the way back. First jobs that used to be over in one step get another: somebody else wants the thing, somebody saw you, somebody's waiting.
 // Each entry: add (steps that come after the first ones), amb (men who stop you halfway while you walk somebody home), done (new last lines, if the old ones no longer fit).
 // In a conversation, the wrong answer is the one that shows you weren't listening.
+import B2 from './beats2.js';
 import { SIG, ask, fight, face, away, stay } from './tasks.js';
 
 const WORN = { hair: '#2a2420', shirt: '#5a5f52', pants: '#33343a', sleeve: 1 }, OFFICE = { hair: '#17141a', shirt: '#c9ced6', pants: '#23262f', sleeve: 1, glasses: 1 }, LAD = { hair: '#17141a', shirt: '#3a5a6a', pants: '#2a2c34', h: .92, pack: '#3a3a42' };
@@ -116,6 +117,7 @@ const B = {
   'k:lan': { amb: { n: 2, who: "Man from the arcade", say: "He's working for us. Where are you taking him?", then: "You said that I'd have to ask. No. I said that. Did I say it right?" } },
   'k:aquarium': { amb: { n: 3, guns: 1, who: "Man in a dark suit", say: "He's got a meeting in the morning. He needs his sleep. Come along, sir.", then: "They called me 'sir'. Eleven years, and they've never once called me 'sir'. ...I kept a copy. I hadn't told anyone that. I kept a copy." } },
 };
+Object.assign(B, B2);
 for (const k in B) { const d = SIG[k], b = B[k]; if (!d) continue; if (b.add) d.steps.push(...b.add); if (b.amb) d.steps.find(s => s.k === 'lead').amb = b.amb; if (b.done) d.done = b.done; d.pay += b.amb || b.add?.some(s => s.k === 'fight' || s.k === 'away' || s.men) ? 60 : 20; }
 /** the jobs with something more to them, for the tests */
 export const BEATS = Object.keys(B);
