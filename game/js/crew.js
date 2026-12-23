@@ -8,7 +8,7 @@ import { act, base, rise, struck } from './acts.js';
 import { CREW, BANTER, WON, DOWN, UP, TALK } from './crewtext.js';
 
 const hyp = Math.hypot, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], PI = Math.PI;
-const paint = (g, c) => { const k = col(c), q = g.attributes.aCol.array, x = g.attributes.aX.array; for (let i = 0; i < x.length / 2; i++) if (x[i * 2] > .5) { q[i * 4] *= k[0]; q[i * 4 + 1] *= k[1]; q[i * 4 + 2] *= k[2]; x[i * 2] = 0; } return g; };
+export const paint = (g, c) => { const k = col(c), q = g.attributes.aCol.array, x = g.attributes.aX.array; for (let i = 0; i < x.length / 2; i++) if (x[i * 2] > .5) { q[i * 4] *= k[0]; q[i * 4 + 1] *= k[1]; q[i * 4 + 2] *= k[2]; x[i * 2] = 0; } return g; };
 
 class Mate {
   constructor(C, k) {

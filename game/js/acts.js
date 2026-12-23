@@ -71,6 +71,8 @@ export const ACTS = {
   shells: A(1.8, [[0, { d: -1.3, de: -.3, o: -1.1, oe: -.6 }], [.14, { d: -.75, de: -.95, do: -.1, o: .1, oe: -.8, n: .35 }], [.28, { d: -.75, de: -.95, do: -.1, o: -.7, oe: -1, oo: -.42, n: .38 }], [.42, { d: -.75, de: -.95, do: -.1, o: .1, oe: -.8, n: .35 }], [.56, { d: -.75, de: -.95, do: -.1, o: -.7, oe: -1, oo: -.42, n: .38 }], [.72, { d: -1.1, de: -.5, o: -1.25, oe: -.5, oo: -.3, n: .1 }], [.8, { d: -1.1, de: -.5, o: -1.05, oe: -1, oo: -.3, n: .05 }], [.88, { d: -1.2, de: -.4, o: -1.3, oe: -.4, oo: -.3 }], [1, { d: -1.45, de: -.05, o: -1.12, oe: -.3 }]], { war: 1 }),
   draw: A(.45, [[0, { d: .35, de: -.9, do: .12, oe: -.3, tw: -.15 }], [.35, { d: .3, de: -1, do: .12, oe: -.4, tw: -.18, n: .1 }], [1, { d: -1.45, de: -.05, o: -1.12, oe: -.3 }]], { war: 1 }),
   lob: A(.75, [[0, { d: -.6, de: -1.2, o: -.6, oe: -1 }], [.45, { o: -1.9, oe: -1.9, oo: .35, d: -.9, de: -.4, tw: .45, b: -.12 }], [.7, { o: -1.95, oe: -.2, oo: .1, d: .2, de: -.6, tw: -.3, b: .25 }], [1, { o: -.5, oe: -.3, d: -.2, de: -.6, tw: -.35, b: .3 }]], { war: 1, prop: 'jar', side: 1, size: .5, off: [0, -.04, .04], to: .68 }),
+  gunride: A(1, [[0, { d: -1.5, de: -.05, o: -1.05, oe: -.25, oo: .08, h1: -1.45, k1: 1.35, h2: -1.45, k2: 1.35, b: .06 }], [1, { d: -1.5, de: -.05, o: -1.05, oe: -.25, oo: .08, h1: -1.45, k1: 1.35, h2: -1.45, k2: 1.35, b: .06 }]], { loop: 1 }),
+  tumble: A(.7, [[0, both(-1.2, -1, .8, { h1: -1.3, k1: 1.7, h2: -.6, k2: 1.3, b: .5, n: .4 })], [.5, both(-2, -.6, 1, { h1: -.5, k1: 1.2, h2: -1.2, k2: 1.6, b: .3, n: .2 })], [1, both(-1.2, -1, .8, { h1: -1.3, k1: 1.7, h2: -.6, k2: 1.3, b: .5, n: .4 })]], { loop: 1 }),
   struck: A(.42, [[0, {}], [.22, { tw: .5, b: -.24, n: -.3 }], [.5, { tw: .3, b: .22, n: .3 }], [1, {}]], { war: 1, bare: 1 }),
   struck2: A(.42, [[0, {}], [.22, { tw: -.5, b: -.18, n: .25, t: .5 }], [.5, { tw: -.25, b: .3, n: .35 }], [1, {}]], { war: 1, bare: 1 }),
   jabR: A(.25, [[0, {}], [.45, { tw: .42, b: .16 }], [1, {}]], { war: 1, bare: 1 }),
@@ -104,7 +106,7 @@ export function sample(n, k, out = []) {
 }
 
 // ---- doing them
-const on = new Set(), Z = new Array(16).fill(0), W = []; let geo = () => null, mat = null;
+const on = new Set(), Z = new Array(16).fill(0), W = [], W2 = []; let geo = () => null, mat = null;
 /** what things in people's hands are made of */
 export const setup = (geoOf, m) => { geo = geoOf; mat = m; };
 /** the tests listen here */
@@ -127,7 +129,7 @@ export function tick(dt) {
     const code = m.code || 0, busy = code >= 10, walk = busy ? 0 : clamp((code - .12) * 4, 0, 1); if (busy && !ACTS[a.n]?.war) { a.n = null; a.q.length = 0; }
     if (a.n) { a.t += dt; if (a.until && (a.until -= dt) <= 0) { a.until = 0; a.loop = 0; a.t = a.T; } if (a.t >= a.T) { if (a.loop) a.t %= a.T; else { const f = a.then; a.n = null; a.then = null; f?.(); } } if (a.n && ACTS[a.n].feet && walk > .5) { a.n = null; } }
     if (!a.n && a.q.length) { const [n, o] = a.q.shift(); act(m, n, o); } if (!a.n && !busy && a.idle && !a.base && walk < .1 && (a.next -= dt) < 0) { const n = a.idle[Math.random() * a.idle.length | 0]; act(m, n, { T: ACTS[n].loop ? 4 + Math.random() * 4 : 0 }); a.next = a.gap * (.6 + Math.random() * .9); }
-    let k = 0, n = a.n; if (n && a.t < 0) n = null; if (n) k = clamp(a.t / a.T, 0, 1); else if (a.base && (!busy || ACTS[a.base].war)) { n = a.base; a.bt = (a.bt + dt / ACTS[n].T) % 1; k = a.bt; } const A = n && ACTS[n]; if (A) sample(n, k, W); else for (let i = 0; i < 16; i++) W[i] = 0; if (walk) for (let i = 8; i < 12; i++) W[i] *= 1 - walk;
+    let k = 0, n = a.n; if (n && a.t < 0) n = null; if (n) k = clamp(a.t / a.T, 0, 1); else if (a.base && (!busy || ACTS[a.base].war)) { n = a.base; a.bt = (a.bt + dt / ACTS[n].T) % 1; k = a.bt; } const A = n && ACTS[n]; if (A) { sample(n, k, W); if (A.bare && a.base && (!busy || ACTS[a.base].war)) { const U = sample(a.base, a.bt, W2); for (const i of [3, 7, 13, 14]) U[i] += W[i]; for (let i = 0; i < 16; i++) W[i] = U[i]; } } else for (let i = 0; i < 16; i++) W[i] = 0; if (walk) for (let i = 8; i < 12; i++) W[i] *= 1 - walk;
     // everything eases towards where it should be, so that one movement runs into the next
     const e = 1 - Math.exp(-dt * (busy ? 22 : 13)); let still = 1; for (let i = 0; i < 16; i++) if (i !== 12) { const g = A || i === 15 || i === 3 || i > 6 ? W[i] : V[15] > .02 ? V[i] : 0, d = g - V[i]; if (Math.abs(d) > 2e-4) still = 0; V[i] += d * e; } V[12] = Math.max(0, dropOf(V[8], V[9], V[10], V[11]));
     const pk = n && (n === a.n ? a.prop : a.bp || A.prop), show = pk && k >= (A.from || 0) && k <= (A.to ?? 1); if (show) { if (a.pk !== pk) { drop(a, m); const g = geo(pk); if (g && mat) { a.pm = new THREE.Mesh(g, mat); a.pk = pk; a.pm.scale.setScalar(.001); m.add(a.pm); } } if (a.pm) { const h = hand(V, A.side || 0), o = A.off || Z; a.pm.position.set(h[0] + o[0], h[1] + o[1], h[2] + o[2]); a.pm.scale.setScalar(a.pm.scale.x + ((A.size || .5) - a.pm.scale.x) * Math.min(1, dt * 16)); } } else if (a.pm) { a.pm.scale.multiplyScalar(Math.exp(-dt * 18)); if (a.pm.scale.x < .03) drop(a, m); }
