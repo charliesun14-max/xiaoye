@@ -64,7 +64,7 @@ vec3 nE,nH; float nM; // light, light on the wall, and how much of the wall a tu
 float cv(float d,float w,float f){return clamp((min(d+f*.5,w)-max(d-f*.5,-w))/f,0.,1.);}
 float bx(float x,float a,float b,float f){return clamp((min(x+f*.5,b)-max(x-f*.5,a))/f,0.,1.);}
 // one glass tube: d metres from its middle, f metres to a pixel. it never gets thinner than a pixel, only dimmer. nH is what it throws on the wall
-void tb(float d,float f,vec3 c,float g){f=max(f,.002);float w=max(.03,f*.6),k=pow(.03/w,.55),x=d/(.13+f*.8),q=1.+x*x;float o=cv(d,w,f);nM=max(nM,o*k*min(g,1.)*.85);nE+=(c*o+(c*.4+.6)*cv(d,w*.42,f)*.55)*k*g;nH+=c*(g*k/(q*q));}
+void tb(float d,float f,vec3 c,float g){f=max(f,.002);float w=max(.03,f*.6),k=pow(.03/w,.55),x=d/(.13+f*.8),q=1.+x*x;float o=cv(d,w,f);nM=max(nM,o*k*min(g,1.)*.85);nE+=(c*o+(c*.4+.6)*cv(d,w*.42,f)*.55)*k*g;nH+=c*g*(k/(q*q)+.17/(1.+d*d*.55));}
 vec3 neon(vec3 wall){
   nM=0.;  vec2 dx=dFdx(vF.xy),dy=dFdy(vF.xy),fw=abs(dx)+abs(dy);
   float sc=mod(vG.x,32.); if(sc<.5)return vec3(0.);

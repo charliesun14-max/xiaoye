@@ -4,6 +4,7 @@ import { VR, HR, LMRECT, MARKET, slabs, PROM, solid, solids, alleys, isMarket, h
 import { F, fuv, SHOPS } from './paint.js';
 import { PLACES, nearPlace } from './places.js';
 import { slotUV } from './kit.js';
+import { furnish } from './roofs.js';
 import { S as NE, PROUD, scheme, onWall, strip as stripOf, tag, buildWalls, lightFacades } from './facades.js';
 
 const GF = 4.1, FH = 3.15;
@@ -40,8 +41,10 @@ Props.near = (x, z, R) => { for (const P of Props.all) for (const m of P.im) { c
 export function buildCity(scene, mats, sheets, seed = 2024) {
   const r = rng(seed), { shop } = sheets, vs = shop.vs, dec = sheets.decal;
   const parked = [], bulbs = [], chunks = []; lightFacades(mats.f, shop);
-  const flush = ch => { for (const k of ['f', 's']) if (ch[k].v) { const m = new THREE.Mesh(k === 'f' ? buildWalls(ch.f) : ch.s.build(), mats[k]); scene.add(m); chunks.push(m); } };
-  const chunk = () => ({ f: new GB(), s: new GB() });
+  const flush = ch => { for (const k of ['f', 's']) if (ch[k].v) { const m = new THREE.Mesh(k === 'f' ? buildWalls(ch.f) : ch.s.build(), mats[k]); scene.add(m); chunks.push(m); } if (ch.t?.v) { const m = new THREE.Mesh(ch.t.build(), mats.s); m.geometry.computeBoundingSphere(); scene.add(m); tops.push(m); } };
+  /** what stands on the roofs is only there when it's near enough to see */
+  const roofs = p => { const far = p.y < 14 ? 62 : 250; for (const m of tops) { const b = m.geometry.boundingSphere; m.visible = Math.hypot(b.center.x - p.x, b.center.z - p.z) - b.radius < far; } };
+  const chunk = () => ({ f: new GB(), s: new GB(), t: new GB() }), tops = [];
 
   // ================= ground =================
   const g = new GB(), K = (k, d = 0) => [k, d];
@@ -117,9 +120,10 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   const tank = (ch, x, z, y) => { const s = ch.s; s.cyl(x, y + .7, y + 2.3, z, .78, .78, 9, col('#b9c2c6')); s.cyl(x, y + 2.3, y + 2.6, z, .78, .2, 9, col('#cdd5d8')); for (const [a, b] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) s.cube(x + a, y + .35, z + b, .07, .7, .07, col('#6a6f72')); };
 
   const blds = [];
+  let bare = 0; // under a tower
   function roofStuff(ch, x0, z0, x1, z1, y, d) {
     const RB = blds.length ? blds[blds.length - 1].roof = [] : [];
-    const W = x1 - x0, D = z1 - z0; ch.f.flat(x0, z0, x1, z1, y, fuv(F.roof, 0, 0, 6, 6), r.pick([col('#8f9c8f'), col('#7f8a84'), col('#a29f98'), col('#6c8a76')]), 0, [0, 0]); const N = blds[blds.length - 1]?.neon; if (N) tag(ch.f, { ...N, sc: NE.roof, gain: .8 }, F.roof, 0, W, 0, D, W, D, D);
+    const W = x1 - x0, D = z1 - z0; ch.f.flat(x0, z0, x1, z1, y, fuv(F.roof, 0, 0, 6, 6), mul(r.pick([col('#8f9c8f'), col('#7f8a84'), col('#a29f98'), col('#6c8a76')]), 2.1), 0, [0, 0]); const N = blds[blds.length - 1]?.neon; if (N) tag(ch.f, { ...N, sc: NE.roof, gain: .8 }, F.roof, 0, W, 0, D, W, D, D);
     if (Math.min(W, D) < 6) return;
     if (r() < (d === 'res' || d === 'old' ? .62 : .3)) { // the unofficial extra floor, in corrugated iron
       const w = W * (.45 + r() * .4), l = D * (.35 + r() * .35), a = x0 + r() * (W - w), b = z0 + r() * (D - l), h = 2.5, c = r.pick([col('#5f8a78'), col('#7a8d98'), col('#9a5a4a'), col('#4f7396'), col('#b8b8ae')]), sd = sidesOf(a, b, a + w, b + l);
@@ -129,6 +133,7 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
       if (r() < .4) { const f = sd[r.pick(ORDER)]; ch.s.wall(f, f.L * .3, f.L * .3 + 1.6, y + .9, y + 1.9, .02, UVW, col('#ffd9a0'), 1.1, [r() * .9 + .1, 0]); }
     }
     const n = 1 + (r() * 3 | 0); const tx = x0 + 1.3 + r() * Math.max(0, W - 2.6 - n * 1.8), tz = r() < .5 ? z0 + 1.4 : z1 - 1.4; for (let i = 0; i < n && tx + i * 1.8 < x1 - .8; i++) { RB.push({ x0: tx + i * 1.8 - .75, x1: tx + i * 1.8 + .75, z0: tz - .75, z1: tz + .75, h: 2.4 }); tank(ch, tx + i * 1.8, tz, y); }
+    if (!bare) furnish(ch.t, x0, z0, x1, z1, y, d, RB);
   }
 
   const rooms = [], fr = new GB(), uvOf = G => slotUV(G);
@@ -220,11 +225,11 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   const shopSigns = Object.values(SHOPS).filter(s => s.light).flatMap(s => s.fascia);
 
   function tower(ch, x0, z0, x1, z1, faces) { // podium of shops, glass above
-    const sd = sidesOf(x0, z0, x1, z1); building(ch, x0, z0, x1, z1, faces, 'xinyi', { n: 3, kind: r.pick([F.dark, F.hotel, F.glass]) });
+    const sd = sidesOf(x0, z0, x1, z1); bare = 1; building(ch, x0, z0, x1, z1, faces, 'xinyi', { n: 3, kind: r.pick([F.dark, F.hotel, F.glass]) }); bare = 0;
     const y0 = GF + 3 * FH, m = 3 + r() * 3, a = x0 + m, b = x1 - m, c = z0 + m, d = z1 - m, n = r.int(11, 30), k = r.pick([F.glass, F.glass, F.dark, F.grid, F.hotel]), t = .85 + r() * .3, tint = [t, t, t], s2 = sidesOf(a, c, b, d), N = scheme('xinyi', blds[blds.length - 1].seed + 77, k);
     for (const q in s2) face(ch.f, s2[q], 0, s2[q].L, y0, n, k, tint, .38, 0, 3.4, 1.5, N); const top = y0 + n * 3.4;
-    ch.f.flat(a, c, b, d, top, fuv(F.roof, 0, 0, 6, 6), [.6, .6, .6], 0, [0, 0]); tag(ch.f, { ...N, sc: NE.roof }, F.roof, 0, b - a, 0, d - c, b - a, d - c, d - c); solid(a, c, b, d, top).b = blds[blds.length - 1]; blds[blds.length - 1].tw = { rect: [a, c, b, d], y0, n, fh: 3.4 }; blds[blds.length - 1].roof = [{ x0: (a + b) / 2 - (b - a) * .25, x1: (a + b) / 2 + (b - a) * .25, z0: (c + d) / 2 - (d - c) * .25, z1: (c + d) / 2 + (d - c) * .25, h: 4 }];
-    ch.s.cube((a + b) / 2, top + 2, (c + d) / 2, (b - a) * .5, 4, (d - c) * .5, col('#50565c'));
+    ch.f.flat(a, c, b, d, top, fuv(F.roof, 0, 0, 6, 6), [1.1, 1.1, 1.1], 0, [0, 0]); tag(ch.f, { ...N, sc: NE.roof }, F.roof, 0, b - a, 0, d - c, b - a, d - c, d - c); solid(a, c, b, d, top).b = blds[blds.length - 1]; blds[blds.length - 1].tw = { rect: [a, c, b, d], y0, n, fh: 3.4 }; blds[blds.length - 1].roof = [{ x0: (a + b) / 2 - (b - a) * .25, x1: (a + b) / 2 + (b - a) * .25, z0: (c + d) / 2 - (d - c) * .25, z1: (c + d) / 2 + (d - c) * .25, h: 4 }];
+    ch.s.cube((a + b) / 2, top + 2, (c + d) / 2, (b - a) * .5, 4, (d - c) * .5, col('#50565c')); furnish(ch.t, a, c, b, d, top, 'xinyi', blds[blds.length - 1].roof, 1);
     const lc = col(r.pick(['#cfe9ff', '#ffe3b0', '#8fd8ff', '#ffd0a0'])); if (r() < .7) for (const q in s2) { const f = s2[q]; ch.s.box(f, 0, f.L, top + 1.1, top + 1.5, 0, .15, UVW, lc, 1.7, 'F', [2, 0]); }
     if (r() < .5) for (const q in s2) { const f = s2[q]; ch.s.box(f, -.05, .25, y0, top, 0, .15, UVW, lc, 1.2, 'FLR', [2, 0]); }
     if (r() < .5) ch.s.cube((a + b) / 2, top + 6.4, (c + d) / 2, .3, 5, .3, col('#ff3020'), 1.5, [2, 0]);
@@ -282,5 +287,5 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   for (const a of alleys) for (let t = a.a + 16; t < a.b - 16; t += r.range(3, 11)) { const o = (r() < .5 ? -1 : 1) * (a.w / 2 - .45), x = a.h ? t : a.c + o, z = a.h ? a.c + o : t; const p = { x, z, y: 0, yaw: a.h ? Math.PI / 2 : 0, c: r.pick(PAINT), ax: 1, az: 0, fall: 0, dir: 0, i: 0, slim: 1 }; p.row = [p]; if (!nearPlace(x, z, 4)) parked.push(p); }
   // promenade
   for (let z = -240; z < 245; z += 22) { lamps.add(PROM.x1 - 5, .14, z, Math.PI); LAMPS.push([PROM.x1 - 6.9, 6.9, z]); lm.spot(PROM.x1 - 8, z, 15, '#ffd9a8', .58); trees.add(PROM.x1 - 4, .14, z + 11, r() * 6, 1.2 + r() * .4); solid(PROM.x1 - 5.15, z - .15, PROM.x1 - 4.85, z + .15, 1.5); solid(PROM.x1 - 4.2, z + 10.8, PROM.x1 - 3.8, z + 11.2, 1.5); }
-  return { rooms, blds, fr, ground: g, lamps, trees, wood, fairy, parked, lights, chunks, chunk, flush, face, vsign, building, r, alleyMouth, crossing };
+  return { rooms, blds, fr, ground: g, lamps, trees, wood, fairy, parked, lights, chunks, chunk, flush, roofs, face, vsign, building, r, alleyMouth, crossing };
 }

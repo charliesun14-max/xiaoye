@@ -16,7 +16,7 @@ const many = []; const l = [];
 /** which eight lights matter just now. lamps: [x, y, z]. R: the room you are in */
 export function lights(cam, lamps, R, night) {
   for (const [m, s] of many) s.count = m.count; const c = cam.position; l.length = 0;
-  if (R?.built && !R.open && !R.street) { const u = R.built.mat.uniforms, n = u.uLn.value, z = u.uSz.value, g = R.built.g; for (let i = 0; i < n.x; i++) for (let j = 0; j < n.y; j++) { const v = new THREE.Vector3(z.x * (i + .5) / n.x, z.z - .1, -z.y * (j + .5) / n.y).applyMatrix4(g.matrixWorld); l.push([(v.x - c.x) ** 2 + (v.z - c.z) ** 2, v.x, v.y, v.z]); } LR.value = 5.5; LA.value = .3 * u.uOn.value; }
+  if (R?.built?.g && R.built.mat && !R.open && !R.street) { const u = R.built.mat.uniforms, n = u.uLn.value, z = u.uSz.value, g = R.built.g; for (let i = 0; i < n.x; i++) for (let j = 0; j < n.y; j++) { const v = new THREE.Vector3(z.x * (i + .5) / n.x, z.z - .1, -z.y * (j + .5) / n.y).applyMatrix4(g.matrixWorld); l.push([(v.x - c.x) ** 2 + (v.z - c.z) ** 2, v.x, v.y, v.z]); } LR.value = 5.5; LA.value = .3 * u.uOn.value; }
   else { for (const p of lamps) { const d = (p[0] - c.x) ** 2 + (p[2] - c.z) ** 2; if (d < 3600) l.push([d, ...p]); } LR.value = 15; LA.value = .62 * night; }
   l.sort((a, b) => a[0] - b[0]); for (let i = 0; i < N; i++) l[i] ? LP.value[i].set(l[i][1], l[i][2], l[i][3]) : LP.value[i].set(0, -99, 0);
 }

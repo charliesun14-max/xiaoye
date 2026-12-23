@@ -40,6 +40,7 @@ vec3 lightAt(vec3 p,vec3 n,float ao){
   #endif
   vec3 l=mix(uAB,uAT,n.y*.5+.5)*ao;
   l+=uSC*max(dot(n,uSD),0.)*smoothstep(3.,17.,p.y);
+  { float y=max(hg(p)-2.,0.),q=.5+.5*sin(p.x*.043+sin(p.z*.031)*1.7+1.3),s=.5+.5*sin(p.z*.037-p.x*.019+4.1); l+=mix(mix(vec3(.72,.2,.86),vec3(.14,.62,.98),q),vec3(1.,.42,.22),s*s*.5)*uNight*(.075*exp(-y/22.)+.03*exp(-y/90.))*(1.+max(n.y,0.)*(smoothstep(6.,13.,hg(p))*1.6-.45)); } // a city this bright lights its own walls
   l+=lamp(p.xz+n.xz*1.6)*exp(-max(hg(p)-1.5,0.)/7.)*(.75+.25*n.y)*uNight;
   vec3 d=p-uHP;float r=length(d);d/=max(r,.01);
   float c=dot(d,uHD);
