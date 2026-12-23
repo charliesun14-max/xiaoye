@@ -1,4 +1,5 @@
 // Shared uniforms, city materials, wet-ground reflections, sky, rain and the post chain.
+import { CARE } from './lean.js';
 import { THREE, lerp, clamp, smooth, col } from './core.js';
 import * as POSE from './pose.js';
 
@@ -384,7 +385,7 @@ export class Stage {
     const W = Math.max(2, w * dpr | 0), H = Math.max(2, h * dpr | 0); this.W = W; this.H = H;
     this.main?.dispose(); this.mir?.dispose(); this.mips?.forEach(m => m.dispose()); this.ups?.forEach(m => m.dispose());
     const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };
-    this.main = new THREE.WebGLRenderTarget(W, H, { ...o, depthBuffer: true, samples: q ? 4 : 2 });
+    this.main = new THREE.WebGLRenderTarget(W, H, { ...o, depthBuffer: true, samples: q && CARE < 2 ? 4 : 2 });
     const rs = [.3, .4, .5][q];
     this.mir = new THREE.WebGLRenderTarget(Math.max(2, W * rs | 0), Math.max(2, H * rs | 0), { ...o, depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
     this.mips = []; this.ups = [];

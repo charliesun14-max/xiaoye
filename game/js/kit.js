@@ -1,5 +1,6 @@
 // Furniture and light for the inside of every building. Rooms are built in their own space:
 // x runs along the shopfront, y up from the floor, and z comes out towards the street (so the room is at z < 0).
+import { pack } from './lean.js';
 import { THREE, GB, M, col, mul, UVW, TAU, rng, clamp, lerp, shape } from './core.js';
 import { U, SEAM } from './render.js';
 import { palette, grade, holo, drone, mural } from './neon.js';
@@ -224,7 +225,7 @@ export class Kit extends GB {
   done() {
     this.finish(); const R = this.R, m = roomMat(R), u = m.uniforms, L = this.light, v = (o, c, k = 1) => { const q = Array.isArray(c) ? c : col(c); o.value.set(q[0] * k, q[1] * k, q[2] * k); };
     v(u.uLc, L.c); v(u.uAm, this.am, .82); v(u.uWc, this.wc); u.uLn.value.set(L.nx, L.nz, L.k * 1.32 / Math.sqrt(L.nx * L.nz), L.f); const fl = this.boxes.filter(b => b.y < .1 && b.h < 2.9 && Math.max(b.hx, b.hz) > .1).slice(0, MAXB); fl.forEach((b, i) => u.uBx.value[i].set(b.x, b.z, Math.max(.02, b.hx - .04), Math.max(.02, b.hz - .04))); u.uBn.value = fl.length; if (this.neo) { v(u.uNa, this.P.a); v(u.uNb, this.P.b); const bg = clamp((Math.min(this.w, this.D) - 6) / 6, 0, 1); u.uNk.value.set(this.shelled ? 1.3 : 0, this.shelled ? .24 + bg * .16 : .5, this.lowL || 0); } const O = this.open; u.uOp.value.set(O.L ? 1 : 0, O.R ? 1 : 0, 1, O.B ? 1 : 0);
-    const g = new THREE.Group(), a = new THREE.Mesh(this.build(), m); g.add(a); if (this.glass.v) { const q = new THREE.Mesh(this.glass.build(), glassMat()); q.renderOrder = 4; q.layers.set(1); g.add(q); } g.userData.mat = m; return g;
+    const g = new THREE.Group(), a = new THREE.Mesh(pack(this.build()), m); g.add(a); if (this.glass.v) { const q = new THREE.Mesh(pack(this.glass.build()), glassMat()); q.renderOrder = 4; q.layers.set(1); g.add(q); } g.userData.mat = m; return g;
   }
 }
 export { SKIN, HAIR, TOPS, LEGS };
