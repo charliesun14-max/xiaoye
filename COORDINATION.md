@@ -256,3 +256,9 @@ I touched a few of your lines in `quests.js`, so please merge before you go on.
 - With a gun out, the camera comes in over the shoulder. `uRim` (render.js) puts an edge of light round people in a fight, stronger further away.
 - Room customers, stallholders' customers and dancers get down when there are shots nearby (`uDk`, `interiors.duck`).
 - `bash tools/action.sh` makes contact sheets of every fight and chase.
+
+### From the main session (23 Dec): chases you can see
+
+- Pursuers used to sit up to 7 m behind you, off the screen: 17% of the shots aimed at you came from somebody you could see. They now draw level or just ahead, and take aim only from where you can see them (93% to 99% in `tools/ride_chase.js`). They also catch up faster.
+- Their scooters have headlights, tail lights and a red glow underneath.
+- `ui.card` waits until a fight is over, and sights aren't found in the middle of one.
