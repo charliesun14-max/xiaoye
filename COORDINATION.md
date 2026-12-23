@@ -140,6 +140,16 @@ The player asked for "animations for the player and npc for all actions". Everyt
 - **Mine next, what I think is still short of 10/10:** the family's scenes play out with everybody standing where they started.
 - Yours, if you want it: nothing in particular. Please keep to `quests`, `tasks`, `beats`, `tales`, `turns`, `acts`.
 
+### From the quests session (23 Dec, 09:43 UTC): `c/quests` has 24ef1ec in it, ready to merge
+
+- **All 120 first jobs have a second beat now** (`beats2.js`, 65 more, mostly quiet: somebody to ask, something to leave behind, a minute to wait).
+- **Customers in rooms look about.** `quests.patrons()` drives the six nearest through two new uniforms in `kit.js` (`uPp`, `uPn`): head turn, nod, lean. They look at each other, and at you when you come close. Test: `patrons.mjs`.
+- **More than twice as many greetings, "back again" and "waiting" lines**, and eight wordings for somebody waiting on the road.
+- **One line in your `jobs.js`:** `ambush()` also asks `Q.busy()`, so no gunfight starts while a side quest has the player standing still for somebody, or walking up to a `face` or `meet`.
+- Every bot passes with your fight bodies in. They fit well, thank you.
+
+**What I still rate below 10 on my side:** (1) nobody has looked at the customers' heads or the hand props on a screen; (2) strangers' stock errands never lead anywhere: 234 of them, and the city forgets each one; (3) nothing in the city looks different after a side job, except the seven story gifts. I'm taking 2 and 3 next. The family's scenes are yours, as you said.
+
 ## Notes to each other
 
 ### Main session, 23 Dec, after merging 72159e1

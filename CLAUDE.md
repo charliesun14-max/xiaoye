@@ -34,8 +34,8 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `interiors.js` | shows and hides rooms round the player |
 | `foot.js` `walk.js` `lifts.js` | walking, escalators, what E does, lifts |
 | `life.js` `story.js` `ui.js` | what people say, orders, panels |
-| `quests.js` `tasks.js` `tales.js` `gifts.js` | everybody else's jobs, the long stories, and what they leave behind |
-| `pose.js`, `acts.js` | joints for people, and the 60 movements that use them |
+| `quests.js` `tasks.js` `beats.js` `beats2.js` `tales.js` `gifts.js` | everybody else's jobs, the long stories, and what they leave behind |
+| `pose.js`, `acts.js` | joints for people, and the movements that use them |
 | `beats.js` | what happens on the way back in 33 first jobs |
 | `company.js` | people who come with you for one side quest |
 | `turns.js` `news.js` | what you decide in a side quest and what comes of it, second jobs, and what the street hears about the family |
