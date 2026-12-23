@@ -101,7 +101,7 @@ const glowMat = c => new THREE.ShaderMaterial({ transparent: true, depthWrite: f
 const disc = new THREE.CircleGeometry(.75, 28).rotateX(-Math.PI / 2);
 /** one thing lying in the street. kind 'get' floats and turns, 'put' is an empty place for something */
 export class Prop {
-  constructor(scene, mat, what, x, z, put = false, y = null) { this.scene = scene; this.x = x; this.z = z; this.y = y ?? ground(x, z); this.put = put; this.t = Math.random() * 6; this.go = 0; this.k = put ? 0 : 1; this.m = new THREE.Mesh(geoOf(what), mat); this.live = /cat|dog/.test(what); this.g = new THREE.Mesh(disc, glowMat(put ? [.1, .8, 1.2] : [1.3, .85, .15])); this.g.layers.set(1); this.g.renderOrder = 6; this.g.position.set(x, this.y + .035, z); this.m.position.set(x, this.y, z); this.m.visible = !put; this.m.rotation.y = this.t; scene.add(this.m, this.g); }
+  constructor(scene, mat, what, x, z, put = false, y = null) { this.scene = scene; this.what = what; this.x = x; this.z = z; this.y = y ?? ground(x, z); this.put = put; this.t = Math.random() * 6; this.go = 0; this.k = put ? 0 : 1; this.m = new THREE.Mesh(geoOf(what), mat); this.live = /cat|dog/.test(what); this.g = new THREE.Mesh(disc, glowMat(put ? [.1, .8, 1.2] : [1.3, .85, .15])); this.g.layers.set(1); this.g.renderOrder = 6; this.g.position.set(x, this.y + .035, z); this.m.position.set(x, this.y, z); this.m.visible = !put; this.m.rotation.y = this.t; scene.add(this.m, this.g); }
   take() { if (!this.go) this.go = 1e-3; }
   /** put the thing down here */
   set() { this.done = 1; this.m.visible = true; this.k = 0; }
