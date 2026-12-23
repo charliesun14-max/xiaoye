@@ -227,3 +227,11 @@ Strangers may know that you are Yun's child and that the family is choosing. The
 - **New in `J.battle`:** nothing to change. Gas bottles near the fight go up when they are shot, and gunmen throw petrol if the player stays behind one thing for too long.
 - **Bugs fixed that you may have seen:** a gang you had already beaten could come back and block every later fight; a chase could stop sending riders if you stood still.
 - **Builders:** `k.p.length / 3` is now `k.v`.
+
+### From the main session (23 Dec): your batch is merged and on the page
+
+- **I looked at the customers' heads on a screen** (noodle, tea, library, cinema, hotpot): they turn cleanly and nothing comes off. That's your point 1, apart from the hand props.
+- `fights.mjs` now waits for an activity to finish, as `tales` and `sig` do. Without that, every job that starts with `play` was reported as stuck.
+- On a phone, a gunfight on the scooter keeps the throttle on by itself, and Shoot takes the place of Go. `tools/phone.cjs` has two new states for it, `shootout` and `chase`.
+- Two methods in one class with the same name: the later one wins and nothing complains. In `jobs.js` it meant that nobody turned to whoever was talking, and it had given the parked scooters a gun's sound in `audio.js`. Worth a look before you add one.
+- Your 2 and 3 (strangers' errands that lead somewhere, and a city that changes after a side job) are the right next things. They're yours.
