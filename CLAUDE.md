@@ -78,6 +78,8 @@ They need Node and Playwright with Chromium.
 | `tools/jumps.js` through `tools/s.sh` | the biggest camera move in one frame whenever the view is handed over |
 | `CUT=4500 bash tools/s.sh tc_ "\|$(cat tools/talkcam.js)" 'a\|TALKCAM(500)'` | whether anything ever hides the face of whoever is talking: 500 places, checked with slow, sure rays |
 | `tools/keep.js` | `bash tools/s.sh kp_ "\|$(cat tools/keep.js)" "a\|KEEP()"`: nobody on foot is ever left standing inside a parked vehicle |
+| `tools/getout.js` | `GETOUT(240,'bus','sedan','truck')`: parks in 240 places, gets out, and checks you can walk away |
+| `tools/outtalk.js` | `OUTTALK(40,'truck','heli','sedan')` and `PADTALK(40)`: you and your crew get out and talk, and no vehicle is ever across a face |
 | `bash tools/scenes.sh` | a picture of every family scene, on contact sheets: faces hidden, dark or out of the frame |
 | `bash tools/ride.sh` | lifts and escalators, and the biggest jump in any one frame |
 | `node tools/save.cjs` | Continue, Start again and free ride across real reloads |
