@@ -18,8 +18,8 @@ const STREETN = { conv: 'Convenience store', noodle: 'Noodle shop', tea: 'Tea st
 const LANDN = { temple: 'Tianhou Temple', side: 'Hall of small Buddhas', tower: 'The tower lobby', deck: 'Observatory, 89F', station: 'MRT entrance', platform: 'MRT platform', bar: 'Container bar', hospital: 'Hospital', roof: 'Rooftop', helipad: 'Helipad', hallway: 'Corridor', mall: 'Yeguang City', sky: 'Sky garden', lift: 'Lift' };
 const LANDZ = { temple: '天后宮', side: '光明燈', tower: '一〇一', deck: '觀景台', station: '捷運站', platform: '月台', bar: '貨櫃市集', hospital: '仁安醫院', roof: '屋頂', helipad: '停機坪', hallway: '樓梯間', mall: '夜光城', sky: '空中花園', stair: '樓梯', door: '民宅', lift: '電梯' };
 const DOES = { claw: 'Claw machine', sing: 'Karaoke', beat: 'Four Arrows', shrimp: 'Shrimp fishing', hoops: 'Hot shot hoops', bowl: 'Midnight bowling', fortune: 'Ask Mazu', tarot: 'Tarot reading', quiz: 'Cram school quiz', photo: 'Photo booth', film: 'The Last Delivery', wheel: 'The big wheel', scope: 'Telescope, 89F', train: 'Ride the MRT', gig: 'The roof band', cat: 'Pet a cat', light: 'Light a lamp', view: 'A rooftop view', sleep: 'Sleep in a safehouse' };
-export const nameOf = R => R.key === 'mall' ? `Yeguang City, ${R.no}` : R.b?.hub ? HUBEN[R.key] || (R.key === 'lan' ? "Auntie Lan's, branch two" : STREETN[R.key]) || EN[R.key] || LANDN[R.key] || R.key : (R.up ? EN[R.key] : '') || LANDN[R.key] || STREETN[R.key] || EN[R.key] || R.key;
-export const zhOf = R => R.hubZh || LANDZ[R.key] || (R.place ? R.zh : '') || (R.sname || SHOPS[R.key]?.zh?.[(R.fi || 0) % SHOPS[R.key].zh.length]) || '';
+export const nameOf = R => R.home ? R.home.n : R.key === 'mall' ? `Yeguang City, ${R.no}` : R.b?.hub ? HUBEN[R.key] || (R.key === 'lan' ? "Auntie Lan's, branch two" : STREETN[R.key]) || EN[R.key] || LANDN[R.key] || R.key : (R.up ? EN[R.key] : '') || LANDN[R.key] || STREETN[R.key] || EN[R.key] || R.key;
+export const zhOf = R => R.home?.zh || R.hubZh || LANDZ[R.key] || (R.place ? R.zh : '') || (R.sname || SHOPS[R.key]?.zh?.[(R.fi || 0) % SHOPS[R.key].zh.length]) || '';
 
 const low = s => s.replace(/\b(?!Auntie|Lan|Xiaoye|KTV|MRT)[A-Z](?=[a-z])/g, c => c.toLowerCase());
 export class Walk {

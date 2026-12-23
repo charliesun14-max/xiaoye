@@ -1,8 +1,11 @@
 // What the street has heard about the family tonight. It reads S.fam and S.last, and never writes to them.
 // Strangers know that you're Yun's child, and that the family is choosing. They don't know who told the police, and they don't know about you.
 import { Q, to, find, put, race, stay, lead, fight, GRAN, KID } from './tasks.js';
+import { past } from './chapters.js';
 
 const votes = n => F => F.ph < 9 && F.rank >= n;
+/** from when one mission is over until a later one is */
+const since = (a, b) => F => F.ph < 9 && past(F, a) && !past(F, b);
 /** key: when it's true, what strangers say to you, what they say to each other (short), and one thing each from people who have a name */
 export const NEWS = {
   sold: { when: F => F.sold && !(F.soon > 0) && F.ph < 9, hear: ["Were you anywhere near the wharf tonight? No? Good. If the police ask, tell them you weren't.", "The fruit stall by the station's closed. That's Ah-Kun's mother's stall. She's never closed it before, not even for a typhoon.", "Ah-Kun was only nineteen. They'd just started letting him drive. He used to wave at everybody from the car.", "They've had boats out looking for Ah-Kun for an hour. They've stopped calling his name."],
@@ -29,6 +32,21 @@ export const NEWS = {
     say: ["All five of them.", "I heard four o'clock.", "Nobody's going to bed tonight."], who: {
       'p:huang': ["I've only seen this once before, the night they chose your grandmother. It was just as quiet.", "She didn't want the job, either. She had her coat on, and she'd made it all the way to the gate."],
       'p:pei': ["Somebody paid every bill on my ward tonight. A lady came in with a list, and she knew all the patients' names.", "She asked me which of them were scared. Nobody's ever come in here and asked me that."] } },
+  bride: { when: since('wedding', 'padlocks'), hear: ["Did you hear about the wedding at Xinyi Plaza? The bride went to fix her makeup, and she never came back. There were four hundred guests, and a whole roast pig.", "My cousin was a waiter at that wedding. He says the groom paid eight million for her. He says the whole kitchen clapped when she got away."],
+    say: ["The bride ran off in a red car.", "She left the ring in the soap dish."], who: {} },
+  copter: { when: since('names', 'gas'), hear: ["Somebody stole a police helicopter tonight. A whole helicopter! My brother-in-law's a cop, and he won't even talk about it.", "Did you see that helicopter go over, really low? It made all my laundry fall down."],
+    say: ["They stole a police helicopter!", "It went right between the buildings."], who: {} },
+  propane: { when: since('gas', 'envelopes'), hear: ["Did you feel that bang, down by the river? They're saying it was a propane truck. It was parked at the night market ten minutes before that. I was at the night market.", "Whoever drove that truck to the river, I'd like to buy them dinner. I was standing right behind it, waiting for my noodles."],
+    say: ["That truck was right next to us.", "Somebody drove it to the river."], who: {
+      'p:oyster': ["I went and touched that truck. I thought it was a delivery, and it was in my way. I actually knocked on it.", "Then somebody jumped in and drove off with it, and a minute later I heard it blow up. I still can't feel my hands."] } },
+  boat: { when: since('nightboat', 'banker'), hear: ["The fishermen brought eleven people in off the river tonight, wrapped in blankets. One of them's been gone for four years.", "Auntie Fang's fruit stand is closed. She put a sign up. It says, \"My son is home.\""],
+    say: ["Auntie Fang's son is home.", "Eleven people, and all of them alive."], who: {} },
+  loans: { when: since('banker', 'families'), hear: ["The bank said they were taking my house tomorrow. Now they say they can't find the papers. I asked them to look really slowly.", "Two helicopters were chasing each other over the river. I thought they were making a movie."],
+    say: ["The bank's lost all the papers.", "Mr. Lu walked home in his socks."], who: {} },
+  mao: { when: since('lap', 'ninth'), hear: ["Brother Mao lost a race! He's never lost one! It's up on the big screen, and they keep playing the last corner.", "There were cars going around the mall at a hundred miles an hour. I dropped my whole dinner."],
+    say: ["Mao lost!", "Did you see that last corner?"], who: {} },
+  attack: { when: F => F.ph === 4 && !past(F, 'river'), hear: ["There's shooting at Yeguang City! Stay away from there! ...Oh. It's you. Then you'd better hurry.", "They came early. Everybody said four o'clock. They went in through the parking garage."],
+    say: ["They're shooting in the mall!", "There are kids in that building.", "Get inside! Get inside!"], who: {} },
   roof: { when: F => F.ph === 3, hear: ["Something's happened up on the Kueis' roof. Everybody up there has their coat on.", "A car went up toward the mountain with its lights off. There was an old man driving. He stopped to let my dog cross the road."],
     say: ["Somebody's gone up the mountain.", "It's almost four."], who: {} },
   chair: { when: (F, L, free) => free && L?.end === 0, hear: ["I heard there's a new head of the Kuei family. The light was on up there all night.", "It's quiet out here, isn't it? I keep telling myself that's a good thing.", "My mother says you stand just like yours did. She says you'll have trouble sitting down, too."],

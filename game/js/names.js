@@ -43,6 +43,7 @@ export function roomNumber(R) {
 }
 const known = new WeakMap();
 export function roomName(R) {
+  if (R.home) return { en: R.home.n, zh: R.home.zh, line: R.home.l };
   let q = known.get(R); if (q) return q; const n = roomNumber(R), k = R.key, i = (n * 7919 + 4201) % N, t = THINGS[i % THINGS.length], w = WHO[(i / THINGS.length | 0) % WHO.length], s = SAY[i / THINGS.length / WHO.length | 0], pl = AT[HOME[k] ? 'home' : k === 'hallway' || k === 'stair' || k === 'lobby' || k === 'station' || k === 'platform' || k === 'mall' ? 'hall' : k === 'shrine' || k === 'temple' || k === 'side' ? 'altar' : k === 'roof' || k === 'sky' ? 'roof' : k[0] === 'x' ? 'street' : WORK.has(k) ? 'work' : 'shop'];
   const j = (n * 10007 + 733) % (M * FAM.length), a = ADJ[j % ADJ.length], o = NOUN[(j / ADJ.length | 0) % NOUN.length], f = FAM[j / M | 0], b = from?.get(R.b), h = b && (b[1] * 1009 + 77) % M, house = b && [ADJ[h % ADJ.length], NOUN[h / ADJ.length | 0]], no = R.up && b && R.b.floors ? `${R.no}${/F$/.test(R.no) ? '-' + (1 + (n - b[0]) % PER) : ''}` : '';
   const H = house ? `${en(house[0])} ${en(house[1])} House` : ''; let e, z;
