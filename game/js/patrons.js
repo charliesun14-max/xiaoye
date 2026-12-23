@@ -36,6 +36,12 @@ export function add(G, geo, V, s, an, en, side) {
     const j = v0 + i, b = j * 3; G.p[b] = o[0] * s; G.p[b + 1] = o[1] * s; G.p[b + 2] = o[2] * s; G.n[b] = o[3]; G.n[b + 1] = o[4]; G.n[b + 2] = o[5]; for (let k = 0; k < 4; k++) G.cl[j * 4 + k] = c[i * 4 + k]; G.u[j * 2] = arm ? w : .0625; G.u[j * 2 + 1] = .0625; G.x[j * 2] = 0; G.x[j * 2 + 1] = arm ? en : still && part > .5 && part < 2.5 && y0 < .3 ? 0 : an; }
   for (let i = 0; i < I.length; i++) G.i[G.ni + i] = I[i] + v0; G.v += m; G.ni += I.length;
 }
+/** sitting at a wheel, beside whoever is, or on a scooter: sixteen joints each */
+export const AT = { wheel: [-1.3, -.42, .02, -.02, -1.3, -.42, .02, .04, -1.5, .32, -1.42, .5, 0, 0, 0, 1], seat: [-.42, -.75, -.1, -.03, -.42, -.75, -.1, 0, -1.5, .5, -1.45, .6, 0, 0, 0, 1], bike: [-.87, -.32, .17, .28, -.87, -.32, .17, -.22, -1.17, 1.33, -1.17, 1.33, 0, 0, 0, 1] };
+/** somebody who is part of a vehicle */
+export function put(G, look, x, y, z, V = AT.wheel) {
+  const geo = personGeo({ sleeve: 1, pants: '#2a2d38', hair: '#17141a', ...look }), a = geo.attributes.aX.array, v0 = G.v; add(G, geo, V, 1, 0, 0, 0); for (let i = 0; i < G.v - v0; i++) { const j = (v0 + i) * 3, k = (v0 + i) * 2; G.p[j] += x; G.p[j + 1] += y; G.p[j + 2] += z; G.x[k] = a[i * 2] === 5 ? 1 : 0; G.x[k + 1] = a[i * 2] === 5 ? 0 : 2; }
+}
 /** how somebody looks, from the few things the room said about them and a number of their own */
 export const looks = (q, f) => { const h = f * 7919 % 1, w = q.long || (!q.beard && !q.bald && h < .3), old = /^#[89a-f]./i.test(q.hair || '') && q.hair !== '#c8a25a'; return { ...q, f: w ? 1 : 0, look: f * 9973 | 0, sleeve: f * 131 % 1 < .42 ? 1 : 0, glasses: f * 57 % 1 < .2 ? 1 : 0, beard: !w && !q.beard && f * 83 % 1 < .1 ? q.hair : q.beard, smile: f * 29 % 1 < .3 ? 1 : 0, ...(w && !q.long ? { hs: 3 } : {}), ...(old && w && !q.long ? { perm: 1, hs: undefined } : {}), ...(w && q.long && f * 41 % 1 < .25 ? { bun: 1, long: 0 } : {}) }; };
 /** one figure of level l (0 far, 1 near, 2 close by) */

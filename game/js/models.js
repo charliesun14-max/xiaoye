@@ -4,6 +4,7 @@ import { material } from './render.js';
 import { cast } from './cast.js';
 import { skin } from './bodywork.js';
 import { personGeo } from './people.js';
+import { put, AT } from './patrons.js';
 
 export { personGeo };
 /** neon on a face: keep its brightness, lose half of its colour, so that skin still looks like skin */
@@ -54,11 +55,10 @@ export function parkedFar() {
   return g.build();
 }
 /** scooter with a rider for traffic. slot 1 is paint */
-export function trafficScooterGeo() {
+export function trafficScooterGeo(who) {
   const g = new GB(), src = parkedGeo(); g.geo(src, M()); // copy, then restore its colours
   const n = src.attributes.position.count, c = src.attributes.aCol.array, x = src.attributes.aX.array; for (let i = 0; i < n * 4; i++) g.cl[i] = c[i]; for (let i = 0; i < n * 2; i++) g.x[i] = x[i];
-  const J = col('#3d4a5e'), sk = col('#e2ae86'), pn = col('#2c2f3a'); g.geo(new THREE.CapsuleGeometry(.17, .34, 3, 8), M(0, 1.13, -.28, .12, 0, 0, 1.1, 1, .8), J); for (const s of [-1, 1]) { g.limb([s * .1, .86, -.26], [s * .14, .8, .12], .085, .07, pn); g.limb([s * .14, .8, .12], [s * .13, .38, .16], .065, .05, pn); g.limb([s * .2, 1.36, -.22], [s * .28, 1.14, .02], .055, .045, J); g.limb([s * .28, 1.14, .02], [s * .27, 1.06, .36], .043, .035, J); }
-  g.ball(0, 1.58, -.2, .12, sk); g.geo(new THREE.SphereGeometry(.155, 10, 7, 0, TAU, 0, 1.75), M(0, 1.6, -.21, -.15), [1, 1, 1], 0, [1, 0]); g.geo(new THREE.SphereGeometry(.158, 10, 4, -1.1 + Math.PI / 2 - .47, 3.14, 1.05, .62), M(0, 1.6, -.205, -.05), col('#0c0f14'), 0, [0, 1]); for (const s of [-1, 1]) g.geo(new THREE.SphereGeometry(.07, 7, 5), M(s * .13, .37, .2, 0, 0, 0, .85, .65, 1.6), col('#e4e2dc')); g.cube(0, 1.05, .6, .13, .06, .02, col('#fff6dc'), 7); g.cube(0, .74, -1.02, .18, .04, .02, col('#ff2a1a'), 4);
+  put(g, { shirt: '#3d4a5e', wear: 'jacket', lid: 'paint', ...who }, 0, .1, -.17, AT.bike); g.cube(0, 1.05, .6, .13, .06, .02, col('#fff6dc'), 7); g.cube(0, .74, -1.02, .18, .04, .02, col('#ff2a1a'), 4);
   return g.build();
 }
 

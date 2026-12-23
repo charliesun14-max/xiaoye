@@ -10,7 +10,7 @@ const COP = { hair: '#17141a', shirt: '#2a4a8a', cap: '#1c2a4a', pants: '#1c2434
 export class Law {
   constructor(c) { // S ui snd scene cam mats walk rider save
     Object.assign(this, c); this.heat = 0; this.hid = 0; this.near = 0; this.u = []; this.seen = false;
-    const g = trafficScooterGeo(), L = (x, k) => { const q = new GB(); q.cube(x, 1.22, -.86, .16, .1, .12, col(k), 5); return q.build(); }, a = L(-.1, '#ff1c30'), b = L(.1, '#1c50ff');
+    const g = trafficScooterGeo({ shirt: '#23407a', vest: '#c6de3a', pants: '#1a2238' }), L = (x, k) => { const q = new GB(); q.cube(x, 1.22, -.86, .16, .1, .12, col(k), 5); return q.build(); }, a = L(-.1, '#ff1c30'), b = L(.1, '#1c50ff');
     for (let i = 0; i < NUM; i++) { const m = new THREE.Group(), body = new THREE.Mesh(g, this.mats.v || this.mats.c), r = new THREE.Mesh(a, this.mats.c), l = new THREE.Mesh(b, this.mats.c); m.add(body, r, l); m.visible = false; this.scene.add(m); this.u.push({ m, r, l, on: 0, x: 0, z: 0, yaw: 0, v: 0, t: 0, p: null }); }
   }
   /** n: how badly they want you, one to three */
