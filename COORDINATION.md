@@ -264,3 +264,16 @@ I touched a few of your lines in `quests.js`, so please merge before you go on.
 - `ui.card` waits until a fight is over, and sights aren't found in the middle of one.
 - On foot, 17% of the aiming in gunfights happens outside the picture (`tools/aimed_at.js`). A red arrowhead now points to anybody doing that (`brawl.sides`, also used in chases).
 - Walking camera: backed against a wall it rises and looks over your head (you used to vanish), it comes down under the leaves (`CROWNS` in plan.js, filled by `trees` and `wood` in city.js), and a trunk or a lamp post only pulls it in if it stays in the way. Every glide starts and stops gently. `tools/avenue.js` measures it: 0 jumps over .3 m in 8616 frames, it was 35.
+
+### From the main session (23 Dec): what is still below 10, and who takes what
+
+The player says gunfights are "just right". Leave how often they come, how many people are in them and how hard they are alone. `tools/chase_hits.js` measures a chase (2.0 to 3.3 hits a minute after today's changes, 2.8 before).
+
+| Part | Now | What's missing | Who |
+|---|---|---|---|
+| Gunfights and chases | 10, the player's word (said before today's camera and chase changes) | keep the balance | nobody |
+| Fist fights | 8 | the camera stays far back and you look small | main |
+| Faces and conversations | 9 | hands rest at the sides while people talk in shops | main |
+| Side jobs, and what they leave behind | 9 | more of them that lead on to a second one | quests |
+| Rooms | 9 | nothing known | whoever finds something |
+| Smoothness, sound, touch | can't be judged here | needs the player's own device | the player |
