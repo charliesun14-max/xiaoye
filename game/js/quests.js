@@ -4,6 +4,7 @@ import { THREE, M, rng, clamp, angDiff, damp, col } from './core.js';
 import { heightAt, kerbAt, route, solidsNear } from './plan.js';
 import { PEOPLE } from './story.js';
 import { LIFE, KIN, STREET } from './life.js';
+import { byKey } from './family.js';
 import { HUB, HUBEN } from './hub.js';
 import { EN } from './upstairs.js';
 import { PLACES } from './places.js';
@@ -304,7 +305,7 @@ export class Quests {
   // ================= the page in the book =================
   tab(on) { $('jobs').classList.toggle('off', !on); $('bTab3').setAttribute('aria-pressed', !!on); if (on) { $('stamps').classList.add('off'); $('rooms').classList.add('off'); $('tree')?.classList.add('off'); $('bTab0')?.setAttribute('aria-pressed', 'false'); $('bookH').textContent = 'Side jobs'; $('bTab1').setAttribute('aria-pressed', 'false'); $('bTab2').setAttribute('aria-pressed', 'false'); $('bookN').textContent = `${this.sv.n} done, ${RANK[this.rank()][1].toLowerCase()}`; } }
   page() {
-    const K = Object.keys(SIG).filter(k => !this.off(k) || this.sv.done[k]), nm = id => id === 'cat' ? 'The ginger cat' : id.startsWith('p:') ? PEOPLE[id.slice(2)].name : LIFE[id.slice(2)].n, wh = id => id === 'cat' ? 'Cat lane' : id.startsWith('p:') ? PLACES[PEOPLE[id.slice(2)].at]?.en || 'On the lorry' : (h => { if (!h) return `Upstairs somewhere: ${(EN[id.slice(2)] || '').toLowerCase()}`; const l = this.locR(h.R), k = id.slice(2); return l.hub ? `Yeguang City, ${l.no}` : cap(this.nameOf(h.R)); })(this.homes[id.slice(2)]);
+    const K = Object.keys(SIG).filter(k => !this.off(k) || this.sv.done[k]), nm = id => id === 'cat' ? 'The ginger cat' : id.startsWith('p:') ? PEOPLE[id.slice(2)].name : byKey[id.slice(2)]?.n || LIFE[id.slice(2)].n, wh = id => id === 'cat' ? 'Cat lane' : id.startsWith('p:') ? PLACES[PEOPLE[id.slice(2)].at]?.en || 'On the lorry' : (h => { if (!h) return `Upstairs somewhere: ${(EN[id.slice(2)] || '').toLowerCase()}`; const l = this.locR(h.R), k = id.slice(2); return l.hub ? `Yeguang City, ${l.no}` : cap(this.nameOf(h.R)); })(this.homes[id.slice(2)]);
     const cards = this.act.map(q => { const s = q.def.steps[q.i], on = q === this.track; return `<li class="${on ? 'on' : ''}"><b>${esc(q.def.t)}</b><span>${esc(q.g.n || q.name || '')}</span><p>${esc(s ? s.txt : 'Go back and tell them')}${this.state(q) ? ` (${esc(this.state(q))})` : ''}</p><div><button data-q="${esc(q.id)}" data-a="follow">${on ? 'Following' : 'Follow'}</button><button data-q="${esc(q.id)}" data-a="drop">Drop</button></div></li>`; }).join('');
     const nx = RANK[this.rank() + 1], m = K.filter(k => this.sv.done[k]).length; $('jobs').innerHTML = `${cards ? `<ul class="now">${cards}</ul>` : '<p>Nothing on at the moment. Talk to anybody: people behind counters, at tables, waiting for the bus, walking past. They all need something.</p>'}${this.talePage(nm, esc)}<h3>People with a job for you: ${m} of ${K.length}</h3>${nx ? `<p>${nx[0] - this.sv.n} more job${nx[0] - this.sv.n === 1 ? '' : 's'} until you're "${esc(nx[1])}".</p>` : ''}<ul>${K.map(k => `<li class="${this.sv.done[k] ? '' : 'no'}">${esc(nm(k))}<i>${esc(this.sv.done[k] ? SIG[k].t : wh(k))}</i></li>`).join('')}</ul>`;
   }
