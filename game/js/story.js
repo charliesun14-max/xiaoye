@@ -6,7 +6,7 @@ export const PEOPLE = {
   tofu: { name: 'Auntie Fen', zh: '芬姨', at: 'tofu', look: { hair: '#1c181a', perm: 1, shirt: '#5a7a3a', pants: '#333', apron: '#e8c23a', glasses: 1, wide: 1.08 } },
   beef: { name: 'Ah-Cai', zh: '阿財', at: 'beef', look: { hair: '#17141a', shirt: '#f2f0ea', pants: '#333', apron: '#8a1410', cap: '#c4161c', wide: 1.12, skin: '#d29a70' } },
   chicken: { name: 'Big Bear', zh: '大熊', at: 'chicken', look: { hair: '#17141a', shirt: '#1d1d21', pants: '#333', apron: '#ffd31c', beard: '#17141a', wide: 1.24, h: 1.08 } },
-  oyster: { name: 'Mrs Wu', zh: '吳太太', at: 'oyster', look: { hair: '#2a2224', bun: 1, shirt: '#2a5a8f', pants: '#333', apron: '#f2f0ea', h: .95 } },
+  oyster: { name: 'Mrs. Wu', zh: '吳太太', at: 'oyster', look: { hair: '#2a2224', bun: 1, shirt: '#2a5a8f', pants: '#333', apron: '#f2f0ea', h: .95 } },
   ice: { name: 'Mango', zh: '芒果哥', at: 'ice', look: { hair: '#17141a', shirt: '#ff9a1c', pants: '#8a7d68', shorts: 1, cap: '#fff2c8' } },
   clerk: { name: 'Night clerk', zh: '大夜班', at: 'conv', look: { hair: '#17141a', shirt: '#0c7a4d', pants: '#22242c', glasses: 1 } },
   mei: { name: 'Mei-Mei', zh: '美美', at: 'salon', look: { hair: '#8f2a4a', long: 1, shirt: '#f0c8d4', dress: 1, pants: '#e2ae86' } },

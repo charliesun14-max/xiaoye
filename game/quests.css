@@ -13,3 +13,6 @@
 @media(max-width:720px){#hud #quest{width:min(300px,calc(100vw - 156px));padding:7px 11px 8px 10px}#quest span{font-size:14px}}
 @media(max-height:480px){#hud #quest{padding:5px 10px 6px;min-height:0}#quest b{display:none}#quest span{font-size:13px}#hud #toasts{top:calc(16px + var(--st))}}
 @media(max-width:900px){#hud #odd{font-size:15px}}@media(max-height:480px){#hud #odd{font-size:14px}#hud #quest{grid-template-columns:1fr auto;gap:8px;align-items:center}#quest span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.touch #hud #quest{width:min(300px,calc(100vw - 250px));min-height:36px}}
+/* the story so far, on the family page */
+#tree .st{font-size:16.5px;line-height:1.45;color:#3a2a24;max-width:62ch}#tree .cl{gap:0;max-width:68ch}#tree .cl li{font-size:15px;line-height:1.4;color:#3a2a24;padding:8px 2px;border-top:1px solid #d9c6a4}#tree .cl li:first-child{border-top:0}
+#tree .who{margin:12px 0 18px}#tree .who summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:700;color:#6a5148}
