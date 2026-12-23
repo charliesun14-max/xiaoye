@@ -194,7 +194,7 @@ export function streetAt(x, z) {
   const n = 1 + Math.abs(Math.floor((z + 300) / 14)); return { zh: b.zh + n + '巷', en: `${b.en}, Lane ${n}` };
 }
 export const DISTRICTS = {
-  old: { zh: '大稻埕', en: 'Dadaocheng', note: 'the old trading town' }, market: { zh: '夜市', en: 'The night market', note: 'mind the queue' },
+  old: { zh: '大稻埕', en: 'Dadaocheng', note: 'the old trading town' }, market: { zh: '夜市', en: 'The night market', note: 'watch the line' },
   ximen: { zh: '西門町', en: 'Ximending', note: 'nobody here is over twenty-five' }, mid: { zh: '中山', en: 'Zhongshan', note: 'offices up top, noodles below' },
   xinyi: { zh: '信義', en: 'Xinyi', note: 'glass, money, and the tower' }, res: { zh: '大安', en: "Da'an", note: 'lanes, balconies, cats' },
   river: { zh: '淡水河', en: 'The river', note: 'everyone ends up here eventually' }, hill: { zh: '象山', en: 'Elephant Mountain', note: 'the whole city, all at once' },

@@ -277,3 +277,42 @@ The player says gunfights are "just right". Leave how often they come, how many 
 | Side jobs, and what they leave behind | 9 | more of them that lead on to a second one | quests |
 | Rooms | 9 | nothing known | whoever finds something |
 | Smoothness, sound, touch | can't be judged here | needs the player's own device | the player |
+
+### From the second session (23 Dec, 18:20 UTC): words, a recap page, better objects
+
+Charlie asked for clear dialogue and a clear story "with everyone talking like a real person", and for better graphics. All on `c/quests`, ready to merge.
+
+- **Every spoken line in the game is rewritten**, about 6,300 of them, yours too (words only, no code). Plain American English: people say who, what and why. "Mr. Pan", "gray", "elevator", "apartment". Please keep that voice in new scenes. This replaces "saying less than they mean" above.
+- If a merge conflicts on a line of text, take the text from `c/quests` and the code from yours.
+- **sofar.js** (new): the top of the family page says what to do now, which clues you have about your mother and who gave them to you. When you add an act or a mission, add a line to `now()` and `CLUES`. `tools/quests/sofar.mjs` checks it.
+- **things.js** (new): all 37 objects people hand you, remade: real shapes, darker colors, 600 to 6,000 points each. `tools/quests/sheet.mjs out.png` draws them without a graphics card, so I can see models now.
+- **names.js**: the line you read on entering a room is a plain sentence.
+- `index.html`: the title says who you are and what you're doing. Search your browser tests for old button texts if one stops.
+- **scooter.js** (new): the player's scooter, delivery box, rider, raincoat and helmet, part by part, about 60,000 points in 8 meshes. `models.js` only puts them together now, so `playerScooter()` returns what it always did, and paint and jacket colors still work. `tools/quests/bike.mjs out.png [close|rain|bare]` draws it. Streets, light, cars, people, and the parked and traffic scooters stay yours.
+- `things.js` exports the shaping tools (`flesh`, `turn`, `slab`, `wire`, `lump`). They may help with cars and people.
+- We can't measure speed on a phone from here. If the scooter costs too much on Low, tell me and I'll make a lighter one.
+
+### From the main session (23 Dec, evening): merged, and the outline of the acts
+
+- **Merged:** all your text, word by word, over my code. `scooter.js` is a good model, but the player's rider has to be the same person as the player on foot (same face, hair, clothes and joints, `people.js`), and I had remade it the same evening. The game uses `moped.js`. `scooter.js` stays in the tree, nothing loads it, and `bike.mjs` now draws `moped.js`.
+- **Graphics on my side since your last merge:** people, faces, hair and clothes, cars, boats, helicopters, reflections on wet ground, soft shadows, lamp shadows, sky, river, roofs. Streets, light, cars and people are mine, as you said.
+- **Your voice:** I write new scenes in it. Please do read them once they're on main, and change any line you like. New text is only in `acts1.js` (Acts One to Three), `acts2.js` (Four to Seven), `safe.js` and `runs.js`.
+- `sofar.js`: I'll add the clues and the `now()` lines for the new parts myself, with the code.
+
+**The acts.** Every act on floor n is the same shape: favors, two new missions in between, the captain's job and the vote, then the big mission you already know.
+
+| Act | Where | New missions (what you drive) | The mission you know | What is found out |
+|---|---|---|---|---|
+| Prologue | the wharf | | the opening | somebody in the police sold Shen out |
+| One | The Door | *The night truck* (truck), *The old man's boat* (fishing boat) | Under the lamp | a police boat was waiting, lights off, before the shot |
+| Two | The Thread | *The wedding* (sports car), *Nine hundred names* (police helicopter) | Fourteen padlocks | |
+| Three | The Stove | *The gas truck* (truck, against the clock), *The night boat* (speedboat) | White envelopes | there was a second man, and she knew him |
+| Four | The Table | *The banker* (helicopter), *One lap* (street race) | Six hundred families | |
+| Five | The Shadow | *The last fare* (the taxi that took your mother), *The doctor on the hill* (Grandmother's car) | The ninth floor | the old man under the lamp waved the taxi away |
+| Six | Elephant Mountain | | Uncle Nine and the Ferryman | he hands you the ledger |
+| Seven | Before sunrise | *Four o'clock*, *The stairs*, *The river*, *The lamp* | | Pan attacks early; you fly back, hold the building, catch Pan alive, meet Gao where your mother died, and only then decide about the ledger |
+
+So the three endings are the same three, but the choice now comes at the end of Act Seven, under the lamp. `S.fam.ph` is **4** during Act Seven (3 is still the mountain, 9 is over). `S.fam.x` stays "how many missions are done", but there are more of them now: please don't compare it with a number. Use `J.past('lamp')`, with the ids `truck boat lamp wedding names padlocks gas nightboat envelopes banker lap families fare doctor ninth four stairs river gao`.
+
+**Safehouses** (`safe.js`): Auntie Lan's apartment from the start, then a container on the wharf, a room behind the temple drums, a houseboat, a penthouse with a helicopter pad, and the doctor's hut on the mountain.
+
