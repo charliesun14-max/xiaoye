@@ -1,5 +1,5 @@
 // Printed matter for the rooms: menus, posters, calendars, book spines, goods on shelves. One 2048 sheet.
-import { rng } from './core.js';
+import { THREE, rng } from './core.js';
 import { fit, canvasTex } from './paint.js';
 
 const N = 2048, NH = 4096, R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -90,6 +90,9 @@ export function roomSheet() {
   for (const [k, [w, h, fn]] of L) { if (X + w > N) { X = 0; Y += rowH + 2; rowH = 0; } g.save(); g.translate(X, Y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); fn(g, w, h, r); g.restore(); uv[k] = [(X + 1) / N, 1 - (Y + h - 1) / NH, (X + w - 1) / N, 1 - (Y + 1) / NH]; asp[k] = w / h; X += w + 2; rowH = Math.max(rowH, h); }
   // shop names, painted as they are first asked for
   Y += rowH + 2; let si = 0; const made = {}, SW = 254, Sh = 46, y0 = Y, cols = 8; const tex = canvasTex(c);
-  const sign = t => { if (made[t]) return made[t]; const [zh, bg = '#1a1c20', ink = '#fff', st = 'sans'] = t.split('|'), x = (si % (cols - 0)) * 256, y = y0 + (si / cols | 0) * 48; if (y + 48 > NH - 512 && x < 256 || y + 48 > NH) { console.warn('no room for sign', t); return uv.gold; } si++; R(g, bg, x, y, SW, Sh); fit(g, zh, x + SW / 2, y + Sh / 2 + 1, SW * .92, Sh * .8, st, ink); tex.needsUpdate = true; return made[t] = [(x + 1) / N, 1 - (y + Sh - 1) / NH, (x + SW - 1) / N, 1 - (y + 1) / NH]; };
-  if (Y + rowH > NH - 512) console.warn('room sheet overflow', Y + rowH); return { tex, uv, asp, sign, y0, count: () => si, room: () => ((NH - y0) / 48 | 0) * cols };
+  const sign = t => { if (made[t]) return made[t]; const [zh, bg = '#1a1c20', ink = '#fff', st = 'sans'] = t.split('|'), x = (si % (cols - 0)) * 256, y = y0 + (si / cols | 0) * 48; if (y + 48 > NH - 512 && x < 256 || y + 48 > NH) { console.warn('no room for sign', t); return uv.gold; } si++;
+    if (tex.lean) { const q = document.createElement('canvas'), d = q.getContext('2d'); q.width = SW; q.height = Sh; R(d, bg, 0, 0, SW, Sh); fit(d, zh, SW / 2, Sh / 2 + 1, SW * .92, Sh * .8, st, ink); (tex.late ||= []).push([q, x, NH - y - Sh]); } // the sheet is on the graphics chip already: only the new sign goes over, in flush()
+    else { R(g, bg, x, y, SW, Sh); fit(g, zh, x + SW / 2, y + Sh / 2 + 1, SW * .92, Sh * .8, st, ink); tex.needsUpdate = true; } return made[t] = [(x + 1) / N, 1 - (y + Sh - 1) / NH, (x + SW - 1) / N, 1 - (y + 1) / NH]; };
+  if (Y + rowH > NH - 512) console.warn('room sheet overflow', Y + rowH); const flush = r => { if (!tex.late?.length) return; const l = tex.late; tex.late = null; tex.generateMipmaps = false; l.forEach(([q, x, y], i) => { if (i === l.length - 1) tex.generateMipmaps = true; const t = canvasTex(q, { mip: false }); r.copyTextureToTexture(t, tex, null, new THREE.Vector2(x, y)); t.dispose(); q.width = q.height = 1; }); };
+  return { tex, uv, asp, sign, flush, y0, count: () => si, room: () => ((NH - y0) / 48 | 0) * cols };
 }

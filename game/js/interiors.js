@@ -3,11 +3,13 @@ import { fill, clearWay } from './fill.js';
 import { stations } from './stations.js';
 import { THREE, rng, clamp } from './core.js';
 import { Kit, setRoomMap, slots, slotGrid } from './kit.js';
+import './furnish.js';
 import { DESIGN } from './rooms.js';
 import { roomSheet } from './pics.js';
 import './upstairs.js';
 import './dens.js';
 import { person } from './models.js';
+import { SPARE, trim, letGo } from './lean.js';
 
 const V = new THREE.Vector3();
 /** a room is made in this order: furniture, things to do, clutter, and then the mesh itself */
@@ -46,7 +48,7 @@ export class Interiors {
     let n = 0; if (this.floor) for (const R of this.floor.rooms) { if (!R.built) { if (n) continue; n++; const q = R.rect; if (!(x > q[0] - 1 && x < q[2] + 1 && z > q[1] - 1 && z < q[3] + 1) && !this.ahead(R)) continue; } this.show(R, 0); }
     const h = this.half?.R, todo = near.reduce((a, q) => a + (q[1].built ? 0 : 1), 0); if (h && !n) { const i = near.findIndex(q => q[1] === h); if (i > 0 && near.find(q => !q[1].built)[0] > 5) near.unshift(near.splice(i, 1)[0]); }
     for (const [d, R] of near) { if (!R.built) { if (n && d > 1.2) continue; n++; if (d > 5) { if (this.gap > 0) { this.gap--; continue; } const ok = this.ahead(R); this.gap = todo > 3 ? 0 : ok ? 3 : 1; if (!ok) continue; } } this.show(R, late); R.used = performance.now(); }
-    if ((this.t = (this.t || 0) + 1) % 90 === 0) { const b = this.list.filter(R => R.built && !R.shown && R.key !== 'mall' && R.key !== 'sky'); if (b.length > 50) b.sort((a, c) => a.used - c.used).slice(0, b.length - 50).forEach(R => this.drop(R)); }
+    if ((this.t = (this.t || 0) + 1) % 90 === 0) { const b = this.list.filter(R => R.built && !R.shown && R.key !== 'mall' && R.key !== 'sky'); if (b.length > SPARE) b.sort((a, c) => a.used - c.used).slice(0, b.length - SPARE).forEach(R => this.drop(R)); }
   }
   doors(out) { for (const R of this.live) for (const d of R.built.doors) out.push(d); return out; }
   /** render one of each design as seen from the street, into the sheet used for shops further away */
@@ -55,6 +57,6 @@ export class Interiors {
     const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(), E = 7.5, y0 = 0, y1 = 3.62, wid = 7.2; sc.matrixWorldAutoUpdate = true; r.setRenderTarget(rt); r.setClearColor(0x2a2624, 1); r.clear(); const ac = r.autoClear; r.autoClear = false;
     slots.forEach((s, i) => { const W2 = s.w || (s.key === 'stair' ? 1.6 : wid), R = Interiors.rec({ key: s.key, v: s.v, seed: 41 + i, x: -W2 / 2, z: 0, fy: 0, yaw: 0, w: W2, D: s.D || 6.4 }); const B = this.build(R); sc.add(B.g); let m; if (B.keep) { m = person({ hair: '#17141a', shirt: '#e8e4da', pants: '#2a2d38', ...B.keep.look }); m.material = person.indoor(B.mat.uniforms); m.position.set(B.keep.x, 0, B.keep.z); m.rotation.y = B.keep.yaw; sc.add(m); }
       const n = .2, k = n / E, cyy = 1.75; cam.position.set(0, cyy, E); cam.projectionMatrix.makePerspective(-W2 / 2 * k, W2 / 2 * k, (y1 - cyy) * k, (y0 - cyy) * k, n, 40); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.layers.enable(1); cam.updateMatrixWorld(); rt.viewport.set((i % cx) * w, (i / cx | 0) * h, w, h); r.setRenderTarget(rt); r.render(sc, cam); sc.remove(B.g); if (m) { sc.remove(m); m.geometry.dispose(); } R.shown = 0; this.live.delete(R); this.drop(R); });
-    r.autoClear = ac; r.setClearColor(0, 1); r.setRenderTarget(null); this.rt = rt; return rt.texture;
+    r.autoClear = ac; r.setClearColor(0, 1); r.setRenderTarget(null); trim(r, rt); letGo(r, this.sheet.tex); this.rt = rt; return rt.texture;
   }
 }

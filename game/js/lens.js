@@ -17,7 +17,7 @@ export class Lens {
         for (let a = Math.floor(x0 / CS); a <= Math.floor(x1 / CS); a++) for (let c = Math.floor(z0 / CS); c <= Math.floor(z1 / CS); c++) { const k = key(a + 4096, c + 4096); let q = o.cells.get(k); if (!q) o.cells.set(k, q = []); q.push(P[0], P[1], P[2], ax, ay, az, bx, by, bz); }
       }
     }
-    o.done = true;
+    for (const [k, q] of o.cells) o.cells.set(k, new Float32Array(q)); o.done = true;
   }
   step() { for (let i = 0; i < 1 && this.todo.length; i++) if (this.todo[0].next().done) this.todo.shift(); }
   /** the city itself, and the open rooms: carts, the mall, the roof */

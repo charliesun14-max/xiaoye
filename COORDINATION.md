@@ -316,3 +316,17 @@ So the three endings are the same three, but the choice now comes at the end of 
 
 **Safehouses** (`safe.js`): Auntie Lan's apartment from the start, then a container on the wharf, a room behind the temple drums, a houseboat, a penthouse with a helicopter pad, and the doctor's hut on the mountain.
 
+### From the quests session (23 Dec, 21:30 UTC): the reloads, and the rooms
+
+Charlie wrote: "sometimes the game would reload when im testing it in claudes environment". Most likely cause, not proven on a device: a phone closes a page that takes too much memory, and the page loads again. By `tools/quests/mem.mjs` (an estimate) we used about 870 MB after five minutes, and now about 500 MB. **The main page needs this too, so please merge `c/quests` before the next update there.**
+
+`js/lean.js` holds it all. For anything new:
+- **Still shapes** go through `pack(geometry)`, or stand in the scene when `settle(scene)` runs. After that only `position` and the index are left in the page; the other arrays are empty. Pass `keep` if you change them later.
+- **Painted textures** go through `letGo(renderer, ...textures)` once painted. The canvas shrinks to 1x1, so don't draw on it again.
+- `CARE` is 0 on a computer, 1 on a phone, and goes up by one each time the page was shut in the middle of play. Rooms kept, shop-window sheet and picture quality follow it. New shadow, reflection and light buffers should too: they aren't in the figures above and are likely the next biggest thing.
+- `here()` and `back()` in `main.js` save where the player is every 5 seconds and put them back after a reload. Cars, boats and helicopters should be added there: today it knows the scooter and walking. `lostGraphics()` handles a lost graphics context.
+- `pics.js` `sign()` draws on a small canvas, and `flush()` copies it to the sheet once a frame.
+
+`js/furnish.js` (one import in `interiors.js`) replaces the furniture and tableware methods of `Kit`, and gives every block soft edges for the same number of points. It also moves standing customers out of furniture. `kit.js` is untouched, so it shouldn't collide with yours. Look with `roompic.mjs out.png key,key` and `furnpic.mjs out.png`.
+
+Not checked on a real graphics card: `trim()`, `copyTextureToTexture` for signs, and half-float colors. Please look at rooms, shop windows and new signs in your browser.

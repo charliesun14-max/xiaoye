@@ -50,7 +50,7 @@ const TPL = new Map(); /** the same few shapes over and over: make each once */ 
 /** Geometry builder. Attributes: position, normal, uv, aCol (rgb + emissive), aX (two free values). */
 /** buffers are handed from one builder to the next, so that making a room leaves nothing behind to be tidied away */
 const FREE = {}, FREEI = {}, takeV = c => FREE[c]?.pop() || { p: new Float32Array(c * 3), n: new Float32Array(c * 3), u: new Float32Array(c * 2), cl: new Float32Array(c * 4), x: new Float32Array(c * 2) }, takeI = c => FREEI[c]?.pop() || new Uint32Array(c);
-const give = (F, c, b) => { const l = F[c] ||= []; if (l.length < 3 && c < 4e5) l.push(b); };
+const give = (F, c, b) => { const l = F[c] ||= []; if (l.length < (c > 9000 ? 1 : 3) && c < 7e4) l.push(b); }; // big ones aren't worth keeping: a phone hasn't the room
 export class GB {
   constructor() { this.cap = 512; this.capI = 1024; Object.assign(this, takeV(this.cap)); this.i = takeI(this.capI); this.v = this.ni = 0; this.ax = [0, 0]; }
   /** make sure there is space for n more vertices and k more indices */
