@@ -2,7 +2,7 @@
 import { rng, col } from './core.js';
 import { SHINY, WOOD } from './kit.js';
 import { holo } from './neon.js';
-const PI = Math.PI, NOT = new Set('mall sky hallway stair station platform door temple dance yoga bowling pool shrimpery moto cinema hospital arcade claw planet aquarium flat granny student boxing clinic darkroom server counting dorm watchroom'.split(' '));
+const PI = Math.PI, NOT = new Set('mall sky hallway stair station platform door temple dance yoga bowling pool shrimpery moto cinema hospital arcade claw planet aquarium flat granny student boxing clinic safe darkroom server counting dorm watchroom'.split(' '));
 const seat = (k, x, z, yaw, r) => { k.stool(x, z, '#3a4258', .46); if (r() < .78) k.folk(x, z, yaw, r.pick(['eat', 'type', 'sit']), { free: 1, seat: .46 }); };
 // each piece: half width, half depth, what it is
 const SET = [

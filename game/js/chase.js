@@ -53,7 +53,7 @@ export class Chase {
   roll(q, dt) { const o = q.off, p = q.p; if (!o) return; const g = Math.max(0, heightAt(o.x, o.z)) + kerbAt(o.x, o.z); if (!o.down) { o.vy -= 13 * dt; o.y += o.vy * dt; o.tilt = Math.min(1.52, o.tilt + o.sp * dt); if (o.y <= g + .02) { o.y = g; if (o.vy < -2.5) { o.vy *= -.28; this.snd.thud?.(.7); } else o.vy = 0; if (o.tilt >= 1.5) { o.down = 1; fall(p, o.dir); } } } else { const f = Math.exp(-3.2 * dt); o.vx *= f; o.vz *= f; o.y = damp(o.y, g, 14, dt); } o.x += o.vx * dt; o.z += o.vz * dt; push(o, .34); p.position.set(o.x, o.y + Math.sin(o.tilt) * .14, o.z); p.rotation.set(-o.tilt * o.dir, o.yaw, 0, 'YXZ'); }
   /** the slot is free again */
   free(q) { q.C?.off(); q.C = null; q.bang = 0; q.vy = 0; q.on = 0; q.dead = 0; q.m.visible = q.p.visible = false; q.off = null; base(q.p, null); rest(q.p); }
-  max() { return 8 + (this.brawl.bonus || 0); }
+  max() { return 8 + (this.brawl.bonus || 0) + (this.S.fam.vest ? 2 : 0) + (this.S.fam.rest ? 1 : 0); }
   end() { this.on = false; this.o = null; for (const q of this.u) { this.free(q); q.lead = 0; } this.run = null; this.gun.visible = false; if (!this.brawl.on) this.brawl.rest(); }
   get up() { return this.u.filter(q => q.on && !q.dead); }
   spawn(q, w) {

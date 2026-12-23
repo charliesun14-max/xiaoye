@@ -26,7 +26,7 @@ export class Brawl {
   /** the same again, once you're back on your feet */
   retry() { const o = this.src; if (o) this.set({ ...o, now: 0, hold: 5, say: 0 }); }
   /** let go of somebody who was talking: he runs, or he's finished */
-  release() { const q = this.held; if (!q) return; this.held = null; if (q.boss.flee) { q.st = 'flee'; q.t = 9; q.ra = q.yaw + Math.PI + (Math.random() - .5); } else { q.st = 'down'; q.dead = 1; q.t = 2; this.snd.thud?.(.8); } this.gone = 8; }
+  release() { const q = this.held; if (!q) return; this.held = null; if (q.boss.gao) { this.gone = 600; return; } if (q.boss.flee) { q.st = 'flee'; q.t = 9; q.ra = q.yaw + Math.PI + (Math.random() - .5); } else { q.st = 'down'; q.dead = 1; q.t = 2; this.snd.thud?.(.8); } this.gone = 8; }
   spawn(n, first) {
     const o = this.o, R = o.R || null, G = o.guns, last = !o.waves.length, boss = o.boss && last ? o.boss : null; if (boss) n++;
     for (let i = 0; i < n; i++) {
@@ -54,7 +54,7 @@ export class Brawl {
     if (this.o.R || q.hp <= 0) return; if (this.on) { q.stk = d > 13 && !q.see ? (q.stk || 0) + dt : 0; if (q.stk < 7) return; if (this.inView(q.x, q.z)) { q.stk = 6; return; } const p = this.arrive(0); if (this.inView(p.x, p.z)) { q.stk = 6; return; } Object.assign(q, { x: p.x, z: p.z, y: undefined, rt: 0, no: 0, stk: 0 }); return; }
     if (hyp(q.x - this.o.x, q.z - this.o.z) < 16 || (q.stk = (q.stk || 0) + dt) < 3) return; q.stk = 2; if (this.inView(q.x, q.z)) return; const p = this.stand(0, 1, 1); if (!this.inView(p.x, p.z)) Object.assign(q, { x: p.x, z: p.z, y: undefined, stk: 0 });
   }
-  max() { return 6 + (this.bonus || 0) + (this.o?.guns ? 2 : 0); }
+  max() { return 6 + (this.bonus || 0) + (this.S.fam.vest ? 2 : 0) + (this.S.fam.rest ? 1 : 0) + (this.o?.guns ? 2 : 0); }
   clean(q) { this.scene.remove(q.m); q.m.geometry.dispose(); }
   end() { for (const q of this.e) q.dead ? this.old.push(q) : this.clean(q); this.e = []; this.on = false; this.o = null; this.rest(); }
   /** put the guns away */

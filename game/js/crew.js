@@ -85,7 +85,7 @@ export class Crew {
   unseen(q) { const c = this.cam, d = c.getWorldDirection(this.d1 ||= new THREE.Vector3()), dx = q.x - c.position.x, dz = q.z - c.position.z, l = hyp(dx, dz) || 1; return l > 55 || (dx * d.x + dz * d.z) / l < .35; }
   // ---- in what you are driving: they run to the door, get in, and get out when you do
   /** a free seat for them, or 0 */
-  room(q) { const V = this.rider.car; if (!V || V.dead) return 0; for (let i = 1; i < V.q.s.length; i++) if (!this.on.some(o => o !== q && o.V === V && o.seat === i)) return i; return 0; }
+  room(q) { const V = this.rider.car; if (!V || V.dead) return 0; for (let i = 1; i < V.q.s.length; i++) if (i !== V.px && !this.on.some(o => o !== q && o.V === V && o.seat === i)) return i; return 0; }
   board(q, i, dt) {
     const V = this.rider.car, n = q.V === V ? q.seat : this.room(q); if (!n) return false; const s = V.q.s[n], sd = s[0] < 0 ? -1 : 1, d = hyp(V.x - q.x, V.z - q.z), slow = Math.abs(this.rider.v) < 3.2 && Math.abs(q.y - V.y) < 1.7; q.wt = (q.wt || 0) + dt; if (q.wt > 7 || d > 42 || !slow && this.unseen(q) && V.q.med !== 'road') { if (V.q.med === 'road' && !slow) return false; if (this.unseen(q) || q.wt > 11) { this.sitIn(q, V, n); return true; } } if (!slow && V.q.med === 'road') return false;
     const [gx, gz] = V.side(sd, .6, s[2]), wet = V.q.med === 'water', near = wet ? d < V.l / 2 + 1.6 && hyp(gx - q.x, gz - q.z) < 3.4 : hyp(gx - q.x, gz - q.z) < .8; if (near || q.stk > 1.2 && d < V.l / 2 + 2.4) { q.V = V; q.seat = n; q.st = 'in'; q.o = null; q.i = { t: 0, x: q.x, y: q.y, z: q.z, h: q.yaw }; q.wt = 0; q.stk = 0; q.sc = null; act(q.m, 'swing', { T: .34 }); base(q.m, 'seat'); this.snd.tick?.(); return true; }
