@@ -20,9 +20,9 @@ function swallowRoof(g, cx, cz, w, d, y, h, tile = '#d8772a', dark = '#8f3f16') 
   // a tube of neon along both eaves
   for (const sd of [1, -1]) for (let i = 0; i < N; i += 2) { const a = P(i, J, sd), b = P(Math.min(N, i + 2), J, sd); g.tube(a[0], a[1] - .12, a[2] + sd * .09, b[0], b[1] - .12, b[2] + sd * .09, .045, .045, 4, sd > 0 ? col('#ffa414') : col('#ff1e34'), 2.6, [2, 0], 0); }
   // ridge with cut-porcelain dragons
-  for (let i = 0; i < N; i++) { const a = P(i, 0, 1), b = P(i + 1, 0, 1); g.limb([a[0], a[1] + .22, cz], [b[0], b[1] + .22, cz], .2, .2, i % 3 ? GRN : RED, .15, undefined, 5); }
+  for (let i = 0; i < N; i++) { const a = P(i, 0, 1), b = P(i + 1, 0, 1); g.limb([a[0], a[1] + .22, cz], [b[0], b[1] + .22, cz], .2 + i % 2 * .012, .2 + i % 2 * .012, i % 3 ? GRN : RED, .15, undefined, 5); }
   for (const s of [-1, 1]) { const e = P(s < 0 ? 0 : N, 0, 1); for (const k of [-1, 1]) g.limb([e[0], e[1] + .2, cz], [e[0] + s * 1.1, e[1] + .95, cz + k * .42], .16, .03, GRN, .15, undefined, 5);
-    let q = null; for (let i = 0; i < 13; i++) { const u = i / 12, x = cx + s * w * (.08 + u * .28), p = [x, P(Math.round((x - cx + w / 2) / w * N), 0, 1)[1] + .75 + Math.sin(u * 11) * .3 + u * .3, cz]; if (q) g.limb(q, p, .16 - .009 * i, .15 - .009 * i, [GRN, GLD, BLU][i % 3], .5, undefined, 5); q = p; } g.ball(cx + s * w * .07, y + h + .85, cz, .27, GLD, .7); }
+    let q = null; for (let i = 0; i < 13; i++) { const u = i / 12, x = cx + s * w * (.08 + u * .28), p = [x, P(Math.round((x - cx + w / 2) / w * N), 0, 1)[1] + .75 + Math.sin(u * 11) * .3 + u * .3, cz]; if (q) g.limb(q, p, .16 - .009 * i, .143 - .009 * i, [GRN, GLD, BLU][i % 3], .5, undefined, 5); q = p; } g.ball(cx + s * w * .07, y + h + .85, cz, .27, GLD, .7); }
   g.ball(cx, y + h + 1.15, cz, .34, col('#ff5a2a'), 1.4);
 }
 const lantern = (g, x, y, z, k = 1, c = '#e8281a') => { g.ball(x, y, z, .3 * k, col(c), 1.5, [2, 0], .82, 8); g.cyl(x, y + .22 * k, y + .3 * k, z, .12 * k, .12 * k, 6, col('#e8b53a'), .6, [2, 0]); g.cyl(x, y - .3 * k, y - .22 * k, z, .12 * k, .12 * k, 6, col('#e8b53a'), .6, [2, 0]); g.cube(x, y - .45 * k, z, .06 * k, .3 * k, .06 * k, col('#e8b53a'), .5, [2, 0]); };

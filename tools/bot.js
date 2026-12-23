@@ -1,6 +1,6 @@
 // rides orders a..b by itself, no rendering, and reports how each went
 (a, b) => { const st = G.stage(), rr = st.render; st.render = () => { }; const out = [], dt = 1 / 30; const oT = window.setTimeout; window.setTimeout = (f, t, ...r) => t > 900 ? 0 : oT(f, t, ...r);
-  const kill = () => { for (let i = 0; i < 12 && G.S.mode === 'talk'; i++) G.ui.next?.(); };
+  const kill = () => { for (let i = 0; i < 60 && G.S.mode === 'talk'; i++) G.ui.next?.(); };
   G.begin(0, true); kill(); G.walk().mount(true); G.step(.03); G.S.order = a; if (a) { G.S.leg = -1; G.S.offer = false; G.S.carrying = null; } G.S.fresh = '';
   for (let o = a; o <= b; o++) { G.S.order = o; if (G.S.leg < 0) { G.offer(); if (G.S.offer) G.accept(); } let t = 0, hits = 0, stuck = 0, sh = 0, rec = 0, legT = [0, 0], log = []; const r = G.rider();
     while (G.S.order === o && t < 420 && G.S.mode !== 'end') { if (G.S.mode === 'talk') { kill(); continue; } const T = G.tgt(); if (!T) break; const R = G.route(r.x, r.z, T.x, T.z).pts; R.push([T.x, T.z]); let p = R[0], k = 0; const look = 3 + Math.abs(r.v) * .4; while (k < R.length - 1 && Math.hypot(R[k][0] - r.x, R[k][1] - r.z) < look) k++; p = R[k];

@@ -78,7 +78,7 @@ export const ONJOB = {
 };
 /** the first thing that each of them says to you, face to face */
 export const INTRO = {
-  kun: ['Are you...? You are. You look like the photograph in the garage. I\'m Ah-Kun. I drive for the Door.', 'Your grandmother says that I go where you go. She said it as though I\'d done something wrong.', 'I\'ve got my own scooter, and I know every lane from here to the river. And I\'ve got one of these. I\'m meant to tell you that I know how to use it.'],
+  kun: ['I never told you my name. It\'s Ah-Kun. You look like the photograph in the garage. I should have said so before I started shooting.', 'Your grandmother says that I go where you go. She said it as though I\'d done something wrong.', 'I\'ve got my own scooter, and I know every lane from here to the river. And I\'ve got one of these. I\'m meant to tell you that I know how to use it.'],
   swallow: ['Don\'t stop walking. I\'m Swallow. I carry for the Thread, and from now on I\'m carrying you.', 'The boy did well, I heard. He\'s nineteen, and he\'s asleep in a car. Let him have an hour.', 'I ride fast, and I don\'t wait at corners. If somebody follows us I\'ll see it before you do. That\'s all you need to know about me.'],
   hai: ['...Forgive me. I had something ready to say, and then you turned round.', 'I\'m Hai. I walked in front of your mother for eleven years. On the last night I was sent home, and I went.', 'I won\'t ask you to trust me. I\'ll just be there. When you don\'t want me there, I\'ll be there as well.'],
 };

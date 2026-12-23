@@ -67,10 +67,11 @@
   <div id="freeSet" class="off"><label>Time of night <input id="fHour" type="range" min="17.5" max="30.3" step="0.05" value="20.2"></label><label>Rain <input id="fRain" type="range" min="0" max="1" step="0.05" value="0"></label></div>
   <label>Music <input id="oMusic" type="range" min="0" max="1" step="0.05"></label><label>All sound <input id="oVol" type="range" min="0" max="1" step="0.05"></label>
   <label>Detail <select id="oQ"><option value="auto">Automatic</option><option value="2">High</option><option value="1">Medium</option><option value="0">Low</option></select></label>
+  <label>Trouble in the street <select id="oFights"><option value="2">Often</option><option value="1">Sometimes</option><option value="0">Rarely</option></select></label>
   <label class="ck"><input id="oCalm" type="checkbox"> Steady camera, no shake or tilt</label>
   <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get on or off the scooter</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn, then let go for a boost</dd></div><div><dt>E</dt><dd>orders, people, lifts, activities</dd></div><div><dt>In a gunfight</dt><dd>E or click to shoot, C to get down, R to reload, Q to change gun</dd></div><div><dt>Shift</dt><dd>run, on foot</dd></div><div><dt>Drag, or left and right arrows</dt><dd>look around</dd></div><div><dt>T</dt><dd>switch job</dd></div><div><dt>B</dt><dd>the family, places</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>H</dt><dd>horn</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
   <div class="btns tc3"><button id="mRadio">Radio</button><button id="mView">Camera</button><button id="mPhoto">Photo</button></div>
-  <div class="btns"><button id="pResume" class="go">Back to the road</button><button id="pTitle">Quit to title</button></div></div></section>
+  <div class="btns"><button id="pResume" class="go">Back to the road</button><button id="pSkip" class="off">Skip the opening</button><button id="pTitle">Quit to title</button></div></div></section>
 
 <section id="book" class="panel off" role="dialog" aria-label="Stamp book"><div class="sheet wide"><header><h2 id="bookH">Places</h2><p id="bookN"></p><button id="bClose">Close</button></header><div class="tabs"><button id="bTab0" aria-pressed="false">The family</button><button id="bTab1" aria-pressed="true">Stamps</button><button id="bTab2" aria-pressed="false">Rooms and activities</button></div><div id="tree" class="off"></div><ul id="stamps"></ul><div id="rooms" class="off"></div></div></section>
 

@@ -10,6 +10,8 @@ import './dens.js';
 import { person } from './models.js';
 
 const V = new THREE.Vector3();
+/** a room is made in this order: furniture, things to do, clutter, and then the mesh itself */
+const STAGES = [(h, I) => { h.k = new Kit(h.R, I.sheet); (DESIGN[h.R.cells ? 'cells' : h.R.key] || DESIGN.door)(h.k); }, h => { stations(h.k); }, h => { fill(h.k); }, h => { clearWay(h.k); }, h => { h.k.finish(); }, h => { h.g = h.k.done(); }];
 export class Interiors {
   constructor(scene, city) {
     this.scene = scene; this.list = city.rooms; this.sheet = roomSheet(); setRoomMap(this.sheet.tex); this.live = new Set(); this.R = 34; this.cell = new Map(); this.floor = null; this.hook = null; this.fr = null;
@@ -20,10 +22,12 @@ export class Interiors {
   static rec(o) { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), R = { H: 3.3, late: 2, v: 0, fi: 0, seed: 1, vi: [], fronts: [{ side: 'F' }], fy: .18, ...o, tx: c, tz: -s, nx: s, nz: c }; const a = [R.x, R.z], b = [R.x + R.tx * R.w - R.nx * R.D, R.z + R.tz * R.w - R.nz * R.D]; R.rect = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; R.cx = R.x + R.tx * R.w / 2; R.cz = R.z + R.tz * R.w / 2; return R; }
   world(R, x, z) { return [R.x + R.tx * x + R.nx * z, R.z + R.tz * x + R.nz * z]; }
   build(R) {
-    if (R.built) return R.built; const k = new Kit(R, this.sheet); (DESIGN[R.cells ? 'cells' : R.key] || DESIGN.door)(k); stations(k); fill(k); clearWay(k); const g = k.done(); g.position.set(R.x, R.fy, R.z); g.rotation.y = R.yaw; g.updateMatrixWorld(true);
+    if (R.built) return R.built; const h = this.half?.R === R ? this.half : { R, k: null, at: 0 }; while (h.at < STAGES.length) STAGES[h.at++](h, this); if (this.half === h) this.half = null; const k = h.k, g = h.g; g.position.set(R.x, R.fy, R.z); g.rotation.y = R.yaw; g.updateMatrixWorld(true);
     const W = (x, z) => this.world(R, x, z), c = Math.abs(R.tx), s = Math.abs(R.tz), B = { g, mat: g.userData.mat, boxes: k.boxes.map(b => { const [x, z] = W(b.x, b.z), hx = c * b.hx + s * b.hz, hz = s * b.hx + c * b.hz; return { x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, h: b.h, y: b.y, w: b.w }; }).concat(R.extra || []), acts: k.acts.map(a => { const [x, z] = W(a.x, a.z); return { ...a, x, z, lx: a.x, lz: a.z, R }; }), doors: k.doors.map(d => { const [x, z] = W(d.x, d.z), a = R.yaw + d.yaw; return { x, z, tx: Math.cos(a), tz: -Math.sin(a), nx: Math.sin(a), nz: Math.cos(a), hw: d.hw, in: R, out: R.out || null }; }), steam: k.steam.map(q => { const [x, z] = W(q.x, q.z); return { ...q, x, z, y: q.y + R.fy }; }), cats: k.cats.map(q => { const [x, z] = W(q.x, q.z); return { x, z, y: R.fy, yaw: (q.yaw || 0) + R.yaw }; }), people: k.people.map(q => { const [x, z] = W(q.x, q.z); return { x, z, y: q.y, fy: Math.max(0, 0) }; }), keep: null, lit: R.late, on: 1 }; B.bays = k.bays.map(q => { const [x, z] = W(q.x, q.z), a = q.yaw + R.yaw; return { x, z, yaw: a, tx: Math.cos(a), tz: -Math.sin(a), nx: Math.sin(a), nz: Math.cos(a), w: q.w, d: q.d, glass: q.glass, R }; });
     if (k.keep) { const [x, z] = W(k.keep.x, k.keep.z); B.keep = { x, z, yaw: k.keep.yaw + R.yaw, look: k.keep.look }; } R.built = B; return B;
   }
+  /** one part of getting a room ready ahead of time, so that no single frame has to do it all */
+  ahead(R) { const h = this.half?.R === R ? this.half : this.half = { R, k: null, at: 0 }; STAGES[h.at++](h, this); if (h.at < STAGES.length) return 0; this.build(R); return 1; }
   show(R, late = 0) {
     const B = this.build(R); if (!R.shown) { R.shown = 1; this.scene.add(B.g); this.live.add(R); this.front(R, 0); if (B.keep && !B.keep.m) { const m = person({ hair: '#17141a', shirt: '#e8e4da', pants: '#2a2d38', ...B.keep.look }); m.material = person.indoor(B.mat.uniforms); m.position.set(B.keep.x, R.fy, B.keep.z); m.rotation.y = B.keep.yaw; B.keep.m = m; } if (B.keep) this.scene.add(B.keep.m); this.hook?.(R, 1); }
     const open = R.late > 1.5 || R.late <= 0 || R.lit ? 1 : 1 - clamp((late - R.late + .02) / .04, 0, 1) * .72; B.on += (open - B.on) * (R.fresh ? .06 : 1); B.mat.uniforms.uOn.value = B.on; return B;
@@ -37,8 +41,9 @@ export class Interiors {
   step(x, y, z, late) {
     const R0 = this.R, near = [], add = R => { const q = R.rect, dx = Math.max(q[0] - x, 0, x - q[2]), dz = Math.max(q[1] - z, 0, z - q[3]), dy = R.b?.hub ? (R.key === 'mall' ? (this.inHub ? 0 : R.lvl ? 99 : 0) : R.key === 'sky' ? (y > R.fy - 7 ? 0 : 99) : Math.abs(R.fy - y) > 2.6 ? 99 : 0) : Math.max(R.fy - y - 1, 0, y - R.fy - 4) * 2.2, d = Math.hypot(dx, dz, dy); if (d < R0) near.push([d, R]); }; this.wide?.forEach(add); for (let i = Math.floor((x - R0) / 24); i <= Math.floor((x + R0) / 24); i++) for (let j = Math.floor((z - R0) / 24); j <= Math.floor((z + R0) / 24); j++) { const l = this.cell.get(i + ',' + j); if (l) l.forEach(add); }
     near.sort((a, b) => a[0] - b[0]); if (near.length > this.max) near.length = this.max || 40; const keep = new Set(near.map(n => n[1])); if (this.floor) for (const R of this.floor.rooms) keep.add(R); for (const R of [...this.live]) if (!keep.has(R)) this.hide(R);
-    let n = 0; if (this.floor) for (const R of this.floor.rooms) { if (!R.built) { if (n) continue; n++; } this.show(R, 0); }
-    for (const [d, R] of near) { if (!R.built) { if (n && d > 1.2) continue; n++; } this.show(R, late); R.used = performance.now(); }
+    let n = 0; if (this.floor) for (const R of this.floor.rooms) { if (!R.built) { if (n) continue; n++; const q = R.rect; if (!(x > q[0] - 1 && x < q[2] + 1 && z > q[1] - 1 && z < q[3] + 1) && !this.ahead(R)) continue; } this.show(R, 0); }
+    const h = this.half?.R, todo = near.reduce((a, q) => a + (q[1].built ? 0 : 1), 0); if (h && !n) { const i = near.findIndex(q => q[1] === h); if (i > 0 && near.find(q => !q[1].built)[0] > 5) near.unshift(near.splice(i, 1)[0]); }
+    for (const [d, R] of near) { if (!R.built) { if (n && d > 1.2) continue; n++; if (d > 5) { if (this.gap > 0) { this.gap--; continue; } const ok = this.ahead(R); this.gap = todo > 3 ? 0 : ok ? 3 : 1; if (!ok) continue; } } this.show(R, late); R.used = performance.now(); }
     if ((this.t = (this.t || 0) + 1) % 90 === 0) { const b = this.list.filter(R => R.built && !R.shown && R.key !== 'mall' && R.key !== 'sky'); if (b.length > 50) b.sort((a, c) => a.used - c.used).slice(0, b.length - 50).forEach(R => this.drop(R)); }
   }
   doors(out) { for (const R of this.live) for (const d of R.built.doors) out.push(d); return out; }
