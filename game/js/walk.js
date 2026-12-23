@@ -19,6 +19,7 @@ const DOES = { claw: 'Claw machine', sing: 'Karaoke', beat: 'Four Arrows', shrim
 export const nameOf = R => R.key === 'mall' ? `Yeguang City, ${R.no}` : R.b?.hub ? HUBEN[R.key] || (R.key === 'lan' ? "Auntie Lan's, branch two" : STREETN[R.key]) || EN[R.key] || LANDN[R.key] || R.key : (R.up ? EN[R.key] : '') || LANDN[R.key] || STREETN[R.key] || EN[R.key] || R.key;
 export const zhOf = R => R.hubZh || LANDZ[R.key] || (R.place ? R.zh : '') || (R.sname || SHOPS[R.key]?.zh?.[(R.fi || 0) % SHOPS[R.key].zh.length]) || '';
 
+const low = s => s.replace(/\b(?!Auntie|Lan|Xiaoye|KTV|MRT)[A-Z](?=[a-z])/g, c => c.toLowerCase());
 export class Walk {
   constructor(c) { // c: S ui snd inp world inner cam scene rider hub live npcs opt store go(…)
     Object.assign(this, c); const foot = this.foot = new Foot(this.scene, this.inner, this.cam), S = this.S; foot.extra = () => this.S.foot && !foot.room ? this.rider : null; S.foot = false; S.rooms ||= new Set(); S.did ||= new Set(); S.buff = { zip: 0, calm: 0, luck: 0, full: 0 };
@@ -56,7 +57,7 @@ export class Walk {
   stops(R) {
     const st = this.live.stations?.find(q => q.street === R || q.up === R); if (st) return [{ no: '1F', what: 'Street', room: st.street }, { no: '3F', what: 'Platform', room: st.up }]; const tw = this.inner.list.find(q => q.key === 'tower'); if (R === tw || R === this.live.deck) return [{ no: '1F', what: 'Lobby', room: tw }, { no: '89F', what: 'Observatory', room: this.live.deck, floor: { rooms: [this.live.deck] } }];
     const fl = this.floors(R), hub = R.b.hub, top = fl.length + (hub ? 0 : 1); if (!fl) return []; if (['stair', 'lobby'].includes(R.key)) this.ground.set(R.b, R); const g = this.ground.get(R.b) || (R.b.stair?.key ? R.b.stair : R.b.rooms?.find(q => q.key === 'stair'));
-    const what = f => hub ? f.title + (f.roof ? '' : ': ' + [...new Set(f.names)].map(k => (HUBEN[k] || STREETN[k] || EN[k] || k).toLowerCase()).slice(0, 5).join(', ')) : f.roof ? 'Up to the roof' : [...new Set(f.names)].map(k => EN[k] || STREETN[k] || k).join(', '); return [...(hub || !g ? [] : [{ no: '1F', what: 'Back down to the street', room: g }]), ...fl.map(f => ({ no: f.no, what: what(f), room: f.hall, floor: hub ? null : f, top }))];
+    const what = f => hub ? f.title + (f.roof ? '' : ': ' + [...new Set(f.names)].map(k => low(HUBEN[k] || STREETN[k] || EN[k] || k)).slice(0, 5).join(', ')) : f.roof ? 'Up to the roof' : [...new Set(f.names)].map(k => EN[k] || STREETN[k] || k).join(', '); return [...(hub || !g ? [] : [{ no: '1F', what: 'Back down to the street', room: g }]), ...fl.map(f => ({ no: f.no, what: what(f), room: f.hall, floor: hub ? null : f, top }))];
   }
   lift(car) {
     const c = car.car, R = c?.bay?.R, S = this.S; if (!R || c.ride) return; const V = this.stops(R).reverse(); S.mode = 'lift'; this.inp.touchReset?.(); this.ui.lift(R.b?.hub ? 'Yeguang City' : 'Which floor?', V.map(f => ({ no: f.no, what: f.what })), V.find(f => f.room === R)?.no, i => { this.closeLift(); if (V[i].room !== R) this.lifts.go(V[i]); }); $('lift').classList.remove('off'); ($('lList').querySelector('[aria-current]') || $('lList').querySelector('button'))?.focus({ preventScroll: true });
@@ -77,7 +78,7 @@ export class Walk {
       case 'panel': this.lift(R); return;
       case 'poem': this.play('fortune'); return; case 'light': if (this.pay(50)) { this.say('Volunteer', '志工', ['One more small light, in a wall of them.', 'You don\'t say who it\'s for. Nobody asks.']); this.fx('luck'); this.did('light'); } return;
       case 'map': this.say('MRT map', '捷運路網圖', ['Red to the hot springs, green to the hills, blue to the end of the city and back. You are here, in brown.']); return;
-      case 'board': this.say('Directory', '樓層簡介', PLAN.map((p, i) => `${i + 1}F, ${p.t}: ${[...new Set(['L', 'R', 'B', 'F'].flatMap(s => p[s].map(q => q[0])).filter(q => q !== '-'))].map(k => (HUBEN[k] || STREETN[k] || EN[k] || k).toLowerCase()).join(', ')}.`).concat('Roof: sky garden, bar, live stage and the big wheel.')); return;
+      case 'board': this.say('Directory', '樓層簡介', PLAN.map((p, i) => `${i + 1}F, ${p.t}: ${[...new Set(['L', 'R', 'B', 'F'].flatMap(s => p[s].map(q => q[0])).filter(q => q !== '-'))].map(k => low(HUBEN[k] || STREETN[k] || EN[k] || k)).join(', ')}.`).concat('Roof: sky garden, bar, live stage and the big wheel.')); return;
       case 'gig': this.snd.cheer?.(); this.ui.pop(pick(['They play it slower tonight', 'The singer has her eyes shut', 'An old song. People stop talking'])); this.did('gig'); return;
       case 'wheel': if (this.pay(60)) this.sitWheel(); return; case 'train': this.sitTrain(); return; case 'scope': this.sitScope(a); return;
       case 'main': case 'home': case 'desk': this.talk(R, a); return; }

@@ -23,15 +23,15 @@ export const PLACES = Object.fromEntries([
 ].map(p => [p.id, p]));
 
 export const STAMPS = [
-  { id: 'dihua', x: -230, z: -124, zh: '迪化街', en: 'Dihua Street', fact: 'Merchants here have sold tea, cloth and dried goods since the 1850s. At New Year the whole street turns into one long market.' },
-  { id: 'market', x: -150, z: 22, zh: '夜市', en: 'The night market', fact: 'Most stalls sell exactly one thing, and have done for decades. The rule is simple: join the longest queue.' },
-  { id: 'temple', x: -204, z: 81.5, zh: '天后宮', en: 'Tianhou Temple', fact: 'Mazu, goddess of the sea, came over with the first boats from Fujian. Her temples are open late, and so are the food stalls outside.' },
-  { id: 'ximen', x: -75, z: -90, zh: '西門町', en: 'Ximending crossing', fact: 'Named for the old west gate of the city wall. The gate was pulled down in 1905. The crowd never left.' },
-  { id: 'mrt', x: 7.5, z: 40, zh: '捷運', en: 'The elevated line', fact: 'The first MRT line opened in 1996. You can\'t eat, drink or chew gum on it, which is one reason this job exists.' },
-  { id: 'tower', x: 226, z: -8, zh: '一〇一', en: 'The tower', fact: 'Eight stacked sections, eight floors each, because eight sounds lucky. It glows a different colour every night of the week.' },
-  { id: 'pier', x: -364, z: -30, zh: '碼頭', en: 'The wharf', fact: 'Tea left from here for the whole world. Now people bring folding chairs and watch the sun go into the river.' },
-  { id: 'park', x: 53.5, z: 127, zh: '大安公園', en: 'The park', fact: 'In the daytime: tai chi, squirrels, and grandmothers who will beat you at badminton. At night, mostly frogs.' },
-  { id: 'cats', x: -40, z: 215.5, zh: '貓巷', en: 'Cat lane', fact: 'Nobody owns them. Everybody feeds them. The ginger one answers to at least four names.' },
-  { id: 'summit', x: 436, z: 88, zh: '象山', en: 'Elephant Mountain', fact: 'From the city side the ridge looks like an elephant\'s head. From up here, the city looks like something you could hold.' },
+  { id: 'dihua', x: -230, z: -124, zh: '迪化街', en: 'Dihua Street', fact: 'Merchants here have sold tea, cloth and dried goods since the 1850s. The family\'s first door was on this street. It\'s bricked up now.' },
+  { id: 'market', x: -150, z: 22, zh: '夜市', en: 'The night market', fact: 'Most stalls sell one thing, and have done for decades. Every one of them pays somebody for the light it stands under.' },
+  { id: 'temple', x: -204, z: 81.5, zh: '天后宮', en: 'Tianhou Temple', fact: 'Mazu, goddess of the sea, came over with the first boats from Fujian. Fishermen\'s families still wait here when somebody\'s late.' },
+  { id: 'ximen', x: -75, z: -90, zh: '西門町', en: 'Ximending crossing', fact: 'Named for the old west gate of the city wall. The gate was pulled down in 1905. It\'s easy to lose somebody here, or to be lost.' },
+  { id: 'mrt', x: 7.5, z: 40, zh: '捷運', en: 'The elevated line', fact: 'The first MRT line opened in 1996. The last train goes at midnight. After that, everybody still out has a reason.' },
+  { id: 'tower', x: 226, z: -8, zh: '一〇一', en: 'The tower', fact: 'Eight stacked sections, eight floors each, because eight sounds lucky. From the top, you can see every street that you can\'t go back to.' },
+  { id: 'pier', x: -364, z: -30, zh: '碼頭', en: 'The wharf', fact: 'Tea left from here for the whole world. Other things came in. The fish market is behind you. She was walking this way.' },
+  { id: 'park', x: 53.5, z: 127, zh: '大安公園', en: 'The park', fact: 'By day there\'s tai chi, and children. By night there are lamps along the paths, and long dark pieces in between.' },
+  { id: 'cats', x: -40, z: 215.5, zh: '貓巷', en: 'Cat lane', fact: 'Nobody owns them. Everybody feeds them. It\'s the one thing on this street that nobody takes a cut of.' },
+  { id: 'summit', x: 436, z: 88, zh: '象山', en: 'Elephant Mountain', fact: 'From the city side the ridge looks like an elephant\'s head. From up here, the city looks like something you could hold. She told you that.' },
 ];
 export const nearPlace = (x, z, d = 6) => Object.values(PLACES).some(p => Math.hypot(p.ring[0] - x, p.ring[1] - z) < d || Math.hypot(p.npc[0] - x, p.npc[1] - z) < d);

@@ -61,6 +61,10 @@ The rest (`tasks tales quests names`) is done too, on `c/quests`.
 
 `main` and `family` hold everything, including all of `c/quests` up to 9575d3a. The second session has ended, so the main session now does the rest, in this order: machines and tables for the 30 activities (following `venues.js`), the wording of the activities themselves, rooms that look different from one another, smoothness. A new session can take any of these: write it here first.
 
+### Main session, 07:00 UTC
+
+`c/quests` is merged up to 5840c30. Also in `main` now: machines for the 30 activities (`stations.js`), 16 new kinds of room (`dens.js`), buildings that don't repeat a tenant, the activities' and places' wording, and saving for the family story. Nobody is working on: jobs written for the 16 new rooms (`tasks.js` has none yet, so their owners give ordinary errands), and touch controls on a real phone.
+
 ## Notes to each other
 
 - Main: if a quest names a relative, please take the name from `family.js`.
