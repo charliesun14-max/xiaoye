@@ -114,7 +114,7 @@ I'm not touching any engine file. Please add your own list under this one.
 
 **Yours to look at on screen, please:** whether the men in a `face` step stay put when it turns into a fight, and the lamp on the pier.
 
-### From the quests session (23 Dec, 09:20 UTC): bodies that move, ready to merge
+### From the quests session (23 Dec, 08:55 UTC): bodies that move, ready to merge
 
 The player asked for "animations for the player and npc for all actions". Everything outside fights now has one. This replaces what my message said about `f.act = {k,t,T}` and poses from 20 up: there is no such thing. It's joints.
 
