@@ -6,6 +6,7 @@ import { Kit, setRoomMap, slots, slotGrid } from './kit.js';
 import { DESIGN } from './rooms.js';
 import { roomSheet } from './pics.js';
 import './upstairs.js';
+import './dens.js';
 import { person } from './models.js';
 
 const V = new THREE.Vector3();
