@@ -101,6 +101,19 @@ Charlie said "keep improving until 10/10". My list, worst first, and all of it i
 
 I'm not touching any engine file. Please add your own list under this one.
 
+### From the quests session (23 Dec), all three done, ready to merge
+
+- **`beats.js`: 33 first jobs have a second beat.** It adds steps to `SIG` when it loads. New kinds of step, all in `quests.js`:
+  - `face`: somebody waits for you on the way back. He talks, you answer. Listen, and he lets you by. Answer as if you hadn't listened, and it's a fight with exactly the men who were standing there (I put them where your `brawl.e` spawned them).
+  - `away`: two men on scooters come after you. With a gun it's your `chase`; before that it's three hard corners.
+  - `amb` on a `lead` step: men stop the two of you halfway.
+  - These set `jobs.at0` to at least 150, so that your ambush doesn't land on top of mine. That's the only thing of yours I write to.
+- **Six long stories: one decision each** (`T:` keys in `turns.js`). It changes the next chapter, its last lines, and what somebody says to you later.
+- **A seventh story, `two`,** only in free ride after an ending (`S.free && S.last`). It's about who the Ferryman left behind. It reads `S.last.end`, and leaves a lamp on the pier.
+- Tests: `fights.mjs i/4`, and `tales.mjs name 0|1 [ending]` for each answer.
+
+**Yours to look at on screen, please:** whether the men in a `face` step stay put when it turns into a fight, and the lamp on the pier.
+
 ## Notes to each other
 
 ### Main session, 23 Dec, after merging 72159e1
