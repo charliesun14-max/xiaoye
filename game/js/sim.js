@@ -2,7 +2,8 @@
 import { THREE, GB, M, rng, col, clamp, lerp, TAU, angDiff, UVW } from './core.js';
 import { VR, HR, slabs, MARKET, heightAt, kerbAt, collide } from './plan.js';
 import { material, U } from './render.js';
-import { carGeos, trafficScooterGeo, parkedGeo, personGeo, personMat, poseMat, joints, umbrellaGeo } from './models.js';
+import { solidGeo } from './wheels.js';
+import { trafficScooterGeo, parkedGeo, personGeo, personMat, poseMat, joints, umbrellaGeo } from './models.js';
 import { ACTS, sample } from './acts.js';
 import { hand } from './pose.js';
 
@@ -13,8 +14,8 @@ export const signalAt = t => { const p = t % CYCLE; return { ns: p < 9 ? 'g' : p
 
 export class Traffic {
   constructor(scene, mat, max = 54) {
-    this.max = max; this.v = []; const G = carGeos(); this.truckGeo = G.truck;
-    this.T = { taxi: { g: G.taxi, w: 1.76, l: 4.4, p: .27, c: ['#f5b81a'] }, sedan: { g: G.sedan, w: 1.76, l: 4.4, p: .24, c: ['#e6e8ea', '#17191d', '#8d959c', '#3a4d66', '#7a2226', '#c9ccd0'] }, van: { g: G.van, w: 1.5, l: 3.5, p: .1, c: ['#3f6f9f', '#e9ebea', '#5f7f6a'] }, bus: { g: G.bus, w: 2.45, l: 10.9, p: .05, c: ['#eef0ee', '#c9dbe6'] }, scoot: { g: trafficScooterGeo(), w: .7, l: 1.9, p: .34, c: ['#c8352c', '#e8e6df', '#2a2c33', '#5b7fa3', '#7fb2a0', '#e0a83a'] } };
+    this.max = max; this.v = []; const G = { taxi: solidGeo('taxi'), sedan: solidGeo('sedan'), van: solidGeo('van'), bus: solidGeo('bus'), coupe: solidGeo('coupe'), police: solidGeo('police') }; this.truckGeo = solidGeo('truck');
+    this.T = { taxi: { g: G.taxi, w: 1.76, l: 4.4, p: .27, c: ['#f5b81a'] }, sedan: { g: G.sedan, w: 1.76, l: 4.4, p: .2, c: ['#e6e8ea', '#17191d', '#8d959c', '#3a4d66', '#7a2226', '#c9ccd0'] }, van: { g: G.van, w: 1.5, l: 3.5, p: .1, c: ['#3f6f9f', '#e9ebea', '#5f7f6a'] }, bus: { g: G.bus, w: 2.45, l: 10.9, p: .05, c: ['#eef0ee', '#c9dbe6'] }, scoot: { g: trafficScooterGeo(), w: .7, l: 1.9, p: .3, c: ['#c8352c', '#e8e6df', '#2a2c33', '#5b7fa3', '#7fb2a0', '#e0a83a'] }, coupe: { g: G.coupe, w: 1.84, l: 4.3, p: .05, c: ['#c81e3a', '#23262e', '#e8ecf0', '#e0a83a', '#2a4ac8'] }, police: { g: G.police, w: 1.76, l: 4.4, p: .03, c: ['#ffffff'] } };
     for (const k in this.T) { const t = this.T[k]; t.m = new THREE.InstancedMesh(t.g, mat, k === 'scoot' ? 40 : 30); t.m.frustumCulled = false; t.m.setColorAt(0, new THREE.Color()); scene.add(t.m); }
     this.clock = 0; this.honk = null;
   }
@@ -25,7 +26,7 @@ export class Traffic {
       const s = h ? r.range(-322, 282) : r.range(-252, 252); if (!h && i === 2 && s > -10 && s < 180) continue;
       let u = r(), k = 'sedan'; for (const n in this.T) { if ((u -= this.T[n].p) < 0) { k = n; break; } }
       const w = A[i].w; if (k === 'bus' && w < 20) k = 'taxi'; const T = this.T[k], ls = LANES(w), li = r.int(0, ls.length - 1);
-      const o = { h, i, s, dir: r() < .5 ? 1 : -1, k, T, l: T.l, w: T.w, off: k === 'scoot' ? w / 2 - 1.5 - r() * .5 : k === 'bus' ? ls[ls.length - 1] : ls[li], v: 7, max: k === 'bus' ? 9 : k === 'scoot' ? r.range(10, 14) : r.range(9, 13), c: new THREE.Color(r.pick(T.c)), stuck: 0, ghost: 0, lean: 0 };
+      const o = { h, i, s, dir: r() < .5 ? 1 : -1, k, T, l: T.l, w: T.w, off: k === 'scoot' ? w / 2 - 1.5 - r() * .5 : k === 'bus' ? ls[ls.length - 1] : ls[li], v: 7, max: k === 'bus' ? 9 : k === 'scoot' ? r.range(10, 14) : r.range(9, 13), c: new THREE.Color(r.pick(T.c)), stuck: 0, ghost: 0, lean: 0 }; o.hex = r.pick(T.c); o.c.set(o.hex);
       this.lanePos(o); const dx = o.x - px, dz = o.z - pz, d = Math.hypot(dx, dz); if (d < near || d > 200) continue; if (cam && d < 120 && (dx * cam.x + dz * cam.z) / d > .3) continue;
       const cross = (h ? VR : HR).some(c => Math.abs(s - c.c) < c.w / 2 + 6); if (cross) continue; if (this.v.some(p => Math.hypot(p.x - o.x, p.z - o.z) < 9 + (p.l + o.l) / 2)) continue; this.v.push(o); return;
     }
@@ -51,7 +52,7 @@ export class Traffic {
         if (o.next.act !== 's') tgt = Math.min(tgt, Math.max(4.6, dist * .55 + 4.6));
       } else tgt = Math.min(tgt, 5.2);
       let blocked = null; const look = 4 + o.v * 1.25 + o.l / 2;
-      if (o.ghost <= 0) { const chk = (p, pl2, pw) => { const dx = p.x - o.x, dz = p.z - o.z, f = dx * fx + dz * fz; if (f <= .1 || f > look + pl2) return; const lat = Math.abs(dx * fz - dz * fx), al = Math.abs(Math.cos(p.yaw - o.yaw)); if (lat > (o.w + pw * al + pl2 * (1 - al)) / 2 + .22) return; const gap = f - o.l / 2 - (pl2 * al + pw * (1 - al)) / 2; const s = clamp((gap - 1.1) * 1.5, 0, 30); if (s < tgt) { tgt = s; blocked = p; } }; for (const p of all) if (p !== o && !(p.turn && o.turn)) chk(p, p.l, p.w); chk(P, 1.9, .7); }
+      if (o.ghost <= 0) { const chk = (p, pl2, pw) => { const dx = p.x - o.x, dz = p.z - o.z, f = dx * fx + dz * fz; if (f <= .1 || f > look + pl2) return; const lat = Math.abs(dx * fz - dz * fx), al = Math.abs(Math.cos(p.yaw - o.yaw)); if (lat > (o.w + pw * al + pl2 * (1 - al)) / 2 + .22) return; const gap = f - o.l / 2 - (pl2 * al + pw * (1 - al)) / 2; const s = clamp((gap - 1.1) * 1.5, 0, 30); if (s < tgt) { tgt = s; blocked = p; } }; for (const p of all) if (p !== o && !(p.turn && o.turn)) chk(p, p.l, p.w); chk(P, P.l || 1.9, P.w || .7); }
       o.v = tgt < o.v ? Math.max(tgt, o.v - 11 * dt) : Math.min(tgt, o.v + 3.6 * dt);
       if (o.v < .25 && blocked && !red) { o.stuck += dt; if (blocked === P && o.stuck > 1.4 && this.honk) { this.honk(o); o.stuck = -2; if ((o.hk = (o.hk || 0) + 1) > 2) { o.hk = 0; o.stuck = 0; o.ghost = 3; } } if (o.stuck > 7) { o.ghost = 2.5; o.stuck = 0; } } else o.stuck = Math.max(0, o.stuck - dt); o.ghost -= dt;
       const ds = o.v * dt; let ty = 0;
@@ -97,8 +98,8 @@ export class Crowd {
       else { p.t += p.d * p.sp * dt; if (p.t > p.b || p.t < p.a) { p.d *= -1; p.t = clamp(p.t, p.a, p.b); } bx = p.hz ? p.t : p.c; bz = p.hz ? p.c : p.t; yaw = p.hz ? p.d * Math.PI / 2 : p.d > 0 ? 0 : Math.PI; amp = p.jog ? 1.35 : 1; if (Math.hypot(bx - pl.x, bz - pl.z) > 115) { p.ready = 0; continue; } }
       if (run) { if (p.cow) { if (p.mk) { p.s = q0; bz = q0; } else { p.t = q0; if (p.hz) bx = q0; else bz = q0; } amp = 18.92; } else amp = 1.45; }
       // step out of the scooter's way
-      let x = bx + p.ox, z = bz + p.oz; const dx = x - pl.x, dz = z - pl.z, d = Math.hypot(dx, dz), sp = Math.abs(pl.v), rad = 1.0 + sp * .13;
-      if (d < rad && d > .01) { const lx = dx / d, lz = dz / d, k = (rad - d) * Math.min(1, dt * 13); const fx = Math.sin(pl.h), fz = Math.cos(pl.h), side = Math.sign(dx * fz - dz * fx) || 1; p.ox += (lx * .4 + fz * side) * k; p.oz += (lz * .4 - fx * side) * k; if (sp > 5 && d < 1.6 && !(p.yelp > 0)) { p.yelp = 4; this.onYelp?.(x, z); } } else { p.ox *= Math.exp(-dt * .8); p.oz *= Math.exp(-dt * .8); } p.yelp -= dt;
+      let x = bx + p.ox, z = bz + p.oz; const dx = x - pl.x, dz = z - pl.z, d = Math.hypot(dx, dz), sp = Math.abs(pl.v), rad = .75 + (pl.w || .5) * .5 + sp * .13;
+      if (d < rad && d > .01) { const lx = dx / d, lz = dz / d, k = (rad - d) * Math.min(1, dt * 13); const fx = Math.sin(pl.h), fz = Math.cos(pl.h), side = Math.sign(dx * fz - dz * fx) || 1; p.ox += (lx * .4 + fz * side) * k; p.oz += (lz * .4 - fx * side) * k; if (sp > 5 && d < 1.3 + (pl.w || .5) * .5 && !(p.yelp > 0)) { p.yelp = 4; this.onYelp?.(x, z); } } else { p.ox *= Math.exp(-dt * .8); p.oz *= Math.exp(-dt * .8); } p.yelp -= dt;
       x = bx + p.ox; z = bz + p.oz; p.x = x; p.z = z;
       if (this.clear && Math.hypot(x - this.clear.x, z - this.clear.z) < this.clear.r) continue; const cx = x - cam.position.x, cz = z - cam.position.z, cd = Math.hypot(cx, cz), beh = cd > 5 && cx * look.x + cz * look.z < -cd * .15; p.yaw += angDiff(p.yaw, yaw) * Math.min(1, dt * 6); if (beh || cd > far) continue; let K = this.kinds[p.k]; if (cd > 17 || K.n >= K.max) K = this.kinds[p.k + 5]; const i = K.n; if (i >= K.max) continue; p.vis = 1; K.n++; const hop = p.yelp > 3.6 ? Math.sin((4 - p.yelp) / .4 * Math.PI) * .22 : 0;
       D.position.set(x, kerbAt(x, z) + hop, z); D.rotation.set(0, p.yaw, 0); D.scale.setScalar(p.h); D.updateMatrix(); K.m.setMatrixAt(i, D.matrix); K.A.array.set([...p.sh, p.ph], i * 4); K.B.array.set([...p.pa, amp], i * 4);

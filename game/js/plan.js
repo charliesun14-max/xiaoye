@@ -12,7 +12,7 @@ export const HR = [
   { c: -90, w: 14, zh: '南京路', en: 'Nanjing Rd' }, { c: 0, w: 24, zh: '忠孝路', en: 'Zhongxiao Rd' },
   { c: 85, w: 12, zh: '仁愛路', en: "Ren'ai Rd" }, { c: 170, w: 14, zh: '信義路', en: 'Xinyi Rd' },
   { c: 260, w: 12, zh: '和平路', en: 'Heping Rd' }];
-export const LMRECT = { x0: -420, z0: -300, x1: 580, z1: 300 };
+export const LMRECT = { x0: -620, z0: -300, x1: 580, z1: 300 };
 export const MARKET = { x: -150, z0: 14, z1: 163 };
 export const isMarket = (x, z) => Math.abs(x - MARKET.x) < 7.5 && z > MARKET.z0 && z < MARKET.z1;
 
@@ -55,6 +55,13 @@ rim(-324, -14, -292, -266, 'S', 'old'); rim(14, 300, -292, -266, 'S', 'mid');
 rim(-324, -14, 266, 292, 'N', 'res'); rim(14, 300, 266, 292, 'N', 'res');
 rim(296, 322, -266, 20, 'W', 'xinyi'); rim(296, 322, 172, 266, 'W', 'res');
 export const PROM = { x0: -376, x1: -336, z0: -266, z1: 266 };
+/** where a boat can go */
+export const RIVER = { x0: -586, x1: -376.2, z0: -322, z1: 322 };
+/** decks over the water that you can walk on: three piers, and a platform at the end of the middle one for a helicopter */
+export const PIERS = [{ x0: -414, x1: -376, z0: -2, z1: 2 }, { x0: -436, x1: -414, z0: -11, z1: 11, pad: 1 }, { x0: -408, x1: -376, z0: -172, z1: -168 }, { x0: -402, x1: -376, z0: 174, z1: 178 }];
+export const onPier = (x, z, m = 0) => { if (x > PROM.x0 + m || x < -437) return false; for (const p of PIERS) if (x > p.x0 + m && x < p.x1 + 1 && z > p.z0 + m && z < p.z1 - m) return true; return false; };
+/** places to land. y only where it isn't simply whatever is underneath. k c: what stands there */
+export const PADS = [{ id: 'river', x: -425, z: 0, h: Math.PI / 2, k: 'heli', c: '#23262e', name: 'River platform' }, { id: 'pent', x: 121.9, z: 60.8, h: 0, k: 'heli', c: '#8a1f2c', name: 'Ren\'ai Tower' }, { id: 'police', x: 78, z: -276, h: Math.PI, k: 'pheli', c: '#ffffff', name: 'Minquan precinct' }, { id: 'hill', x: 437.5, z: 88, h: -Math.PI / 2, name: 'Elephant Mountain lookout' }];
 
 // ---- the hill, with a road that winds round it to the lookout
 export const HILL = { x: 436, z: 88, R: 142, H: 54 };
@@ -95,7 +102,7 @@ export function heightAt(x, z) {
   return lerp(lerp(grid[k], grid[k + 1], a), lerp(grid[k + GN], grid[k + GN + 1], a), b);
 }
 export function kerbAt(x, z) {
-  if (x > PROM.x0 && x < PROM.x1) return .14;
+  if (x > PROM.x0 && x < PROM.x1 || x <= PROM.x0 && onPier(x, z)) return .14;
   for (const s of slabs) if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1) return .14;
   return 0;
 }

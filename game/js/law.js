@@ -2,8 +2,11 @@
 import { THREE, GB, col, clamp, damp, angDiff } from './core.js';
 import { heightAt, kerbAt, route, VR, HR } from './plan.js';
 import { trafficScooterGeo } from './models.js';
+import { Crewed, med, sail, offshore, ashore } from './pursue.js';
+import { under } from './drive.js';
 
 const NUM = 4;
+const COP = { hair: '#17141a', shirt: '#2a4a8a', cap: '#1c2a4a', pants: '#1c2434', sleeve: 1 };
 export class Law {
   constructor(c) { // S ui snd scene cam mats walk rider save
     Object.assign(this, c); this.heat = 0; this.hid = 0; this.near = 0; this.u = []; this.seen = false;
@@ -12,25 +15,29 @@ export class Law {
   }
   /** n: how badly they want you, one to three */
   call(n = 1) { this.heat = Math.max(this.heat, Math.min(3, n)); this.hid = 0; this.near = 0; this.seen = !this.walk.foot.room || !this.S.foot; this.wave = 0; this.snd.whistle?.(); this.ui.toast('Police', this.seen ? 'They\'ve seen you. Get out of sight, or get indoors, and stay there. They don\'t know that you\'re one of them.' : 'They\'re outside. Get past them, and don\'t be seen.', 5200); }
-  clear() { this.heat = 0; for (const q of this.u) { q.on = 0; q.m.visible = false; } }
+  clear() { this.heat = 0; for (const q of this.u) this.gone(q); }
+  gone(q) { q.on = 0; q.out = 0; q.m.visible = false; q.C?.off(); q.C = null; }
+  /** a launch on the river, a helicopter over it, and cars on the road once they mean it */
+  man(q, k) { q.C?.off(); q.m.visible = false; q.C = new Crewed(this.scene, k, '#ffffff', k === 'police' ? [COP] : [COP, COP], this.mats); q.C.V.siren = 1; if (k === 'pheli') q.C.V.rpm = 1; }
   spawn(q, w) {
+    const M = q.med = med(this.S, this.rider); if (M !== 'road') { const a = Math.random() * 6.28, [x, z] = M === 'water' ? offshore(w, 60, 110) : [w.x + Math.sin(a) * 100, w.z + Math.cos(a) * 100]; Object.assign(q, { on: 1, x, z, v: 10, t: 0, p: null, y: M === 'air' ? Math.max(40, w.y + 10) : 0, yaw: Math.atan2(w.x - x, w.z - z) }); this.man(q, M === 'water' ? 'patrol' : 'pheli'); return; }
     const l = [], d = this.cam.getWorldDirection(this.v ||= new THREE.Vector3()); for (const [A, h] of [[VR, 0], [HR, 1]]) for (const r of A) for (const s of [-1, 1]) for (const D of [48, 70, 95]) { const x = h ? w.x + s * D : r.c, z = h ? r.c : w.z + s * D; if (x < -330 || x > 290 || Math.abs(z) > 255) continue; const e = Math.hypot(x - w.x, z - w.z); if (e < 42 || e > 125) continue; const ahead = ((x - w.x) * d.x + (z - w.z) * d.z) / e; l.push([e * .02 + (ahead > .3 ? 2 : 0) + Math.random(), x, z]); }
-    if (!l.length) return; l.sort((a, b) => a[0] - b[0]); const [, x, z] = l[0]; Object.assign(q, { on: 1, x, z, v: 9, t: 0, p: null, yaw: Math.atan2(w.x - x, w.z - z) }); q.m.visible = true;
+    if (!l.length) return; l.sort((a, b) => a[0] - b[0]); const [, x, z] = l[0]; Object.assign(q, { on: 1, x, z, v: 9, t: 0, p: null, yaw: Math.atan2(w.x - x, w.z - z) }); if (this.u.indexOf(q) < (this.rider.car && !this.S.foot ? 2 : this.heat > 1 ? 1 : 0)) this.man(q, 'police'); else { q.C?.off(); q.C = null; q.m.visible = true; }
   }
   step(dt, w) {
-    if (!this.heat) { for (const q of this.u) if (q.on) { q.v = damp(q.v, 7, 1, dt); q.x += Math.sin(q.yaw) * q.v * dt; q.z += Math.cos(q.yaw) * q.v * dt; this.place(q, dt); if (Math.hypot(q.x - w.x, q.z - w.z) > 90 || (q.out = (q.out || 0) + dt) > 6) { q.on = 0; q.out = 0; q.m.visible = false; } } return; }
+    if (!this.heat) { for (const q of this.u) if (q.on) { q.v = damp(q.v, 7, 1, dt); q.x += Math.sin(q.yaw) * q.v * dt; q.z += Math.cos(q.yaw) * q.v * dt; this.place(q, dt); if (Math.hypot(q.x - w.x, q.z - w.z) > 90 || (q.out = (q.out || 0) + dt) > 6) this.gone(q); } return; }
     const S = this.S, inside = S.foot && this.walk.foot.room && !this.walk.foot.room.street, high = inside && this.walk.foot.y > 3; if (!inside && !this.seen) { this.seen = true; this.hid = 0; }
-    const want = Math.min(NUM, this.heat + 1), on = this.u.filter(q => q.on).length; if (on < want && (this.wave = (this.wave || 0) - dt) <= 0) { const q = this.u.find(p => !p.on); if (q) this.spawn(q, w); this.wave = 1.1; }
+    const M = med(S, this.rider), want = Math.min(M === 'air' ? 1 : M === 'water' ? 2 : NUM, this.heat + 1), on = this.u.filter(q => q.on).length; if (on < want && (this.wave = (this.wave || 0) - dt) <= 0) { const q = this.u.find(p => !p.on); if (q) this.spawn(q, w); this.wave = 1.1; }
     let close = 1e9; for (const q of this.u) {
-      if (!q.on) continue; const d = Math.hypot(q.x - w.x, q.z - w.z); close = Math.min(close, d); if (d > 170) { q.on = 0; q.m.visible = false; continue; }
-      if ((q.t -= dt) < 0) { q.t = .45 + Math.random() * .3; q.p = d < 16 ? [[w.x, w.z]] : [...route(q.x, q.z, w.x, w.z).pts, [w.x, w.z]]; q.i = 0; }
-      const P = q.p; while (q.i < P.length - 1 && Math.hypot(P[q.i][0] - q.x, P[q.i][1] - q.z) < 4.5) q.i++; const g = P[q.i], a = Math.atan2(g[0] - q.x, g[1] - q.z), e = angDiff(q.yaw, a), stop = inside ? 9 : S.foot ? 1.5 : 1.9, vm = d < stop ? 0 : Math.min((13.6 + this.heat * 1.15) * (Math.abs(e) > .7 ? .5 : 1), 4 + d * 1.1);
-      q.v = damp(q.v, vm, vm < q.v ? 4 : 1.7, dt); q.yaw += clamp(e, -1, 1) * Math.min(1, dt * 5.5); let x = q.x + Math.sin(q.yaw) * q.v * dt, z = q.z + Math.cos(q.yaw) * q.v * dt; for (const o of this.u) if (o !== q && o.on) { const dx = x - o.x, dz = z - o.z, l = Math.hypot(dx, dz); if (l < 1.6 && l > .01) { x += dx / l * (1.6 - l) * .5; z += dz / l * (1.6 - l) * .5; } } q.x = x; q.z = z; this.place(q, dt, e);
+      if (!q.on) continue; const d = Math.hypot(q.x - w.x, q.z - w.z); close = Math.min(close, d); if (d > 170 || q.med !== M && d > 45) { this.gone(q); continue; }
+      if ((q.t -= dt) < 0) { q.t = .45 + Math.random() * .3; q.p = q.med === 'water' ? sail(q.x, q.z, w.x, w.z) : q.med === 'air' || d < 16 ? [[w.x, w.z]] : [...route(q.x, q.z, w.x, w.z).pts, [w.x, w.z]]; q.i = 0; }
+      const P = q.p; while (q.i < P.length - 1 && Math.hypot(P[q.i][0] - q.x, P[q.i][1] - q.z) < 4.5) q.i++; const g = P[q.i], a = Math.atan2(g[0] - q.x, g[1] - q.z), e = angDiff(q.yaw, a), stop = q.med === 'air' ? 16 : q.med === 'water' ? 7 : inside ? 9 : (S.foot ? 1.5 : 1.9) + (q.C ? 1.6 : 0) + (this.rider.car && !S.foot ? this.rider.w * .6 : 0), vm = d < stop ? 0 : Math.min((this.rider.car && !S.foot ? 1.26 : 1) * (13.6 + this.heat * 1.15) * (Math.abs(e) > .7 ? .5 : 1), 4 + d * 1.1);
+      q.v = damp(q.v, vm, vm < q.v ? 4 : 1.7, dt); q.yaw += clamp(e, -1, 1) * Math.min(1, dt * (q.med === 'road' ? 5.5 : 1.7)); let x = q.x + Math.sin(q.yaw) * q.v * dt, z = q.z + Math.cos(q.yaw) * q.v * dt; for (const o of this.u) if (o !== q && o.on) { const dx = x - o.x, dz = z - o.z, l = Math.hypot(dx, dz); const W = q.med === 'road' ? q.C || o.C ? 2.6 : 1.6 : 9; if (l < W && l > .01) { x += dx / l * (W - l) * .3; z += dz / l * (W - l) * .3; } } q.x = x; q.z = z; if (q.med === 'water') ashore(q); if (q.med === 'air') { let top = 0; for (const k of [0, 9, 18, 28]) top = Math.max(top, under(q.x + Math.sin(q.yaw) * k, q.z + Math.cos(q.yaw) * k).h); q.y = damp(q.y, Math.max((w.y || 0) + 5, top + 7), 1.1, dt); } this.place(q, dt, e);
     }
-    this.close = close; const f = S.mode === 'ride' && !inside && close < (S.foot ? 1.9 : 2.5) && Math.abs(w.v) < 9; this.near = f ? this.near + dt : Math.max(0, this.near - dt * .7); if (this.near > (S.foot ? 1.0 : 1.5)) { this.bust(); return; }
-    const see = !inside && close < 40; if (see) this.hid = Math.max(0, this.hid - dt * 1.4); else if (this.seen) this.hid += dt * (inside ? 1.25 : 1) * (this.quick ? 1.3 : 1); const T = 7 + this.heat * 3; this.left = 1 - clamp(this.hid / T, 0, 1); if (this.hid > T) { this.heat = 0; this.snd.ding?.(1); this.ui.pop('You\'ve lost them'); this.onLost?.(); }
+    this.close = close; const f = S.mode === 'ride' && !inside && close < (M === 'air' ? 19 : M === 'water' ? 9 : (S.foot ? 1.9 : 2.5) + (this.u.some(q => q.on && q.C) ? 1.7 : 0) + (this.rider.car && !S.foot ? 1 : 0)) && Math.abs(w.v) < (M === 'air' ? 5 : 9); this.near = f ? this.near + dt : Math.max(0, this.near - dt * .7); if (this.near > (M !== 'road' ? 4 : S.foot ? 1.0 : 1.5)) { this.bust(); return; }
+    const see = !inside && close < (M === 'road' ? 40 : 62); if (see) this.hid = Math.max(0, this.hid - dt * 1.4); else if (this.seen) this.hid += dt * (inside ? 1.25 : 1) * (this.quick ? 1.3 : 1); const T = 7 + this.heat * 3; this.left = 1 - clamp(this.hid / T, 0, 1); if (this.hid > T) { this.heat = 0; this.snd.ding?.(1); this.ui.pop('You\'ve lost them'); this.onLost?.(); }
     if ((this.st = (this.st || 0) - dt) < 0) { this.st = .34; this.hi = !this.hi; const v = clamp(1 - close / 95, 0, 1) ** 1.5 * (inside ? .35 : 1) * (high ? .5 : 1); if (v > .02) this.snd.note?.(this.hi ? 920 : 690, .32, 0, 'triangle', v * .5); }
   }
   bust() { const S = this.S, n = Math.min(300, Math.round(S.money * .25 / 5) * 5); S.money -= n; this.heat = 0; this.near = 0; this.snd.whistle?.(); this.ui.toast('Police', n ? `Hands. Empty your pockets. NT$${n}. That'll do instead of a report. You didn't see me, and I didn't see you.` : 'Kuei\'s kid. Not worth the paperwork. Go home before somebody gets hurt.', 6000); this.onBust?.(); }
-  place(q, dt, e = 0) { const t = performance.now() / 1000, y = Math.max(0, heightAt(q.x, q.z)) + kerbAt(q.x, q.z); q.y = q.y === undefined ? y : damp(q.y, y, 14, dt); q.ln = damp(q.ln || 0, clamp(e, -1, 1) * -.35 * Math.min(1, q.v / 8), 6, dt); q.m.position.set(q.x, q.y, q.z); q.m.rotation.set(0, q.yaw, q.ln, 'YXZ'); const f = Math.sin(t * 13) > 0; q.r.visible = f; q.l.visible = !f; }
+  place(q, dt, e = 0) { if (q.C) { if (q.med === 'road') { const y = Math.max(0, heightAt(q.x, q.z)) + kerbAt(q.x, q.z) + .015; q.y = q.y === undefined ? y : damp(q.y, y, 14, dt); } else if (q.med === 'water') { q.y = 0; this.drive?.wake(q.C.V, dt); } q.C.pose(q, dt, e); return; } const t = performance.now() / 1000, y = Math.max(0, heightAt(q.x, q.z)) + kerbAt(q.x, q.z); q.y = q.y === undefined ? y : damp(q.y, y, 14, dt); q.ln = damp(q.ln || 0, clamp(e, -1, 1) * -.35 * Math.min(1, q.v / 8), 6, dt); q.m.position.set(q.x, q.y, q.z); q.m.rotation.set(0, q.yaw, q.ln, 'YXZ'); const f = Math.sin(t * 13) > 0; q.r.visible = f; q.l.visible = !f; }
 }

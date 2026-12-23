@@ -126,3 +126,7 @@ body:not(.touch) #hView,body:not(.touch) #hPhoto{display:none}
 #black{position:fixed;inset:0;background:#050406;opacity:0;pointer-events:none;transition:opacity .7s;z-index:4}#black.on{opacity:1}
 /* in a fight on a phone the task card is only its title */
 @media(max-width:720px),(max-height:480px){.fight #hud #slip{grid-template-columns:1fr;padding:6px 12px 7px;width:auto;max-width:min(230px,46vw)}.fight #slip :is(.pic,.step,#sWhere,#sNote){display:none}.fight #slip #sDish{font-size:15px}}
+
+#lift{display:none}.touch.fly.play:not(.talking):not(.photo) #lift{display:flex;gap:10px;position:fixed;right:calc(16px + var(--sr));bottom:calc(128px + var(--sb))}#lift button{width:88px;height:52px;padding:0;border-radius:26px;background:rgba(27,20,19,.82);color:var(--paper);touch-action:none}#lift button.dn{background:var(--paper);color:#1b1413}
+.touch.fly.fight:not(.foot) #tGo{visibility:visible}.touch.fly.fight:not(.foot) #act{display:none}.touch.fly.guns.play:not(.talking):not(.foot) #gunb{bottom:calc(190px + var(--sb))}
+@media(max-height:480px){.touch.fly.play:not(.talking):not(.photo) #lift{flex-direction:column;right:calc(200px + var(--sr));bottom:calc(16px + var(--sb))}}

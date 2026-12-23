@@ -1,5 +1,6 @@
 // The places people remember: temple, tower, elevated railway, night market, wharf, park, mountain.
 import { THREE, GB, M, rng, col, mul, sidesOf, UVW, lerp, clamp, TAU, smooth } from './core.js';
+import { harbour } from './harbour.js';
 import { VR, HR, HILL, hillGrid, hillPath, nearPath, heightAt, solid, solids, slabs, PROM, blocks, alleys } from './plan.js';
 import { Interiors } from './interiors.js';
 import { F, fuv, SHOPS, fit, vtext, canvasTex, lg } from './paint.js';
@@ -139,13 +140,10 @@ export function buildLandmarks(scene, mats, city, sheets) {
 
   // ================= wharf and river =================
   {
-    const g = new GB(), f = { x: PROM.x0 + .3, z: -270, tx: 0, tz: 1, nx: -1, nz: 0 };
-    for (let z = 0; z < 540; z += 2.4) { g.box(f, z, z + .08, .14, 1.2, -.05, .05, UVW, col('#d8dcdc'), 0, 'FBLR'); } g.box(f, 0, 540, 1.15, 1.24, -.05, .05, UVW, col('#e4e8e8'), 0, 'FBTU'); g.box(f, 0, 540, .6, .65, -.03, .03, UVW, col('#c8cccc'), 0, 'FBT'); solid(PROM.x0 - 3, -300, PROM.x0 + .5, 300, 1.2);
+    const g = new GB(); harbour(g, lm, city.blds);
     // container bars facing the water
     const cc = ['#e8a21c', '#c8352c', '#2a7f8a', '#e6e2d6', '#4a6a9a']; for (let i = 0; i < 9; i++) { const z = 62 + i * 7.4 + (i > 1 ? 21 : 0), x = -347, c = col(cc[i % 5]), sd = sidesOf(x - 1.3, z - 3.1, x + 1.3, z + 3.1); for (const k in sd) if (k !== 'W') g.box(sd[k], 0, sd[k].L, .14, 2.9, 0, .02, UVW, c, .08, 'F'); { const nc = col(['#ffa414', '#ff1e34', '#14dcff', '#ff66cc', '#8440ff'][i % 5]); for (const k in sd) { g.box(sd[k], -.06, sd[k].L + .06, 2.86, 2.94, .03, .09, UVW, nc, 2.4, 'FTU', [2, 0]); if (k !== 'W') { g.box(sd[k], 0, sd[k].L, .2, .25, .02, .06, UVW, nc, 1.8, 'FTU', [2, 0]); g.box(sd[k], .1, .15, .3, 2.8, .02, .06, UVW, nc, 1.8, 'FLR', [2, 0]); } } } g.flat(x - 1.3, z - 3.1, x + 1.3, z + 3.1, 2.9, UVW, mul(c, .8)); const sh = [SHOPS.cafe, SHOPS.hotpot, SHOPS.tea, SHOPS.noodle][i % 4];  g.wall(sd.W, .8, 5.4, 2.55, 3.35, .1, sh.fascia[0], [1, 1, 1], 1, [.7, 0]); lm.spot(x - 4, z, 8.5, '#ffcf8f', .62); solid(x - 1.3, z - 3.1, x + 1.3, z + 3.1, 3); open(-1, { key: 'bar', x: x - 1.29, z: z - 3.08, yaw: -Math.PI / 2, w: 6.16, D: 2.56, H: 2.68, fy: .16, seed: 300 + i, v: i }, [x - 1.3, z - 3.1, x + 1.3, z + 3.1]); if (i % 2) { const t = x - 5.4; g.cyl(t, .14, .75, z, .04, .04, 5, steel); g.cyl(t, .75, .79, z, .45, .45, 10, col('#c89a5a')); g.cyl(t, .8, 2.5, z, .03, .03, 5, steel); g.cyl(t, 2.4, 2.95, z, 1.4, .05, 8, col(cc[(i + 2) % 5]), .15); solid(t - .4, z - .4, t + .4, z + .4, 1); } }
     for (let z = 60; z < 146; z += 8) { if (z > 72 && z < 92) continue; wire(g, [-348, 3.6, z], [-359, 3.9, z + 4], .5, 6); wire(g, [-359, 3.9, z + 4], [-348, 3.6, z + 8], .5, 6); for (let i = 1; i < 6; i++) { g.ball(lerp(-348, -359, i / 6), 3.6 + .3 * i / 6 - Math.sin(i / 6 * Math.PI) * .5, z + 4 * i / 6, .08, col('#ffe2a8'), 6, [.8, 0], 1, 5); } }
-    // boats and a pontoon
-    for (const [x, z, c] of [[-388, 20, '#e8e4d8'], [-392, 48, '#2a6fa8'], [-386, -60, '#c8352c']]) { g.box({ x, z, tx: 0, tz: 1, nx: -1, nz: 0 }, -7, 7, -.1, 1.4, -1.9, 1.9, UVW, col(c), 0, 'FBLRT'); g.box({ x, z, tx: 0, tz: 1, nx: -1, nz: 0 }, -4, 3, 1.4, 3.3, -1.5, 1.5, UVW, col('#fff'), .1, 'FBLRT'); for (const o of [-1.52, 1.52]) for (let i = 0; i < 4; i++) g.box({ x, z, tx: 0, tz: 1, nx: -1, nz: 0 }, -3.6 + i * 1.6, -2.5 + i * 1.6, 2, 2.8, o - .01, o + .01, UVW, col('#ffdc9a'), 1.4, 'FB', [.8, 0]); g.ball(x, 4, z, .15, col('#ffe2a8'), 5); }
     // cable-stayed bridge, lit in slow colour
     const bz = 236, B = new GB(), deck = { x: -600, z: bz, tx: 1, tz: 0, nx: 0, nz: 1 }; B.box(deck, 0, 262, 13, 14.4, -7, 7, UVW, col('#a8aeb2'), 0, 'FBTU'); for (const s of [-1, 1]) { for (let x = 0; x < 262; x += 4) { const h = (x / 262) * .75; const c = new THREE.Color().setHSL(h, .9, .55); B.box(deck, x, x + 3.6, 13.3, 13.8, s * 7.05 - .05, s * 7.05 + .05, UVW, [c.r, c.g, c.b], 2.6, 'FB', [2, 0]); } }
     for (const px of [-520, -430]) { for (const s of [-1, 1]) B.limb([px, -1, bz + s * 7.5], [px, 52, bz], 1.3, .8, col('#dfe4e6'), .32, [2, 0], 8); for (let i = 1; i < 9; i++) for (const d of [-1, 1]) for (const s of [-1, 1]) B.limb([px, 50 - i * 1.6, bz], [px + d * i * 5.2, 14.4, bz + s * 6.6], .07, .07, new THREE.Color().setHSL((i / 9 + .5) % 1, .7, .6).toArray(), .9, [2, 0], 3); }
