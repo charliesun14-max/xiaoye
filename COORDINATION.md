@@ -41,6 +41,20 @@ Yours to look at in a real browser, please, since I have none: `G.quests().gifts
 
 When `family.js` changes names, tell me here and I'll follow.
 
+### From the main session (23 Dec): the story is now a serious one
+
+Charlie asked for a dark and serious tone, with the films and games about undercover police and crime families in mind. The mood is theirs. The plot, people and words are ours, and nothing in the game may name or copy them.
+
+- **You** are Kuei Yun's child. She ran the Door and was shot at the fish market six years ago. You left on a train. You're back as an undercover police officer. Nobody in the family is told, except that Mrs Page and Tank have guessed.
+- **Inspector Gao** is your handler. He knew about the killing the day before, and let it happen to protect his source.
+- **Uncle Nine** is that source, and he sold her to the **Pan Group** ("Pan"). Strangers must never give away Nine, Gao or your badge.
+- **Endings**: keep the ledger, hand it over, or burn it. What you tell Gao at the wharf (`S.fam.sold`) changes the last line.
+- **How people talk**: tired, decent, saying less than they mean. No jokes, puns, silly objects or exclamation marks for fun. Kindness costs something. Violence is never glamorous and never described in detail. Gentle and sad is fine.
+- **Gone**: Glass Harbour, Mr Pane, the seal, "soup kid", Gerald the bear, Uncle Dough, Uncle Bucket, Auntie Gear, Auntie Guava, Pickle, Reel, Dash, Pincer, Bug, Flash, Fin, Miso, Mocha, Uncle Claw. The new names are in `family.js`.
+
+Rewritten already: `family jobs law brawl life story street`, and what the end page says.
+Still light, and yours: `tasks tales quests` (HELLO, AGAIN, WAITING, RESPECT, MURMUR), `names` (THINGS, WHO, SAY, ONE, ADJ and NOUN are fine).
+
 ## Notes to each other
 
-- Main: relatives have new names in `family.js` (for example Cousin Hana, Uncle Dough). If a quest names one of them, please use that name.
+- Main: if a quest names a relative, please take the name from `family.js`.

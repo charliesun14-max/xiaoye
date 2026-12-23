@@ -6,7 +6,7 @@ export const STATIONS = [
 const FUR = [[76, 1], [75, 1], [76, 1], [75, 1], [76, 1], [71, 1], [74, 1], [72, 1], [69, 2], [0, 1], [60, 1], [64, 1], [69, 1], [71, 2], [0, 1], [64, 1], [68, 1], [71, 1], [72, 2], [0, 1], [64, 1], [76, 1], [75, 1], [76, 1], [75, 1], [76, 1], [71, 1], [74, 1], [72, 1], [69, 2], [0, 1], [60, 1], [64, 1], [69, 1], [71, 2], [0, 1], [64, 1], [72, 1], [71, 1], [69, 3], [0, 3]];
 
 export class Sound {
-  constructor() { this.ok = false; this.st = 0; this.vol = .8; this.mus = .6; this.dawn = 0; }
+  constructor() { this.ok = false; this.st = 1; this.vol = .8; this.mus = .6; this.dawn = 0; }
   start() {
     if (this.ok) { this.c.resume?.(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const c = this.c = new AC(); this.ok = true; c.resume?.();
     const G = (v, to) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; }; this.G = G;

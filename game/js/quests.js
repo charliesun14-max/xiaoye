@@ -98,7 +98,7 @@ export class Quests {
   // ================= what E finds =================
   action(a) {
     const { S, walk: w } = this, f = w.foot; if (S.mode !== 'ride' || w.busy || a?.id === 'step' || a?.id === 'punch' || a?.hot) return a; if (!S.foot) return a || this.rideAct(); if (f.auto || f.on2 || f.room?.lift) return a; const R = f.room, yaw = f.fp ? f.yaw : f.h; let b = null, bs = 1e9; const near = (x, z, r, bonus, mk) => { const dx = x - f.x, dz = z - f.z, d = hyp(dx, dz); if (d > r) return; const t = d + Math.abs(d < .35 ? 0 : angDiff(yaw, Math.atan2(dx, dz))) * .3 - bonus; if (t < bs) { bs = t; b = mk; } };
-    if (a && a.x !== undefined) { const d = hyp(a.x - f.x, a.z - f.z) - (a.wide || 0); bs = d + Math.abs(d < .35 ? 0 : angDiff(yaw, Math.atan2(a.x - f.x, a.z - f.z))) * .25 - .45; b = () => a; } else if (a) { bs = 1.2; b = () => a; }
+    if (a && a.x !== undefined) { const d = hyp(a.x - f.x, a.z - f.z) - (a.wide || 0); bs = d + Math.abs(d < .35 ? 0 : angDiff(yaw, Math.atan2(a.x - f.x, a.z - f.z))) * .25 - (['wheel', 'train', 'scope', 'lift', 'panel'].includes(a.id) ? 1.5 : .45); b = () => a; } else if (a) { bs = 1.2; b = () => a; }
     for (const q of this.act) for (const o of this.here(q)) near(o.x, o.z, o.r || 1.7, 1.2, () => ({ id: 'q', label: o.label, f: o.f }));
     if (R?.built) { const K = R.built.keep, has = R.built.acts.some(q => ['main', 'home', 'desk'].includes(q.id)); if (K && !has && LIFE[w.who(R)]?.n) near(K.x, K.z, 2.3, .2, () => ({ id: 'q', label: `Talk to ${w.nameAt(R)}`, f: () => this.chat(this.whoRoom(R)) })); (R.built.people || []).forEach((p, i) => near(p.x, p.z, 1.45, .5, () => { const o = this.whoFolk(R, i); return { id: 'q', label: `Talk to ${o.n}`, f: () => this.chat(o) }; })); }
     else if (!R) {
