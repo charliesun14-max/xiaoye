@@ -56,7 +56,7 @@ export function houses(g, { open, lm, put }) {
     const [lx, lz] = F(0, 2.6); lm?.spot(lx, lz, 6.5, C, .5); solid(x0 - t, z0 - t, x1 + t, z1 + t, H + 1.4);
     const w = alongX ? W : L, D = alongX ? L : W, p = nz > 0 ? [x0, z1] : nz < 0 ? [x1, z0] : nx > 0 ? [x1, z1] : [x0, z0], R = open(-1, { key: 'safe', x: p[0], z: p[1], yaw, w, D, H, fy, seed: 40 + id.length, safe: id }, [x0 - t, z0 - t, x1 + t, z1 + t]); HOMES[id].R = R; R.home = HOMES[id]; HOMES[id].door = F(0, 1.5);
     // the front as it looks from a long way off, until the room behind it is there
-    const q = new GB(), P = (u, y, w, h, d, c, e = 0, o = 0) => { const [a, b] = F(u, o); q.cube(a, fy + y + h / 2, b, alongX ? w : d, h, alongX ? d : w, typeof c === 'string' ? col(c) : c, e); }; P(0, 0, FL, H, .06, wc, .03, -.05); P(0, 0, 1.2, 2.2, .04, dark, .04, .0); for (const s of [-1, 1]) { P(s * (FL * .25 + .32), .95, FL * .5 - 1.3, 1.25, .04, '#e8a860', .6, 0); P(s * (FL * .25 + .32), 1.55, FL * .5 - 1.3, .05, .06, dark, .03, .01); P(s * (FL * .25 + .32), .95, .05, 1.25, .06, dark, .03, .01); } R.shut = put(q);
+    const q = new GB(), P = (u, y, w, h, d, c, e = 0, o = 0) => { const [a, b] = F(u, o); q.cube(a, fy + y + h / 2, b, alongX ? w : d, h, alongX ? d : w, typeof c === 'string' ? col(c) : c, e); }; P(0, 0, FL, H, .06, wc, .03, -.05); P(0, 0, 1.2, 2.2, .04, dark, .04, .0); for (const s of [-1, 1]) { P(s * (FL * .25 + .32), .95, FL * .5 - 1.3, 1.25, .04, '#e8a860', .6, 0); P(s * (FL * .25 + .32), 1.55, FL * .5 - 1.3, .05, .06, dark, .03, .01); P(s * (FL * .25 + .32), .944, .05, 1.262, .06, dark, .03, .01); } R.shut = put(q);
   }
 }
 /** the two that are rooms in ordinary buildings */
