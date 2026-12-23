@@ -10,7 +10,7 @@ function tables(k, x0, x1, z0, z1, { step = 1.75, sz = 1.75, top = '#d8dcdd', st
 }
 /** a cooking line w long with its back at z */
 function kitchen(k, x, z, w, { pots = 2, wok = 1, steam = 1 } = {}) {
-  k.counter(x, z + .36, w, .68, .86, STEEL, '#cfd6d8', SHINY); k.b(x, 2.05, z + .4, w, .5, .76, '#aab2b4', 0, SHINY); k.b(x, 2.03, z + .4, w - .1, .02, .5, '#fff4d8', 1.6); k.mat(TILE, 0, () => k.b(x, .9, z + .015, w, 1.15, .02, '#f2f4f2'));
+  k.counter(x, z + .36, w, .68, .86, STEEL, '#cfd6d8', SHINY); k.b(x, 2.05, z + .4, w, .5, .76, '#aab2b4', 0, SHINY); k.sol(x, z + .4, w / 2, .38, .52, 2.03); k.b(x, 2.03, z + .4, w - .1, .02, .5, '#fff4d8', 1.6); k.mat(TILE, 0, () => k.b(x, .9, z + .015, w, 1.15, .02, '#f2f4f2'));
   let p = x - w / 2 + .42; for (let i = 0; i < pots && p < x + w / 2 - .3; i++, p += .66) k.pot(p, .86, z + .36, .25, .34, i % 2 ? '#e8d8a0' : '#7a2f14', steam && i < 2); for (let i = 0; i < wok && p < x + w / 2 - .3; i++, p += .7) { k.c(p, .86, z + .36, .16, .06, '#2c2c2e', 0, 12); k.c(p, .9, z + .36, .1, .12, '#3a3a3e', 0, 14, .3, SHINY); k.limb([p + .25, 1.0, z + .5], [p + .5, 1.08, z + .72], .018, .015, col('#7a4a2a')); k.s(p, .97, z + .36, .14, '#c98a3a', .1, .4); }
   for (; p < x + w / 2 - .15; p += .26) k.bowl(p, .86, z + .42, '#f4f2ea', '#e8d8a8', 1.1); for (let i = 0; i < w * 3; i++) { const q = x - w / 2 + .15 + i / 3; if (q > x + w / 2 - .1) break; k.limb([q, 1.88, z + .1], [q, 1.55, z + .1], .009, .009, col('#d8dee0'), 0, undefined, 4); k.c(q, 1.5, z + .1, .05, .05, i % 2 ? '#d8dee0' : '#9aa2a4', 0, 8, .06); }
 }

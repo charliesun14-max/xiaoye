@@ -1,5 +1,6 @@
 // Keeps the rooms: builds the ones near you, puts them away again, and lays out every floor of every building.
 import { fill, clearWay } from './fill.js';
+import { stations } from './stations.js';
 import { THREE, rng, clamp } from './core.js';
 import { Kit, setRoomMap, slots, slotGrid } from './kit.js';
 import { DESIGN } from './rooms.js';
@@ -18,7 +19,7 @@ export class Interiors {
   static rec(o) { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), R = { H: 3.3, late: 2, v: 0, fi: 0, seed: 1, vi: [], fronts: [{ side: 'F' }], fy: .18, ...o, tx: c, tz: -s, nx: s, nz: c }; const a = [R.x, R.z], b = [R.x + R.tx * R.w - R.nx * R.D, R.z + R.tz * R.w - R.nz * R.D]; R.rect = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; R.cx = R.x + R.tx * R.w / 2; R.cz = R.z + R.tz * R.w / 2; return R; }
   world(R, x, z) { return [R.x + R.tx * x + R.nx * z, R.z + R.tz * x + R.nz * z]; }
   build(R) {
-    if (R.built) return R.built; const k = new Kit(R, this.sheet); (DESIGN[R.key] || DESIGN.door)(k); fill(k); clearWay(k); const g = k.done(); g.position.set(R.x, R.fy, R.z); g.rotation.y = R.yaw; g.updateMatrixWorld(true);
+    if (R.built) return R.built; const k = new Kit(R, this.sheet); (DESIGN[R.key] || DESIGN.door)(k); stations(k); fill(k); clearWay(k); const g = k.done(); g.position.set(R.x, R.fy, R.z); g.rotation.y = R.yaw; g.updateMatrixWorld(true);
     const W = (x, z) => this.world(R, x, z), c = Math.abs(R.tx), s = Math.abs(R.tz), B = { g, mat: g.userData.mat, boxes: k.boxes.map(b => { const [x, z] = W(b.x, b.z), hx = c * b.hx + s * b.hz, hz = s * b.hx + c * b.hz; return { x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, h: b.h, y: b.y, w: b.w }; }).concat(R.extra || []), acts: k.acts.map(a => { const [x, z] = W(a.x, a.z); return { ...a, x, z, lx: a.x, lz: a.z, R }; }), doors: k.doors.map(d => { const [x, z] = W(d.x, d.z), a = R.yaw + d.yaw; return { x, z, tx: Math.cos(a), tz: -Math.sin(a), nx: Math.sin(a), nz: Math.cos(a), hw: d.hw, in: R, out: R.out || null }; }), steam: k.steam.map(q => { const [x, z] = W(q.x, q.z); return { ...q, x, z, y: q.y + R.fy }; }), cats: k.cats.map(q => { const [x, z] = W(q.x, q.z); return { x, z, y: R.fy, yaw: (q.yaw || 0) + R.yaw }; }), people: k.people.map(q => { const [x, z] = W(q.x, q.z); return { x, z, y: q.y, fy: Math.max(0, 0) }; }), keep: null, lit: R.late, on: 1 }; B.bays = k.bays.map(q => { const [x, z] = W(q.x, q.z), a = q.yaw + R.yaw; return { x, z, yaw: a, tx: Math.cos(a), tz: -Math.sin(a), nx: Math.sin(a), nz: Math.cos(a), w: q.w, d: q.d, glass: q.glass, R }; });
     if (k.keep) { const [x, z] = W(k.keep.x, k.keep.z); B.keep = { x, z, yaw: k.keep.yaw + R.yaw, look: k.keep.look }; } R.built = B; return B;
   }

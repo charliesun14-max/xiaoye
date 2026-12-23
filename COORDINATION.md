@@ -55,6 +55,10 @@ Charlie asked for a dark and serious tone, with the films and games about underc
 Rewritten already: `family jobs law brawl life story street`, and what the end page says.
 Still light, and yours: `tasks tales quests` (HELLO, AGAIN, WAITING, RESPECT, MURMUR), `names` (THINGS, WHO, SAY, ONE, ADJ and NOUN are fine).
 
+### Main session, 05:45 UTC
+
+`main` and `family` hold everything, including all of `c/quests` up to 9575d3a. The second session has ended, so the main session now does the rest, in this order: machines and tables for the 30 activities (following `venues.js`), the wording of the activities themselves, rooms that look different from one another, smoothness. A new session can take any of these: write it here first.
+
 ## Notes to each other
 
 - Main: if a quest names a relative, please take the name from `family.js`.
