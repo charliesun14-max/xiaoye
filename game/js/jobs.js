@@ -30,7 +30,7 @@ export class Jobs {
   /** your handler wants a word: after the second vote, and after the fourth */
   due() { const V = this.fam, n = V.gao || 0; return V.ph === 1 && n < 2 && V.rank >= 2 + n * 2 ? F.GAO[n] : null; }
   handler(dt, w) {
-    const g = this.gao, G = this.due(); if (G && g.at !== G.at) { const p = this.where(G.at, { x: 0, z: 0 }, 'gao'), q = PLACES[G.at.split(':')[1]].npc, y = heightAt(p.x, p.z) + kerbAt(p.x, p.z); Object.assign(g, { at: G.at, x: p.x, z: p.z, y: y + 1.6 }); g.m.position.set(p.x, y, p.z); g.y0 = g.m.rotation.y = Math.atan2(p.x - q[0], p.z - q[1]); this.walk.wait(() => { this.snd.msg?.(); this.ui.toast('Unknown number', `${G.t === 'Inspector Gao' ? 'It\'s Gao. ' : ''}${up1(PLACES[G.at.split(':')[1]].en)}. Come alone.`, 7000); }, 14000); }
+    const g = this.gao, G = this.due(); if (G && g.at !== G.at) { const q = PLACES[G.at.split(':')[1]].npc, p = this.beside(q[0], q[1], .8, 7), y = heightAt(p.x, p.z) + kerbAt(p.x, p.z); Object.assign(g, { at: G.at, x: p.x, z: p.z, y: y + 1.6 }); g.m.position.set(p.x, y, p.z); g.y0 = g.m.rotation.y = Math.atan2(p.x - q[0], p.z - q[1]); this.walk.wait(() => { this.snd.msg?.(); this.ui.toast('Unknown number', `${G.t === 'Inspector Gao' ? 'It\'s Gao. ' : ''}${up1(PLACES[G.at.split(':')[1]].en)}. Come alone.`, 7000); }, 14000); }
     if (!G && g.at && Math.hypot(g.x - w.x, g.z - w.z) > 38) g.at = null; g.m.visible = !!g.at && Math.hypot(g.x - w.x, g.z - w.z) < 80; const V = this.fam; if (V.soon > 0 && (V.soon -= dt) <= 0) { const a = F.AFTER[V.said]; this.snd.msg?.(); this.ui.toast(a[0], a[1], 9000); this.keepSave(); }
   }
   inspector(P) {
@@ -63,7 +63,7 @@ export class Jobs {
     return b < 700 ? this.curb(x, z, a * .7, b * 1.6, r, not) : { x: -42, z: 16 };
   }
   free(x, z, m) { for (const s of solidsNear(x, z)) if (x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m && !(s.lo > 3)) return false; return true; }
-  beside(x, z, m = .5) { for (let q = 0; q < 60; q++) { const a = q * 2.4, d = 1.4 + q * .1, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; if (kerbAt(X, Z) > .05 && this.free(X, Z, m)) return { x: X, z: Z }; } return { x, z }; }
+  beside(x, z, m = .5, from = 1.4) { for (let q = 0; q < 60; q++) { const a = q * 2.4, d = from + q * .1, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; if (kerbAt(X, Z) > .05 && this.free(X, Z, m)) return { x: X, z: Z }; } return { x, z }; }
   /** turn a word like shop:noodle or m:radio into somewhere to go */
   where(w, from, seed) {
     const [t, k] = w.split(':'), r = rng(hash(seed + w)); if (t === 'm') { if (k === 'gao') return { x: this.gao.x, z: this.gao.z, who: 'm:gao', name: 'Inspector Gao' }; const e = this.extra.find(q => q.mem === k); return e ? { R: e.R, who: 'm:' + k, x: e.x, z: e.z, name: e.name } : { R: this.room[k], who: 'm:' + k, name: F.byKey[k].n }; }
@@ -89,7 +89,7 @@ export class Jobs {
   }
   toLift(me, no) { const f = this.walk.foot, a = me.built?.acts.filter(q => q.id === 'lift').sort((p, q) => D(p, f) - D(q, f))[0]; if (a) return { x: a.x, z: a.z, in: 1, hint: `Take the lift to ${no}` }; const d = me.built?.doors.find(q => q.hw); return d ? { x: d.x + d.nx * .7, z: d.z + d.nz * .7, in: 1, hint: 'Out to the lift' } : { x: f.x, z: f.z, in: 1, hint: `Take the lift to ${no}` }; }
   /** the exact point of a target, once you're near enough for it to exist */
-  at(t) { if (t.npc) { const n = this.npcs[t.npc].position; return { x: n.x, z: n.z, y: n.y + 1.95 }; } if (t.R) { const B = t.R.built; if (t.who && B) { const e = this.extra.find(q => q.id === t.who); if (e) return { x: e.x, z: e.z, y: t.R.fy + 2.1 }; const p = B.keep && !t.R.lone ? { x: B.keep.x, z: B.keep.z, y: 1.95 } : B.people[0] ? { x: B.people[0].x, z: B.people[0].z, y: B.people[0].y + .4 } : null; if (p) return { x: p.x, z: p.z, y: t.R.fy + p.y }; } if (B && !t.spot) t.spot = this.spot(t.R); const s = t.spot || { x: t.R.cx, z: t.R.cz }; return { x: s.x, z: s.z, y: t.R.fy + 1.2 }; } return { x: t.x, z: t.z, y: heightAt(t.x, t.z) + kerbAt(t.x, t.z) + 1.2 }; }
+  at(t) { if (t.who === 'm:gao') return { x: this.gao.x, z: this.gao.z, y: this.gao.y + .45 }; if (t.npc) { const n = this.npcs[t.npc].position; return { x: n.x, z: n.z, y: n.y + 1.95 }; } if (t.R) { const B = t.R.built; if (t.who && B) { const e = this.extra.find(q => q.id === t.who); if (e) return { x: e.x, z: e.z, y: t.R.fy + 2.1 }; const p = B.keep && !t.R.lone ? { x: B.keep.x, z: B.keep.z, y: 1.95 } : B.people[0] ? { x: B.people[0].x, z: B.people[0].z, y: B.people[0].y + .4 } : null; if (p) return { x: p.x, z: p.z, y: t.R.fy + p.y }; } if (B && !t.spot) t.spot = this.spot(t.R); const s = t.spot || { x: t.R.cx, z: t.R.cz }; return { x: s.x, z: s.z, y: t.R.fy + 1.2 }; } return { x: t.x, z: t.z, y: heightAt(t.x, t.z) + kerbAt(t.x, t.z) + 1.2 }; }
   // ================= jobs =================
   /** o: id, t title, who {id,name,zh}, do steps, pay, end */
   take(o, i = 0) { const j = { i, ...o, st: {} }; this.list.push(j); this.track = j.id; this.enter(j); return j; }
@@ -114,7 +114,7 @@ export class Jobs {
   busted() { for (const j of this.list) if (j.do[j.i][0] === 'lose') { j.i--; while (j.i > 0 && j.do[j.i][0] !== 'hot') j.i--; this.enter(j); this.ui.toast(j.who.name, 'They let you go? Then they didn\'t look hard. It\'s back where it was. Wait a while, and go again.', 6000); } }
   reset() { for (const j of this.list) this.clearThings(j); this.list = []; this.track = 'main'; this.brawl.end(); this.law.clear(); const e = this.extra.find(q => q.mem === 'nine'), h = F.byKey.nine.roof; if (e && !e.R) { e.R = this.sky; const p = this.inner.world(this.sky, h[0], h[1]); e.x = p[0]; e.z = p[1]; e.y = this.sky.fy + 1.45; e.m.position.set(p[0], this.sky.fy, p[1]); } const V = this.fam; this.law.quick = V.rank >= 2; this.brawl.bonus = V.rank >= 3 ? 3 : 0; }
   /** how far through the night the family has got */
-  hour() { const V = this.fam, p = !V.ph ? 0 : V.ph === 1 ? .03 + (V.rank + Math.min(3, this.done(V.rank)) / 4) / 5 * .84 : V.ph === 2 ? .9 : .95; return 17.9 + p * 11.8; }
+  hour() { const V = this.fam, p = !V.ph ? 0 : V.ph === 1 ? .03 + (V.rank + Math.min(3, this.done(V.rank)) / 4) / 5 * .84 : V.ph === 2 ? .9 : .95; return 19.1 + p * 10.6; }
   drop(id) { const j = this.job(id); if (!j) return; this.list = this.list.filter(q => q !== j); this.clearThings(j); if (j.mem) this.member(j.mem).s = 1; if (j.do[j.i][0] === 'fight') this.brawl.end(); if (this.track === id) this.track = 'main'; this.keepSave(); }
   clearThings(j) { if (j?.a) { j.a.off(); j.a = null; } for (const m of this.thing) m.visible = false; }
   keepSave() { const o = {}; for (const j of this.list) if (j.mem) o[j.mem] = j.i; this.fam.open = o; this.save(); }
