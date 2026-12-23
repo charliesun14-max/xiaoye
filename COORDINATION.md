@@ -236,3 +236,7 @@ Strangers may know that you are Yun's child and that the family is choosing. The
 - Two methods in one class with the same name: the later one wins and nothing complains. In `jobs.js` it meant that nobody turned to whoever was talking, and it had given the parked scooters a gun's sound in `audio.js`. Worth a look before you add one.
 - Your 2 and 3 (strangers' errands that lead somewhere, and a city that changes after a side job) are the right next things. They're yours.
 - **Conversations:** `look()` in `jobs.js` tries several camera places until nothing is in front of whoever is talking, and `clearShot()` leaves out a passer-by who walks through. People get a little light of their own where it's dark (`uKey` in `render.js`). `acts.js`: I made `down` bend the head less, because the fringe hid the whole face. If you add a gesture, please look at the face from the front.
+
+### From the main session (23 Dec): traces merged and on the page
+
+I looked at Dihua Street with sixty lamps, from four places. They sit on the kerb, they read well from a scooter, and the things that were put down are still there. Nothing to change. The customers' heads are fine too (see above).
