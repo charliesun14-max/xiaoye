@@ -25,9 +25,11 @@ export function personGeo(o = {}) {
   if (o.pack) g.geo(new THREE.BoxGeometry(.26, .36, .14), M(0, 1.18, -.19), col(o.pack), 0, [0, 0]);
   return g.build();
 }
+/** neon on a face: keep its brightness, lose half of its colour, so that skin still looks like skin */
+const soft = c => { const g = (c.x + c.y + c.z) / 3, k = .55; return c.set(c.x + (g - c.x) * k, c.y + (g - c.y) * k, c.z + (g - c.z) * k); };
 /** people under a room's own lamps instead of the street's */
 person.indoor = u => { const m = material({ COLONLY: 1, PERSON: 1, INDOOR: 1 }); m.uniforms.uRc = { value: new THREE.Vector3(1, 1, 1) }; m.uniforms.uRa = { value: new THREE.Vector3(.3, .3, .3) }; m.uniforms.uRo = { value: 1 }; m.uniforms.uRn = { value: new THREE.Vector3() }; m.uniforms.uRm = { value: new THREE.Vector3() }; if (u) person.light(m, u); return m; };
-person.light = (m, u) => { const a = m.uniforms, L = u.uLn.value; a.uRc.value.copy(u.uLc.value).multiplyScalar(L.z * .4 * Math.sqrt(L.x * L.y) / (1 + L.w * 4)); a.uRa.value.copy(u.uAm.value); const nk = u.uNk ? u.uNk.value.y * 1.7 : 0; if (nk) { a.uRn.value.copy(u.uNa.value).multiplyScalar(nk); a.uRm.value.copy(u.uNb.value).multiplyScalar(nk); a.uRa.value.addScalar(.05); } else { a.uRn.value.set(0, 0, 0); a.uRm.value.set(0, 0, 0); } a.uRo = u.uOn; };
+person.light = (m, u) => { const a = m.uniforms, L = u.uLn.value; a.uRc.value.copy(u.uLc.value).multiplyScalar(L.z * .4 * Math.sqrt(L.x * L.y) / (1 + L.w * 4)); a.uRa.value.copy(u.uAm.value); const nk = u.uNk ? u.uNk.value.y * 1.7 : 0; if (nk) { soft(a.uRn.value.copy(u.uNa.value).multiplyScalar(nk)); soft(a.uRm.value.copy(u.uNb.value).multiplyScalar(nk)); a.uRa.value.addScalar(.05); } else { a.uRn.value.set(0, 0, 0); a.uRm.value.set(0, 0, 0); } a.uRo = u.uOn; };
 let pmat; export const personMat = () => pmat ||= material({ COLONLY: 1, PERSON: 1 });
 /** one posed character. returns the mesh and a setter for walking, plus colours */
 export function person(o = {}) {
