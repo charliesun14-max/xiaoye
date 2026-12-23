@@ -69,13 +69,14 @@ They need Node and Playwright with Chromium.
 
 | Command | Checks |
 |---|---|
-| `node tools/zf.cjs out hub street rooms up shops` | surfaces fighting for one plane, with pictures in `tools/shots` |
+| `node tools/zf.cjs out hub street rooms up shops tops story` | surfaces fighting for one plane, with pictures in `tools/shots` |
 | `CUT=60000 bash tools/s.sh pl_ "\|$(cat tools/planes.js)" 'a\|PLANES(1)'` | the exact list of indoor faces that share a plane and that a player could see, for every kind of room |
 | `MODES=move node tools/flick.cjs out` | shimmer as the camera creeps forward |
 | `tools/story.js` (`window.FT_OPEN=1`, `FT_END=0..2`) | the whole family story, from the wharf to an ending |
 | `tools/trouble.js` | how often trouble finds you in fifteen minutes, and whether it ends |
 | `tools/ready.js` | the longest pieces of room building in any one frame |
 | `tools/jumps.js` through `tools/s.sh` | the biggest camera move in one frame whenever the view is handed over |
+| `CUT=4500 bash tools/s.sh tc_ "\|$(cat tools/talkcam.js)" 'a\|TALKCAM(500)'` | whether anything ever hides the face of whoever is talking: 500 places, checked with slow, sure rays |
 | `bash tools/scenes.sh` | a picture of every family scene, on contact sheets: faces hidden, dark or out of the frame |
 | `bash tools/ride.sh` | lifts and escalators, and the biggest jump in any one frame |
 | `node tools/save.cjs` | Continue, Start again and free ride across real reloads |
