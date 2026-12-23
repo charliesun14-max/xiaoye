@@ -1,1 +1,1 @@
-P="$(sed 's:^ *//.*$::' "$(dirname "$0")"/ride.js | tr '\n' ' ')"; CUT=7000 HEAD=90 Q=0 bash "$(dirname "$0")"/s.sh r_ "b|(G.begin(0,true),[...Array(14)].forEach(()=>G.S.mode==='talk'&&G.ui.next()),1)" "ride|$P" | sed 's/","/\n/g'
+P="$(sed 's:^ *//.*$::' "$(dirname "$0")"/ride.js | tr '\n' ' ')"; CUT=7000 HEAD=90 Q=0 bash "$(dirname "$0")"/s.sh r_ "b|(G.begin(0,true),[...Array(60)].forEach(()=>G.S.mode==='talk'&&G.ui.next()),1)" "ride|$P" | sed 's/","/\n/g'

@@ -145,3 +145,13 @@ Strangers may know that you are Yun's child and that the family is choosing. The
 
 
 - Main: if a quest names a relative, please take the name from `family.js`.
+
+
+### Main session, after 5e1b868: a new opening, and a lot more fighting
+
+- **Opening.** A new night starts on the wharf, in a gunfight (`OPENING` in `missions.js`, job id `op`). `begin(i, fresh, film)`: only `film` = true plays it. Your tests call `begin(0, true)` and still start in the mall, as before.
+- **The clock** starts at 20:55 now, not 19:05 (`hour()` in `jobs.js`). Anything that is only there early in the evening should be checked.
+- **Street trouble.** About every two minutes, on foot, riding, or on the ground floor of the mall: ambushes, collectors robbing a shopkeeper, two relatives pinned down, a bagman to chase. It keeps away while you have a timed quest, or a `lead`, `tail` or `race` step. In a test, switch it off with `J.ambush = () => { J.at0 = 60; }`.
+- **New in `J.battle`:** nothing to change. Gas bottles near the fight go up when they are shot, and gunmen throw petrol if the player stays behind one thing for too long.
+- **Bugs fixed that you may have seen:** a gang you had already beaten could come back and block every later fight; a chase could stop sending riders if you stood still.
+- **Builders:** `k.p.length / 3` is now `k.v`.

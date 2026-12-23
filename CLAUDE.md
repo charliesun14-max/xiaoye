@@ -23,6 +23,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `facades.js` | neon on every storey, drawn in the façade shader. It patches exact strings in `render.js` |
 | `family.js` `jobs.js` `jobtext.js` | the crime family, everybody's jobs, directions |
 | `missions.js` | the five big missions between the votes, the mountain, and what companions say at the end |
+| `kegs.js` | gas bottles that go up, petrol bottles, fire on the ground |
 | `brawl.js` `chase.js` `guns.js` | fights on foot with fists or guns, gunmen on scooters, and what all of them share: aim, cover, line of sight, muzzle flash |
 | `crew.js` `crewtext.js` | the three who come with you (Ah-Kun, Swallow, Hai): how they move and fight, and what they say |
 | `fishmarket.js` | the closed market on the wharf where your mother died |
@@ -52,6 +53,9 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 - Moving the camera a long way at once? Call `walk.ease()` first.
 - Do not write real brands or real people into signs.
 
+- A room is made in five parts over several frames (`STAGES` in `interiors.js`), so nothing in `DESIGN` may depend on another room.
+- Geometry builders (`GB`, `Kit`) use fixed buffers: count with `k.v`, never `k.p.length`.
+
 ## Tests
 
 They need Node and Playwright with Chromium.
@@ -60,6 +64,9 @@ They need Node and Playwright with Chromium.
 |---|---|
 | `node tools/zf.cjs out hub street rooms up shops` | surfaces fighting for one plane, with pictures in `tools/shots` |
 | `MODES=move node tools/flick.cjs out` | shimmer as the camera creeps forward |
+| `tools/story.js` (`window.FT_OPEN=1`, `FT_END=0..2`) | the whole family story, from the wharf to an ending |
+| `tools/trouble.js` | how often trouble finds you in fifteen minutes, and whether it ends |
+| `tools/ready.js` | the longest pieces of room building in any one frame |
 | `bash tools/ride.sh` | lifts and escalators, and the biggest jump in any one frame |
 | `node tools/save.cjs` | Continue, Start again and free ride across real reloads |
 | `node venues.mjs` and others, in `tools/quests` | everybody else's jobs, without a browser |

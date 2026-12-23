@@ -1,4 +1,4 @@
-(() => { const st = G.stage(), rr = st.render; st.render = () => { }; const kill = () => { for (let i = 0; i < 14 && G.S.mode === 'talk'; i++) G.ui.next?.(); }; G.begin(0, true); kill(); const dt = 1 / 60, out = {};
+(() => { const st = G.stage(), rr = st.render; st.render = () => { }; const kill = () => { for (let i = 0; i < 60 && G.S.mode === 'talk'; i++) G.ui.next?.(); }; G.begin(0, true); kill(); const dt = 1 / 60, out = {};
   const m = (n, N, f) => { const T = []; for (let i = 0; i < N; i++) { f && f(i); const t = performance.now(); G.step(dt); T.push(performance.now() - t); } const S = [...T].sort((a, b) => a - b), q = p => +S[Math.min(S.length - 1, S.length * p | 0)].toFixed(1); out[n] = `med ${q(.5)} p95 ${q(.95)} p99 ${q(.99)} max ${q(.9999)} | over 16ms: ${T.filter(t => t > 16).length}/${N}`; };
   m('mall standing', 300); const f = G.walk().foot, K = G.inp.k; m('mall walking', 900, i => { K.KeyW = 1; f.yaw = i / 200; }); K.KeyW = 0; G.walk().mount(true);
   // follow roads at speed

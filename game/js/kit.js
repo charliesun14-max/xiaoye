@@ -198,6 +198,7 @@ export class Kit extends GB {
   altar(x, z, w = 1.4, yaw = 0) { this.at(x, 0, z, yaw, () => { this.b(0, 0, .3, w, 1.05, .5, '#6a2418', 0, WOOD); this.b(0, 1.05, .32, w + .16, .06, .62, '#7e2a1a', 0, WOOD); this.b(0, .35, .56, w * .8, .5, .012, '#c4281c'); this.b(0, .45, .57, w * .5, .3, .012, '#e8b53a', .15); this.pic('god', 0, 1.3, .03, 1.1, .75); for (const s of [-1, 1]) { this.pic(s < 0 ? 'coupL' : 'coupR', s * .72, 1.25, .025, 1.2, .1); this.s(s * w * .4, 1.36, .35, .075, '#ff5a2a', 2.6, 1, 8); this.c(s * w * .4, 1.11, .35, .04, .18, '#e8b53a', .2, 8); this.c(s * w * .22, 1.11, .36, .07, .05, '#e8e2d0', 0, 10, .1); for (let i = 0; i < 3; i++) this.s(s * w * .22 + (i - 1) * .06, 1.2, .36, .042, s < 0 ? '#f29a1c' : '#c4281c', .05, 1, 7); } this.c(0, 1.11, .42, .09, .12, '#c9973a', .15, 12, .12, SHINY); for (let i = 0; i < 5; i++) { const a = (i - 2) * .025; this.c(a, 1.22, .42 + (i % 2) * .02, .004, .2, '#8a3a1c', 0, 3); this.s(a, 1.425, .42 + (i % 2) * .02, .008, '#ff8a3a', 5, 1, 4); } this.steam.push({ x: 0, y: 1.45, z: .42, s: .16, thin: 1 }); this.sol(0, .3, w / 2 + .08, .34, 1.1); }); }
   /** one of the people who are just here for the evening */
   folk(x, z, yaw, pose = 'stand', o = {}) {
+    if (this.R.empty) return;
     const v0 = this.v;
     const r = this.r, ph = r() * .9 + .05, A = [0, (o.dance ? 4 : 1) + ph], E = [0, (o.dance ? 4 : 2) + ph], skin = col(o.skin || r.pick(SKIN)), hair = col(o.hair || r.pick(HAIR)), top = col(o.top || r.pick(TOPS)), leg = col(o.leg || r.pick(LEGS)), k = o.k || .94 + r() * .1, long = o.long ?? r() < .4, S = 7;
     this.at(x, o.y || 0, z, yaw, () => { const sit = pose !== 'stand' && pose !== 'cook' && pose !== 'sing' && pose !== 'phone', hip = sit ? (o.seat || .47) + .06 : .88 * k, sh = hip + .5 * k, hd = sh + .25 * k; this.people.push({ x: 0, z: 0, y: hd, fy: 0 });
@@ -208,7 +209,7 @@ export class Kit extends GB {
       this.cyl(0, sh - .02, sh + .12, ln, .048, .046, 7, skin, 0, A); this.ball(0, hd, ln + .015, .112, skin, 0, A, 1.12, 10); for (const s of [-1, 1]) this.ball(s * .04, hd + .01, ln + .118, .012, col('#1b1518'), 0, A, 1.3, 5); const cap = (R, y, z, t, a, b, c, q) => this.geo(shape('Sphere', R, 11, 7, 0, TAU, 0, t), M(0, hd + y, ln + z, -.32, 0, 0, a, b, c), q, 0, A); if (o.cap) { cap(.13, .028, .005, 1.45, 1, 1, 1, col(o.cap)); this.geo(shape('Cylinder', .085, .095, .014, 9, 1, false, -1.4, 2.8), M(0, hd + .05, ln + .1, .15), col(o.cap), 0, A); } if (!o.bald) cap(.122, .012, -.004, 1.75, 1.03, 1.1, 1.04, hair); if (long) this.geo(shape('Capsule', .092, .2, 3, 8), M(0, hd - .13, ln - .062, .1, 0, 0, 1.15, 1, .6), hair, 0, A);
       if (!o.free) this.sol(0, sit ? .1 : 0, .2, sit ? .26 : .18, 1.2); }); this.skip.push([v0, this.v]);
   }
-  keeper(x, z, yaw, look = {}) { this.keep = { x, z, yaw, look }; }
+  keeper(x, z, yaw, look = {}) { if (this.R.empty && !this.R.mem) return; this.keep = { x, z, yaw, look }; }
 
   // ---- finished: turn it all into meshes
   /** the neon, and everybody's colours pulled towards it. Once */
