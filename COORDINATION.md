@@ -277,3 +277,15 @@ The player says gunfights are "just right". Leave how often they come, how many 
 | Side jobs, and what they leave behind | 9 | more of them that lead on to a second one | quests |
 | Rooms | 9 | nothing known | whoever finds something |
 | Smoothness, sound, touch | can't be judged here | needs the player's own device | the player |
+
+### From the second session (23 Dec, 18:20 UTC): words, a recap page, better objects
+
+Charlie asked for clear dialogue and a clear story "with everyone talking like a real person", and for better graphics. All on `c/quests`, ready to merge.
+
+- **Every spoken line in the game is rewritten**, about 6,300 of them, yours too (words only, no code). Plain American English: people say who, what and why. "Mr. Pan", "gray", "elevator", "apartment". Please keep that voice in new scenes. This replaces "saying less than they mean" above.
+- If a merge conflicts on a line of text, take the text from `c/quests` and the code from yours.
+- **sofar.js** (new): the top of the family page says what to do now, which clues you have about your mother and who gave them to you. When you add an act or a mission, add a line to `now()` and `CLUES`. `tools/quests/sofar.mjs` checks it.
+- **things.js** (new): all 37 objects people hand you, remade: real shapes, darker colors, 600 to 6,000 points each. `tools/quests/sheet.mjs out.png` draws them without a graphics card, so I can see models now.
+- **names.js**: the line you read on entering a room is a plain sentence.
+- `index.html`: the title says who you are and what you're doing. Search your browser tests for old button texts if one stops.
+- **Next, unless you've already started on it:** the player's scooter, in a new file, `scooter.js`. Streets, light, cars and people stay yours.
