@@ -18,7 +18,7 @@ export class Law {
   clear() { this.heat = 0; for (const q of this.u) this.gone(q); }
   gone(q) { q.on = 0; q.out = 0; q.m.visible = false; q.C?.off(); q.C = null; }
   /** a launch on the river, a helicopter over it, and cars on the road once they mean it */
-  man(q, k) { q.C?.off(); q.m.visible = false; q.C = new Crewed(this.scene, k, '#ffffff', k === 'police' ? [COP] : [COP, COP], this.mats); q.C.V.siren = 1; if (k === 'pheli') q.C.V.rpm = 1; }
+  man(q, k) { q.C?.off(); q.m.visible = false; q.C = new Crewed(this.scene, k, '#c9ced6', k === 'police' ? [COP] : [COP, COP], this.mats); q.C.V.siren = 1; if (k === 'pheli') q.C.V.rpm = 1; }
   spawn(q, w) {
     const M = q.med = med(this.S, this.rider); if (M !== 'road') { const a = Math.random() * 6.28, [x, z] = M === 'water' ? offshore(w, 60, 110) : [w.x + Math.sin(a) * 100, w.z + Math.cos(a) * 100]; Object.assign(q, { on: 1, x, z, v: 10, t: 0, p: null, y: M === 'air' ? Math.max(40, w.y + 10) : 0, yaw: Math.atan2(w.x - x, w.z - z) }); this.man(q, M === 'water' ? 'patrol' : 'pheli'); return; }
     const l = [], d = this.cam.getWorldDirection(this.v ||= new THREE.Vector3()); for (const [A, h] of [[VR, 0], [HR, 1]]) for (const r of A) for (const s of [-1, 1]) for (const D of [48, 70, 95]) { const x = h ? w.x + s * D : r.c, z = h ? r.c : w.z + s * D; if (x < -330 || x > 290 || Math.abs(z) > 255) continue; const e = Math.hypot(x - w.x, z - w.z); if (e < 42 || e > 125) continue; const ahead = ((x - w.x) * d.x + (z - w.z) * d.z) / e; l.push([e * .02 + (ahead > .3 ? 2 : 0) + Math.random(), x, z]); }

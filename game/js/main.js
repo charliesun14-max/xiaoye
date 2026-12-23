@@ -1,7 +1,7 @@
 // Boot, game flow and the frame loop.
 import { THREE, GB, M, rng, col, clamp, lerp, damp, smooth, angDiff, TAU, UVW } from './core.js';
 import { U, env, applyEnv, material, groundMaterial, makeSky, makeNoise, makeRain, Stage } from './render.js';
-import { edges, nodes, rayClear, collide, LMRECT, MARKET, HILL, heightAt, kerbAt, route, solid, districtAt, DISTRICTS, streetAt, isMarket, PROM } from './plan.js';
+import { edges, nodes, rayClear, collide, LMRECT, MARKET, HILL, heightAt, kerbAt, route, solid, districtAt, DISTRICTS, streetAt, isMarket, PROM, RIVER } from './plan.js';
 import { facadeSheets, shopSheet, decalSheet, adSheet, canvasTex } from './paint.js';
 import { buildCity, lm, Props, LAMPS } from './city.js';
 import { buildLandmarks, landmarkSigns } from './landmarks.js';
@@ -24,6 +24,8 @@ import { Chase as Riders } from './chase.js';
 import { fishMarket, YARD } from './fishmarket.js';
 import { Kegs } from './kegs.js';
 import { Drive } from './drive.js';
+import { makePano } from './pano.js';
+import { Glow } from './glow.js';
 import { lights } from './cast.js';
 import { solidGeo } from './wheels.js';
 import * as FAM from './family.js';
@@ -32,7 +34,7 @@ const ui = new UI(), snd = new Sound(), inp = new Input(), Q = new URLSearchPara
 const KEY = 'xiaoye-1'; const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }; const store = o => { try { localStorage.setItem(KEY, JSON.stringify({ ...load(), ...o })); } catch { /* private window */ } };
 const S = { mode: 'load', order: 0, leg: 0, carrying: null, money: 0, style: 0, domino: 0, log: [], stamps: new Set(), odo: 0, time: 0, heat: 1, cond: 1, legL: 1, prog: 0, chat: new Set(), district: '', truckOn: false };
 const opt = { q: matchMedia('(pointer: coarse)').matches ? 1 : 2, auto: true, music: .6, vol: .8, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, map: 1 };
-let stage, scene, cam, mats, live, city, rider, chase, drive, traffic, crowd, parked, shadows, rain, sky, ground, npcs = {}, marker, chev, truck, path = null, rt = 0, cine = null, titleT = 0, photo = null, inner, walk, hub, street, jobs, quests, kegs, law, brawl, chaser, fish, fps = { t: 0, n: 0, bad: 0 };
+let stage, scene, cam, mats, live, city, rider, chase, drive, traffic, crowd, parked, shadows, glow, rain, sky, ground, npcs = {}, marker, chev, truck, path = null, rt = 0, cine = null, titleT = 0, photo = null, inner, walk, hub, street, jobs, quests, kegs, law, brawl, chaser, fish, fps = { t: 0, n: 0, bad: 0 };
 const me = () => S.foot ? walk.foot : rider;
 const tick = () => new Promise(r => setTimeout(r, 16));
 
@@ -44,18 +46,18 @@ async function boot() {
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .12, 1500); cam.rotation.order = 'YXZ'; stage.r.getMaxAnisotropy?.();
   await step('Tiling the apartment blocks', 18); const fac = facadeSheets();
   await step('Painting the shopfronts', 34); const shop = shopSheet(), marks = landmarkSigns(shop), decal = decalSheet(), ads = adSheet();
-  U.uNoise.value = makeNoise(rng(3));
+  U.uNoise.value = makeNoise(rng(3)); U.uPan.value = makePano();
   mats = { f: material({ FACADE: 1, map: fac.map, emap: fac.emap }), s: material({ map: shop.tex }), c: material({ COLONLY: 1 }), v: material({ COLONLY: 1, SHINE: 1 }), g0: groundMaterial(decal.tex) };
   await step('Laying out the streets', 50); city = buildCity(scene, mats, { shop, decal });
   await step('Hanging the lanterns', 68); live = buildLandmarks(scene, mats, city, { ...marks, ads }); live.hubSign = marks.hub; live.posters = ads; hub = buildHub(scene, mats, city, live);
-  ends(); ground = new THREE.Mesh(city.ground.build(), mats.g0); scene.add(ground); city.lamps.build(scene); city.trees.build(scene); city.wood.build(scene);
+  ends(); ground = new THREE.Mesh(city.ground.build(), mats.g0); scene.add(ground); city.lamps.build(scene); city.trees.build(scene); city.wood.build(scene); city.fairy.build(scene);
   U.uLM.value = canvasTex(lm.c, { srgb: false, flip: false }); U.uLMR.value.set(LMRECT.x0, LMRECT.z0, 1 / (LMRECT.x1 - LMRECT.x0), 1 / (LMRECT.z1 - LMRECT.z0));
   Sound.prep();
   await step('Furnishing the rooms', 76); inner = new Interiors(scene, city); stage.r.info.autoReset = false; { const t = inner.bake(stage.r, opt.q ? 4096 : 2048), f = new THREE.Mesh(city.fr.build(), material({ map: t })); f.frustumCulled = false; f.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage); scene.add(f); inner.setFronts(f); } for (const R of inner.list) if (R.key === 'sky' || R.key === 'mall') inner.build(R);
   await step('Waking everyone up', 84);
   sky = makeSky(); scene.add(sky); rain = makeRain(); scene.add(rain); rain.layers.set(1); cam.layers.enable(1);
   const pm = playerScooter(); scene.add(pm.root); rider = new Rider(pm); chase = new Chase(cam); chase.snap(rider);
-  traffic = new Traffic(scene, mats.v); crowd = new Crowd(scene); crowd.cam = cam; parked = new Parked(scene, mats.c, city.parked); shadows = new Shadows(scene); shadows.m.layers.set(1);
+  traffic = new Traffic(scene, mats.v); crowd = new Crowd(scene); crowd.cam = cam; parked = new Parked(scene, mats.v, city.parked); shadows = new Shadows(scene); shadows.m.layers.set(1); glow = new Glow(scene); U.uShore.value.set(RIVER.x1, RIVER.x0);
   for (const [k, p] of Object.entries(PEOPLE)) { const m = person(p.look), pl = PLACES[p.at]; if (pl) { m.position.set(pl.npc[0], heightAt(...pl.npc) + .14, pl.npc[1]); m.rotation.y = pl.face; } m.userData.face = pl?.face || 0; scene.add(m); npcs[k] = m; }
   props(); makeTruck(); makeMarkers();
   fish = fishMarket(scene, mats); kegs = new Kegs({ scene, mats, snd, cam, inner }); street = new Street(scene, { mats, city, live, inner, crowd, truck, traffic, hub, S, env, rider, walk, snd, cam, npcs }); U.uLM.value.needsUpdate = true; walk = new Walk({ S, ui, snd, inp, world, inner, cam, scene, rider, hub, live, npcs, opt, chase, help, save, cine: film });
@@ -210,7 +212,7 @@ function step(dt, raw = dt) { jobs?.back();
   if ((S.pf = (S.pf || 0) + 1) % 6 === 1) { const c = cam.position; Props.near(c.x, c.z, focus.in?.b?.hub && focus.in.key !== 'sky' ? 45 : c.y > 18 ? 700 : [170, 240, 340][opt.q] ?? 240); }
   inner.inHub = !!(focus.in?.b?.hub); inner.step(focus.x, focus.y ?? cam.position.y - 1.5, focus.z, U.uLate.value);
   if (S.film > 0 && (S.film -= d) <= 0) { walk.ease?.(); cine = null; world.frozen = false; hud(true); }
-  if (playing) mission(dt); quests.step(d, playing); shade();
+  if (playing) mission(dt); quests.step(d, playing); shade(); lights2();
   // camera
   if (S.mode === 'photo') { const P = photo, c = Math.cos(P.el); P.y = 1; const m = me(), R = S.foot && m.room; let D = P.d; if (R && !R.open) D = Math.min(D, m.clear(Math.sin(P.yaw) * c, Math.sin(P.el), Math.cos(P.yaw) * c, D, m.y + 1)); if (S.foot) { P.y = 1.1; m.m.visible = true; } cam.position.set(m.x + Math.sin(P.yaw) * D * c, Math.max((R ? m.y : heightAt(m.x, m.z)) + .25, m.y + P.y + Math.sin(P.el) * D), m.z + Math.cos(P.yaw) * D * c); cam.lookAt(m.x, m.y + P.y, m.z); if (cam.fov !== 48) { cam.fov = 48; cam.updateProjectionMatrix(); } }
   else if (S.mode === 'sit') { walk.stepSeat(dt); stage.final.uniforms.fade.value = 1; } else if (playing) { S.foot ? walk.foot.camera(dt, opt.calm) : (chase.wide = chaser.on, chase).step(dt, rider, opt.calm); if (cine && S.foot && S.mode === 'talk' && !cine.me && cine.k > .3 && !(walk.blend && walk.blend.t < walk.blend.T * .3)) walk.foot.m.visible = false; if (cine?.me && S.mode === 'talk') walk.foot.m.visible = true; if (cine) { cine.k = Math.min(1, cine.k + dt * (cine.dur ? .3 : 1.5)); cine.t += dt; const e = smooth(0, 1, cine.k); v3.copy(cine.pos); if (cine.to) v3.lerp(cine.to, smooth(0, cine.dur, cine.t)); if (cine.push && !opt.calm) v3.lerp(cine.tgt, cine.push * smooth(0, 14, cine.t)); if (cine.sway && !opt.calm) v3.y += Math.sin(cine.t * .8) * .02; const q0 = cam.quaternion.clone(), p0 = cam.position.clone(), f0 = cam.fov; cam.position.copy(v3); cam.lookAt(cine.tgt); const q1 = cam.quaternion.clone(); cam.position.lerpVectors(p0, v3, e); cam.quaternion.slerpQuaternions(q0, q1, e); cam.fov = lerp(f0, cine.fov * (cam.aspect < 1 ? 1.3 : 1), e); cam.updateProjectionMatrix(); chase.fov = 60; } stage.final.uniforms.fade.value = 1; }
@@ -221,8 +223,9 @@ function step(dt, raw = dt) { jobs?.back();
   sky.position.copy(cam.position); rain.visible = env.rain > .02 && !(S.foot && walk.foot.room && !walk.foot.room.open); if (rain.visible) rain.material.uniforms.uVel.value.set(Math.sin(me().va) * me().v, 0, Math.cos(me().va) * me().v).multiplyScalar(playing ? 1 : 0);
   sound(playing, focus); if (playing) hudStep(dt); draw(); perf(raw);
 }
+function lights2() { const near = (x, z) => Math.abs(x - cam.position.x) < 130 && Math.abs(z - cam.position.z) < 130; glow.begin(!(S.foot && walk?.foot.room && !walk.foot.room.open && !walk.foot.room.street)); if (glow.beams.visible) { for (const o of traffic.v) if (near(o.x, o.z)) glow.car(o.x, 0, o.z, o.yaw, o.l, o.w, o.k === 'scoot'); if (truck.m.visible && near(truck.x, truck.z)) glow.car(truck.x, 0, truck.z, truck.yaw, 7.6, 2.2); if (S.mode !== 'title' && !S.foot) { const C = rider.car; if (!C || C.q.med === 'road') glow.car(rider.x, rider.y, rider.z, rider.h, C ? rider.l : 1.9, C ? C.w : .7, !C, 0); } drive.beams(glow, near); } glow.end(); }
 function shade() { shadows.begin(); const near = (x, z) => Math.abs(x - cam.position.x) < 80 && Math.abs(z - cam.position.z) < 80; for (const o of traffic.v) if (near(o.x, o.z)) shadows.add(o.x, 0, o.z, o.yaw, o.w * 1.45, o.l * 1.18); if (truck.m.visible && near(truck.x, truck.z)) shadows.add(truck.x, 0, truck.z, truck.yaw, 3.2, 9); { const h = rider.car ? drive.home : rider; if (rider.m.root.visible) shadows.add(h.x, h.y, h.z, h.h, 1.05, 2.3); } drive.shade(shadows, near); if (S.foot && walk.foot.m.visible) shadows.add(walk.foot.x, walk.foot.y, walk.foot.z, 0, .8, .8); street.shade(shadows, near); jobs.shade(shadows); for (const p of crowd.p) if (p.ready && p.on <= 1 && Math.hypot(p.x - cam.position.x, p.z - cam.position.z) < 34) shadows.add(p.x, kerbAt(p.x, p.z), p.z, 0, .75, .75); for (const k in npcs) if (npcs[k].visible && k !== 'hao') shadows.add(npcs[k].position.x, npcs[k].position.y, npcs[k].position.z, 0, .8, .8); shadows.end(); }
-function draw() { stage.shiny = true; lights(cam, LAMPS, S.foot ? walk?.foot.room : null, U.uNight.value); { const f = stage.post.C, t = S.mode === 'talk' ? .9 : S.film > 0 || S.sitting ? .5 : 0, P = jobs?.P, me1 = S.foot ? walk?.foot : rider, o = S.mode === 'talk' && P?.x !== undefined ? P : me1; f.dof.value = opt.calm && !t ? 0 : f.dof.value + (t - f.dof.value) * .08; if (o) { const d = Math.max(1, Math.hypot(o.x - cam.position.x, o.z - cam.position.z)); f.foc.value += (Math.min(d, 9) - f.foc.value) * .15; } } const gl = clamp((30 - cam.position.y) / 6, 0, 1), refl = opt.q > 0 && gl > 0 && !walk?.lifts.dark; if (U.uRefl0 === undefined) U.uRefl0 = U.uRefl.value; U.uRefl.value = U.uRefl0 * gl; stage.final.uniforms.speed.value = opt.calm ? 0 : clamp((Math.abs(rider.v) - 14) / 12, 0, 1); stage.final.uniforms.warm.value = smooth(28.6, 29.5, env.hour) + smooth(18.8, 17.8, env.hour); stage.render(scene, cam, [ground], refl); } S.skip = 0;
+function draw() { stage.shiny = true; lights(cam, LAMPS, S.foot ? walk?.foot.room : null, U.uNight.value); { const f = stage.post.C, t = S.mode === 'talk' ? .9 : S.film > 0 || S.sitting ? .5 : 0, P = jobs?.P, me1 = S.foot ? walk?.foot : rider, o = S.mode === 'talk' && P?.x !== undefined ? P : me1; f.dof.value = opt.calm && !t ? 0 : f.dof.value + (t - f.dof.value) * .08; if (o) { const d = Math.max(1, Math.hypot(o.x - cam.position.x, o.z - cam.position.z)); f.foc.value += (Math.min(d, 9) - f.foc.value) * .15; } } const gl = clamp((30 - cam.position.y) / 6, 0, 1), refl = opt.q > 0 && gl > 0 && !walk?.lifts.dark; if (U.uRefl0 === undefined) U.uRefl0 = U.uRefl.value; U.uPlan.value = refl ? gl : 0; stage.final.uniforms.speed.value = opt.calm ? 0 : clamp((Math.abs(rider.v) - 14) / 12, 0, 1); stage.final.uniforms.warm.value = smooth(28.6, 29.5, env.hour) + smooth(18.8, 17.8, env.hour); stage.render(scene, cam, [ground], refl); } S.skip = 0;
 function perf(raw) { if (!opt.auto || document.hidden || raw > .5) return; fps.t += raw; if (++fps.n < 70) return; const a = fps.t / fps.n; fps.t = fps.n = 0; if (a > 1 / 40) fps.bad++; else fps.bad = Math.max(0, fps.bad - 1); if (fps.bad >= 2) { fps.bad = 0; if (stage.scale > .85 && opt.q === 2) { opt.q = 1; } else if (stage.scale > .75) stage.scale = Math.max(.7, stage.scale - .18); else if (opt.q > 0) { opt.q--; } else return; applyOpt(); } }
 
 function mission(dt) {

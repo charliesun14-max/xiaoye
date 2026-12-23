@@ -2,9 +2,10 @@
 import { THREE, GB, M, rng, col, clamp, lerp, TAU, angDiff, UVW } from './core.js';
 import { VR, HR, slabs, MARKET, heightAt, kerbAt, collide } from './plan.js';
 import { material, U } from './render.js';
-import { solidGeo } from './wheels.js';
+import { solidGeo, glassGeo } from './wheels.js';
+import { carGlass } from './bodywork.js';
 import { cast } from './cast.js';
-import { trafficScooterGeo, parkedGeo, personGeo, personMat, poseMat, joints, umbrellaGeo } from './models.js';
+import { trafficScooterGeo, parkedGeo, parkedFar, personGeo, personMat, poseMat, joints, umbrellaGeo } from './models.js';
 import { ACTS, sample } from './acts.js';
 import { hand } from './pose.js';
 
@@ -16,8 +17,8 @@ export const signalAt = t => { const p = t % CYCLE; return { ns: p < 9 ? 'g' : p
 export class Traffic {
   constructor(scene, mat, max = 54) {
     this.max = max; this.v = []; const G = { taxi: solidGeo('taxi'), sedan: solidGeo('sedan'), van: solidGeo('van'), bus: solidGeo('bus'), coupe: solidGeo('coupe'), police: solidGeo('police') }; this.truckGeo = solidGeo('truck');
-    this.T = { taxi: { g: G.taxi, w: 1.76, l: 4.4, p: .27, c: ['#f5b81a'] }, sedan: { g: G.sedan, w: 1.76, l: 4.4, p: .2, c: ['#e6e8ea', '#17191d', '#8d959c', '#3a4d66', '#7a2226', '#c9ccd0'] }, van: { g: G.van, w: 1.5, l: 3.5, p: .1, c: ['#3f6f9f', '#e9ebea', '#5f7f6a'] }, bus: { g: G.bus, w: 2.45, l: 10.9, p: .05, c: ['#eef0ee', '#c9dbe6'] }, scoot: { g: trafficScooterGeo(), w: .7, l: 1.9, p: .3, c: ['#c8352c', '#e8e6df', '#2a2c33', '#5b7fa3', '#7fb2a0', '#e0a83a'] }, coupe: { g: G.coupe, w: 1.84, l: 4.3, p: .05, c: ['#c81e3a', '#23262e', '#e8ecf0', '#e0a83a', '#2a4ac8'] }, police: { g: G.police, w: 1.76, l: 4.4, p: .03, c: ['#ffffff'] } };
-    for (const k in this.T) { const t = this.T[k]; t.m = new THREE.InstancedMesh(t.g, mat, k === 'scoot' ? 40 : 30); t.m.frustumCulled = false; t.m.setColorAt(0, new THREE.Color()); scene.add(t.m); }
+    this.T = { taxi: { g: G.taxi, w: 1.76, l: 4.4, p: .27, c: ['#f5b81a'] }, sedan: { g: G.sedan, w: 1.76, l: 4.4, p: .2, c: ['#e6e8ea', '#17191d', '#8d959c', '#3a4d66', '#7a2226', '#c9ccd0'] }, van: { g: G.van, w: 1.5, l: 3.5, p: .1, c: ['#3f6f9f', '#e9ebea', '#5f7f6a'] }, bus: { g: G.bus, w: 2.45, l: 10.9, p: .05, c: ['#eef0ee', '#c9dbe6'] }, scoot: { g: trafficScooterGeo(), w: .7, l: 1.9, p: .3, c: ['#c8352c', '#e8e6df', '#2a2c33', '#5b7fa3', '#7fb2a0', '#e0a83a'] }, coupe: { g: G.coupe, w: 1.84, l: 4.3, p: .05, c: ['#c81e3a', '#23262e', '#e8ecf0', '#e0a83a', '#2a4ac8'] }, police: { g: G.police, w: 1.76, l: 4.4, p: .03, c: ['#c9ced6'] } };
+    for (const k in this.T) { const t = this.T[k]; t.m = new THREE.InstancedMesh(t.g, mat, k === 'scoot' ? 40 : 30); t.m.frustumCulled = false; t.m.setColorAt(0, new THREE.Color()); scene.add(t.m); const w = k !== 'scoot' && glassGeo(k); if (w) { t.pane = new THREE.InstancedMesh(w, carGlass(), 1); t.pane.instanceMatrix = t.m.instanceMatrix; t.pane.count = 0; t.pane.frustumCulled = false; t.pane.renderOrder = 5; t.pane.layers.set(1); scene.add(t.pane); } cast(t.m); }
     this.clock = 0; this.honk = null;
   }
   lanePos(o) { const R = o.h ? HR[o.i] : VR[o.i]; o.h ? (o.x = o.s, o.z = R.c + o.dir * o.off, o.yaw = o.dir * Math.PI / 2) : (o.z = o.s, o.x = R.c - o.dir * o.off, o.yaw = o.dir > 0 ? 0 : Math.PI); }
@@ -63,7 +64,7 @@ export class Traffic {
     }
     const n = {}; for (const k in this.T) n[k] = 0;
     for (const o of this.v) { const T = o.T, i = n[o.k]++; if (i >= T.m.instanceMatrix.count) continue; D.position.set(o.x, .015, o.z); D.rotation.set(0, o.yaw, o.k === 'scoot' ? o.lean : 0); D.updateMatrix(); T.m.setMatrixAt(i, D.matrix); T.m.setColorAt(i, o.c); }
-    for (const k in this.T) { const m = this.T[k].m; m.count = Math.min(n[k], m.instanceMatrix.count); m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+    for (const k in this.T) { const m = this.T[k].m; m.count = Math.min(n[k], m.instanceMatrix.count); if (this.T[k].pane) this.T[k].pane.count = m.count; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
   }
 }
 
@@ -117,15 +118,15 @@ export class Crowd {
 // ================= parked scooters, which fall like dominoes =================
 export class Parked {
   constructor(scene, mat, list) {
-    this.list = list; this.N = 520; this.m = new THREE.InstancedMesh(parkedGeo(), mat, this.N); this.m.frustumCulled = false; this.m.setColorAt(0, new THREE.Color()); scene.add(this.m); this.cell = new Map(); this.fall = []; this.lx = 1e9; this.lz = 0; this.R = 85;
+    this.list = list; this.N = 520; this.ms = [parkedGeo(), parkedFar()].map(g => { const m = new THREE.InstancedMesh(g, mat, this.N); m.frustumCulled = false; m.setColorAt(0, new THREE.Color()); scene.add(m); return m; }); this.cell = new Map(); this.fall = []; this.lx = 1e9; this.lz = 0; this.R = 85;
     for (const p of list) { const k = (p.x >> 3) + ',' + (p.z >> 3); (this.cell.get(k) || this.cell.set(k, []).get(k)).push(p); p.y = Math.max(p.y, 0); p.slot = -1; }
   }
   mat(p) { const lx = Math.cos(p.yaw), lz = -Math.sin(p.yaw), sg = Math.sign(lx * p.ax * p.dir + lz * p.az * p.dir) || 1; D.position.set(p.x, p.y + Math.sin(Math.abs(p.fall)) * .13, p.z); D.rotation.set(0, p.yaw, -sg * p.fall + (p.fall ? 0 : .09)); D.updateMatrix(); return D.matrix; }
-  refresh(x, z) { this.lx = x; this.lz = z; const R = this.R, c = []; for (let i = (x - R) >> 3; i <= (x + R) >> 3; i++) for (let j = (z - R) >> 3; j <= (z + R) >> 3; j++) { const l = this.cell.get(i + ',' + j); if (l) for (const p of l) { p.slot = -1; const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < R * R) c.push([d, p]); else if (p.fall) { p.fall = 0; } } } if (c.length > this.N) { c.sort((a, b) => a[0] - b[0]); c.length = this.N; } const C = new THREE.Color(); c.forEach(([, p], i) => { p.slot = i; this.m.setMatrixAt(i, this.mat(p)); this.m.setColorAt(i, C.setRGB(...p.c)); }); this.m.count = c.length; this.m.instanceMatrix.needsUpdate = this.m.instanceColor.needsUpdate = true; }
+  refresh(x, z) { this.lx = x; this.lz = z; const R = this.R, c = []; for (let i = (x - R) >> 3; i <= (x + R) >> 3; i++) for (let j = (z - R) >> 3; j <= (z + R) >> 3; j++) { const l = this.cell.get(i + ',' + j); if (l) for (const p of l) { p.slot = -1; const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < R * R) c.push([d, p]); else if (p.fall) { p.fall = 0; } } } if (c.length > this.N) { c.sort((a, b) => a[0] - b[0]); c.length = this.N; } const C = new THREE.Color(); for (const m of this.ms) m.count = 0; for (const [d, p] of c) { const m = p.m = this.ms[d < 1100 ? 0 : 1]; p.slot = m.count++; m.setMatrixAt(p.slot, this.mat(p)); m.setColorAt(p.slot, C.setRGB(...p.c)); } for (const m of this.ms) m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
   /** knock a scooter over; its neighbours follow */
   push(p, dir) { if (p.fall || p.going) return 0; let n = 0; for (let i = p.i, k = 0; i >= 0 && i < p.row.length; i += dir, k++) { const q = p.row[i]; if (!q || q.fall || q.going) break; if (k && Math.hypot(q.x - p.row[i - dir].x, q.z - p.row[i - dir].z) > 1.4) break; q.dir = dir; q.going = 1; q.wait = k * .11; q.end = i + dir < 0 || i + dir >= p.row.length || !p.row[i + dir] ? 1.35 : .95; this.fall.push(q); n++; } return n; }
   hit(x, z, rad) { let b = null, bd = rad; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const l = this.cell.get(((x >> 3) + i) + ',' + ((z >> 3) + j)); if (l) for (const p of l) { const d = Math.hypot(p.x - x, p.z - z); if (d < bd && !p.fall && !p.going) { bd = d; b = p; } } } return b; }
-  step(dt, x, z, onClack) { if (Math.hypot(x - this.lx, z - this.lz) > 9) this.refresh(x, z); if (!this.fall.length) return; for (let i = this.fall.length - 1; i >= 0; i--) { const p = this.fall[i]; if ((p.wait -= dt) > 0) continue; p.vel = (p.vel || .6) + dt * 9; p.fall = Math.min(p.end, p.fall + p.vel * dt); if (p.fall >= p.end) { p.going = 0; p.vel = 0; this.fall.splice(i, 1); onClack?.(p); } if (p.slot >= 0) this.m.setMatrixAt(p.slot, this.mat(p)); } this.m.instanceMatrix.needsUpdate = true; }
+  step(dt, x, z, onClack) { if (Math.hypot(x - this.lx, z - this.lz) > 9) this.refresh(x, z); if (!this.fall.length) return; for (let i = this.fall.length - 1; i >= 0; i--) { const p = this.fall[i]; if ((p.wait -= dt) > 0) continue; p.vel = (p.vel || .6) + dt * 9; p.fall = Math.min(p.end, p.fall + p.vel * dt); if (p.fall >= p.end) { p.going = 0; p.vel = 0; this.fall.splice(i, 1); onClack?.(p); } if (p.slot >= 0) p.m.setMatrixAt(p.slot, this.mat(p)); } for (const m of this.ms) m.instanceMatrix.needsUpdate = true; }
 }
 /** soft dark pools under anything that moves */
 export class Shadows {

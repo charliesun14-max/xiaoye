@@ -2,6 +2,7 @@
 import { THREE, GB, M, col, mul, UVW, TAU } from './core.js';
 import { material } from './render.js';
 import { cast } from './cast.js';
+import { skin } from './bodywork.js';
 
 const LEG_L = 1, LEG_R = 2, ARM_L = 3, ARM_R = 4;
 /** a person 1.7 m tall, facing +z. aX = [tint slot, moving part] */
@@ -45,12 +46,28 @@ export function person(o = {}) {
 // ================= scooters =================
 const RUB = '#17171a', CHR = '#b9c0c4', DRK = '#2a2b30';
 const wheel = (g, z, r = .25, w = .1, ax = [0, 0]) => { g.geo(new THREE.TorusGeometry(r - w / 2, w / 2, 7, 16), M(0, r, z, 0, Math.PI / 2, 0), col(RUB), 0, ax); g.geo(new THREE.CylinderGeometry(r * .56, r * .56, w * .7, 12), M(0, r, z, 0, 0, Math.PI / 2), col(CHR), 0, ax); g.geo(new THREE.CylinderGeometry(r * .2, r * .2, w * 1.1, 8), M(0, r, z, 0, 0, Math.PI / 2), col(DRK), 0, ax); };
-/** low-detail scooter for parked rows; paint in slot 1 */
+/** a rounded body along z. S: [z, middle height, half height, half width]; e: how square it is */
+const pod = (g, S, c, ax, em = 0, n = 10, e = .78) => { const pw = (v, k) => Math.sign(v) * Math.abs(v) ** k; return skin(g, S.map(([z, y, h, w]) => { const r = []; for (let i = 0; i <= n; i++) { const a = i / n * TAU; r.push([pw(Math.cos(a), e) * w, y + pw(Math.sin(a), e) * h, z]); } return r; }), c, em, ax, [0, S[S.length >> 1][1]]); };
+/** a panel that follows a curve: rows of [y, z] from top to bottom, half width w(t), wrapped backwards by k at the edges */
+const apron = (g, L, w, k, c, ax, back) => { const R = L.map(([y, z], i) => [-1, -.8, -.4, 0, .4, .8, 1].map(u => [u * w(i / (L.length - 1)), y, z - k * u * u])); skin(g, R, c, 0, ax, [0, .7, -.4]); if (back) skin(g, R.map(r => r.map(p => [p[0] * .97, p[1], p[2] - .012])), back, 0, [0, 2], [0, .7, 3]); };
+const guard = (g, z, R, a0, a1, w, c, ax) => skin(g, Array.from({ length: 9 }, (_, i) => { const a = a0 + (a1 - a0) * i / 8, s = w * Math.sin((i + 1.4) / 10.8 * Math.PI) ** .35; return [-1, -.7, 0, .7, 1].map(u => [u * s, .25 + Math.sin(a) * (R - .035 * u * u), z + Math.cos(a) * (R - .035 * u * u)]); }), c, 0, ax, [0, .25, z]);
+/** scooter for parked rows and traffic; paint in slot 1 */
 export function parkedGeo() {
-  const g = new GB(), P = [1, 0], w = [1, 1, 1]; g.bs = 1;
-  for (const z of [-.6, .62]) { g.geo(new THREE.CylinderGeometry(.24, .24, .09, 10), M(0, .24, z, 0, 0, Math.PI / 2), col(RUB)); g.geo(new THREE.CylinderGeometry(.12, .12, .1, 8), M(0, .24, z, 0, 0, Math.PI / 2), col(CHR)); }
-  g.profile([[-.86, .56], [-.8, .74], [-.3, .72], [-.06, .62], [-.04, .3], [-.3, .28], [-.55, .42]], .3, .05, w, 0, P); g.profile([[-.76, .74], [-.7, .84], [-.1, .8], [-.04, .72]], .26, .03, col(RUB)); g.cube(0, .28, .18, .3, .08, .5, w, 0, P); g.profile([[.36, .26], [.44, .3], [.5, .92], [.4, .96]], .38, .03, w, 0, P);
-  g.cube(0, 1.0, .42, .24, .14, .18, w, 0, P); g.cube(0, 1.04, .4, .62, .035, .035, col(RUB)); g.cube(0, 1.0, .515, .14, .08, .01, col('#dfe6ea'), .15); for (const s of [-1, 1]) { g.limb([s * .24, 1.05, .42], [s * .3, 1.24, .38], .008, .008, col(CHR), 0, undefined, 3); g.cube(s * .31, 1.27, .38, .1, .07, .02, col(DRK)); } g.cube(0, .66, -.86, .2, .06, .03, col('#c8281e'), .25); g.cube(0, .5, -.84, .2, .12, .01, col('#f0f0ec')); g.limb([.1, .3, -.2], [.16, .04, -.26], .015, .015, col(CHR), 0, undefined, 4); g.cube(0, .46, .62, .13, .05, .4, w, 0, P);
+  const g = new GB(), P = [1, 0], w = [1, 1, 1], K = col('#141518'), C = col(CHR), MET = [0, 1], DULL = [0, 2]; g.bs = 1;
+  for (const z of [-.62, .7]) { g.geo(new THREE.TorusGeometry(.185, .062, 6, 16), M(0, .245, z, 0, Math.PI / 2, 0, 1, 1, .9), K, 0, DULL); g.geo(new THREE.CylinderGeometry(.13, .13, .05, 12), M(0, .245, z, 0, 0, Math.PI / 2), col('#7f868e'), 0, MET); g.geo(new THREE.CylinderGeometry(.045, .045, .11, 8), M(0, .245, z, 0, 0, Math.PI / 2), K, 0, DULL); }
+  pod(g, [[-1.02, .73, .02, .03], [-.98, .72, .07, .1], [-.86, .7, .13, .155], [-.6, .665, .165, .18], [-.34, .62, .18, .175], [-.16, .55, .19, .15], [-.05, .46, .16, .12], [-.0, .42, .02, .04]], w, P); pod(g, [[-.96, .85, .012, .06], [-.9, .85, .045, .125], [-.66, .845, .055, .145], [-.42, .81, .045, .14], [-.2, .8, .05, .12], [-.06, .77, .04, .08], [-.02, .76, .01, .03]], K, DULL, 0, 8, .7);
+  g.cube(0, .3, .17, .3, .06, .48, w, 0, P); g.cube(0, .335, .17, .24, .012, .42, K, 0, DULL); for (const s of [-1, 1]) g.cube(s * .152, .3, .17, .012, .024, .46, C, 0, MET);
+  apron(g, [[1.03, .5], [.94, .535], [.8, .57], [.62, .59], [.46, .565], [.32, .47], [.29, .4]], t => .135 + .08 * Math.sin(Math.min(1, t * 1.5) * 1.5), .09, w, P, col('#1d1f24')); guard(g, .7, .325, .1, 2.5, .085, w, P); for (const s of [-1, 1]) g.limb([s * .06, .25, .7], [s * .05, .62, .56], .02, .024, C, 0, MET, 5);
+  g.geo(new THREE.SphereGeometry(.15, 10, 7), M(0, 1.06, .46, .15, 0, 0, 1.05, .72, .82), w, 0, P); g.limb([-.32, 1.09, .37], [.32, 1.09, .37], .017, .017, K, 0, DULL, 5); g.geo(new THREE.SphereGeometry(.07, 8, 6), M(0, 1.06, .555, 0, 0, 0, 1.25, .8, .5), col('#dfe9ef'), .18); g.cube(0, 1.145, .4, .13, .02, .08, col('#10141a'), 0, MET);
+  for (const s of [-1, 1]) { g.limb([s * .2, 1.1, .39], [s * .3, 1.3, .35], .007, .007, C, 0, MET, 3); g.geo(new THREE.SphereGeometry(.055, 7, 5), M(s * .31, 1.33, .35, 0, 0, 0, 1.15, .75, .4), K, 0, DULL); g.geo(new THREE.SphereGeometry(.028, 6, 4), M(s * .2, .93, .53, 0, 0, 0, 1.4, .7, .6), col('#ff9a1a'), .35); }
+  g.geo(new THREE.SphereGeometry(.06, 8, 5), M(0, .74, -.985, 0, 0, 0, 1.7, .62, .55), col('#c8281e'), .25); g.cube(0, .54, -.93, .2, .12, .01, col('#f0f0ec'), 0, DULL); g.limb([.15, .3, -.4], [.17, .33, -.9], .034, .045, col('#5a5f66'), 0, MET, 7); g.limb([.1, .3, -.2], [.16, .04, -.26], .013, .013, C, 0, MET, 4); g.cube(-.13, .3, -.48, .08, .15, .36, K, 0, DULL);
+  return g.build();
+}
+/** the same from further off: a tenth of the triangles */
+export function parkedFar() {
+  const g = new GB(), P = [1, 0], w = [1, 1, 1], K = col('#141518'), D = [0, 2]; for (const z of [-.62, .7]) g.geo(new THREE.CylinderGeometry(.247, .247, .1, 9), M(0, .245, z, 0, 0, Math.PI / 2), K, 0, D);
+  pod(g, [[-1.0, .72, .05, .08], [-.8, .7, .15, .16], [-.3, .61, .19, .17], [-.02, .44, .1, .08]], w, P, 0, 6); pod(g, [[-.95, .85, .03, .1], [-.6, .84, .055, .145], [-.05, .77, .03, .06]], K, D, 0, 5); g.cube(0, .31, .17, .3, .08, .48, w, 0, P); g.quad([-.2, .3, .44], [.2, .3, .44], [.17, 1.02, .5], [-.17, 1.02, .5], UVW, w, 0, P); g.quad([.17, 1.02, .5], [.2, .3, .44], [-.2, .3, .44], [-.17, 1.02, .5].map((v, i) => v), UVW, K, 0, D);
+  g.cube(0, 1.06, .46, .28, .18, .2, w, 0, P); g.cube(0, 1.09, .37, .62, .035, .035, K, 0, D); g.cube(0, .52, .7, .13, .06, .4, w, 0, P); for (const s of [-1, 1]) g.cube(s * .31, 1.32, .35, .12, .08, .03, K, 0, D); g.cube(0, .74, -1.0, .18, .06, .03, col('#c8281e'), .25); g.cube(0, .54, -.95, .2, .12, .01, col('#f0f0ec'), 0, D);
   return g.build();
 }
 /** scooter with a rider for traffic. slot 1 is paint */
@@ -58,7 +75,7 @@ export function trafficScooterGeo() {
   const g = new GB(), src = parkedGeo(); g.geo(src, M()); // copy, then restore its colours
   const n = src.attributes.position.count, c = src.attributes.aCol.array, x = src.attributes.aX.array; for (let i = 0; i < n * 4; i++) g.cl[i] = c[i]; for (let i = 0; i < n * 2; i++) g.x[i] = x[i];
   const J = col('#3d4a5e'), sk = col('#e2ae86'), pn = col('#2c2f3a'); g.geo(new THREE.CapsuleGeometry(.17, .34, 3, 8), M(0, 1.13, -.28, .12, 0, 0, 1.1, 1, .8), J); for (const s of [-1, 1]) { g.limb([s * .1, .86, -.26], [s * .14, .8, .12], .085, .07, pn); g.limb([s * .14, .8, .12], [s * .13, .38, .16], .065, .05, pn); g.limb([s * .2, 1.36, -.22], [s * .28, 1.14, .02], .055, .045, J); g.limb([s * .28, 1.14, .02], [s * .27, 1.06, .36], .043, .035, J); }
-  g.ball(0, 1.58, -.2, .12, sk); g.geo(new THREE.SphereGeometry(.155, 10, 7, 0, TAU, 0, 1.75), M(0, 1.6, -.21, -.15), [1, 1, 1], 0, [1, 0]); g.cube(0, 1.0, .52, .13, .07, .02, col('#fff6dc'), 7); g.cube(0, .66, -.88, .18, .05, .02, col('#ff2a1a'), 4);
+  g.ball(0, 1.58, -.2, .12, sk); g.geo(new THREE.SphereGeometry(.155, 10, 7, 0, TAU, 0, 1.75), M(0, 1.6, -.21, -.15), [1, 1, 1], 0, [1, 0]); g.geo(new THREE.SphereGeometry(.158, 10, 4, -1.1 + Math.PI / 2 - .47, 3.14, 1.05, .62), M(0, 1.6, -.205, -.05), col('#0c0f14'), 0, [0, 1]); for (const s of [-1, 1]) g.geo(new THREE.SphereGeometry(.07, 7, 5), M(s * .13, .37, .2, 0, 0, 0, .85, .65, 1.6), col('#e4e2dc')); g.cube(0, 1.05, .6, .13, .06, .02, col('#fff6dc'), 7); g.cube(0, .74, -1.02, .18, .04, .02, col('#ff2a1a'), 4);
   return g.build();
 }
 

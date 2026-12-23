@@ -2,6 +2,7 @@
 import { Post } from './post.js';
 import { THREE, lerp, clamp, smooth, col } from './core.js';
 import * as POSE from './pose.js';
+import { PANO } from './pano.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const U = {
@@ -11,7 +12,7 @@ export const U = {
   uNight: { value: 1 }, uLate: { value: 0 }, uWet: { value: .3 }, uRain: { value: 0 }, uTime: { value: 0 }, uFD: { value: .002 },
   uHP: { value: V3() }, uHD: { value: V3(0, 0, 1) }, uHI: { value: 0 }, uKey: { value: .3 }, uRim: { value: 0 },
   uRT: { value: null }, uRM: { value: new THREE.Matrix4() }, uRefl: { value: 1 }, uNoise: { value: null },
-  uCloud: { value: .5 }, uStars: { value: 0 },
+  uCloud: { value: .5 }, uStars: { value: 0 }, uPan: { value: null }, uPlan: { value: 1 }, uShore: { value: new THREE.Vector2(1e5, 1e5) },
 };
 
 // lines and cells that average out, rather than sparkle, once they are smaller than a pixel. f is how much of the pattern one pixel covers
@@ -21,7 +22,7 @@ float seam(vec2 q,float w,vec2 f){f=max(f,vec2(1e-4));vec2 d=.5-abs(fract(q)-.5)
 float cel(vec2 f){return 1.-smoothstep(.2,.7,max(f.x,f.y));}`;
 const COMMON = /* glsl */`
 uniform sampler2D uLM; uniform vec4 uLMR;
-uniform vec3 uAT,uAB,uSC,uSD,uFC,uGlow,uHP,uHD,uHor,uZen;
+uniform vec3 uAT,uAB,uSC,uSD,uFC,uGlow,uHP,uHD,uHor,uZen; uniform vec2 uShore;
 uniform float uNight,uLate,uWet,uRain,uTime,uFD,uHI;
 #ifdef PERSON
 uniform float uKey,uRim; // people never go quite black: the darker it is where they stand, the more of this they get
@@ -99,6 +100,9 @@ ${POSE.glsl(POSE.POST)}
     #endif
     if(aX.x>.5&&aX.x<1.5)vC.rgb*=iA.rgb; else if(aX.x>1.5)vC.rgb*=iB.rgb;
   #endif
+  #if defined(COLONLY)&&!defined(PERSON)&&defined(USE_INSTANCING)
+    if(aX.y>6.5){ float q=uTime*1.25+instanceMatrix[3].x*.7+instanceMatrix[3].z*.3; float k=max(0.,p.y-1.8); p.x+=(sin(q)*.02+sin(q*2.7+p.z*2.+p.y)*.012)*k; p.z+=(cos(q*.83)*.018+sin(q*3.1+p.x*2.)*.012)*k; } // leaves in the wind
+  #endif
   vec4 w=vec4(p,1.);
   #ifdef USE_INSTANCING
     w=instanceMatrix*w; n=mat3(instanceMatrix)*n;
@@ -130,6 +134,9 @@ uniform sampler2D emap;
 #endif
 varying vec2 vUv; varying vec3 vW,vN; varying vec4 vC; flat varying vec2 vX;
 ${COMMON}
+#ifdef SHINE
+${PANO}
+#endif
 void main(){
   vec3 n=normalize(vN); vec3 a=vC.rgb; vec3 e=vec3(0.);
   float ao=mix(.5,1.,smoothstep(0.,7.,vW.y));
@@ -170,9 +177,9 @@ void main(){
     #ifdef SHINE
       vec3 v=normalize(cameraPosition-vW);
       vec3 r=reflect(-v,n);
-      float fr=.05+.6*pow(1.-max(dot(n,v),0.),4.);
-      vec3 s=mix(uHor,uZen,smoothstep(0.,.7,r.y))+lamp(vW.xz+r.xz*5.)*uNight*(.25+.5*smoothstep(-.2,.3,r.y));
-      c+=s*fr*(vC.a>.01?0.:1.);
+      float met=vX.y>.5&&vX.y<1.5?1.:0., mt=vX.y>1.5?0.:1., fr=mix(.05+.68*pow(1.-max(dot(n,v),0.),4.2),.62,met)*mt; // aX.y: 1 is chrome, 2 has no shine at all
+      vec3 s=mix(uHor,uZen,smoothstep(0.,.7,r.y))+lamp(vW.xz+r.xz*5.)*uNight*(.2+.4*smoothstep(-.2,.3,r.y))+pano(r,vW,.6)*uNight*smoothstep(26.,6.,hg(vW));
+      c=mix(c,c*.35,met)+s*fr*(vC.a>.01?0.:1.);
     #endif
   #endif
   gl_FragColor=vec4(fogged(c+e,vW),1.);
@@ -195,8 +202,9 @@ export function groundMaterial(decals) {
       attribute vec4 aCol; attribute vec2 aX; varying vec4 vC; varying vec3 vW,vN; varying vec2 vUv,vX; varying vec4 vR; uniform mat4 uRM;
       void main(){vC=aCol;vX=aX;vUv=uv;vN=normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vR=uRM*w;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader: /* glsl */`
-      uniform sampler2D map,uRT,uNoise; uniform float uRefl; varying vec4 vC; varying vec3 vW,vN; varying vec2 vUv,vX; varying vec4 vR;
+      uniform sampler2D map,uRT,uNoise; uniform float uRefl,uPlan; varying vec4 vC; varying vec3 vW,vN; varying vec2 vUv,vX; varying vec4 vR;
       ${COMMON}
+      ${PANO}
       vec2 ripple(vec2 p,float t){vec2 i=floor(p),f=fract(p)-.5;float h=h21(i);float a=fract(t+h);vec2 o=(vec2(h21(i+3.1),h21(i+7.7))-.5)*.5;vec2 d=f-o;float r=length(d);float w=sin((r-a*.45)*48.)*smoothstep(.06,0.,abs(r-a*.45))*(1.-a);return d/max(r,.01)*w;}
       void main(){
         float k=floor(vX.x+.5); vec2 p=vW.xz; vec3 a=vC.rgb; float D=length(vW-cameraPosition);
@@ -222,9 +230,13 @@ export function groundMaterial(decals) {
         float F=.03+.97*pow(1.-c,5.);
         float rs; float lod;
         if(k>2.5&&k<3.5){ // river
-          vec2 w=p*.05; float t=uTime*.03;
-          vec2 r1=texture2D(uNoise,w+vec2(t,t*.6)).rg-.5, r2=texture2D(uNoise,w*2.7-vec2(t*1.4,t)).rg-.5;
-          dist=(r1+r2*.6)*vec2(.07,.16); rs=.35+.65*F; lod=2.2; N=normalize(vec3(dist.x*3.,1.,dist.y*3.));
+          float t=uTime; vec2 g=vec2(0.),d1=vec2(.8,.6),d2=vec2(-.5,.866),d3=vec2(.966,-.259); float nr=exp(-D*.03),md=exp(-D*.006);
+          g+=d1*cos(dot(d1,p)*.42+t*.9)*.02+d2*cos(dot(d2,p)*.83+t*1.3)*.022*md+d3*cos(dot(d3,p)*1.7+t*1.9)*.02*nr;
+          g+=(texture2D(uNoise,p*.031+vec2(t*.009,t*.013)).rg-.5)*.13+(texture2D(uNoise,p*.09+vec2(-t*.017,t*.011)).gr-.5)*.17*md+(texture2D(uNoise,p*.19+vec2(t*.021,-t*.027)).rg-.5)*.2*nr;
+          N=normalize(vec3(-g.x,1.,-g.y)); vec2 fw=normalize(V.xz+1e-4),rt=vec2(-fw.y,fw.x);
+          dist=vec2(dot(g,rt)*.16,dot(g,fw)*(.10+.5*c)); F=.03+.97*pow(1.-clamp(dot(N,V),0.,1.),4.2); rs=.16+.84*F; lod=1.6;
+          float sh=min(abs(p.x-uShore.x),abs(p.x-uShore.y)); float fo=smoothstep(.55,.8,texture2D(uNoise,p*.23+vec2(t*.02,0.)).g+.42*smoothstep(1.6,0.,sh+sin(p.y*.7+t)*.25)); fo*=smoothstep(2.4,.2,sh);
+          a=mix(a*.32,vec3(.55),fo*.7); rs*=1.-fo*.6; puddle=0.; wet=0.;
         } else {
           dist=(vec2(n2,n3)-.5)*mix(.016,.004,puddle);
           if(uRain>.05&&D<38.) dist+=(ripple(p*2.2,uTime*1.3)+ripple(p*3.1+9.,uTime*1.7+.4))*.022*uRain*(.35+puddle);
@@ -232,13 +244,13 @@ export function groundMaterial(decals) {
         }
         vec3 base=a*mix(1.,.55,wet)*lightAt(vW,N,1.);
         vec3 refl=vec3(0.);
+        if(uPlan<.99){ vec3 r=reflect(-V,N); r.y=abs(r.y); refl=mix(uHor,uZen,smoothstep(0.,.5,r.y))+lamp(p+r.xz*7.)*uNight*.4+pano(r,vW,2.)*uNight*.5; }
         #ifdef REFLECT
-        if(rs>.01){
-          vec2 uv=vR.xy/vR.w+dist; float st=(1.-puddle)*.035/(1.+D*.05);
-          refl=textureLod(uRT,uv,lod).rgb*.4+textureLod(uRT,uv+vec2(0.,st),lod+.6).rgb*.25+textureLod(uRT,uv+vec2(0.,-st*1.5),lod+1.).rgb*.2+textureLod(uRT,uv+vec2(0.,-st*3.4),lod+1.5).rgb*.15;
+        if(rs>.01&&uPlan>.01){
+          vec2 uv=vR.xy/vR.w+dist; float st=(1.-puddle)*.035/(1.+D*.05);if(k>2.5&&k<3.5)st=.016+.05*c;
+          vec3 pl=textureLod(uRT,uv,lod).rgb*.4+textureLod(uRT,uv+vec2(0.,st),lod+.6).rgb*.25+textureLod(uRT,uv+vec2(0.,-st*1.5),lod+1.).rgb*.2+textureLod(uRT,uv+vec2(0.,-st*3.4),lod+1.5).rgb*.15;
+          refl=mix(refl,pl,uPlan);
         }
-        #else
-        { vec3 r=reflect(-V,N); refl=mix(uHor,uZen,smoothstep(0.,.5,r.y))+lamp(p+r.xz*7.)*uNight*.5; }
         #endif
         vec3 o=base*(1.-rs*.55)+refl*rs*uRefl;
         gl_FragColor=vec4(fogged(o,vW),1.);
@@ -253,7 +265,7 @@ export function makeSky() {
     side: THREE.BackSide, depthWrite: false, uniforms: U,
     vertexShader: `varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`,
     fragmentShader: /* glsl */`
-      varying vec3 vD; uniform sampler2D uNoise; uniform vec3 uZen,uHor,uGlow,uSD,uSC,uCityGlow,uFC; uniform float uTime,uCloud,uStars,uRain;
+      varying vec3 vD; uniform sampler2D uNoise; uniform vec3 uZen,uHor,uGlow,uSD,uSC,uCityGlow,uFC; uniform float uTime,uCloud,uStars,uRain,uNight;
       float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
       void main(){
         vec3 d=normalize(vD); float y=max(d.y,0.);
@@ -262,13 +274,18 @@ export function makeSky() {
         float low=1.-smoothstep(0.,.5,y);
         c+=uGlow*(pow(s,5.)*.55*low+pow(s,40.)*.9);
         c+=uGlow*vec3(1.,.8,.5)*smoothstep(.9994,.9998,s)*9.*(1.-uCloud*.6);
-        c+=uCityGlow*exp(-y*5.5);
+        vec3 lit=uCityGlow*(.7+.8*texture2D(uNoise,vec2(atan(d.x,d.z)*.318,.37)).r)*mix(vec3(1.15,.8,1.05),vec3(.75,1.05,1.3),smoothstep(.35,.65,texture2D(uNoise,vec2(atan(d.x,d.z)*.159,.81)).r)); // the glow of the city, not the same colour everywhere
+        c+=lit*exp(-y*5.5);
+        vec3 Mo=normalize(vec3(-.74,.40,.36)); float mo=dot(d,Mo),up=smoothstep(.2,.6,uNight); // the moon, three days off full
+        { vec3 mx=normalize(cross(Mo,vec3(0.,1.,0.))),my=cross(mx,Mo); vec2 q=vec2(dot(d,mx),dot(d,my))/.021; float r=length(q),disc=smoothstep(1.,.93,r),sh=smoothstep(1.02,.84,length(q-vec2(.34,.1))); if(mo>0.){ c+=vec3(1.,.95,.84)*disc*(.12+.95*sh)*(.72+.45*texture2D(uNoise,q*.16+.4).r)*1.35*up*(1.-uRain); c+=vec3(.55,.6,.78)*(exp(-(1.-mo)*620.)*.22+exp(-(1.-mo)*46.)*.075)*up*(1.-uRain*.8); } }
         if(uStars>.01&&y>.05){vec2 g=d.xz/(d.y+.35)*70.;vec2 i=floor(g);float h=h21(i);vec2 f=fract(g)-.5;c+=uStars*step(.985,h)*smoothstep(.18,0.,length(f))*(.3+.7*fract(h*91.))*(.7+.3*sin(uTime*2.+h*90.))*smoothstep(.05,.3,y);}
         vec2 q=d.xz/(d.y+.16)*.13; float t=uTime*.0016;
-        float n=texture2D(uNoise,q*.5+t).r*.6+texture2D(uNoise,q*1.3-t*1.4).r*.28+texture2D(uNoise,q*3.1+t*2.).g*.14;
+        q+=(texture2D(uNoise,q*.9+t).rg-.5)*.09; float n=texture2D(uNoise,q*.5+t).r*.56+texture2D(uNoise,q*1.3-t*1.4).r*.27+texture2D(uNoise,q*3.1+t*2.).g*.12+texture2D(uNoise,q*7.3+t*3.).b*.07;
         float cl=smoothstep(.62-uCloud*.36,.86-uCloud*.2,n)*smoothstep(.0,.16,y);
         vec3 cc=mix(uHor*.7+uCityGlow*.9,uZen*.75+uCityGlow*.5,smoothstep(0.,.6,y))+uGlow*(pow(s,2.)*.8+.22)*(1.45-n*1.2);
-        c=mix(c,cc,cl*.88);
+        float n2=texture2D(uNoise,(q+vec2(.012,.02))*.5+t).r*.56+texture2D(uNoise,(q+vec2(.012,.02))*1.3-t*1.4).r*.27; cc*=.82+.9*clamp((n-n2-.12)*3.,0.,1.); cc+=lit*(.5*exp(-y*2.4)+.12)+vec3(.5,.55,.72)*pow(max(mo,0.),24.)*.16*up;
+        c=mix(c,cc,cl*.9);
+        if(uNight>.5)for(int i=0;i<3;i++){ float fi=float(i),az=fi*2.2+.9,sw=sin(uTime*(.07+.02*fi)+fi*2.4); vec3 h=vec3(sin(az),0.,cos(az)),b=normalize(h*.8+vec3(0.,1.15,0.)+vec3(h.z,0.,-h.x)*sw*.8),nn=normalize(cross(h,b)); float qd=abs(dot(d,nn)),al=dot(d,h+b); if(al>.6)c+=(i==0?vec3(.35,.8,1.):i==1?vec3(1.,.45,.8):vec3(.8,.85,1.))*(exp(-qd*qd*14000.)*.55+exp(-qd*qd*1500.)*.18)*smoothstep(.02,.16,y)*exp(-y*3.2)*(.55+cl*.8)*uNight*.34; } // lights sweeping the clouds
         c=mix(c,uFC,(1.-smoothstep(0.,.06+uRain*.12,y))*.75);
         gl_FragColor=vec4(c,1.);
       }`,

@@ -175,6 +175,8 @@ export class Drive {
   theirs() { const o = []; for (const u of [this.chaser?.u, this.law?.u]) if (u) for (const q of u) if (q.on && q.C) o.push(q.C.V); return o; }
   /** for the map: what is waiting at the piers and on the pads */
   marks(w) { const o = []; for (const m of this.list) if (!m.npc && m !== this.V && (m.at || m.mine) && hyp(m.x - w.x, m.z - w.z) < 260) o.push([m.x, m.z, m.mine ? '#7fc9b4' : '#9fb4c8', { road: '車', water: '船', air: '飛' }[m.q.med]]); return o; }
+  /** lights in the air and on the road: whatever is moving or has somebody in it */
+  beams(G, near) { for (const m of [...this.list, ...this.theirs()]) { if (!m.root.visible || !near(m.x, m.z) || m.dead || m === this.V && m.q.med === 'road') continue; const lit = m === this.V || m.npc || m.siren || Math.abs(m.v) > .5; if (!lit) continue; if (m.q.med === 'road') G.car(m.x, m.y, m.z, m.h, m.l, m.w); else if (m.q.med === 'water') G.car(m.x, m.y + .5, m.z, m.h, m.l, m.w * .6, 0, 0); else G.down(m.x, m.y + .5, m.z, m.h, m.y - under(m.x, m.z, m.y).h); } }
   /** everything with a shadow */
   shade(S, near) { for (const m of this.list) if (m.root.visible && near(m.x, m.z)) { if (m.q.med === 'road') S.add(m.x, m.y - .015, m.z, m.h, m.w * 1.45, m.l * 1.18); else if (m.q.med === 'air') { const g = under(m.x, m.z, m.y).h, h = m.y - g; if (g >= 0 && h < 26) S.add(m.x, g, m.z, m.h, 3 + h * .16, 8 + h * .2); } } for (const q of this.run) S.add(q.a.x, q.a.y, q.a.z, 0, .8, .8); }
 }
