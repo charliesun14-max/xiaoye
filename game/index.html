@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Xiaoye, a night in Taipei</title>
-<meta name="claude:search" content="Xiaoye (宵夜) is a 3D open-world game set in a neon, near-future Taipei. The player starts inside Yeguang City, a five-storey mall with a roof garden, big wheel, shops and minigames, then works one night shift bringing street food across the city on foot and by scooter. Every shop, flat and office can be entered, with people to talk to inside. Courier game, driving game, exploration and walking game with street life, karaoke, claw machines, bowling, train ride, observation deck, photo mode and collectable stamps.">
+<meta name="claude:search" content="Xiaoye (宵夜) is a dark, serious 3D open-world crime story set in a neon, near-future Taipei. You come home to a family of sixty-one relatives who run a five-storey mall, as an undercover police officer looking for whoever had your mother killed. Win five floors' votes before dawn, meet your handler, escape the police, fight a rival's men, and decide what happens to the family's ledger. On foot and by scooter, with real lifts and escalators, rooms to enter in every building, side quests from strangers, karaoke, claw machines, bowling, train rides and other activities.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="quests.css">
@@ -17,8 +17,8 @@
   <div class="sign"><span>宵</span><span>夜</span></div>
   <div class="lead">
     <h1>Xiaoye</h1>
-    <p>You're the youngest of the Kuei family, sixty-odd relatives who run this end of Taipei. Five floors, five votes, one night to rise to the top.</p>
-    <div class="btns"><button id="bStart" class="go">Come home</button><button id="bCont" class="off">Continue <span></span></button><button id="bFree" class="off">Free ride</button></div>
+    <p>Six years ago somebody in the Kuei family had your mother killed. Tonight you come home as one of them, with a police badge that nobody knows about. Five floors, five votes, until dawn.</p>
+    <div class="btns"><button id="bStart" class="go">Go home</button><button id="bCont" class="off">Continue <span></span></button><button id="bFree" class="off">Free ride</button></div>
     <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get on or off the scooter</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn</dd></div><div><dt>E</dt><dd>talk to anybody, use, hit</dd></div><div><dt>T</dt><dd>switch job</dd></div><div><dt>B</dt><dd>the family, places</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
     <p class="keys tc">Drag on the left to steer or walk, on the right to look. Hold Go to ride. Hold Go and Brake together to slide.</p>
   </div>
@@ -58,7 +58,7 @@
 
 <section id="game" class="panel off" role="dialog" aria-label="Activity"><div class="sheet play"><header><h2 id="gName"></h2><button id="gClose">Leave</button></header><p id="gHow"></p><canvas id="gCv" width="960" height="560"></canvas><p id="gMsg"></p></div></section>
 
-<section id="pause" class="panel off" role="dialog" aria-label="Menu"><div class="sheet"><h2>Pulled over</h2>
+<section id="pause" class="panel off" role="dialog" aria-label="Menu"><div class="sheet"><h2>Menu</h2>
   <div id="freeSet" class="off"><label>Time of night <input id="fHour" type="range" min="17.5" max="30.3" step="0.05" value="20.2"></label><label>Rain <input id="fRain" type="range" min="0" max="1" step="0.05" value="0"></label></div>
   <label>Music <input id="oMusic" type="range" min="0" max="1" step="0.05"></label><label>All sound <input id="oVol" type="range" min="0" max="1" step="0.05"></label>
   <label>Detail <select id="oQ"><option value="auto">Automatic</option><option value="2">High</option><option value="1">Medium</option><option value="0">Low</option></select></label>
@@ -68,7 +68,7 @@
 
 <section id="book" class="panel off" role="dialog" aria-label="Stamp book"><div class="sheet wide"><header><h2 id="bookH">Places</h2><p id="bookN"></p><button id="bClose">Close</button></header><div class="tabs"><button id="bTab0" aria-pressed="false">The family</button><button id="bTab1" aria-pressed="true">Stamps</button><button id="bTab2" aria-pressed="false">Rooms and activities</button></div><div id="tree" class="off"></div><ul id="stamps"></ul><div id="rooms" class="off"></div></div></section>
 
-<section id="receipt" class="panel off" role="dialog" aria-label="End of shift"><div class="paper"><h2>統一發票</h2><p class="c">Auntie Lan's soy milk, night shift</p><hr><div id="rBody"></div><hr><div id="rLot"></div><div class="btns"><button id="rFree" class="go">Free ride</button><button id="rAgain">Another night</button></div></div></section>
+<section id="receipt" class="panel off" role="dialog" aria-label="Your page in the ledger"><div class="paper"><h2>桂家帳</h2><p class="c">The Kuei ledger. The last page</p><hr><div id="rBody"></div><hr><div id="rLot"></div><div class="btns"><button id="rFree" class="go">Free ride</button><button id="rAgain">Another night</button></div></div></section>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
