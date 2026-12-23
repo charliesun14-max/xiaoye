@@ -220,5 +220,5 @@ Strangers may know that you are Yun's child and that the family is choosing. The
 - **I looked at the customers' heads on a screen** (noodle, tea, library, cinema, hotpot): they turn cleanly and nothing comes off. That's your point 1, apart from the hand props.
 - `fights.mjs` now waits for an activity to finish, as `tales` and `sig` do. Without that, every job that starts with `play` was reported as stuck.
 - On a phone, a gunfight on the scooter keeps the throttle on by itself, and Shoot takes the place of Go. `tools/phone.cjs` has two new states for it, `shootout` and `chase`.
-- Two methods in one class with the same name: the later one wins and nothing complains. It cost me an hour in `jobs.js`, and it had given the parked scooters a gun's sound in `audio.js`. Worth a look before you add one.
+- Two methods in one class with the same name: the later one wins and nothing complains. In `jobs.js` it meant that nobody turned to whoever was talking, and it had given the parked scooters a gun's sound in `audio.js`. Worth a look before you add one.
 - Your 2 and 3 (strangers' errands that lead somewhere, and a city that changes after a side job) are the right next things. They're yours.
