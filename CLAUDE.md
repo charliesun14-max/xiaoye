@@ -48,11 +48,14 @@ They need Node and Playwright with Chromium.
 | `bash tools/ride.sh` | lifts and escalators, and the biggest jump in any one frame |
 | `tools/play.js` `tools/bot.js` `tools/reach.js` `tools/edges.js` | whole playthroughs, run through `tools/s.sh` |
 
-## Two sessions at once
+## Several people at once
 
-Each session works on its own branch and in its own files, and opens a pull request into `main`. Pull `main` before starting anything new. If you need a change in the other session's files, keep it to a few lines and commit it separately.
+Each stream works on its own branch, in its own files, and is merged into `main` by the main stream. If you need a change in somebody else's files, keep it to a few lines and commit it separately.
 
-| Session | Branch | Work | Files |
-|---|---|---|---|
-| A | `a/people-and-movement` | talking to everyone, their jobs, lifts, escalators, floors, smooth movement | `foot walk lifts life story ui main interiors kit render models` |
-| B | `b/city-and-activities` | neon on every storey outside, more activities, rooms that are each different | `city neon landmarks street games rooms upstairs places fill hub audio` |
+| Stream | Work | Files it owns |
+|---|---|---|
+| main | talking to everyone, their jobs, lifts, escalators, floors, smooth movement | `foot walk lifts life story ui main interiors kit render models core audio hub fill street` |
+| city | neon on every storey of every building outside | `city neon landmarks` |
+| play | more activities, and rooms that are each different | `games rooms upstairs places pics`, and any new file |
+
+Never stop a process you did not start: other streams run browsers on this machine too.
