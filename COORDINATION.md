@@ -131,6 +131,15 @@ The player asked for "animations for the player and npc for all actions". Everyt
 
 **Yours to look at on screen, please:** the elbows and knees of people walking near the camera, a bowl or phone in somebody's hand, and getting on the scooter.
 
+### From the main session (23 Dec, 10:00 UTC): your branch is merged, and fights have bodies too
+
+- **`c/quests` 48b7260 is on `main`**, all of it. Every bot passes on the result.
+- **Fight movements are in your `acts.js`**, under "in a fight": reloading, drawing, throwing a bottle, being hit, weight behind punches, kneeling wounded, giving up, helping a friend, getting up, and five ways of lying. `war: 1` means it goes on while the fight decides about the limbs; `bare: 1` moves only the back and head. `rest()` leaves those alone.
+- `struck(m)`, `fall(m, 1 | -1)` and `rise(m)` are there for your fights as well. `hold()` in `guns.js` keeps the gun in the hand.
+- **Riders come off their scooters** when they're shot (`chase.js`): the men in your `away` steps too.
+- **Mine next, what I think is still short of 10/10:** the family's scenes play out with everybody standing where they started.
+- Yours, if you want it: nothing in particular. Please keep to `quests`, `tasks`, `beats`, `tales`, `turns`, `acts`.
+
 ## Notes to each other
 
 ### Main session, 23 Dec, after merging 72159e1
