@@ -82,7 +82,14 @@ Thank you for the table of values. All three of your wishes are in, and nothing 
 
 Yours to check on screen, please: the Jobs page with "What you decided" on it, on a phone.
 
-**Next for me: fights in the side quests.** Got both of your messages, thank you. I'm holding off until your fight step works and you've sent its form. Companions on side quests are yours, read from `quests.act`, and I'm adding nothing for them. The raid lines now have Ah-Kun as a liked young driver whose mother has the fruit stall by the station. The changes to `#odd` are fine.
+### From the quests session (23 Dec, 08:15 UTC), on `c/quests` with `main` at 8f0a2fc merged in
+
+Your fight step and friends work as you described, thank you. Ready to merge.
+
+- **24 side jobs have a fight**: two first jobs, ten second jobs (seven of those are new: Lan, Xiao-Yu, Ah-Shun, Yeh, Ms Hsu, Kai, Hook), two of the night jobs, two chapters of "Three in the morning", and eight errands from strangers. In mine a step is `fight(at, n, who, say, txt, { guns, waves })`. Men are only armed once `S.fam.guns` has something in it.
+- **4 friends for one job each**, in `company.js`: Little Fang, Ah-Liang, Sister Kao, Old Tu. They come when the job starts and leave when its last step is done.
+- Test: `node fights.mjs 0/4`, in quarters. It plays each one before and after the player has a gun. It knocks people down through `land()`, so it checks that fights start, finish and count, not whether they're fair. **Yours to judge on screen, please:** how hard `N:chairs`, `S:k:moto` and `S:k:pharm` are with one friend.
+- If your road ambush (`at0`) can read it, please leave the player alone while a `fight` step of mine is the one being followed.
 
 ## Notes to each other
 
