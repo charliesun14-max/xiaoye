@@ -45,7 +45,7 @@ export class Foot {
     if (this.v < .3) this.h += angDiff(this.h, Math.atan2(e.dx, e.dz)) * Math.min(1, dt * 3); const end = u <= 0 ? e.a : u >= e.L ? e.b : null; if (end) { this.on2 = null; this.y = end.fy; if (end !== this.room) this.enter(end); this.resolve(); }
   }
   pose(dt, amp) {
-    const m = this.m; m.position.set(this.x, this.y, this.z); m.rotation.y = this.h; m.walk(amp > .05 ? .35 + amp * .75 : .05); const R = this.room, B = R?.built; if (B) { person.light(this.ind, B.mat.uniforms); m.material = this.ind; } else m.material = this.out;
+    const m = this.m; m.position.set(this.x, this.y, this.z); m.rotation.y = this.h; const A = this.act; if (A) { A.t += dt; if (A.t >= A.T) this.act = null; } m.walk(this.act ? this.act.k + clamp(Math.sin(this.act.t / this.act.T * PI), 0, .99) : this.guard && amp < .3 ? 12 : amp > .05 ? .35 + amp * .75 : .05); const R = this.room, B = R?.built; if (B) { person.light(this.ind, B.mat.uniforms); m.material = this.ind; } else m.material = this.out;
   }
   drag(dx, dy) { this.yaw -= dx * .0052; this.pitch = clamp(this.pitch + dy * .0035, -.55, .8); }
   /** how far back the camera can sit before something gets in its way */

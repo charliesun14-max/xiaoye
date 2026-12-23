@@ -35,8 +35,8 @@ export class Interiors {
   step(x, y, z, late) {
     const R0 = this.R, near = [], add = R => { const q = R.rect, dx = Math.max(q[0] - x, 0, x - q[2]), dz = Math.max(q[1] - z, 0, z - q[3]), dy = R.b?.hub ? (R.key === 'mall' ? (this.inHub ? 0 : R.lvl ? 99 : 0) : R.key === 'sky' ? (y > R.fy - 7 ? 0 : 99) : Math.abs(R.fy - y) > 2.6 ? 99 : 0) : Math.max(R.fy - y - 1, 0, y - R.fy - 4) * 2.2, d = Math.hypot(dx, dz, dy); if (d < R0) near.push([d, R]); }; this.wide?.forEach(add); for (let i = Math.floor((x - R0) / 24); i <= Math.floor((x + R0) / 24); i++) for (let j = Math.floor((z - R0) / 24); j <= Math.floor((z + R0) / 24); j++) { const l = this.cell.get(i + ',' + j); if (l) l.forEach(add); }
     near.sort((a, b) => a[0] - b[0]); if (near.length > this.max) near.length = this.max || 40; const keep = new Set(near.map(n => n[1])); if (this.floor) for (const R of this.floor.rooms) keep.add(R); for (const R of [...this.live]) if (!keep.has(R)) this.hide(R);
-    let n = 0; for (const [d, R] of near) { if (!R.built) { if (n && d > 1.2) continue; n++; } this.show(R, late); R.used = performance.now(); }
-    if (this.floor) for (const R of this.floor.rooms) { if (!R.built) { if (n) continue; n++; } this.show(R, 0); }
+    let n = 0; if (this.floor) for (const R of this.floor.rooms) { if (!R.built) { if (n) continue; n++; } this.show(R, 0); }
+    for (const [d, R] of near) { if (!R.built) { if (n && d > 1.2) continue; n++; } this.show(R, late); R.used = performance.now(); }
     if ((this.t = (this.t || 0) + 1) % 90 === 0) { const b = this.list.filter(R => R.built && !R.shown); if (b.length > 50) b.sort((a, c) => a.used - c.used).slice(0, b.length - 50).forEach(R => this.drop(R)); }
   }
   doors(out) { for (const R of this.live) for (const d of R.built.doors) out.push(d); return out; }
