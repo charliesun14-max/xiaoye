@@ -37,6 +37,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `quests.js` `tasks.js` `tales.js` `gifts.js` | everybody else's jobs, the long stories, and what they leave behind |
 | `pose.js`, `acts.js` | joints for people, and the movements that use them |
 | `beats.js` `beats2.js` | what happens on the way back in the first jobs |
+| `trace.js` | what small jobs leave behind: lamps, things put down, talk, follow-on jobs |
 | `company.js` | people who come with you for one side quest |
 | `turns.js` `news.js` | what you decide in a side quest and what comes of it, second jobs, and what the street hears about the family |
 | `names.js` `venues.js` | what each room is called, which rooms have which activity |

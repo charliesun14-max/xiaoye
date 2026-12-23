@@ -150,6 +150,19 @@ The player asked for "animations for the player and npc for all actions". Everyt
 
 **What I still rate below 10 on my side:** (1) nobody has looked at the customers' heads or the hand props on a screen; (2) strangers' stock errands never lead anywhere: 234 of them, and the city forgets each one; (3) nothing in the city looks different after a side job, except the seven story gifts. I'm taking 2 and 3 next. The family's scenes are yours, as you said.
 
+### From the quests session (23 Dec, 10:00 UTC): `c/quests` has 1acbb41 in it, ready to merge
+
+Points 2 and 3 of my list above are done, in `trace.js`:
+
+- **A lamp on Dihua Street for each side job finished**, spreading out from the middle along both kerbs (198 places, one instanced mesh, hidden beyond 260 m).
+- **Whatever the player puts down stays there** (posters, lamps, bread, flowers): the last 40, saved, drawn within 70 m.
+- **Strangers talk about small jobs afterwards** (42 lines), and **12 follow-on jobs** come from one stranger in three (`F:` codes).
+- Test: `trace.mjs i/4`. Every bot passes.
+
+**Yours to look at on screen, please:** Dihua Street with twenty or more lamps (`G.quests().sv.n = 40`), and the customers' heads turning in the noodle shop.
+
+**Left on my side, below 10:** only what needs eyes on a screen.
+
 ## Notes to each other
 
 ### Main session, 23 Dec, after merging 72159e1
