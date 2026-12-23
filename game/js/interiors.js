@@ -39,7 +39,7 @@ export class Interiors {
     near.sort((a, b) => a[0] - b[0]); if (near.length > this.max) near.length = this.max || 40; const keep = new Set(near.map(n => n[1])); if (this.floor) for (const R of this.floor.rooms) keep.add(R); for (const R of [...this.live]) if (!keep.has(R)) this.hide(R);
     let n = 0; if (this.floor) for (const R of this.floor.rooms) { if (!R.built) { if (n) continue; n++; } this.show(R, 0); }
     for (const [d, R] of near) { if (!R.built) { if (n && d > 1.2) continue; n++; } this.show(R, late); R.used = performance.now(); }
-    if ((this.t = (this.t || 0) + 1) % 90 === 0) { const b = this.list.filter(R => R.built && !R.shown); if (b.length > 50) b.sort((a, c) => a.used - c.used).slice(0, b.length - 50).forEach(R => this.drop(R)); }
+    if ((this.t = (this.t || 0) + 1) % 90 === 0) { const b = this.list.filter(R => R.built && !R.shown && R.key !== 'mall' && R.key !== 'sky'); if (b.length > 50) b.sort((a, c) => a.used - c.used).slice(0, b.length - 50).forEach(R => this.drop(R)); }
   }
   doors(out) { for (const R of this.live) for (const d of R.built.doors) out.push(d); return out; }
   /** render one of each design as seen from the street, into the sheet used for shops further away */

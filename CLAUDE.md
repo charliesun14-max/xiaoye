@@ -28,7 +28,11 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `interiors.js` | shows and hides rooms round the player |
 | `foot.js` `walk.js` `lifts.js` | walking, escalators, what E does, lifts |
 | `life.js` `story.js` `ui.js` | what people say, orders, panels |
-| `games.js` | the activities |
+| `quests.js` `tasks.js` `tales.js` `gifts.js` | everybody else's jobs, the long stories, and what they leave behind |
+| `names.js` `venues.js` | what each room is called, which rooms have which activity |
+| `stations.js` | the machines and tables the newer activities are played on |
+| `dens.js` | sixteen more kinds of upstairs room |
+| `games.js` `games2.js` `games3.js` `arcade.js` | the activities |
 | `render.js` `core.js` `models.js` | shaders and bloom, geometry builder, people and vehicles |
 | `audio.js` | music and sound |
 
@@ -50,6 +54,9 @@ They need Node and Playwright with Chromium.
 | `node tools/zf.cjs out hub street rooms up shops` | surfaces fighting for one plane, with pictures in `tools/shots` |
 | `MODES=move node tools/flick.cjs out` | shimmer as the camera creeps forward |
 | `bash tools/ride.sh` | lifts and escalators, and the biggest jump in any one frame |
+| `node tools/save.cjs` | Continue, Start again and free ride across real reloads |
+| `node venues.mjs` and others, in `tools/quests` | everybody else's jobs, without a browser |
+| `tools/fam.js` | the family story to each ending |
 | `tools/play.js` `tools/bot.js` `tools/reach.js` `tools/edges.js` | whole playthroughs, run through `tools/s.sh` |
 
 ## Several people at once
