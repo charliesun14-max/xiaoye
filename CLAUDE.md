@@ -79,6 +79,7 @@ They need Node and Playwright with Chromium.
 | `tools/fam.js` | the family story to each ending |
 | `tools/s.sh st '\|window.FT_N=3;1' "\|$(cat tools/story.js)"` | the whole story, start to ending. `FT_GAO=1` tell Gao nothing, `FT_WRONG=1` name the wrong person, `FT_END=0..2`, `FT_N` relatives helped on each floor |
 | `tools/storykit.js`, then `tools/fights.js` | how hard the fights are, with and without friends, standing still or shooting |
+| `bash tools/faces.sh` | contact sheets of talking to strangers, customers and shopkeepers |
 | `tools/play.js` `tools/bot.js` `tools/reach.js` `tools/edges.js` | whole playthroughs, run through `tools/s.sh` |
 
 ## Several people at once

@@ -1,0 +1,7 @@
+(()=>{const S=G.S,st=G.stage(),rr=st.render,no=()=>{};G.begin(0,true);for(let i=0;i<60&&S.mode==='talk'&&!G.ui.opts;i++)G.ui.next?.();S.fam.op=1;S.fam.lan=1;st.render=no;const W=G.walk(),f=W.foot,I=G.inner(),Q=G.quests(),T0=Date.now(),J=G.jobs();J.crew.want([]);J.crew.want=()=>{};const run=n=>{for(let i=0;i<n;i++)G.step(1/30)};window.SH=window.SH||[];window.MISS=[];
+const L=Object.entries(Q.homes).filter(([k,h])=>h.R).slice(FROM,FROM+60);
+for(const [k,h] of L){if(SH.length>=60||Date.now()-T0>95000){MISS.push('stop at '+k);break}const R=h.R;I.floor=null;const B=I.build(R),K=B.keep;if(!K){MISS.push(k+' nokeep');continue}
+S.foot=true;let hit=null;for(const [a,d] of [[0,2],[0,1.5],[.5,1.8],[-.5,1.8],[0,2.6],[1,1.6],[-1,1.6],[1.6,1.5],[-1.6,1.5],[3.1,1.6]]){const fc=(K.m?.rotation.y||0)+a,x=K.x+Math.sin(fc)*d,z=K.z+Math.cos(fc)*d,q=R.rect;if(q&&(x<q[0]+.3||x>q[2]-.3||z<q[1]+.3||z>q[3]-.3))continue;f.place(x,z,Math.atan2(K.x-x,K.z-z),R.street?null:R);f.yaw=f.h=Math.atan2(K.x-x,K.z-z);f.fp=false;run(6);const A=W.action();if(A&&/talk/i.test(A.label||'')){hit=A;break}}
+if(!hit){MISS.push(k);continue}W.do(hit);if(S.mode==='talk'){run(36);st.render=rr;G.step(1/30);SNAP(k+' '+hit.label.replace('Talk to ','').slice(0,26));st.render=no}
+for(let i=0;i<80&&S.mode==='talk';i++){if(G.ui.opts){const b=[...document.querySelectorAll('#tOpts button')].at(-1);b?.click()}else G.ui.next?.()}if(S.mode==='talk')S.mode='ride';W.world.frozen=false;W.cine(null);run(2)}
+st.render=rr;return JSON.stringify([Object.entries(Q.homes).filter(([k,h])=>h.R).length,SH.length,MISS])})()

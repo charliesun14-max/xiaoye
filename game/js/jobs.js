@@ -166,10 +166,34 @@ export class Jobs {
     for (const m of this.scene.children) { if (!m.joints || !m.visible || m === f.m) continue; const p = m.position, ex = p.x - c.x, ez = p.z - c.z, d = Math.hypot(ex, ez); if (d > L || Math.abs(p.y + 1 - c.y) > 1.6 || Math.hypot(p.x - x, p.z - z) < .35) continue; const t = (ex * dx + ez * dz) / L, o = Math.abs(ex * dz - ez * dx) / L; if (t > -.4 && t < L - .25 && (d < 1.1 || o < .3 + t * .12)) { m.visible = false; this.hid.push(m); } }
   }
   back() { for (const m of this.hid) m.visible = true; this.hid.length = 0; }
-  /** is somebody's head between the lens and T, or right up against the lens? */
-  heads(x, z, T) {
-    const dx = T.x - x, dz = T.z - z, L = Math.hypot(dx, dz) || 1, y = T.y > 0 ? T.y : 0, hit = q => { if (Math.hypot(q.x - T.x, q.z - T.z) < .4) return false; const ex = q.x - x, ez = q.z - z; if (Math.hypot(ex, ez) < 1.15) return ex * dx + ez * dz > -.3 * L; const t = (ex * dx + ez * dz) / L; return t > 0 && t < L - .3 && Math.abs(ex * dz - ez * dx) / L < .4; };
-    if (this.crew.on.some(q => q.shown && q !== T.mate && hit(q)) || this.folk.some(q => q !== T.a && hit(q))) return true; for (const k in this.npcs) if (this.npcs[k].visible && hit(this.npcs[k].position)) return true; if (this.extra.some(q => q.m !== T.m && q.m.visible && hit(q))) return true; for (const S of this.inner.live) if (S.built && Math.abs(S.fy - y) < 3 && Math.abs(S.cx - x) + Math.abs(S.cz - z) < 60 && S.built.people.some(hit)) return true; return false;
+  /** how much other people spoil the view of T from here. 0: not at all. 6: the lens is inside somebody */
+  spoilt(x, z, T) {
+    const dx = T.x - x, dz = T.z - z, L = Math.hypot(dx, dz) || 1, y = T.y > 0 ? T.y : 0; let c = 0; const see = q => { if (Math.hypot(q.x - T.x, q.z - T.z) < .3) return; const ex = q.x - x, ez = q.z - z, e = Math.hypot(ex, ez), t = (ex * dx + ez * dz) / L, o = Math.abs(ex * dz - ez * dx) / L; if (e < .5) c = Math.max(c, 6); else if (t > 0 && t < L - .25 && o < .36) c = Math.max(c, 4); else if (e < 1.15 && t > 0 && o < t * .8) c = Math.max(c, 1.5); };
+    for (const q of this.crew.on) if (q.shown && q !== T.mate) see(q); for (const q of this.folk) if (q !== T.a) see(q); for (const k in this.npcs) if (this.npcs[k].visible) see(this.npcs[k].position); for (const q of this.extra) if (q.m !== T.m && q.m.visible) see(q);
+    for (const S of this.inner.live) if (S.built && Math.abs(S.fy - y) < 3 && Math.abs(S.cx - x) + Math.abs(S.cz - z) < 60) S.built.people.forEach(see); return c;
+  }
+  heads(x, z, T) { return this.spoilt(x, z, T) > 1; }
+  /** the bits of the city itself (posts, shelters, signs) within reach of T, picked out once so that they're cheap to test */
+  round(T) {
+    if (T.near) return T.near; const P = [], R = 2.7, B = new THREE.Box3(new THREE.Vector3(T.x - R, T.y - 1.4, T.z - R), new THREE.Vector3(T.x + R, T.y + 1.4, T.z + R)), b = new THREE.Box3(), v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    for (const m of this.scene.children) {
+      if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || !m.visible || !m.material || m.material.transparent) continue; const g = m.geometry, p = g.attributes.position, I = g.index; if (!p) continue; if (!g.boundingBox) g.computeBoundingBox(); if (!b.copy(g.boundingBox).applyMatrix4(m.matrixWorld).intersectsBox(B)) continue;
+      const e = m.matrixWorld.elements, flat = !(e[1] || e[2] || e[4] || e[6] || e[8] || e[9]), n = I ? I.count : p.count, A = p.array, st = p.isInterleavedBufferAttribute ? 0 : p.itemSize;
+      for (let i = 0; i < n; i += 3) {
+        const i0 = I ? I.array[i] : i, i1 = I ? I.array[i + 1] : i + 1, i2 = I ? I.array[i + 2] : i + 2;
+        if (st && flat) { let out = 0; for (let k = 0; k < 3 && !out; k++) { const s = e[k * 5], o = e[12 + k], q0 = A[i0 * st + k] * s + o, q1 = A[i1 * st + k] * s + o, q2 = A[i2 * st + k] * s + o, lo = k ? k > 1 ? B.min.z : B.min.y : B.min.x, hi = k ? k > 1 ? B.max.z : B.max.y : B.max.x; out = q0 < lo && q1 < lo && q2 < lo || q0 > hi && q1 > hi && q2 > hi; } if (out) continue; }
+        v[0].fromBufferAttribute(p, i0).applyMatrix4(m.matrixWorld); v[1].fromBufferAttribute(p, i1).applyMatrix4(m.matrixWorld); v[2].fromBufferAttribute(p, i2).applyMatrix4(m.matrixWorld); b.setFromPoints(v); if (b.intersectsBox(B)) for (const q of v) P.push(q.x, q.y, q.z);
+      }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); return T.near = new THREE.Mesh(g, this.both ||= new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+  }
+  /** the slow, sure way: is anything that has been built between the lens and T's face? Looks both ways, so being inside something counts */
+  walled(x, y, z, T) {
+    const r = this.rayc ||= new THREE.Raycaster(), a = new THREE.Vector3(x, y, z), b = new THREE.Vector3(), d = new THREE.Vector3(), L0 = []; r.layers.enableAll(); for (const S of this.inner.live) if (S.built && Math.abs(S.fy - y) < 4 && (S === T.R || (S.street || S.open) && Math.hypot(S.cx - x, S.cz - z) < 16)) S.built.g.traverse(m => { if (m.isMesh && m.visible && m.material && !m.material.transparent) L0.push(m); });
+    if (!T.in) L0.push(this.round(T));
+    for (const h of [-.06, -.26]) { // the eyes, and the chin
+      b.set(T.x, T.y + h, T.z); d.copy(b).sub(a); const L = d.length(); d.normalize(); r.near = 0; r.far = L - .26; r.set(a, d); if (r.intersectObjects(L0, false).length) return true; r.near = .26; r.far = L; r.set(b, d.negate()); if (r.intersectObjects(L0, false).length) return true;
+    } return false;
   }
   /** both of them, from the side: where everybody is standing. false if there's no room for it */
   wide(P, a, d) {

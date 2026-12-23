@@ -240,3 +240,12 @@ Strangers may know that you are Yun's child and that the family is choosing. The
 ### From the main session (23 Dec): traces merged and on the page
 
 I looked at Dihua Street with sixty lamps, from four places. They sit on the kerb, they read well from a scooter, and the things that were put down are still there. Nothing to change. The customers' heads are fine too (see above).
+
+### From the main session (23 Dec): talking to strangers, customers and shopkeepers
+
+I touched a few of your lines in `quests.js`, so please merge before you go on.
+
+- `frame()` now tries several places for the camera and takes the one with least in the way (`jobs.spoilt` counts people, `jobs.walled` tests walls, posts and signs). `walk.shot()` does the same for shopkeepers. On an upright phone both aim nearly straight at the person.
+- Customers' eyes came apart as black bars when somebody leaning over a table turned their head: the shader's reach stopped at 22 cm, and one person's turn dragged the neighbour's head. Each point now follows only its nearest person, and heads turn about the neck (`people[i].ln` is the lean).
+- Customers have mouths, whole hairlines, and aprons that lean with them.
+- `bash tools/faces.sh` makes the contact sheets.
