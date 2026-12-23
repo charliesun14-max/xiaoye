@@ -16,9 +16,9 @@
   <div class="sign"><span>宵</span><span>夜</span></div>
   <div class="lead">
     <h1>Xiaoye</h1>
-    <p>One night in Taipei, on foot and by scooter. Ten midnight snacks to deliver, and every door in the city is open.</p>
-    <div class="btns"><button id="bStart" class="go">Start the shift</button><button id="bCont" class="off">Continue <span></span></button><button id="bFree" class="off">Free ride</button></div>
-    <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get on or off the scooter</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn</dd></div><div><dt>E</dt><dd>talk, buy, use, take an order</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
+    <p>You're the youngest of the Kuei family, sixty-odd relatives who run this end of Taipei. Five floors, five votes, one night to rise to the top.</p>
+    <div class="btns"><button id="bStart" class="go">Come home</button><button id="bCont" class="off">Continue <span></span></button><button id="bFree" class="off">Free ride</button></div>
+    <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get on or off the scooter</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn</dd></div><div><dt>E</dt><dd>talk to anybody, use, hit</dd></div><div><dt>T</dt><dd>switch job</dd></div><div><dt>B</dt><dd>the family, places</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
     <p class="keys tc">Drag on the left to steer or walk, on the right to look. Hold Go to ride. Hold Go and Brake together to slide.</p>
   </div>
 </main>
@@ -30,16 +30,19 @@
     <div id="heat" class="off"><i></i><p><span id="heatT"></span>, <span id="condT"></span></p></div></div>
   </section>
   <section id="stat"><p id="clock">6:00 pm</p><p id="cash">NT$0</p></section>
-  <nav id="btns"><button id="hFoot">Walk</button><button id="hBook">Places</button><button id="hRadio"><span id="radio">Radio</span></button><button id="hView">Camera</button><button id="hPhoto">Photo</button><button id="hPause">Menu</button></nav>
+  <nav id="btns"><button id="hFoot">Walk</button><button id="hBook">Family</button><button id="hRadio"><span id="radio">Radio</span></button><button id="hView">Camera</button><button id="hPhoto">Photo</button><button id="hPause">Menu</button></nav>
   <section id="where"><canvas id="map" width="352" height="352" aria-label="Map"></canvas><div class="plate"><b id="stZh"></b><span id="stEn"></span></div></section>
   <section id="spd"><b id="speed">0</b><span>km/h</span></section>
   <section id="offer" class="off"><div class="pic" id="oIcon"></div><div><p><b id="oDish"></b></p><p id="oWho"></p><p id="oNote"></p><button id="oTake" class="go">Take the order <kbd>E</kbd></button></div></section>
   <div id="toasts" aria-live="polite"></div>
   <p id="help" class="off"></p>
   <button id="act" class="off"><kbd>E</kbd><span id="actT"></span></button>
+  <div id="wanted" class="off" role="status"><b></b><span>Police</span><i></i></div>
+  <div id="hearts" aria-hidden="true"></div>
   <div id="says" aria-hidden="true"></div>
 </div>
 <div id="fade" aria-hidden="true"></div>
+<div id="hurt" aria-hidden="true"></div>
 <div id="pops" aria-hidden="true"></div>
 <div id="card" aria-hidden="true"><b id="cZh"></b><span id="cEn"></span><i id="cSub"></i></div>
 <div id="paid" aria-hidden="true"></div>
@@ -59,10 +62,10 @@
   <label>Music <input id="oMusic" type="range" min="0" max="1" step="0.05"></label><label>All sound <input id="oVol" type="range" min="0" max="1" step="0.05"></label>
   <label>Detail <select id="oQ"><option value="auto">Automatic</option><option value="2">High</option><option value="1">Medium</option><option value="0">Low</option></select></label>
   <label class="ck"><input id="oCalm" type="checkbox"> Steady camera, no shake or tilt</label>
-  <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get on or off the scooter</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn, then let go for a boost</dd></div><div><dt>E</dt><dd>orders, people, lifts, activities</dd></div><div><dt>Shift</dt><dd>run, on foot</dd></div><div><dt>Drag, or left and right arrows</dt><dd>look around</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>H</dt><dd>horn</dd></div><div><dt>B</dt><dd>places</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
-  <div class="btns"><button id="pResume" class="go">Back to the road</button><button id="pHub">Go to Yeguang City</button><button id="pTitle">Quit to title</button></div></div></section>
+  <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get on or off the scooter</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn, then let go for a boost</dd></div><div><dt>E</dt><dd>orders, people, lifts, activities</dd></div><div><dt>Shift</dt><dd>run, on foot</dd></div><div><dt>Drag, or left and right arrows</dt><dd>look around</dd></div><div><dt>T</dt><dd>switch job</dd></div><div><dt>B</dt><dd>the family, places</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>H</dt><dd>horn</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
+  <div class="btns"><button id="pResume" class="go">Back to the road</button><button id="pTitle">Quit to title</button></div></div></section>
 
-<section id="book" class="panel off" role="dialog" aria-label="Stamp book"><div class="sheet wide"><header><h2>Places</h2><p id="bookN"></p><button id="bClose">Close</button></header><div class="tabs"><button id="bTab1" aria-pressed="true">Stamps</button><button id="bTab2" aria-pressed="false">Rooms and activities</button></div><ul id="stamps"></ul><div id="rooms" class="off"></div></div></section>
+<section id="book" class="panel off" role="dialog" aria-label="Stamp book"><div class="sheet wide"><header><h2 id="bookH">Places</h2><p id="bookN"></p><button id="bClose">Close</button></header><div class="tabs"><button id="bTab0" aria-pressed="false">The family</button><button id="bTab1" aria-pressed="true">Stamps</button><button id="bTab2" aria-pressed="false">Rooms and activities</button></div><div id="tree" class="off"></div><ul id="stamps"></ul><div id="rooms" class="off"></div></div></section>
 
 <section id="receipt" class="panel off" role="dialog" aria-label="End of shift"><div class="paper"><h2>統一發票</h2><p class="c">Auntie Lan's soy milk, night shift</p><hr><div id="rBody"></div><hr><div id="rLot"></div><div class="btns"><button id="rFree" class="go">Free ride</button><button id="rAgain">Another night</button></div></div></section>
 <script type="module" src="js/main.js"></script>

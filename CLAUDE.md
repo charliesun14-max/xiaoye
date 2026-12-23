@@ -18,6 +18,9 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 |---|---|
 | `main.js` | the loop, camera modes, deliveries, input |
 | `plan.js` | roads, blocks, route-finding, collision |
+| `facades.js` | neon on every storey, drawn in the façade shader. It patches exact strings in `render.js` |
+| `family.js` `jobs.js` `jobtext.js` | the crime family, everybody's jobs, directions |
+| `law.js` `brawl.js` | police chases, fights |
 | `city.js` `neon.js` `landmarks.js` `street.js` | outside |
 | `hub.js` | the mall and its roof |
 | `kit.js` `rooms.js` `upstairs.js` `places.js` `fill.js` | building rooms. `DESIGN[key](k)` furnishes one |
