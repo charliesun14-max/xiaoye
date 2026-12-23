@@ -81,7 +81,7 @@ export class Lifts {
   }
   /** returns whether the doors should be open */
   travel(c, r, dt) {
-    const up = r.n1 > r.n0; r.t += dt; if (r.p === 0) { if (r.t < .25) return true; if (c.o > 0) return false; r.p = 1; r.t = 0; const to = r.stop.room; if (c.glass) { r.to = this.bays(to).find(q => q.glass); r.y0 = c.y; r.y1 = to.fy; r.T = 1.6 + Math.abs(r.y1 - r.y0) / 2.7; } else r.T = clamp(2 + .3 * Math.abs(Math.min(r.n1, r.n0 + 30) - r.n0), 2.6, 8.5); this.snd.motor?.(r.T, up); return false; }
+    const up = r.n1 > r.n0; r.t += dt; if (r.p === 0) { if (r.t < .25) return true; if (c.o > .6 && (r.w = r.w || 0) < 6 && this.waiting?.(c)) { r.w += dt; return true; } if (c.o > 0) return false; r.p = 1; r.t = 0; const to = r.stop.room; if (c.glass) { r.to = this.bays(to).find(q => q.glass); r.y0 = c.y; r.y1 = to.fy; r.T = 1.6 + Math.abs(r.y1 - r.y0) / 2.7; } else r.T = clamp(2 + .3 * Math.abs(Math.min(r.n1, r.n0 + 30) - r.n0), 2.6, 8.5); this.snd.motor?.(r.T, up); return false; }
     if (r.p === 1) { const k = clamp(r.t / r.T, 0, 1), e = k * k * k * (k * (k * 6 - 15) + 10), v = 30 * k * k * (k - 1) * (k - 1) / r.T, top = r.n1 >= 99 ? r.stop.top || r.n0 + 1 : r.n1, bot = r.n0 >= 99 ? r.stop.top || r.n1 + 1 : r.n0; this.show((k > .985 ? this.label(r.n1) : this.label(lerp(bot, top, e))) + (k > .985 ? '' : up ? ' ▲' : ' ▼')); this.mat.uniforms.uS.value += (up ? 1 : -1) * v * dt * Math.min(9, 1.4 + Math.abs(top - bot) * .75); this.shake = v * .002;
       if (c.glass) this.lift(c, lerp(r.y0, r.y1, e)); else if (k > .5 && !r.moved) { r.moved = 1; this.swap(c, r.stop); }
       if (k >= 1) { if (c.glass) this.put(c, r.to); r.p = 2; r.t = 0; this.snd.lift?.(); this.onArrive?.(r.stop, c); } return false; }
