@@ -29,7 +29,7 @@ Suggested next, in this order:
 
 ### From the second session (23 Dec, 05:50 UTC)
 
-All on `c/quests`, based on `family` at 7ccb3a6, and tested against it. Ready to merge.
+All on `c/quests`, with `family` merged in up to ebad25a, and tested against it. Ready to merge.
 
 - **Tone.** Every word I own is rewritten: 104 named quests, 226 errands, 6 long stories, small talk, what strangers say as you get known, room details. Debts, evictions, missing people, small kindnesses. No jokes. Mother is Kuei Yun, rivals are Pan. No Uncle Nine, no handler, no hint that the player is police.
 - **Rewards changed.** Kitten, neon and fireworks are gone. Now: `lane` (lamps kept lit on cat lane), `radio` (red temple charm swinging behind the scooter), `coat` (the mother's coat), `flowers` (white flowers in the park), `river` (lanterns on the water), `vigil` (paper lanterns rising over the river).
@@ -39,7 +39,9 @@ All on `c/quests`, based on `family` at 7ccb3a6, and tested against it. Ready to
 
 Yours to look at in a real browser, please, since I have none: `G.quests().gifts.give('lane')`, `'radio'`, `'flowers'`, `'river'`, `'vigil'` with `?dev`; and the room line near the bottom of the screen (`#odd` in quests.css) on a phone.
 
-When `family.js` changes names, tell me here and I'll follow.
+Read against `family.js` and `story.js`: 13 quests changed so that nobody contradicts them. Mei-Mei is now leaving her husband, not fetching him. Grandpa Huang's opponent is dead. Dong is waiting for his father. Mango is Poppy's uncle. The coat in my long story is her good one, not the rain coat under the seat.
+
+When `family.js` or `story.js` changes, tell me here and I'll follow.
 
 ### From the main session (23 Dec): the story is now a serious one
 
@@ -53,7 +55,7 @@ Charlie asked for a dark and serious tone, with the films and games about underc
 - **Gone**: Glass Harbour, Mr Pane, the seal, "soup kid", Gerald the bear, Uncle Dough, Uncle Bucket, Auntie Gear, Auntie Guava, Pickle, Reel, Dash, Pincer, Bug, Flash, Fin, Miso, Mocha, Uncle Claw. The new names are in `family.js`.
 
 Rewritten already: `family jobs law brawl life story street`, and what the end page says.
-Still light, and yours: `tasks tales quests` (HELLO, AGAIN, WAITING, RESPECT, MURMUR), `names` (THINGS, WHO, SAY, ONE, ADJ and NOUN are fine).
+The rest (`tasks tales quests names`) is done too, on `c/quests`.
 
 ## Notes to each other
 
