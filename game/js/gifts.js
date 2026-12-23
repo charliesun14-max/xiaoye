@@ -1,6 +1,6 @@
 // What the long stories leave behind: things you can see from then on. Everything here grows in or drifts; nothing pops.
 import { THREE, GB, col, clamp, rng } from './core.js';
-import { geoOf, clearAt, spot, ground } from './actors.js';
+import { geoOf, clearAt, ground } from './actors.js';
 import { AT } from './tasks.js';
 
 const TAU = Math.PI * 2, ease = t => t * t * (3 - 2 * t);
@@ -9,8 +9,8 @@ export class Gifts {
   /** now = false lets it grow in; true for a game picked up again */
   give(k, now) { if (this.on[k]) return; this.on[k] = 1; this.k[k] = now ? 1 : 0; this[k]?.(); }
   // lamps left out along cat lane, so that nobody walks it in the dark
-  lane() { const [cx, cz] = AT.cats, l = []; for (let i = 0; i < 90 && l.length < 16; i++) { const p = spot(cx, cz, 2, 46, 300 + i * 13); if (!l.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 5)) l.push(p); } this.ll = l; this.lamps = new THREE.InstancedMesh(geoOf('lamp'), this.mat, l.length); this.lamps.frustumCulled = false; this.scene.add(this.lamps); this.light(this.k.lane); }
-  light(k) { const m = new THREE.Matrix4(); this.ll.forEach(([x, z], i) => { const e = Math.max(.001, ease(clamp(k * 2 - i / this.ll.length, 0, 1))); m.makeScale(e, e, e); m.setPosition(x, ground(x, z) + .004, z); this.lamps.setMatrixAt(i, m); }); this.lamps.instanceMatrix.needsUpdate = true; }
+  lane() { const [, cz] = AT.cats, l = []; for (let i = 0; i < 18; i++) { const x = -66 + i * 3.15, z = cz + (i % 2 ? 3.35 : -2.45); if (clearAt(x, z, .16)) l.push([x, z]); } this.ll = l; this.lamps = new THREE.InstancedMesh(geoOf('lamp'), this.mat, l.length); this.lamps.frustumCulled = false; this.scene.add(this.lamps); this.light(this.k.lane); }
+  light(k) { const m = new THREE.Matrix4(); this.ll.forEach(([x, z], i) => { const e = Math.max(.001, ease(clamp(k * 2 - i / this.ll.length, 0, 1))); m.makeScale(e * 1.8, e * 1.8, e * 1.8); m.setPosition(x, ground(x, z) + .004, z); this.lamps.setMatrixAt(i, m); }); this.lamps.instanceMatrix.needsUpdate = true; }
   // a red charm from the temple, tied to the rack behind the box
   radio() {
     const p = this.charm = new THREE.Group(), g = new GB(), red = col('#a81c1c'), gold = col('#c9973a'); g.limb([0, 0, 0], [0, -.07, 0], .004, .004, red, 0, undefined, 5); g.cube(0, -.115, 0, .075, .09, .016, red); g.cube(0, -.085, .0095, .055, .006, .002, gold, .2); g.cube(0, -.118, .0095, .02, .036, .002, gold, .2); g.cube(0, -.118, -.0095, .02, .036, .002, gold, .2); for (let i = 0; i < 5; i++) g.limb([(i - 2) * .006, -.16, 0], [(i - 2) * .011, -.25, 0], .003, .002, red, 0, undefined, 4);
