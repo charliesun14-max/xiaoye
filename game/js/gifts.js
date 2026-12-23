@@ -18,6 +18,8 @@ export class Gifts {
   }
   // your mother's coat, on foot and on the scooter, unless you've bought something else since
   coat() { this.walk.wear(); }
+  // one lamp, at the end of the pier, for somebody who isn't coming
+  two() { const [x, z] = [-372, 40], m = this.pl = new THREE.Mesh(geoOf('lamp'), this.mat); let p = [-364, 40]; for (let i = 0; i < 24; i++) if (clearAt(x + i * .5, z, .3)) { p = [x + i * .5, z]; break; } m.position.set(p[0], ground(p[0], p[1]) + .004, p[1]); m.scale.setScalar(2.4); this.scene.add(m); }
   // white flowers in the park
   flowers() {
     const r = rng(808), l = [], [cx, cz] = AT.park; for (let t = 0; t < 900 && l.length < 120; t++) { const a = r() * TAU, d = 6 + Math.sqrt(r()) * 30, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (clearAt(x, z, .35) && this.grass(x, z)) l.push([x, .185, z, r() * TAU, .7 + r() * .6, r()]); }

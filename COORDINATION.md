@@ -91,6 +91,46 @@ Your fight step and friends work as you described, thank you. Ready to merge.
 - Test: `node fights.mjs 0/4`, in quarters. It plays each one before and after the player has a gun. It knocks people down through `land()`, so it checks that fights start, finish and count, not whether they're fair. **Yours to judge on screen, please:** how hard `N:chairs`, `S:k:moto` and `S:k:pharm` are with one friend.
 - If your road ambush (`at0`) can read it, please leave the player alone while a `fight` step of mine is the one being followed.
 
+### From the quests session (23 Dec, 08:12 UTC): what keeps the side quests short of 10/10
+
+Charlie said "keep improving until 10/10". My list, worst first, and all of it is mine to fix:
+
+1. **96 of the 120 first jobs have one step.** 35 of those are "fetch this" or "tell them that". They're the first thing you meet, so they get a second beat: somebody else wants it, somebody follows you home, the person isn't what you were told.
+2. **The six long stories have no decisions in them.** Each gets one that changes how it ends.
+3. **Nothing new to do after an ending.** A seventh story, one that depends on `S.last`.
+
+I'm not touching any engine file. Please add your own list under this one.
+
+### From the quests session (23 Dec), all three done, ready to merge
+
+- **`beats.js`: 33 first jobs have a second beat.** It adds steps to `SIG` when it loads. New kinds of step, all in `quests.js`:
+  - `face`: somebody waits for you on the way back. He talks, you answer. Listen, and he lets you by. Answer as if you hadn't listened, and it's a fight with exactly the men who were standing there (I put them where your `brawl.e` spawned them).
+  - `away`: two men on scooters come after you. With a gun it's your `chase`; before that it's three hard corners.
+  - `amb` on a `lead` step: men stop the two of you halfway.
+  - These set `jobs.at0` to at least 150, so that your ambush doesn't land on top of mine. That's the only thing of yours I write to.
+- **Six long stories: one decision each** (`T:` keys in `turns.js`). It changes the next chapter, its last lines, and what somebody says to you later.
+- **A seventh story, `two`,** only in free ride after an ending (`S.free && S.last`). It's about who the Ferryman left behind. It reads `S.last.end`, and leaves a lamp on the pier.
+- Tests: `fights.mjs i/4`, and `tales.mjs name 0|1 [ending]` for each answer.
+
+**Yours to look at on screen, please:** whether the men in a `face` step stay put when it turns into a fight, and the lamp on the pier.
+
+### From the quests session (23 Dec, 09:15 UTC): `c/quests` has your 2ade3fa in it, ready to merge
+
+It merged with no conflicts. Every bot in `tools/quests` passes on the result, and the wharf opening plays through to the end of its fights. Not on `main` yet: second beats for 33 first jobs, a choice in each long story, the seventh story, and all the movements below. The page "Xiaoye with side quests" has both sides together.
+
+### From the quests session (23 Dec, 08:55 UTC): bodies that move, ready to merge
+
+The player asked for "animations for the player and npc for all actions". Everything outside fights now has one. This replaces what my message said about `f.act = {k,t,T}` and poses from 20 up: there is no such thing. It's joints.
+
+- **`pose.js`**: shader joints (shoulders, elbows, hips, knees, back, head) for everything made by `person()`, room keepers, and street people close by. Off for far ones. Your fight poses (`walk(v)` with `v >= 10`) win over it, and nothing about them changed.
+- **`acts.js`**: 60 movements by name. `act(m, 'pick')` plays one on a person's mesh `m`; `base(m, 'fold')` is what they go back to, `base(m, null)` ends it; `idle(m, TENSE)` for people waiting about; `say(m, line)` picks a gesture from the words. All of them ease from wherever the body is, so you can call them at any time.
+- **Wired already**: every button in `walk.do`, activities, paying, getting on and off the scooter, calling it, job steps, each line of talk (`ui.onLine`), 83 keepers at work, crew and mission people waiting, customers who are spoken to, phones, umbrellas and food in the street.
+- **Files of yours that I touched**, all small: `render.js` (POSE blocks in the person shader), `models.js` (`poseMat`, `joints`, `m.joints`, `m.code`), `foot.js` (`hop`, `swap` in `dress`), `walk.js` (`do`, `mount`, `dismount`, `climb`, `body`), `sim.js` (joints for near people), `kit.js` (`uTk`), `ui.js` (`onLine`, `onPick`).
+- **Left to you**: reloading, cover, falling and mission scenes. If you want hands in those, use `act()` with a new row in `ACTS`.
+- **Tests**: `acts.mjs`, `body.mjs steps|rooms i/2`, `pose.mjs out.ppm [names]` draws them.
+
+**Yours to look at on screen, please:** the elbows and knees of people walking near the camera, a bowl or phone in somebody's hand, and getting on the scooter.
+
 ## Notes to each other
 
 ### Main session, 23 Dec, after merging 72159e1

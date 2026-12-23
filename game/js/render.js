@@ -1,5 +1,6 @@
 // Shared uniforms, city materials, wet-ground reflections, sky, rain and the post chain.
 import { THREE, lerp, clamp, smooth, col } from './core.js';
+import * as POSE from './pose.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const U = {
@@ -53,6 +54,9 @@ attribute vec4 aCol; attribute vec2 aX;
 #ifdef PERSON
 attribute vec4 iA; attribute vec4 iB;
 #endif
+#ifdef POSE
+${POSE.HEAD}
+#endif
 varying vec2 vUv; varying vec3 vW,vN; varying vec4 vC; flat varying vec2 vX;
 uniform float uTime;
 void main(){
@@ -74,9 +78,15 @@ void main(){
       if(part>2.5)a=md>17.5?-.35:part<3.5?-1.5:-1.12;
       else if(part>.5){ if(md<16.5)a=(part<1.5?1.:-1.)*sin(ph*1.25)*.6*kk; else { a=part<1.5?-1.45*kk:.12*kk; kn=part<1.5?1.45*kk:1.35*kk; } }
     }
+    #ifdef POSE
+${POSE.glsl(POSE.PRE)}
+    #endif
     float s=sin(a),c=cos(a);
     vec2 q=vec2(p.y-piv.x,p.z); if(kn>0.&&q.x<-.38){float s2=sin(kn),c2=cos(kn);vec2 r=vec2(q.x+.38,q.y);q=vec2(r.x*c2-r.y*s2-.38,r.x*s2+r.y*c2);} if(part>.5){p.y=piv.x+q.x*c-q.y*s; p.z=q.x*s+q.y*c; float ny=n.y;n.y=ny*c-n.z*s;n.z=ny*s+n.z*c;}
     p.y+=abs(sin(ph))*.035*wk; if(md>16.5)p.y-=.38*kk;
+    #ifdef POSE
+${POSE.glsl(POSE.POST)}
+    #endif
     if(aX.x>.5&&aX.x<1.5)vC.rgb*=iA.rgb; else if(aX.x>1.5)vC.rgb*=iB.rgb;
   #endif
   vec4 w=vec4(p,1.);
@@ -148,7 +158,7 @@ void main(){
 
 export function material(opts = {}) {
   const defines = {};
-  for (const k of ['FACADE', 'COLONLY', 'PERSON', 'SHINE', 'INDOOR']) if (opts[k]) defines[k] = 1;
+  for (const k of ['FACADE', 'COLONLY', 'PERSON', 'POSE', 'SHINE', 'INDOOR']) if (opts[k]) defines[k] = 1;
   const u = { ...U };
   if (opts.map) u.map = { value: opts.map };
   if (opts.emap) u.emap = { value: opts.emap };

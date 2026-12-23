@@ -1,0 +1,137 @@
+// What people's bodies do: one short movement for every action, and what they do with themselves when nothing's happening.
+// Angles are in radians. d de do: right shoulder, elbow, out to the side. o oe oo: the left arm. b back, n nod, t turn of the head, tw twist, h1 k1 h2 k2 hips and knees. Forward is minus for arms and hips.
+import { THREE } from './core.js';
+import { hand, dropOf } from './pose.js';
+
+const K = ['d', 'de', 'do', 'b', 'o', 'oe', 'oo', 'n', 'h1', 'k1', 'h2', 'k2', '_', 'tw', 't', 'm'], clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ez = t => t * t * (3 - 2 * t);
+const P = o => { const V = K.map(k => o[k] || 0); V[12] = dropOf(V[8], V[9], V[10], V[11]); V[15] = 1; return V; };
+/** T seconds; f: [[when from 0 to 1, pose]]; loop: goes round until told to stop; prop in the hand (side 0 right, 1 left) from..to; feet: 1 if the legs are needed, so that walking off ends it */
+const A = (T, f, o = {}) => ({ T, f: f.map(([t, p]) => [t, P(p)]), ...o });
+const REST = { de: -.15, oe: -.15 }, low = { h1: -1.25, k1: 1.75, h2: -.35, k2: 1.55 }, half = { h1: -.7, k1: 1.15, h2: -.7, k2: 1.15 }, both = (s, e, u, x = {}) => ({ d: s, de: e, do: u, o: s, oe: e, oo: u, ...x });
+export const ACTS = {
+  // ---- things you do
+  pick: A(.95, [[0, REST], [.42, { ...low, b: .75, d: -.75, de: -.15, o: -.2, oe: -.7, n: .15 }], [.55, { ...low, b: .75, d: -.8, de: -.2, o: -.2, oe: -.7, n: .15 }], [1, REST]], { feet: 1 }),
+  put: A(1.05, [[0, { d: -.9, de: -1, oe: -.15 }], [.42, { ...low, b: .75, d: -.75, de: -.15, o: -.2, oe: -.7, n: .15 }], [.6, { ...low, b: .75, d: -.7, de: -.1, o: -.2, oe: -.7, n: .15 }], [1, REST]], { feet: 1, prop: 'box', size: .45, to: .5 }),
+  give: A(1.3, [[0, REST], [.32, { d: -1.15, de: -.5, b: .1, oe: -.15 }], [.66, { d: -1.2, de: -.4, b: .12, oe: -.15, n: .08 }], [1, REST]], { prop: 'bag', size: .55, off: [0, -.2, .05], from: .1, to: .6 }),
+  take: A(1.3, [[0, REST], [.34, { d: -1.15, de: -.45, b: .1, oe: -.15 }], [.6, { d: -1.05, de: -.7, oe: -.15 }], [1, REST]], { prop: 'bag', size: .55, off: [0, -.2, .05], from: .42, to: .9 }),
+  pay: A(1.1, [[0, REST], [.25, { d: .1, de: -.9, do: .1, oe: -.15, n: .25 }], [.58, { d: -1.1, de: -.5, b: .08, oe: -.15 }], [1, REST]], { prop: 'letter', size: .3, off: [0, -.05, .05], from: .32, to: .66 }),
+  press: A(.75, [[0, REST], [.4, { d: -1.35, de: -.3, oe: -.15 }], [.55, { d: -1.4, de: -.2, b: .05, oe: -.15 }], [1, REST]]),
+  stick: A(1.4, [[0, REST], [.3, both(-2.1, -.5, .1, { n: -.2 })], [.5, both(-1.7, -.4, .15, { n: -.1 })], [.7, both(-1.4, -.4, .1)], [1, REST]], { prop: 'poster', size: .5, off: [.1, -.35, .06], to: .72 }),
+  pet: A(2.2, [[0, REST], [.2, { ...low, b: .7, d: -.7, de: -.2, o: -.3, oe: -1.1, n: .1 }], [.38, { ...low, b: .74, d: -.95, de: -.15, o: -.3, oe: -1.1, n: .1 }], [.54, { ...low, b: .7, d: -.65, de: -.25, o: -.3, oe: -1.1, n: .15 }], [.72, { ...low, b: .74, d: -.95, de: -.15, o: -.3, oe: -1.1, n: .1 }], [1, REST]], { feet: 1 }),
+  drink: A(2.8, [[0, REST], [.2, { d: -.75, de: -1.5, do: -.1, oe: -.15 }], [.38, { d: -1.15, de: -2.05, do: -.4, n: -.2, oe: -.15 }], [.62, { d: -1.25, de: -2.05, do: -.4, n: -.28, oe: -.15 }], [.8, { d: -.75, de: -1.5, do: -.1, oe: -.15 }], [1, REST]], { prop: 'jar', size: .42, off: [0, -.05, .04], from: .08, to: .92 }),
+  eat: A(3.6, [[0, REST], [.14, { o: -.7, oe: -1.45, oo: -.25, d: -.6, de: -1.6, do: -.2, n: .25 }], [.3, { o: -.8, oe: -1.6, oo: -.25, d: -1.05, de: -2.1, do: -.42, n: .12 }], [.44, { o: -.7, oe: -1.45, oo: -.25, d: -.6, de: -1.5, do: -.2, n: .28 }], [.6, { o: -.8, oe: -1.6, oo: -.25, d: -1.05, de: -2.1, do: -.42, n: .12 }], [.74, { o: -.7, oe: -1.45, oo: -.25, d: -.6, de: -1.5, do: -.2, n: .28 }], [.88, { o: -.8, oe: -1.6, oo: -.25, d: -1.05, de: -2.1, do: -.42, n: .12 }], [1, REST]], { prop: 'bowl', side: 1, size: .5, off: [-.03, 0, .05], from: .06, to: .95 }),
+  pray: A(3.4, [[0, REST], [.18, both(-.62, -1.8, -.42)], [.36, both(-.7, -1.8, -.42, { b: .4, n: .3 })], [.52, both(-.62, -1.8, -.42, { n: .15 })], [.7, both(-.7, -1.8, -.42, { b: .4, n: .3 })], [.86, both(-.62, -1.8, -.42)], [1, REST]]),
+  light: A(2, [[0, REST], [.3, { d: -1.7, de: -.4, o: -1.1, oe: -1.4, oo: -.2, n: -.15 }], [.62, { d: -1.75, de: -.35, o: -1.15, oe: -1.4, oo: -.2, n: -.15 }], [1, REST]], { prop: 'lamp', size: .45, off: [0, .02, .04], to: .62 }),
+  bow: A(1.5, [[0, REST], [.4, { d: .1, de: -.2, o: .1, oe: -.2, b: .5, n: .25 }], [.58, { d: .1, de: -.2, o: .1, oe: -.2, b: .5, n: .25 }], [1, REST]]),
+  wear: A(1.7, [[0, REST], [.28, { d: -.4, de: -1.9, do: .9, o: .5, oe: -.4, oo: .4, tw: .25 }], [.55, { o: -.4, oe: -1.9, oo: .9, d: .5, de: -.4, do: .4, tw: -.25 }], [.78, both(-.65, -1.6, -.15, { n: .3 })], [1, REST]]),
+  stretch: A(2.6, [[0, REST], [.4, both(-2.8, -.5, .1, { b: -.15, n: -.3 })], [.62, both(-2.85, -.4, .15, { b: -.18, n: -.35 })], [1, REST]]),
+  wash: A(2.4, [[0, REST], ...[.2, .4, .6, .8].map((t, i) => [t, both(-.8 - (i % 2) * .12, -1.35 + (i % 2) * .25, -.32, { b: .28, n: .3 })]), [1, REST]]),
+  cheer: A(2, [[0, REST], [.2, both(-2.7, -.5, .2, { n: -.15 })], [.35, both(-2.2, -1.1, .3)], [.5, both(-2.8, -.4, .2, { n: -.2 })], [.65, both(-2.2, -1.1, .3)], [.8, both(-2.7, -.5, .2)], [1, REST]]),
+  wave: A(1.7, [[0, REST], [.2, { d: -2.5, de: -.5, do: .25, oe: -.15 }], [.36, { d: -2.5, de: -.4, do: .62, oe: -.15 }], [.52, { d: -2.5, de: -.5, do: .15, oe: -.15 }], [.68, { d: -2.5, de: -.4, do: .62, oe: -.15 }], [1, REST]]),
+  call: A(2.2, [[0, REST], [.22, { d: -.95, de: -2.35, do: .35, oe: -.15, n: .05, t: -.1 }], [.78, { d: -.98, de: -2.35, do: .38, oe: -.15, n: .1, t: -.12 }], [1, REST]], { prop: 'phone', size: .5, off: [-.02, -.12, .02], from: .12, to: .88 }),
+  text: A(2.6, [[0, REST], [.2, { d: -.6, de: -1.55, do: -.12, o: -.45, oe: -1.5, oo: -.3, n: .42 }], [.82, { d: -.62, de: -1.5, do: -.12, o: -.45, oe: -1.55, oo: -.3, n: .45 }], [1, REST]], { prop: 'phone', size: .5, off: [0, -.13, .05], from: .1, to: .9 }),
+  look: A(2.6, [[0, REST], [.25, { ...REST, t: .6, tw: .15 }], [.45, { ...REST, t: .55, tw: .15 }], [.7, { ...REST, t: -.6, tw: -.15 }], [.85, { ...REST, t: -.55, tw: -.12 }], [1, REST]]),
+  read: A(3, [[0, REST], [.2, { d: -1.6, de: -.5, oe: -.15, n: -.15 }], [.45, { d: -1.35, de: -.4, do: .2, oe: -.15, n: -.05 }], [.7, { d: -1.5, de: -.45, do: -.1, oe: -.15, n: -.1 }], [1, REST]]),
+  throw: A(1, [[0, REST], [.35, { d: -1.7, de: -1.9, do: .25, o: -.5, oe: -.4, tw: -.25 }], [.52, { d: -1.75, de: -.15, o: -.1, oe: -.4, tw: .2, b: .1 }], [1, REST]]),
+  hoop: A(1.1, [[0, both(-1, -1.7, -.2)], [.3, both(-1.7, -1.7, -.15, { h1: -.35, k1: .7, h2: -.35, k2: .7 })], [.5, both(-2.6, -.2, -.05, { n: -.25 })], [.7, both(-2.6, -.1, -.05, { n: -.25 })], [1, both(-1, -1.7, -.2)]], { loop: 1 }),
+  bowl: A(1.6, [[0, { d: -.8, de: -1.2, o: -.7, oe: -1.2 }], [.35, { d: .95, de: -.1, b: .35, o: -.6, oe: -.4, oo: .5, h1: -.5, k1: .8, h2: .1, k2: .4 }], [.55, { d: -1.5, de: -.1, b: .45, o: .2, oe: -.3, oo: .7, h1: -.9, k1: 1.2, h2: .35, k2: .5 }], [.75, { d: -1.7, de: -.3, b: .2, o: .1, oe: -.3, oo: .3 }], [1, { d: -.8, de: -1.2, o: -.7, oe: -1.2 }]], { loop: 1, feet: 1 }),
+  sing: A(3.4, [[0, { d: -1.05, de: -2, do: -.36, o: -.2, oe: -.6 }], [.3, { d: -1.1, de: -2, do: -.36, o: -1.2, oe: -.6, oo: .5, n: -.12, tw: .1 }], [.6, { d: -1.05, de: -2, do: -.36, o: -.5, oe: -1.2, oo: .1, n: .12, b: .08 }], [1, { d: -1.05, de: -2, do: -.36, o: -.2, oe: -.6 }]], { loop: 1, prop: 'mic', size: 1 }),
+  dance: A(1.9, [[0, { d: -1.1, de: -1.4, do: .3, o: -.4, oe: -1.3, oo: .3, tw: .22, h1: -.2, k1: .4 }], [.25, { ...both(-.8, -1.5, .4), h1: -.15, k1: .3, h2: -.15, k2: .3 }], [.5, { o: -1.1, oe: -1.4, oo: .3, d: -.4, de: -1.3, do: .3, tw: -.22, h2: -.2, k2: .4 }], [.75, { ...both(-.8, -1.5, .4), h1: -.15, k1: .3, h2: -.15, k2: .3 }], [1, { d: -1.1, de: -1.4, do: .3, o: -.4, oe: -1.3, oo: .3, tw: .22, h1: -.2, k1: .4 }]], { loop: 1, feet: 1 }),
+  fish: A(4.2, [[0, { d: -.95, de: -.8, o: -.8, oe: -1.1, oo: -.25 }], [.6, { d: -1, de: -.75, o: -.82, oe: -1.05, oo: -.25, n: .12 }], [.7, { d: -1.7, de: -.7, o: -1.1, oe: -1.1, oo: -.25, b: -.12 }], [.82, { d: -1.1, de: -.5, o: -.9, oe: -.9, oo: -.25, b: .1 }], [1, { d: -.95, de: -.8, o: -.8, oe: -1.1, oo: -.25 }]], { loop: 1 }),
+  use: A(1.5, [[0, { ...both(-.9, -.85, -.1), n: .2 }], [.3, { d: -1, de: -.7, do: -.05, o: -.9, oe: -.85, oo: -.1, n: .22, b: .05 }], [.6, { d: -.85, de: -.9, do: -.12, o: -1, oe: -.7, oo: -.05, n: .18, b: .05 }], [1, { ...both(-.9, -.85, -.1), n: .2 }]], { loop: 1 }),
+  photo: A(2, [[0, both(-1.2, -1.65, -.42)], [.5, both(-1.22, -1.65, -.42, { b: .04 })], [1, both(-1.2, -1.65, -.42)]], { loop: 1, prop: 'phone', size: .55, off: [.15, -.12, .08] }),
+  still: A(5, [[0, { d: -.32, de: -.75, do: -.36, o: -.32, oe: -.75, oo: -.36, n: .28 }], [.5, { d: -.33, de: -.78, do: -.36, o: -.33, oe: -.78, oo: -.36, n: .34 }], [1, { d: -.32, de: -.75, do: -.36, o: -.32, oe: -.75, oo: -.36, n: .28 }]], { loop: 1 }),
+  carry: A(2, [[0, { oe: -1.45, o: -.35, oo: -.05, d: -.1, de: -.2 }], [1, { oe: -1.45, o: -.35, oo: -.05, d: -.1, de: -.2 }]], { loop: 1, prop: 'bag', side: 1, size: .6, off: [0, -.16, .04], over: 'arms' }),
+  umb: A(3, [[0, { d: -.75, de: -1.75, do: -.12, oe: -.2 }], [.5, { d: -.78, de: -1.72, do: -.1, oe: -.25 }], [1, { d: -.75, de: -1.75, do: -.12, oe: -.2 }]], { loop: 1 }),
+  hold: A(2, [[0, both(-.55, -1.25, -.12)], [1, both(-.55, -1.25, -.12)]], { loop: 1, prop: 'box', size: .75, off: [.16, -.16, .1] }),
+  // ---- on and off the scooter
+  ride: A(1, [[0, both(-1.05, -.25, .08, { h1: -1.45, k1: 1.35, h2: -1.45, k2: 1.35, b: .1 })], [1, both(-1.05, -.25, .08, { h1: -1.45, k1: 1.35, h2: -1.45, k2: 1.35, b: .1 })]], { loop: 1 }),
+  swing: A(1, [[0, { d: -.8, de: -.3, o: -.8, oe: -.3, oo: .3, b: .3, h1: -.4, k1: .5, h2: .3, k2: 1.2, tw: .2 }], [1, { d: -.8, de: -.3, o: -.8, oe: -.3, oo: .3, b: .3, h1: -.4, k1: .5, h2: .3, k2: 1.2, tw: .2 }]], { loop: 1 }),
+  // ---- talking
+  say1: A(1.5, [[0, REST], [.25, { d: -.55, de: -1.25, do: .12, oe: -.2 }], [.45, { d: -.7, de: -.95, do: .2, oe: -.2, n: .1 }], [.65, { d: -.55, de: -1.25, do: .1, oe: -.2 }], [1, REST]]),
+  say2: A(1.8, [[0, REST], [.25, both(-.45, -1.15, .1)], [.5, both(-.55, -.9, .38, { n: .06 })], [.72, both(-.45, -1.15, .12)], [1, REST]]),
+  say3: A(1.7, [[0, REST], [.3, { o: -.6, oe: -1.3, oo: .1, de: -.2, tw: .08 }], [.5, { o: -.75, oe: -.9, oo: .28, de: -.2, tw: .1, n: .08 }], [.7, { o: -.55, oe: -1.3, oo: .1, de: -.2 }], [1, REST]]),
+  ask: A(1.6, [[0, REST], [.35, { d: -.55, de: -.95, do: .4, oe: -.2, n: -.08, t: .1 }], [.7, { d: -.58, de: -.9, do: .45, oe: -.2, n: -.1, t: .1 }], [1, REST]]),
+  no: A(1.3, [[0, REST], [.18, { ...REST, t: .32 }], [.4, { ...REST, t: -.32 }], [.62, { ...REST, t: .26 }], [.82, { ...REST, t: -.16 }], [1, REST]]),
+  yes: A(1.1, [[0, REST], [.22, { ...REST, n: .3 }], [.42, { ...REST, n: .02 }], [.64, { ...REST, n: .24 }], [1, REST]]),
+  down: A(2.6, [[0, REST], [.25, { ...REST, n: .45, b: .06 }], [.75, { ...REST, n: .48, t: .12, b: .07 }], [1, REST]]),
+  heart: A(1.9, [[0, REST], [.3, { d: -.3, de: -1.75, do: -.6, oe: -.2, n: .1 }], [.7, { d: -.32, de: -1.75, do: -.62, oe: -.2, n: .14 }], [1, REST]]),
+  point: A(1.6, [[0, REST], [.28, { d: -1.5, de: -.08, do: .35, oe: -.2, t: -.35 }], [.66, { d: -1.52, de: -.05, do: .38, oe: -.2, t: -.35 }], [1, REST]]),
+  shrug: A(1.4, [[0, REST], [.35, both(-.35, -1.35, .55, { n: .05, t: .12 })], [.62, both(-.35, -1.35, .58, { n: .05, t: .12 })], [1, REST]]),
+  // ---- waiting
+  fold: A(6, [[0, { d: -.3, de: -1.35, do: -.8, o: -.42, oe: -1.3, oo: -.72 }], [.4, { d: -.3, de: -1.35, do: -.8, o: -.42, oe: -1.3, oo: -.72, t: .25 }], [.7, { d: -.3, de: -1.35, do: -.8, o: -.42, oe: -1.3, oo: -.72, t: -.2 }], [1, { d: -.3, de: -1.35, do: -.8, o: -.42, oe: -1.3, oo: -.72 }]], { loop: 1 }),
+  hips: A(5, [[0, both(.35, -1.5, .62)], [.5, both(.35, -1.5, .62, { t: .3 })], [1, both(.35, -1.5, .62)]], { loop: 1 }),
+  shift: A(4.4, [[0, REST], [.3, { d: .06, de: -.3, do: .06, o: -.08, oe: -.35, tw: .1, h1: -.06, k1: .14, t: .12 }], [.7, { d: -.08, de: -.35, o: .06, oe: -.3, oo: .06, tw: -.1, h2: -.06, k2: .14, t: -.15 }], [1, REST]]),
+  neck: A(2.6, [[0, REST], [.25, { d: -2, de: -2.15, do: .35, oe: -.15, n: .22 }], [.45, { d: -2.05, de: -2.05, do: .42, oe: -.15, n: .28, t: .15 }], [.65, { d: -2, de: -2.15, do: .35, oe: -.15, n: .22, t: -.1 }], [1, REST]]),
+  smoke: A(4.6, [[0, { d: -.3, de: -.9, do: .1, oe: -.2 }], [.25, { d: -1.05, de: -2.05, do: -.1, oe: -.2 }], [.4, { d: -1.05, de: -2.05, do: -.1, oe: -.2, n: -.05 }], [.6, { d: -.3, de: -.9, do: .15, oe: -.2, n: -.18 }], [1, { d: -.3, de: -.9, do: .1, oe: -.2 }]], { loop: 1 }),
+  cold: A(2.2, [[0, both(-.4, -1.75, -.72, { b: .12, n: .15 })], [.5, both(-.45, -1.65, -.68, { b: .14, n: .18 })], [1, both(-.4, -1.75, -.72, { b: .12, n: .15 })]], { loop: 1 }),
+  sob: A(3, [[0, both(-1.25, -2.2, -.52, { b: .25, n: .4 })], [.3, both(-1.28, -2.2, -.52, { b: .3, n: .45 })], [.5, both(-1.25, -2.2, -.52, { b: .25, n: .4 })], [.7, both(-1.28, -2.2, -.52, { b: .31, n: .45 })], [1, both(-1.25, -2.2, -.52, { b: .25, n: .4 })]], { loop: 1 }),
+  // ---- behind a counter
+  stir: A(1.5, [[0, { d: -.8, de: -.95, do: .05, o: -.6, oe: -1.1, n: .25, b: .1 }], [.25, { d: -.95, de: -.75, do: -.12, o: -.6, oe: -1.1, n: .25, b: .1 }], [.5, { d: -.85, de: -.85, do: -.28, o: -.6, oe: -1.1, n: .25, b: .1 }], [.75, { d: -.7, de: -1.1, do: -.1, o: -.6, oe: -1.1, n: .25, b: .1 }], [1, { d: -.8, de: -.95, do: .05, o: -.6, oe: -1.1, n: .25, b: .1 }]], { loop: 1 }),
+  chop: A(.8, [[0, { d: -.7, de: -1.15, do: -.12, o: -.7, oe: -.95, oo: -.2, n: .32, b: .12 }], [.4, { d: -.85, de: -1.45, do: -.12, o: -.7, oe: -.95, oo: -.2, n: .32, b: .12 }], [1, { d: -.7, de: -1.15, do: -.12, o: -.7, oe: -.95, oo: -.2, n: .32, b: .12 }]], { loop: 1 }),
+  wipe: A(1.8, [[0, { d: -.95, de: -.5, do: .3, oe: -.4, b: .2, n: .25 }], [.5, { d: -.95, de: -.5, do: -.35, oe: -.4, b: .22, n: .25, tw: .12 }], [1, { d: -.95, de: -.5, do: .3, oe: -.4, b: .2, n: .25 }]], { loop: 1 }),
+  type: A(.9, [[0, { d: -.65, de: -1.05, do: -.1, o: -.7, oe: -1, oo: -.1, n: .25 }], [.5, { d: -.7, de: -1, do: -.1, o: -.65, oe: -1.05, oo: -.1, n: .25 }], [1, { d: -.65, de: -1.05, do: -.1, o: -.7, oe: -1, oo: -.1, n: .25 }]], { loop: 1 }),
+  write: A(2.2, [[0, { d: -.7, de: -1.1, do: -.2, o: -.65, oe: -1, oo: -.15, n: .42, b: .12 }], [.4, { d: -.75, de: -1.05, do: -.05, o: -.65, oe: -1, oo: -.15, n: .42, b: .12 }], [.8, { d: -.7, de: -1.1, do: .06, o: -.65, oe: -1, oo: -.15, n: .4, b: .12, t: -.08 }], [1, { d: -.7, de: -1.1, do: -.2, o: -.65, oe: -1, oo: -.15, n: .42, b: .12 }]], { loop: 1 }),
+  tend: A(2.4, [[0, { d: -1.1, de: -.9, do: -.05, o: -1, oe: -.9, oo: -.1, n: .18, b: .06 }], [.3, { d: -1.2, de: -.65, do: -.18, o: -1, oe: -.95, oo: -.05, n: .2, b: .08 }], [.6, { d: -1, de: -1, do: .08, o: -1.12, oe: -.7, oo: -.12, n: .15, b: .06, t: .1 }], [1, { d: -1.1, de: -.9, do: -.05, o: -1, oe: -.9, oo: -.1, n: .18, b: .06 }]], { loop: 1 }),
+  fix: A(1.3, [[0, { d: -.8, de: -.9, do: .1, o: -.85, oe: -.8, oo: -.2, n: .35, b: .22 }], [.5, { d: -.95, de: -.7, do: -.15, o: -.85, oe: -.8, oo: -.2, n: .35, b: .25 }], [1, { d: -.8, de: -.9, do: .1, o: -.85, oe: -.8, oo: -.2, n: .35, b: .22 }]], { loop: 1 }),
+};
+/** the sixteen numbers of an act, k of the way through */
+export function sample(n, k, out = []) {
+  const f = ACTS[n].f; let i = 0; while (i < f.length - 2 && f[i + 1][0] < k) i++; const [t0, a] = f[i], [t1, b] = f[i + 1], e = ez(clamp((k - t0) / Math.max(1e-6, t1 - t0), 0, 1)); for (let j = 0; j < 16; j++) out[j] = a[j] + (b[j] - a[j]) * e; return out;
+}
+
+// ---- doing them
+const on = new Set(), Z = new Array(16).fill(0), W = []; let geo = () => null, mat = null;
+/** what things in people's hands are made of */
+export const setup = (geoOf, m) => { geo = geoOf; mat = m; };
+/** the tests listen here */
+export const heard = { f: null };
+const state = m => m.A ||= { V: new Float32Array(16), n: null, t: 0, base: null, bt: 0, q: [], live: 0 };
+/** one movement, now. o: T, prop (null for empty hands), loop, wait (seconds first), then (called at the end). Another one takes its place smoothly */
+export function act(m, n, o = {}) { if (!m?.joints || !ACTS[n]) return 0; const a = state(m), A = ACTS[n]; heard.f?.(m, n, 0); if (o.after && (a.n || a.q.length)) { a.q.push([n, { ...o, after: 0 }]); on.add(m); return A.T; } Object.assign(a, { n, t: -(o.wait || 0), T: o.T || A.T, loop: o.loop ?? A.loop, prop: o.prop === undefined ? A.prop : o.prop, then: o.then, until: o.until || (A.loop && o.T ? o.T : 0) }); if (a.until) a.T = A.T; on.add(m); return a.T; }
+/** what the body goes back to whenever it isn't doing something in particular. null: nothing */
+export function base(m, n, o = {}) { if (!m?.joints) return; const a = state(m); if (a.base === n && a.bp === (o.prop ?? a.bp)) return; a.base = n; if (n) heard.f?.(m, n, 1); a.bt = Math.random() * (n ? ACTS[n].T : 1); a.bp = o.prop; on.add(m); }
+/** little things to do while waiting around, picked now and again */
+export function idle(m, l = CALM, gap = 7) { if (!m?.joints) return; const a = state(m); if (a.idle !== l) { a.idle = l; a.gap = gap; a.next = 1 + Math.random() * gap; } on.add(m); }
+export const doing = m => m?.A?.n || null;
+export const rest = m => { const a = m?.A; if (a) { a.n = null; a.q.length = 0; a.then = null; } };
+export const CALM = ['shift', 'look', 'shift', 'neck', 'fold', 'shift', 'hips', 'text', 'look', 'stretch'], TENSE = ['look', 'fold', 'look', 'shift', 'fold', 'neck'], KIDS = ['shift', 'look', 'shift', 'stretch'], OLD = ['shift', 'look', 'neck', 'shift', 'still'], SAD = ['down', 'shift', 'cold', 'down', 'look'];
+const drop = (a, m) => { if (a.pm) { m.remove(a.pm); a.pm = null; a.pk = null; } };
+/** every frame, everybody who's doing anything */
+export function tick(dt) {
+  for (const m of on) {
+    const a = m.A, V = a.V; if (!m.parent) { if (!a.n && !a.idle && !a.base) on.delete(m); continue; } if (!m.visible) { a.t += a.n ? dt : 0; if (a.n && !a.loop && a.t > a.T) { const f = a.then; a.n = null; a.then = null; f?.(); } continue; }
+    const code = m.code || 0, busy = code >= 10, walk = busy ? 0 : clamp((code - .12) * 4, 0, 1); if (busy) { a.n = null; a.q.length = 0; }
+    if (a.n) { a.t += dt; if (a.until && (a.until -= dt) <= 0) { a.until = 0; a.loop = 0; a.t = a.T; } if (a.t >= a.T) { if (a.loop) a.t %= a.T; else { const f = a.then; a.n = null; a.then = null; f?.(); } } if (a.n && ACTS[a.n].feet && walk > .5) { a.n = null; } }
+    if (!a.n && a.q.length) { const [n, o] = a.q.shift(); act(m, n, o); } if (!a.n && !busy && a.idle && !a.base && walk < .1 && (a.next -= dt) < 0) { const n = a.idle[Math.random() * a.idle.length | 0]; act(m, n, { T: ACTS[n].loop ? 4 + Math.random() * 4 : 0 }); a.next = a.gap * (.6 + Math.random() * .9); }
+    let k = 0, n = a.n; if (n && a.t < 0) n = null; if (n) k = clamp(a.t / a.T, 0, 1); else if (a.base && !busy) { n = a.base; a.bt = (a.bt + dt / ACTS[n].T) % 1; k = a.bt; } const A = n && ACTS[n]; if (A) sample(n, k, W); else for (let i = 0; i < 16; i++) W[i] = 0; if (walk) for (let i = 8; i < 12; i++) W[i] *= 1 - walk;
+    // everything eases towards where it should be, so that one movement runs into the next
+    const e = 1 - Math.exp(-dt * (busy ? 22 : 13)); let still = 1; for (let i = 0; i < 16; i++) if (i !== 12) { const g = A || i === 15 || i === 3 || i > 6 ? W[i] : V[15] > .02 ? V[i] : 0, d = g - V[i]; if (Math.abs(d) > 2e-4) still = 0; V[i] += d * e; } V[12] = Math.max(0, dropOf(V[8], V[9], V[10], V[11]));
+    const pk = n && (n === a.n ? a.prop : a.bp || A.prop), show = pk && k >= (A.from || 0) && k <= (A.to ?? 1); if (show) { if (a.pk !== pk) { drop(a, m); const g = geo(pk); if (g && mat) { a.pm = new THREE.Mesh(g, mat); a.pk = pk; a.pm.scale.setScalar(.001); m.add(a.pm); } } if (a.pm) { const h = hand(V, A.side || 0), o = A.off || Z; a.pm.position.set(h[0] + o[0], h[1] + o[1], h[2] + o[2]); a.pm.scale.setScalar(a.pm.scale.x + ((A.size || .5) - a.pm.scale.x) * Math.min(1, dt * 16)); } } else if (a.pm) { a.pm.scale.multiplyScalar(Math.exp(-dt * 18)); if (a.pm.scale.x < .03) drop(a, m); }
+    if (still && a.zero) { if (!a.n && !a.base && !a.idle && !a.pm) on.delete(m); continue; } a.zero = still; for (let j = 0; j < 4; j++) { const b = m.joints[j]; for (let i = 0; i < 4; i++) b.array[i] = V[j * 4 + i]; b.needsUpdate = true; }
+  }
+}
+/** new clothes are a new body: it carries on with what the old one was doing */
+export function swap(m, to) { const a = m?.A; if (!a) return; drop(a, m); on.delete(m); m.A = null; to.A = a; a.zero = 0; on.add(to); }
+/** put a body straight into a pose, with no easing */
+export function snap(m, n, k = 0) { if (!m?.joints) return; const a = state(m); sample(n, k, W); for (let i = 0; i < 16; i++) a.V[i] = W[i]; a.zero = 0; on.add(m); }
+
+// ---- talking
+let turn = 0;
+/** which movement goes with a line */
+export function gesture(s) {
+  if (/^(\.\.\.|\()/.test(s)) return 'down'; if (/^(No\b|Don't|Never|Nobody|Stop|Not )/.test(s)) return 'no'; if (/^(Yes|All right|Good\b|Right\b|Fine|Thank)/.test(s)) return 'yes'; if (/\bI don't know|maybe\b|I suppose|Who knows/i.test(s)) return 'shrug'; if (/\b(over there|that way|across the road|down there|up there|round the corner|by the|near the)\b/i.test(s)) return 'point'; if (/\bmy (mother|father|son|daughter|wife|husband|brother|sister|boy|girl)\b|\bI (miss|loved|remember|promise)/i.test(s)) return 'heart'; if (/\?/.test(s)) return 'ask'; return ['say1', 'say2', 'say3'][turn++ % 3];
+}
+/** say a line with your hands. Long ones get a second movement */
+export function say(m, s) { if (!m?.joints) return; act(m, gesture(s)); if (s.length > 95) act(m, ['say2', 'say3', 'say1'][turn % 3], { after: 1 }); }
+
+// ---- who does what
+const WORK = { cook: ['stir', 'noodle breakfast hotpot lan lan2 xcart'], chop: ['chop', 'sushi cookery fruit xfruit bakery icecream'], tend: ['tend', 'tea cafe salon herb teahouse florist bar lounge sky incense shrine aquarium planet betel catcafe boutique toys'], type: ['type', 'conv lobby credit ktv office netcafe mall dispatch grocer radio server watchroom counting library hospital station cinema bowling studio printer'], write: ['write', 'school lawyer dentist study pharm clinic book paperie eye pawn xlotto xwish record capsule'], fix: ['fix', 'moto hard shutter phone clocks keys tailor cloth paper tattoo darkroom shoes photo art massage'], wipe: ['wipe', 'laundry claw arcade shrimpery pool side temple boardgame mahjong'] }, JOB = {}; for (const k in WORK) for (const r of WORK[k][1].split(' ')) JOB[r] = WORK[k][0];
+/** what somebody behind this kind of counter does with their hands, or null */
+export const work = key => JOB[key] || null;
+/** what your own body does once you've had what a place is for: read from the words on the button */
+export const deed = t => { const s = (t || '').toLowerCase(); return /drink|tea\b|coffee|pour-over|soda|milk\b.*hot|oolong|cooler/.test(s) && !/egg/.test(s) ? 'drink' : /bowl of|crepe|egg|share a pot|mango|plates|scoops|bun\b|samples|sweets|have some|dumpling/.test(s) ? 'eat' : /light|incense|fortune/.test(s) ? 'pray' : /jacket|scarf|pair/.test(s) ? 'wear' : /routine|yoga|last ten|heavy|bag\b|bounce/.test(s) ? 'stretch' : /sing/.test(s) ? 'sing' : /paint|pen\b|logs|wind|play|lift|maths|problem/.test(s) ? 'use' : /read|look|watch|see|hear|test|listen|find/.test(s) ? 'look' : /sit|lie|feet|dip/.test(s) ? 'still' : /ask/.test(s) ? 'yes' : 'take'; };
+/** and what it does for one step of a relative's job, from the words on that button */
+export const errand = t => { const s = (t || '').toLowerCase(); return /photo/.test(s) ? 'photo' : /^(leave|put|set|drop|hide|plant|swap)/.test(s) ? 'put' : /^(take|pick|collect|grab|pull|search)/.test(s) ? 'pick' : /^(light|burn)/.test(s) ? 'light' : /^(look|watch|check|count|read|see)/.test(s) ? 'look' : /^(hang|paste|stick)/.test(s) ? 'stick' : /^tell/.test(s) ? 'say2' : /^(wait|stand)/.test(s) ? 'still' : /^(open|turn|unplug|try|cut|ring|press|knock|switch)/.test(s) ? 'press' : 'use'; };
+/** what your body does while an activity is open */
+export const playing = id => ({ sing: 'sing', beat: 'dance', dance: 'dance', shrimp: 'fish', fish: 'fish', hoops: 'hoop', bowl: 'bowl', photo: 'photo', film: 'still', fortune: 'pray' }[id] || (/dart|throw|ring|goose|pitch/.test(id) ? 'throw' : 'use'));

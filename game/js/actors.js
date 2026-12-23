@@ -1,4 +1,5 @@
 // People and things that quests put into the city: walkers with somewhere to go, lost property, checkpoints, and the marker over whoever you are looking for.
+import { idle, CALM, KIDS, TENSE } from './acts.js';
 import { THREE, GB, M, rng, col, clamp, lerp, damp, angDiff, TAU } from './core.js';
 import { VR, HR, slabs, solidsNear, heightAt, kerbAt, route, HILL, PROM, isMarket } from './plan.js';
 import { person } from './models.js';
@@ -37,7 +38,7 @@ export function along(P, s) { for (let i = 1; i < P.length; i++) { const L = Mat
 
 /** somebody with their own legs */
 export class Actor {
-  constructor(scene, look, x, z, yaw = 0, y = null) { this.scene = scene; this.m = person(look); this.h = look.h || 1; this.x = x; this.z = z; this.y = y ?? ground(x, z); this.fixY = y !== null; this.yaw = yaw; this.v = 0; this.face = null; this.path = null; this.s = 0; this.crumbs = []; this.amp = .06; scene.add(this.m); this.put(); }
+  constructor(scene, look, x, z, yaw = 0, y = null) { this.scene = scene; this.m = person(look); this.h = look.h || 1; this.x = x; this.z = z; this.y = y ?? ground(x, z); this.fixY = y !== null; this.yaw = yaw; this.v = 0; this.face = null; this.path = null; this.s = 0; this.crumbs = []; this.amp = .06; scene.add(this.m); this.put(); idle(this.m, this.h < .8 ? KIDS : look.grim ? TENSE : CALM, 6); }
   /** wear exactly what the passer-by was wearing */
   tint(sh, pa) { const g = this.m.geometry.attributes; g.iA.array.set([sh[0], sh[1], sh[2]], 0); g.iB.array.set([pa[0], pa[1], pa[2]], 0); g.iA.needsUpdate = g.iB.needsUpdate = true; return this; }
   put() { this.m.position.set(this.x, this.y, this.z); this.m.rotation.y = this.yaw; }
@@ -63,6 +64,7 @@ const T = {
   cat: g => cat(g, '#d8893a'), graycat: g => cat(g, '#8a8a90'), dog: g => dog(g, '#d8a86a'), blackdog: g => dog(g, '#2f2b2a'),
   letter: g => { g.cube(0, .3, 0, .34, .22, .02, col('#f8f0dc'), .3); g.cube(0, .33, .013, .3, .015, .004, col('#c4281c'), .5); g.ball(0, .29, .015, .03, col('#c4281c'), .6, undefined, 1, 8); },
   key: g => { g.geo(new THREE.TorusGeometry(.08, .022, 6, 16), M(0, .42, 0), col('#f0c23a'), .7); g.cube(0, .25, 0, .035, .24, .025, col('#f0c23a'), .7); for (const y of [.16, .21]) g.cube(.04, y, 0, .06, .025, .025, col('#f0c23a'), .7); },
+  mic: g => { g.limb([0, -.1, 0], [0, .05, .02], .016, .024, col('#1c1d22'), 0, undefined, 7); g.ball(0, .08, .025, .036, col('#8a8f98'), .15, undefined, 1, 8); },
   phone: g => { g.cube(0, .3, 0, .15, .3, .02, col('#17181c')); g.cube(0, .3, .012, .13, .26, .004, col('#7fd8ff'), 1.4); },
   umbrella: g => { g.limb([0, .05, 0], [0, .62, 0], .012, .012, col('#555')); g.geo(new THREE.ConeGeometry(.09, .46, 9), M(0, .36, 0, Math.PI), col('#d8362a'), .25); g.limb([0, .62, 0], [.06, .68, 0], .014, .014, col('#8a5a34')); },
   lantern: g => { g.ball(0, .42, 0, .19, col('#e8302a'), 1.5, undefined, .82, 12); for (const y of [.26, .58]) g.cyl(0, y - .02, y + .02, 0, .08, .08, 10, col('#f0c23a'), .8); g.limb([0, .24, 0], [0, .08, 0], .012, .018, col('#f0c23a'), .8); },
