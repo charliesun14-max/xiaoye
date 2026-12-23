@@ -60,6 +60,10 @@ export const ACTS = {
   shrug: A(1.4, [[0, REST], [.35, both(-.35, -1.35, .55, { n: .05, t: .12 })], [.62, both(-.35, -1.35, .58, { n: .05, t: .12 })], [1, REST]]),
   // ---- waiting
   fold: A(6, [[0, { d: -.3, de: -1.35, do: -.8, o: -.42, oe: -1.3, oo: -.72 }], [.4, { d: -.3, de: -1.35, do: -.8, o: -.42, oe: -1.3, oo: -.72, t: .25 }], [.7, { d: -.3, de: -1.35, do: -.8, o: -.42, oe: -1.3, oo: -.72, t: -.2 }], [1, { d: -.3, de: -1.35, do: -.8, o: -.42, oe: -1.3, oo: -.72 }]], { loop: 1 }),
+  // how somebody stands between two lines: looking at you
+  tfold: A(5, [[0, { d: -.3, de: -1.35, do: -.8, o: -.42, oe: -1.3, oo: -.72 }], [.5, { d: -.32, de: -1.38, do: -.8, o: -.44, oe: -1.33, oo: -.72, n: .03, tw: .03 }], [1, { d: -.3, de: -1.35, do: -.8, o: -.42, oe: -1.3, oo: -.72 }]], { loop: 1, feet: 1 }),
+  thips: A(5, [[0, { ...REST, d: .35, de: -1.5, do: .62 }], [.5, { ...REST, d: .35, de: -1.5, do: .64, tw: .05, oe: -.16 }], [1, { ...REST, d: .35, de: -1.5, do: .62 }]], { loop: 1, feet: 1 }),
+  thold: A(5, [[0, { d: -.32, de: -.75, do: -.36, o: -.32, oe: -.75, oo: -.36 }], [.5, { d: -.34, de: -.79, do: -.36, o: -.34, oe: -.79, oo: -.36, n: .03 }], [1, { d: -.32, de: -.75, do: -.36, o: -.32, oe: -.75, oo: -.36 }]], { loop: 1, feet: 1 }),
   hips: A(5, [[0, both(.35, -1.5, .62)], [.5, both(.35, -1.5, .62, { t: .3 })], [1, both(.35, -1.5, .62)]], { loop: 1 }),
   shift: A(4.4, [[0, REST], [.3, { d: .06, de: -.3, do: .06, o: -.08, oe: -.35, tw: .1, h1: -.06, k1: .14, t: .12 }], [.7, { d: -.08, de: -.35, o: .06, oe: -.3, oo: .06, tw: -.1, h2: -.06, k2: .14, t: -.15 }], [1, REST]]),
   neck: A(2.6, [[0, REST], [.25, { d: -2, de: -2.15, do: .35, oe: -.15, n: .22 }], [.45, { d: -2.05, de: -2.05, do: .42, oe: -.15, n: .28, t: .15 }], [.65, { d: -2, de: -2.15, do: .35, oe: -.15, n: .22, t: -.1 }], [1, REST]]),
@@ -157,7 +161,11 @@ export function gesture(s) {
   if (/^(\.\.\.|\()/.test(s)) return 'down'; if (/^(No\b|Don't|Never|Nobody|Stop|Not )/.test(s)) return 'no'; if (/^(Yes|All right|Good\b|Right\b|Fine|Thank)/.test(s)) return 'yes'; if (/\bI don't know|maybe\b|I suppose|Who knows/i.test(s)) return 'shrug'; if (/\b(over there|that way|across the road|down there|up there|round the corner|by the|near the)\b/i.test(s)) return 'point'; if (/\bmy (mother|father|son|daughter|wife|husband|brother|sister|boy|girl)\b|\bI (miss|loved|remember|promise)/i.test(s)) return 'heart'; if (/\?/.test(s)) return 'ask'; return ['say1', 'say2', 'say3'][turn++ % 3];
 }
 /** say a line with your hands. Long ones get a second movement */
-export function say(m, s) { if (!m?.joints) return; act(m, gesture(s)); if (s.length > 95) act(m, ['say2', 'say3', 'say1'][turn % 3], { after: 1 }); }
+export function say(m, s) {
+  if (!m?.joints) return; if (m.A) m.A.q.length = 0; const g = gesture(s); act(m, g); if (s.length > 95) act(m, ['say2', 'say3', 'say1'][turn % 3], { after: 1 });
+  // and then not a pair of arms hanging down: everybody has their own way of standing there, until you've had time to read it
+  act(m, g === 'down' || g === 'heart' ? 'thold' : m.stance ||= ['tfold', 'thips', 'thold'][Math.random() * 3 | 0], { after: 1, T: 4 + s.length * .06 });
+}
 
 // ---- who does what
 const WORK = { cook: ['stir', 'noodle breakfast hotpot lan lan2 xcart'], chop: ['chop', 'sushi cookery fruit xfruit bakery icecream'], tend: ['tend', 'tea cafe salon herb teahouse florist bar lounge sky incense shrine aquarium planet betel catcafe boutique toys'], type: ['type', 'conv lobby credit ktv office netcafe mall dispatch grocer radio server watchroom counting library hospital station cinema bowling studio printer'], write: ['write', 'school lawyer dentist study pharm clinic book paperie eye pawn xlotto xwish record capsule'], fix: ['fix', 'moto hard shutter phone clocks keys tailor cloth paper tattoo darkroom shoes photo art massage'], wipe: ['wipe', 'laundry claw arcade shrimpery pool side temple boardgame mahjong'] }, JOB = {}; for (const k in WORK) for (const r of WORK[k][1].split(' ')) JOB[r] = WORK[k][0];

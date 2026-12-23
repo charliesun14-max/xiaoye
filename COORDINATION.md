@@ -272,8 +272,8 @@ The player says gunfights are "just right". Leave how often they come, how many 
 | Part | Now | What's missing | Who |
 |---|---|---|---|
 | Gunfights and chases | 10, the player's word (said before today's camera and chase changes) | keep the balance | nobody |
-| Fist fights | 8 | the camera stays far back and you look small | main |
-| Faces and conversations | 9 | hands rest at the sides while people talk in shops | main |
+| Fist fights | 9 | the camera is closer now, 4.3 m instead of 5.6 (`tools/fists.js`) | main |
+| Faces and conversations | 9 | after a gesture, people now fold their arms, put a hand on a hip or hold their hands together (`say` in acts.js) | main |
 | Side jobs, and what they leave behind | 9 | more of them that lead on to a second one | quests |
 | Rooms | 9 | nothing known | whoever finds something |
 | Smoothness, sound, touch | can't be judged here | needs the player's own device | the player |
