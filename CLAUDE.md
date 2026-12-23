@@ -77,6 +77,7 @@ They need Node and Playwright with Chromium.
 | `tools/ready.js` | the longest pieces of room building in any one frame |
 | `tools/jumps.js` through `tools/s.sh` | the biggest camera move in one frame whenever the view is handed over |
 | `CUT=4500 bash tools/s.sh tc_ "\|$(cat tools/talkcam.js)" 'a\|TALKCAM(500)'` | whether anything ever hides the face of whoever is talking: 500 places, checked with slow, sure rays |
+| `tools/keep.js` | `bash tools/s.sh kp_ "\|$(cat tools/keep.js)" "a\|KEEP()"`: nobody on foot is ever left standing inside a parked vehicle |
 | `bash tools/scenes.sh` | a picture of every family scene, on contact sheets: faces hidden, dark or out of the frame |
 | `bash tools/ride.sh` | lifts and escalators, and the biggest jump in any one frame |
 | `node tools/save.cjs` | Continue, Start again and free ride across real reloads |

@@ -22,7 +22,7 @@ function keepOff(p, r, y) { let hit = null; for (let ox = -1; ox <= 1; ox += 2) 
 const tall = m => ({ bus: 3.1, truck: 2.8, ferry: 3.9, heli: 2.5, pheli: 2.5, van: 1.8, fish: 2.9, patrol: 2.3 }[m.k] || 1.4);
 export class Drive {
   constructor(c) { // S ui snd scene cam mats rider walk traffic truck inner crowd kegs help inp world env chase
-    Object.assign(this, c); this.list = []; this.npc = []; this.run = []; this.puffs = new Puffs(this.scene); this.seq = null; this.home = null; this.t = 0; this.moor(); this.people(); this.walk.foot.cars = (t, dx, dy, dz, hy) => this.ray(t, dx, dy, dz, hy); this.q = new THREE.Quaternion(); this.v3 = new THREE.Vector3();
+    Object.assign(this, c); this.list = []; this.npc = []; this.run = []; this.puffs = new Puffs(this.scene); this.seq = null; this.home = null; this.t = 0; this.moor(); this.people(); this.walk.foot.cars = (t, dx, dy, dz, hy) => this.ray(t, dx, dy, dz, hy); this.walk.foot.keep = (p, dt, R) => this.keep(p, dt, R); this.q = new THREE.Quaternion(); this.v3 = new THREE.Vector3();
   }
   get V() { return this.rider.car || null; }
   add(k, c, x, z, h, y) { const m = new Machine(this.scene, k, c); if (y === undefined) y = SPEC[k].med === 'water' ? 0 : under(x, z, 200).h; m.put(x, z, h, y); m.root.visible = false; this.list.push(m); return m; }
@@ -172,10 +172,18 @@ export class Drive {
   reset() { const V = this.V; if (V) { const f = this.walk.foot; base(f.m, null); f.m.cast.visible = true; this.rider.car = null; Object.assign(this.rider, { w: .7, l: 1.9, vy: 0 }); this.drop(V); } this.seq = null; document.body.classList.remove('fly'); this.home = null; }
   /** how near the nearest rotor is, 0 to 1, for the sound of it */
   near1(f) { let k = 0; for (const m of this.list) if (m.q.med === 'air' && m.rpm > .1 && m !== this.V) k = Math.max(k, m.rpm * clamp(1 - hyp(m.x - f.x, m.z - f.z, (m.y - (f.y || 0)) * .8) / 130, 0, 1) ** 1.6); return k; }
-  /** how far a line from your head gets before there is a vehicle in the way */
   /** is there a vehicle between these two points, or round either of them? */
   across(x0, y0, z0, x1, y1, z1) { for (const m of [...this.list, ...this.theirs()]) { const ax = x0 - m.x, az = z0 - m.z; if (ax * ax + az * az > 200) continue; const s = Math.sin(m.h), c = Math.cos(m.h), x = ax * c - az * s, z = ax * s + az * c, ex = x1 - x0, ez = z1 - z0, u = ex * c - ez * s, v = ex * s + ez * c, w = (m.q.med === 'air' ? 1 : m.w / 2) + .08, l = (m.q.med === 'air' ? 1.9 : m.l / 2) + .08; let a = 0, b = 1; for (const [p, d, h] of [[x, u, w], [z, v, l], [y0 - m.y - tall(m) / 2, y1 - y0, tall(m) / 2 + .05]]) { if (Math.abs(d) < 1e-6) { if (Math.abs(p) > h) { b = -1; break; } continue; } let q = (-h - p) / d, r = (h - p) / d; if (q > r) [q, r] = [r, q]; a = Math.max(a, q); b = Math.min(b, r); } if (a <= b) return true; } return false; }
+  /** how far a line from your head gets before there is a vehicle in the way */
   ray(t, dx, dy, dz, hy) { const f = this.walk.foot; for (const m of [...this.list, ...this.theirs()]) { const ax = f.x - m.x, az = f.z - m.z; if (ax * ax + az * az > 140) continue; const H = m.y + tall(m); if (hy > H || H < f.y + 1) continue; const s = Math.sin(m.h), c = Math.cos(m.h), x = ax * c - az * s, z = ax * s + az * c, u = dx * c - dz * s, v = dx * s + dz * c, w = (m.q.med === 'air' ? 1 : m.w / 2) + .12, l = (m.q.med === 'air' ? 1.9 : m.l / 2) + .12; let a = 0, b = t; for (const [p, d, h] of [[x, u, w], [z, v, l]]) { if (Math.abs(d) < 1e-6) { if (Math.abs(p) > h) { b = -1; break; } continue; } let q = (-h - p) / d, r = (h - p) / d; if (q > r) [q, r] = [r, q]; a = Math.max(a, q); b = Math.min(b, r); } if (a <= b && a > .05 && hy + dy * a < H + .1) t = Math.min(t, Math.max(.3, a - .1)); } return t; }
+  /** nobody on foot stands inside a parked vehicle: they are moved out of its side, a little each frame. For your crew everywhere, and for you on a roof (in the street world.cars does it) */
+  keep(p, dt, R = null, rad = .3) {
+    for (const m of this.list) {
+      if (m.npc || m.q.med === 'water' || m.y > (p.y || 0) + 1.6 || (p.y || 0) > m.y + 1.6) continue; const ax = p.x - m.x, az = p.z - m.z; if (ax * ax + az * az > 60) continue;
+      const s = Math.sin(m.h), c = Math.cos(m.h), x = ax * c - az * s, z = ax * s + az * c, w = (m.q.med === 'air' ? 1 : m.w / 2) + rad, l = (m.q.med === 'air' ? 1.9 : m.l / 2) + rad; if (Math.abs(x) >= w || Math.abs(z) >= l) continue;
+      const E = [[w - x, 1, 0], [w + x, -1, 0], [l - z, 0, 1], [l + z, 0, -1]].sort((a, b) => a[0] - b[0]).map(([d, a, b]) => [d, a * c + b * s, b * c - a * s]), e = E.find(([d, a, b]) => open(p.x + a * d, p.z + b * d, .22, R)) || E[0], k = Math.min(e[0], 5 * dt); p.x += e[1] * k; p.z += e[2] * k; return true;
+    } return false;
+  }
   /** what the police and the people after you are driving */
   theirs() { const o = []; for (const u of [this.chaser?.u, this.law?.u]) if (u) for (const q of u) if (q.on && q.C) o.push(q.C.V); return o; }
   /** for the map: what is waiting at the piers and on the pads */
