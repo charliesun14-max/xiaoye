@@ -14,6 +14,7 @@ import { ROLE as WHO } from './jobtext.js';
 import { TALES, chapter, RESPECT, MURMUR } from './tales.js';
 import { Gifts } from './gifts.js';
 import { VENUES, gamesIn } from './venues.js';
+import { knowRooms, roomName } from './names.js';
 import { GAMES } from './games.js';
 import { $, money } from './ui.js';
 
@@ -60,6 +61,7 @@ export class Quests {
     for (const k in TALES) if (this.met('tale:' + k)) this.gifts.give(k, true); this.murmur();
     const lift = ui.lift.bind(ui); ui.lift = (t, l, ...a) => { const g = this.track && this.goal; lift(t, g?.no ? l.map(f => f.no === g.no ? { ...f, what: `${f.what ? f.what + ', ' : ''}your job` } : f) : l, ...a); };
     // on the screen
+    knowRooms(this.inner.list); this.odd = document.createElement('p'); this.odd.id = 'odd'; this.odd.innerHTML = '<b></b><span></span>'; $('hud').append(this.odd); this.told1 = new Set();
     const el = document.createElement('button'); el.id = 'quest'; el.className = 'off'; el.innerHTML = '<b></b><span></span><i></i>'; $('hud').append(el); this.el = el; el.addEventListener('click', e => { e.stopPropagation(); this.want = 1; this.book(true); });
     const tb = document.createElement('button'); tb.id = 'bTab3'; tb.textContent = 'Jobs'; tb.setAttribute('aria-pressed', 'false'); $('bTab2').after(tb); const box = document.createElement('div'); box.id = 'jobs'; box.className = 'off'; $('rooms').after(box); tb.addEventListener('click', () => this.tab(true)); for (const id of ['bTab1', 'bTab2']) $(id).addEventListener('click', () => this.tab(false)); box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const q = this.act.find(q => q.id === b.dataset.q); if (!q) return; if (b.dataset.a === 'follow') { this.follow(q); this.page(); } else if (b.dataset.sure) { this.drop(q); this.page(); } else { b.dataset.sure = 1; b.textContent = 'Really drop it?'; } });
     // pick up where we left off
@@ -157,6 +159,11 @@ export class Quests {
   }
   keyOf(id) { return id.slice(2); }
   where(o) { const g = { ...(o.R ? this.locR(o.R) : o.g) }; return g; }
+  /** the first time you stand in a room, what it's called and the one thing about it */
+  detail(dt, R, live) {
+    if (R !== this.oddR) { this.oddR = R; this.oddT = 0; } const o = this.odd, was = this.oddT || 0; this.oddT = was + (live ? dt : 0); let on = !!R && live && this.oddT > 1.1 && this.oddT < 9.5;
+    if (on && was <= 1.1) { this.oddN = 0; const n = roomName(R); if (!this.told1.has(n.line)) { this.told1.add(n.line); this.oddN = 1; o.firstChild.textContent = R.b?.hub ? '' : n.en; o.lastChild.textContent = n.line; } } on = on && !!this.oddN; if (on !== this.oddOn) { this.oddOn = on; o.classList.toggle('on', on); }
+  }
   /** give out every kind of errand once before any comes round again */
   deal(o) { const seen = new Set(this.sv.seen), h = hash(o.id + ':' + (this.sv.done[o.id] || 0)), busy = new Set(this.act.map(q => q.code?.split(':')[0])); let l = TOTAL.filter(c => !seen.has(c)); if (!l.length) { this.sv.seen = []; l = [...TOTAL]; } const n = l.filter(c => { const [k, v] = c.split(':'); if (busy.has(k)) return false; const d = errand(c, h % 99991, o.g); return !d.steps.some(s => s.who && (s.who === o.id || s.who === o.key) || s.k === 'use' && !this.homes[s.key]); }); if (n.length) l = n; const kinds = [...new Set(l.map(c => c.split(':')[0]))], k = kinds[h % kinds.length], m = l.filter(c => c.startsWith(k + ':')); return [m[(h >>> 7) % m.length], h % 99991]; }
 
@@ -243,6 +250,7 @@ export class Quests {
   // ================= every frame =================
   step(dt, playing) {
     this.t += dt; const S = this.S, m = this.me(), foot = S.foot; this.gifts.step(dt, m); const live = S.mode === 'ride', my = m.y ?? 0, out = !(foot && m.room); if (!playing || S.mode === 'end') { this.signs.begin(); this.signs.end(); this.signs.hide(); this.arrows(null); this.ui.show('quest', false); return; }
+    this.detail(dt, foot && m.room, live);
     this.rider.zip += this.rank() * .5; const cam = this.cam.position, to = { x: m.x, y: my, z: m.z };
     for (const a of this.actors) { const d = hyp(a.x - cam.x, a.z - cam.z); a.m.visible = d < 75; if (a.waiting && live && d < 7) a.face = Math.atan2(m.x - a.x, m.z - a.z); if (d < 80) a.step(dt); }
     for (let i = this.leaving.length - 1; i >= 0; i--) { const a = this.leaving[i]; a.step(dt); const d = hyp(a.x - cam.x, a.z - cam.z); if (d > 46 || !a.path && this.behind(a) || d > 9 && this.behind(a)) { a.off(); a.back?.(); this.leaving.splice(i, 1); const j = this.actors.indexOf(a); if (j >= 0) this.actors.splice(j, 1); } }
