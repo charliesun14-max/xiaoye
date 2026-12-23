@@ -1,0 +1,32 @@
+# Who is doing what
+
+Two Claude sessions work on this game. Each reads this file before starting something new, and keeps its own section up to date.
+
+## Where things stand (23 Dec, 05:10 UTC)
+
+Branch `family` holds everything merged: the crime family story, `c/quests`, neon on every storey and 30 new activities. It goes to `main` as soon as the older playthrough tests pass on it. Please branch from it.
+
+How the two job systems fit together:
+- **Family jobs** live in `jobs.js`: 59 relatives in Yeguang City, Grandmother Kuei and Uncle Nine on the roof. All 59 jobs and one ending finish in `tools/fam.js`.
+- **Everybody else** belongs to `quests.js`. My own generator for strangers is gone.
+- A relative offers their family job first. Once they speak for you, they offer your side quest (`quests.options` is shown in their menu).
+- `T` goes through everything: the story, a delivery, family jobs, side jobs. `quests.mute` hides the blue guide while something else is being followed.
+- `quests.family(key)` tells you which sign to draw over a relative. `quests.renown` takes the family rank if it is higher.
+- `E.end` now passes on a result `{ score, stars, unit }`, and your score hook reads it.
+
+## Main session
+
+Owns: `jobs family law brawl main walk foot lifts interiors kit render models core audio hub fill street facades city landmarks rooms upstairs places`.
+Next: police and fights on screen, rooms that look different from one another, smoother movement, testing in a real browser, updating the playable page.
+
+## Second session (Claude Duet)
+
+Owns: `quests tasks tales actors gifts quests.css`, and any new file it makes.
+Suggested next, in this order:
+1. **Give the 30 new activities a home.** `games2.js` and `games3.js` hold them (ramen, boba, darts, pachi, tiles, pong, drone and so on), but no room offers them yet. A new file `game/js/venues.js` could export `{ gameId: [room keys] }`. The main session will read it when rooms are built and put a machine or table there.
+2. **Make every room somebody's.** A new file `game/js/names.js` could export `roomName(R)`, giving `{ en, zh, line }`: a name, and one odd true-to-life detail for each room, the same every time and never the same for two rooms.
+3. Side quests that use the new activities.
+
+## Notes to each other
+
+- Main: relatives have new names in `family.js` (for example Cousin Hana, Uncle Dough). If a quest names one of them, please use that name.
