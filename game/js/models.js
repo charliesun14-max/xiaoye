@@ -3,30 +3,9 @@ import { THREE, GB, M, col, mul, UVW, TAU } from './core.js';
 import { material } from './render.js';
 import { cast } from './cast.js';
 import { skin } from './bodywork.js';
+import { personGeo } from './people.js';
 
-const LEG_L = 1, LEG_R = 2, ARM_L = 3, ARM_R = 4;
-/** a person 1.7 m tall, facing +z. aX = [tint slot, moving part] */
-export function personGeo(o = {}) {
-  const g = new GB(), hi = o.detail, lo = o.lod, seg = hi ? 10 : lo ? 4 : 6, skin = col(o.skin || '#e2ae86'), sh = o.shirt ? col(o.shirt) : [1, 1, 1], pt = o.pants ? col(o.pants) : [1, 1, 1], hair = col(o.hair || '#17141a'), S1 = o.shirt ? 0 : 1, S2 = o.pants ? 0 : 2;
-  if (o.sit) { for (const s of [-1, 1]) { g.limb([s * .1, .86, 0], [s * .19, .84, .4], .09, .074, pt, 0, [S2, 0], seg); g.limb([s * .19, .84, .4], [s * .2, .44, .36], .068, .052, pt, 0, [S2, 0], seg); g.geo(new THREE.SphereGeometry(.07, seg, 5), M(s * .2, .4, .41, 0, 0, 0, .85, .65, 1.7), col('#e4e2dc'), 0, [0, 0]); } } else for (const [s, p] of [[-1, LEG_L], [1, LEG_R]]) { g.limb([s * .095, .86, 0], [s * .1, .46, .01], .088, .068, pt, 0, [S2, p], seg); g.limb([s * .1, .46, .01], [s * .1, .1, 0], .066, .05, o.shorts ? skin : pt, 0, [o.shorts ? 0 : S2, p], seg); g.geo(new THREE.SphereGeometry(.07, seg, 5), M(s * .1, .05, .05, 0, 0, 0, .85, .65, 1.7), col(o.shoe || '#e4e2dc'), 0, [0, p]); }
-  const T = new THREE.CapsuleGeometry(.165, .32, lo ? 1 : 3, seg + 2); g.geo(T, M(0, 1.14, 0, 0, 0, 0, 1.08, 1, .72), sh, 0, [S1, 0]);
-  if (o.dress) g.geo(new THREE.CylinderGeometry(.15, .27, .52, seg + 2), M(0, .82, 0, 0, 0, 0, 1, 1, .85), sh, 0, [S1, 0]);
-  if (o.apron) { g.geo(new THREE.CylinderGeometry(.186, .205, .66, 14, 1, true, -1.05, 2.1), M(0, .98, .012, 0, 0, 0, 1.02, 1, .8), col(o.apron), 0, [0, 0]); }
-  for (const [s, p] of [[-1, ARM_L], [1, ARM_R]]) { g.limb([s * .178, 1.355, 0], [s * .232, 1.1, .0], .062, .049, sh, 0, [S1, p], seg); g.limb([s * .232, 1.09, 0], [s * .228, .86, .05], .037, .032, o.sleeve ? sh : skin, 0, [o.sleeve ? S1 : 0, p], seg); g.ball(s * .235, .81, .06, .045, skin, 0, [0, p], 1.1, seg); }
-  g.cyl(0, 1.4, 1.5, 0, .05, .05, seg, skin, 0, [0, 0]); g.ball(0, 1.6, .005, .118, skin, 0, [0, 0], 1.12, hi ? 14 : 8);
-  const cap = (r, y, z, t, sx = 1, sy = 1, sz = 1, c = hair) => g.geo(new THREE.SphereGeometry(r, hi ? 14 : lo ? 6 : 8, lo ? 3 : 7, 0, TAU, 0, t), M(0, y, z, -.32, 0, 0, sx, sy, sz), c, 0, [0, 0]);
-  if (!o.bald) { cap(.128, 1.612, -.012, o.cap ? 1.42 : 1.75, 1.03, 1.12, 1.04); if (o.long) g.geo(new THREE.CapsuleGeometry(.1, .2, 3, seg), M(0, 1.47, -.07, .1, 0, 0, 1.15, 1, .6), hair, 0, [0, 0]); if (o.bun) g.ball(0, 1.76, -.06, .065, hair, 0, [0, 0]); if (o.perm && !lo) for (let i = 0; i < 16; i++) { const a = i * 2.4, y = 1.6 + (i / 16) * .15; g.ball(Math.cos(a) * .11, y, Math.sin(a) * .1 - .03, .055, hair, 0, [0, 0], 1, 6); } }
-  if (hi) { // a face that reads at conversation distance
-    for (const s of [-1, 1]) { g.ball(s * .042, 1.612, .108, .0135, col('#1b1518'), 0, [0, 0], 1.35, 7); g.geo(new THREE.BoxGeometry(.036, .007, .01), M(s * .043, 1.645, .111, 0, 0, s * (o.grim ? .22 : -.02)), hair, 0, [0, 0]);  g.ball(s * .118, 1.6, 0, .024, skin, 0, [0, 0], 1.3, 6); }
-    g.ball(0, 1.585, .122, .014, mul(skin, .94), 0, [0, 0], 1, 6); if (o.smile) g.geo(new THREE.TorusGeometry(.024, .005, 4, 8, Math.PI), M(0, 1.555, .108, 0, 0, Math.PI), col('#8f3a34'), 0, [0, 0]); else { g.geo(new THREE.BoxGeometry(.034, .006, .008), M(0, 1.543, .109), col('#8a4038'), 0, [0, 0]); for (const s of [-1, 1]) g.geo(new THREE.BoxGeometry(.012, .005, .008), M(s * .021, 1.541, .107, 0, 0, s * -.5), col('#8a4038'), 0, [0, 0]); }
-    if (o.glasses) for (const s of [-1, 1]) g.geo(new THREE.TorusGeometry(.03, .004, 4, 12), M(s * .043, 1.61, .122), col('#222'), 0, [0, 0]);
-    if (o.beard) g.geo(new THREE.SphereGeometry(.09, 9, 6, 0, TAU, 1.7, 1.4), M(0, 1.56, .02, 0, 0, 0, 1, 1, 1.05), col(o.beard), 0, [0, 0]);
-  }
-  if (o.cap) { cap(.136, 1.63, -.004, 1.56, 1.01, 1, 1.02, col(o.cap)); g.geo(new THREE.CylinderGeometry(.095, .105, .012, 10, 1, false, -1.4, 2.8), M(0, 1.682, .08, .06), mul(col(o.cap), .7), 0, [0, 0]); } // the peak stays above the eyebrows: you see their eyes
-  if (o.vest) g.geo(new THREE.CapsuleGeometry(.175, .26, 3, seg + 2), M(0, 1.16, 0, 0, 0, 0, 1.08, 1, .75), col(o.vest), .35, [0, 0]);
-  if (o.pack) g.geo(new THREE.BoxGeometry(.26, .36, .14), M(0, 1.18, -.19), col(o.pack), 0, [0, 0]);
-  return g.build();
-}
+export { personGeo };
 /** neon on a face: keep its brightness, lose half of its colour, so that skin still looks like skin */
 const soft = c => { const g = (c.x + c.y + c.z) / 3, k = .55; return c.set(c.x + (g - c.x) * k, c.y + (g - c.y) * k, c.z + (g - c.z) * k); };
 /** people under a room's own lamps instead of the street's */
@@ -37,20 +16,24 @@ let pmat; export const personMat = () => pmat ||= material({ COLONLY: 1, PERSON:
 let qmat; export const poseMat = () => qmat ||= material({ COLONLY: 1, PERSON: 1, POSE: 1 });
 export const joints = (g, n) => { g.J = ['iP', 'iQ', 'iR', 'iS'].map(k => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a; }); return g.J; };
 /** one posed character. returns the mesh and a setter for walking, plus colours */
+const looks = {}, geoOf = (o, d) => { const { h, wide, ...l } = o, k = d + JSON.stringify(l); return looks[k] ||= personGeo({ ...l, detail: d }); }, all = new Set();
+const over = (geo, from) => { const g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); if (from) { for (const k of ['iA', 'iB', 'iP', 'iQ', 'iR', 'iS']) g.setAttribute(k, from.attributes[k]); g.J = from.J; } g.instanceCount = 1; return g; };
+/** people further than a few steps away are drawn with fewer triangles */
+export function nearer(cam) { const c = cam.position, z = 40 / cam.fov, w = new THREE.Vector3(); for (const m of all) { if (!m.parent) continue; let v = 1, p = m; for (;;) { if (!p.visible) { v = 0; break; } if (!p.parent) break; p = p.parent; } if (!v || !p.isScene) continue; w.setFromMatrixPosition(m.matrixWorld); const far = w.distanceTo(c) * z > (m.far ? 7 : 8.5); if (far !== !!m.far) { m.far = far; m.fine ||= m.geometry; m.rough ||= over(geoOf(m.look, 0), m.fine); m.geometry = far ? m.rough : m.fine; if (m.cast) m.cast.geometry = m.geometry; } } }
 export function person(o = {}) {
-  const geo = personGeo({ detail: 1, ...o }), g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
+  const g = over(geoOf(o, o.detail ?? 1));
   const a = new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1, Math.random() * 6]), 4), b = new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1, .06]), 4); g.setAttribute('iA', a); g.setAttribute('iB', b); joints(g, 1); g.instanceCount = 1;
-  const m = new THREE.Mesh(g, poseMat()); m.frustumCulled = false; m.joints = g.J; cast(m, 2); m.walk = v => { m.code = v; b.array[3] = v; b.needsUpdate = true; }; const s = o.h || 1; m.scale.set(s * (o.wide || 1), s, s * (o.wide || 1)); return m;
+  const m = new THREE.Mesh(g, poseMat()); m.look = o; if (o.detail ?? 1) { all.add(m); g.addEventListener('dispose', () => all.delete(m)); m.addEventListener('removed', () => all.delete(m)); m.addEventListener('added', () => all.add(m)); } m.frustumCulled = false; m.joints = g.J; cast(m, 2); m.walk = v => { m.code = v; b.array[3] = v; b.needsUpdate = true; }; const s = o.h || 1; m.scale.set(s * (o.wide || 1), s, s * (o.wide || 1)); return m;
 }
 
 // ================= scooters =================
 const RUB = '#17171a', CHR = '#b9c0c4', DRK = '#2a2b30';
 const wheel = (g, z, r = .25, w = .1, ax = [0, 0]) => { g.geo(new THREE.TorusGeometry(r - w / 2, w / 2, 7, 16), M(0, r, z, 0, Math.PI / 2, 0), col(RUB), 0, ax); g.geo(new THREE.CylinderGeometry(r * .56, r * .56, w * .7, 12), M(0, r, z, 0, 0, Math.PI / 2), col(CHR), 0, ax); g.geo(new THREE.CylinderGeometry(r * .2, r * .2, w * 1.1, 8), M(0, r, z, 0, 0, Math.PI / 2), col(DRK), 0, ax); };
 /** a rounded body along z. S: [z, middle height, half height, half width]; e: how square it is */
-const pod = (g, S, c, ax, em = 0, n = 10, e = .78) => { const pw = (v, k) => Math.sign(v) * Math.abs(v) ** k; return skin(g, S.map(([z, y, h, w]) => { const r = []; for (let i = 0; i <= n; i++) { const a = i / n * TAU; r.push([pw(Math.cos(a), e) * w, y + pw(Math.sin(a), e) * h, z]); } return r; }), c, em, ax, [0, S[S.length >> 1][1]]); };
+export const pod = (g, S, c, ax, em = 0, n = 10, e = .78) => { const pw = (v, k) => Math.sign(v) * Math.abs(v) ** k; return skin(g, S.map(([z, y, h, w]) => { const r = []; for (let i = 0; i <= n; i++) { const a = i / n * TAU; r.push([pw(Math.cos(a), e) * w, y + pw(Math.sin(a), e) * h, z]); } return r; }), c, em, ax, [0, S[S.length >> 1][1]]); };
 /** a panel that follows a curve: rows of [y, z] from top to bottom, half width w(t), wrapped backwards by k at the edges */
-const apron = (g, L, w, k, c, ax, back) => { const R = L.map(([y, z], i) => [-1, -.8, -.4, 0, .4, .8, 1].map(u => [u * w(i / (L.length - 1)), y, z - k * u * u])); skin(g, R, c, 0, ax, [0, .7, -.4]); if (back) skin(g, R.map(r => r.map(p => [p[0] * .97, p[1], p[2] - .012])), back, 0, [0, 2], [0, .7, 3]); };
-const guard = (g, z, R, a0, a1, w, c, ax) => skin(g, Array.from({ length: 9 }, (_, i) => { const a = a0 + (a1 - a0) * i / 8, s = w * Math.sin((i + 1.4) / 10.8 * Math.PI) ** .35; return [-1, -.7, 0, .7, 1].map(u => [u * s, .25 + Math.sin(a) * (R - .035 * u * u), z + Math.cos(a) * (R - .035 * u * u)]); }), c, 0, ax, [0, .25, z]);
+export const apron = (g, L, w, k, c, ax, back) => { const R = L.map(([y, z], i) => [-1, -.8, -.4, 0, .4, .8, 1].map(u => [u * w(i / (L.length - 1)), y, z - k * u * u])); skin(g, R, c, 0, ax, [0, .7, -.4]); if (back) skin(g, R.map(r => r.map(p => [p[0] * .97, p[1], p[2] - .012])), back, 0, [0, 2], [0, .7, 3]); };
+export const guard = (g, z, R, a0, a1, w, c, ax) => skin(g, Array.from({ length: 9 }, (_, i) => { const a = a0 + (a1 - a0) * i / 8, s = w * Math.sin((i + 1.4) / 10.8 * Math.PI) ** .35; return [-1, -.7, 0, .7, 1].map(u => [u * s, .25 + Math.sin(a) * (R - .035 * u * u), z + Math.cos(a) * (R - .035 * u * u)]); }), c, 0, ax, [0, .25, z]);
 /** scooter for parked rows and traffic; paint in slot 1 */
 export function parkedGeo() {
   const g = new GB(), P = [1, 0], w = [1, 1, 1], K = col('#141518'), C = col(CHR), MET = [0, 1], DULL = [0, 2]; g.bs = 1;
@@ -80,48 +63,6 @@ export function trafficScooterGeo() {
 }
 
 /** the player's scooter: returns a group with moving parts */
-export function playerScooter() {
-  const mat = material({ COLONLY: 1, SHINE: 1 }), root = new THREE.Group(), body = new THREE.Group(), front = new THREE.Group(); root.add(body);
-  const MINT = col('#7fc9b4'), CREAM = col('#f1e9d6'), RED = col('#d8362a'), dk = col(DRK), ch = col(CHR);
-  const add = (g, p) => { const m = new THREE.Mesh(g.build(), mat); p.add(m); return m; };
-  let g = new GB();
-  // rear body: rounded cowl, two-tone
-  g.profile([[-.98, .62], [-.9, .8], [-.5, .84], [-.12, .72], [.0, .5], [-.02, .3], [-.22, .25], [-.5, .3], [-.78, .44]], .36, .1, MINT, 0, undefined, 0, true);
-  g.profile([[-.86, .52], [-.5, .60], [-.12, .56], [-.1, .46], [-.5, .48], [-.84, .47]], .385, .02, CREAM); // side flash
-  g.profile([[-.92, .8], [-.86, .9], [-.62, .93], [-.42, .88], [-.1, .87], [.0, .8], [-.06, .74], [-.5, .8]], .31, .07, col('#5a3524'), 0, undefined, 0, true); // seat
-  g.box({ x: -.17, z: 0, tx: 1, tz: 0, nx: 0, nz: 1 }, 0, .34, .24, .32, -.06, .56, UVW, MINT); for (let i = 0; i < 5; i++) g.cube(0, .325, .06 + i * .09, .28, .012, .03, dk);
-  g.cube(0, .7, -1.0, .24, .07, .05, col('#ff2015'), 5); for (const s of [-1, 1]) { g.ball(s * .17, .7, -.96, .045, col('#ff9a1a'), 1.2); g.limb([s * .17, .84, -.6], [s * .15, .9, -1.02], .012, .012, ch, 0, undefined, 5); } g.limb([-.15, .9, -1.02], [.15, .9, -1.02], .012, .012, ch, 0, undefined, 5);
-  g.box({ x: 0, z: -1.02, tx: -1, tz: 0, nx: 0, nz: -1 }, -.13, .13, .48, .62, 0, .012, UVW, col('#f4f4f0'), .1); for (let i = 0; i < 6; i++) g.box({ x: 0, z: -1.034, tx: -1, tz: 0, nx: 0, nz: -1 }, -.1 + i * .035, -.08 + i * .035, .52, .585, 0, .002, UVW, dk, 0, 'F');
-  g.geo(new THREE.CylinderGeometry(.055, .065, .42, 10), M(.2, .27, -.66, Math.PI / 2 - .12), ch); g.geo(new THREE.CylinderGeometry(.03, .03, .43, 8), M(.2, .27, -.67, Math.PI / 2 - .12), dk); g.cube(-.13, .3, -.5, .12, .16, .4, dk);
-  g.profile([[-.95, .4], [-.8, .52], [-.55, .53], [-.42, .4], [-.55, .47], [-.8, .46]], .16, .02, MINT);
-  add(g, body);
-  // leg shield is fixed; column, headset, fender and wheel turn
-  g = new GB(); g.profile([[.42, .22], [.52, .26], [.6, .6], [.56, 1.0], [.48, 1.0], [.5, .6], [.4, .3]], .42, .05, MINT, 0, undefined, 0, true); g.profile([[.6, .5], [.62, .82], [.585, .84], [.57, .5]], .12, .02, CREAM); g.cube(0, .7, .45, .3, .28, .06, dk); add(g, body);
-  front.position.set(0, 0, .5); body.add(front); g = new GB(); const zf = .22;
-  g.profile([[zf - .3, .36], [zf - .22, .5], [zf, .57], [zf + .22, .49], [zf + .3, .34], [zf + .2, .42], [zf, .49], [zf - .2, .43]], .17, .03, MINT); for (const s of [-1, 1]) g.limb([s * .09, .25, zf], [s * .06, .62, zf - .1], .022, .026, ch, 0, undefined, 6);
-  g.geo(new THREE.SphereGeometry(.16, 14, 10), M(0, 1.06, .02, 0, 0, 0, 1.15, .8, 1), MINT); g.geo(new THREE.CylinderGeometry(.09, .1, .05, 16), M(0, 1.06, .165, Math.PI / 2), ch); g.geo(new THREE.CylinderGeometry(.078, .078, .02, 16), M(0, 1.06, .195, Math.PI / 2), col('#fff4d6'), 7);
-  g.geo(new THREE.CylinderGeometry(.018, .018, .7, 8), M(0, 1.1, -.05, 0, 0, Math.PI / 2), ch); for (const s of [-1, 1]) { g.geo(new THREE.CylinderGeometry(.026, .026, .13, 8), M(s * .33, 1.1, -.05, 0, 0, Math.PI / 2), col(RUB)); g.limb([s * .22, 1.1, -.03], [s * .32, 1.34, -.02], .008, .008, ch, 0, undefined, 5); g.geo(new THREE.CylinderGeometry(.065, .065, .02, 14), M(s * .34, 1.38, -.02, Math.PI / 2, 0, 0), ch); g.geo(new THREE.CylinderGeometry(.056, .056, .022, 14), M(s * .34, 1.38, -.024, Math.PI / 2, 0, 0), col('#6f8fb0'), .1); g.limb([s * .24, 1.09, 0], [s * .36, 1.06, .03], .006, .006, ch, 0, undefined, 4); }
-  g.cube(0, 1.18, -.06, .11, .2, .015, col('#14161a')); g.box({ x: 0, z: -.069, tx: -1, tz: 0, nx: 0, nz: -1 }, -.045, .045, 1.1, 1.26, 0, .002, UVW, col('#8fe8c8'), .9, 'F'); add(g, front);
-  const wf = new THREE.Group(), wr = new THREE.Group(); g = new GB(); wheel(g, 0, .25, .1); for (let i = 0; i < 5; i++) g.cube(.0, .25 + Math.sin(i * TAU / 5) * .1, Math.cos(i * TAU / 5) * .1, .085, .04, .04, dk); const wg = g.build(); wg.translate(0, -.25, 0);
-  wf.add(new THREE.Mesh(wg, mat)); wr.add(new THREE.Mesh(wg, mat)); wf.position.set(0, .25, zf); wr.position.set(0, .25, -.68); front.add(wf); body.add(wr);
-  // insulated box with 宵 on three sides
-  g = new GB(); g.profile([[-1.04, .96], [-1.04, 1.4], [-.62, 1.4], [-.62, .96]], .44, .035, RED); g.cube(0, 1.425, -.83, .46, .03, .44, col('#a82318')); add(g, body);
-  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d'); c.fillStyle = '#d8362a'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#fff3d8'; c.beginPath(); c.arc(64, 64, 52, 0, 7); c.fill(); c.fillStyle = '#c4281c'; c.font = '700 74px WK'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('宵', 64, 68);
-  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; const lab = material({ map: tx }); g = new GB(); const Q = [0, 0, 1, 1]; g.box({ x: 0, z: -1.042, tx: -1, tz: 0, nx: 0, nz: -1 }, -.17, .17, 1.01, 1.35, 0, .004, Q, [1, 1, 1], .35, 'F', [2, 0]); g.box({ x: .22, z: -.83, tx: 0, tz: -1, nx: 1, nz: 0 }, -.16, .16, 1.02, 1.34, 0, .004, Q, [1, 1, 1], .25, 'F', [2, 0]); g.box({ x: -.22, z: -.83, tx: 0, tz: 1, nx: -1, nz: 0 }, -.16, .16, 1.02, 1.34, 0, .004, Q, [1, 1, 1], .25, 'F', [2, 0]); body.add(new THREE.Mesh(g.build(), lab));
-  // rider
-  const rider = new THREE.Group(); body.add(rider); const suit = (jk, pn, coat) => { const g = new GB(), J = col(jk), P = col(pn), sk = col('#e2ae86');
-    g.geo(new THREE.CapsuleGeometry(.175, .34, 4, 14), M(0, 1.17, -.3, .14, 0, 0, 1.12, 1, .82), J); if (coat) { g.geo(new THREE.CylinderGeometry(.2, .33, .36, 14, 1, true), M(0, .98, -.27, .1, 0, 0, 1.05, 1, .95), J); g.geo(new THREE.CylinderGeometry(.19, .3, .3, 14, 1, true), M(0, .86, -.06, -.9, 0, 0, 1.05, 1, .7), J); }
-    else { g.geo(new THREE.CylinderGeometry(.19, .2, .06, 14), M(0, .94, -.31, .14, 0, 0, 1.1, 1, .85), col('#d9d2c2')); g.box({ x: 0, z: -.46, tx: -1, tz: 0, nx: 0, nz: -1 }, -.1, .1, 1.12, 1.3, .02, .03, UVW, mul(J, .8), 0, 'F'); }
-    for (const s of [-1, 1]) { g.limb([s * .1, .9, -.26], [s * .15, .84, .16], .095, .078, P, 0, undefined, 9); g.limb([s * .15, .84, .16], [s * .13, .42, .2], .072, .055, P, 0, undefined, 9); g.geo(new THREE.SphereGeometry(.075, 9, 6), M(s * .13, .355, .25, 0, 0, 0, .85, .6, 1.75), col('#f2efe8')); g.cube(s * .13, .335, .25, .1, .02, .24, col('#c8352c')); g.limb([s * .21, 1.41, -.24], [s * .3, 1.18, .0], .066, .054, J, 0, undefined, 9); g.limb([s * .3, 1.18, 0], [s * .32, 1.12, .38], .05, .042, J, 0, undefined, 9); g.ball(s * .33, 1.115, .43, .046, sk, 0, undefined, .9, 8); }
-    g.cyl(0, 1.44, 1.56, -.23, .055, .055, 9, sk); return g.build(); };
-  const dry = new THREE.Mesh(suit('#4f79a8', '#2b3040', 0), mat), wet = new THREE.Mesh(suit('#f5c51f', '#2b3040', 1), mat); wet.visible = false; rider.add(dry, wet);
-  const head = new THREE.Group(); head.position.set(0, 1.62, -.2); rider.add(head); g = new GB(); const sk = col('#e2ae86'); g.ball(0, 0, .02, .115, sk, 0, undefined, 1.1, 14); for (const s of [-1, 1]) g.ball(s * .04, .0, .125, .013, col('#1b1518'), 0, undefined, 1.3, 6); g.ball(0, -.02, .14, .013, mul(sk, .92));
-  g.geo(new THREE.SphereGeometry(.165, 20, 12, 0, TAU, 0, 1.72), M(0, .035, -.01, -.2, 0, 0, 1, 1, 1.08), col('#f4efe2')); g.geo(new THREE.TorusGeometry(.163, .012, 6, 26), M(0, .02, -.012, Math.PI / 2 - .2, 0, 0, 1, 1.08, 1), col('#c8352c')); g.geo(new THREE.TorusGeometry(.166, .02, 5, 16, Math.PI), M(0, .03, -.01, 0, Math.PI / 2, 0, 1.08, 1, 1), col('#c8352c')); g.geo(new THREE.CylinderGeometry(.12, .155, .02, 14, 1, false, -1.2, 2.4), M(0, .055, .1, .22), col('#c8352c')); for (const s of [-1, 1]) g.limb([s * .13, -.03, .0], [s * .03, -.13, .06], .008, .008, col(DRK), 0, undefined, 4); g.geo(new THREE.CapsuleGeometry(.055, .16, 3, 8), M(0, -.13, -.13, .5), col('#1d1719')); add(g, head);
-  const parts = []; root.traverse(m => { const a = m.geometry?.attributes?.aCol; if (!a) return; for (const [k, c] of [['paint', MINT], ['jacket', col('#4f79a8')]]) { const l = []; for (let i = 0; i < a.count; i++) { const q = a.getX(i) / c[0]; if (Math.abs(a.getY(i) / c[1] - q) < .02 && Math.abs(a.getZ(i) / c[2] - q) < .02 && q > .7 && q < 1.02) l.push(i, q); } if (l.length) parts.push([k, a, l]); } });
-  const own = []; root.traverse(m => m.isMesh && m.material === mat && own.push(m)); for (const m of own) cast(m); const recolor = o => { for (const [k, a, l] of parts) { if (!o[k]) continue; const c = col(o[k]); for (let i = 0; i < l.length; i += 2) a.setXYZ(l[i], c[0] * l[i + 1], c[1] * l[i + 1], c[2] * l[i + 1]); a.needsUpdate = true; } };
-  return { root, body, front, wf, wr, head, rider, dry, wet, recolor };
-}
-
 // ================= four wheels =================
 export function carGeos() {
   const car = (low, cab, w, wz, more) => { const g = new GB(), P = [1, 0]; g.profile(low, w, .07, [1, 1, 1], 0, P); g.profile(cab, w - .22, .08, col('#10151b'), 0); for (const z of wz) for (const s of [-1, 1]) { g.geo(new THREE.CylinderGeometry(.31, .31, .2, 14), M(s * (w / 2 - .1), .31, z, 0, 0, Math.PI / 2), col(RUB)); g.geo(new THREE.CylinderGeometry(.19, .19, .21, 10), M(s * (w / 2 - .1), .31, z, 0, 0, Math.PI / 2), col(CHR)); } more(g, P); return g.build(); };

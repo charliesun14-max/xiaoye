@@ -51,7 +51,7 @@ export class Rider {
   }
   pose(dt, gas = 0, br = 0) {
     const m = this.m, sp = Math.abs(this.v), sl = angDiff(this.va, this.h), tgt = clamp(-this.steer * Math.min(1, sp / 9) * .5 - sl * .35, -.72, .72); this.lean = damp(this.lean, tgt, 8, dt); this.wob = damp(this.wob, 0, 4, dt); this.pitch = damp(this.pitch, -gas * .035 * (sp < 13 ? 1 : .3) + (br && sp > 2 ? .05 : 0), 7, dt); this.spin += this.v * dt / .25;
-    m.root.position.set(this.x, this.y, this.z); m.root.rotation.set(-this.slope || 0, this.h, 0, 'YXZ'); m.body.rotation.set(this.pitch, 0, this.lean + Math.sin(this.odo * 9) * this.wob * .12 + (sp < .6 ? -.03 : 0)); m.front.rotation.y = this.steer * lerp(.5, .16, Math.min(1, sp / 12)) * (this.drift ? -.6 : 1) + this.wob * Math.sin(this.odo * 13) * .2; m.wf.rotation.x = m.wr.rotation.x = this.spin; m.head.rotation.set(-.04, this.steer * .5, -this.lean * .55, 'YXZ'); m.rider.rotation.z = this.lean * -.18; m.rider.position.y = Math.sin(this.odo * 3.1) * .004 * Math.min(1, sp / 5);
+    m.root.position.set(this.x, this.y, this.z); m.root.rotation.set(-this.slope || 0, this.h, 0, 'YXZ'); m.body.rotation.set(this.pitch, 0, this.lean + Math.sin(this.odo * 9) * this.wob * .12 + (sp < .6 ? -.03 : 0)); m.front.rotation.y = this.steer * lerp(.5, .16, Math.min(1, sp / 12)) * (this.drift ? -.6 : 1) + this.wob * Math.sin(this.odo * 13) * .2; m.wf.rotation.x = m.wr.rotation.x = this.spin; m.head.rotation.set(-.04, this.steer * .5, -this.lean * .55, 'YXZ'); m.look?.(); m.rider.rotation.z = this.lean * -.18; m.rider.position.y = Math.sin(this.odo * 3.1) * .004 * Math.min(1, sp / 5);
   }
 }
 

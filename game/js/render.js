@@ -74,6 +74,7 @@ void main(){
   vUv=uv; vC=aCol; vX=aX;
   vec3 p=position, n=normal;
   #ifdef PERSON
+    vUv=vec2(position.x*1.3+position.z*.8,position.y); // cloth creases by where it is on the body
     float part=aX.y, a=0.; vec2 piv=vec2(.86,0.);
     float ph=iA.w+uTime*7.5;
     if(part>.5&&part<1.5)a=sin(ph); else if(part>1.5&&part<2.5)a=-sin(ph);
@@ -137,6 +138,23 @@ ${COMMON}
 #ifdef SHINE
 ${PANO}
 #endif
+#ifdef FACADE
+// a room behind every lit window: where the line of sight meets its back wall, sides, ceiling or floor
+vec3 rooms(vec2 q,vec3 n,vec3 v,float h,float h2){
+  vec3 T=vec3(n.z,0.,-n.x),dx=dFdx(vW),dy=dFdy(vW); vec2 ux=dFdx(q),uy=dFdy(q); float a1=dot(dx,T),b1=dx.y,a2=dot(dy,T),b2=dy.y,det=a1*b2-a2*b1; if(abs(det)<1e-9)return vec3(1.);
+  vec2 s=vec2(ux.x*b2-uy.x*b1,uy.y*a1-ux.y*a2)/det,f=fract(q); vec3 d=vec3(-dot(v,T)*s.x,-v.y*s.y,max(dot(v,n),.02)/3.4),o=vec3(f,0.);
+  vec3 t=vec3(((d.x>0.?1.:0.)-f.x)/d.x,((d.y>0.?1.:0.)-f.y)/d.y,1./d.z); float k=min(t.x,min(t.y,t.z)); vec3 p=o+d*k; float dim=1.16-.42*p.z;
+  float r1=fract(h*57.3),r2=fract(h2*31.7),r3=fract(h*91.1+h2); vec3 wall=mix(vec3(1.),mix(vec3(1.25,.95,.7),vec3(.72,1.,1.22),r1),.55);
+  if(k==t.z){ vec3 c=wall; vec2 u=p.xy; // the back wall
+    if(r2<.4){ float w=step(.12,u.x)*step(u.x,.88)*step(u.y,.72); float sh=step(.12,fract(u.y*7.)); vec3 bk=mix(vec3(.4),1.5*fract(vec3(3.1,7.7,5.3)*h21(vec2(floor(u.x*22.),floor(u.y*7.)+h*9.))),.75); c=mix(c,bk*sh,w); } // shelves
+    else if(r2<.75){ vec2 g=abs(u-vec2(.3+.4*r3,.62)); c=mix(c,.35+1.6*fract(vec3(1.3,2.9,4.1)*(r1+floor(u.x*16.)*.13)),step(g.x,.13)*step(g.y,.09)); c*=1.-.45*step(abs(u.x-(.78-.5*r3)),.09)*step(u.y,.66); } // a picture and a door
+    else c=mix(c,vec3(.35,.75,1.5)*(1.1+.5*sin(uTime*3.+h*40.)),step(abs(u.x-.5),.2)*step(abs(u.y-.52),.13)); // the television is on
+    float px=.5+.32*sin(uTime*(.05+.07*r1)+h*60.); if(r3<.42){ vec2 g=u-vec2(px,0.); float b=min(step(abs(g.x),.075)*step(g.y,.46),1.)+step(length((g-vec2(0.,.53))*vec2(1.,.8)),.05); c*=1.-.82*min(b,1.); } // somebody about
+    return c*dim; }
+  if(k==t.y)return d.y>0.?mix(wall*.8,vec3(2.6),smoothstep(.2,.1,length((p.xz-vec2(.5,.45))*vec2(1.,.7))))*dim:vec3(.62,.46,.34)*dim*(.8+.2*step(.06,fract(p.x*5.)));
+  return wall*.78*dim;
+}
+#endif
 void main(){
   vec3 n=normalize(vN); vec3 a=vC.rgb; vec3 e=vec3(0.);
   float ao=mix(.5,1.,smoothstep(0.,7.,vW.y));
@@ -148,8 +166,9 @@ void main(){
     float ratio=vX.y*(1.-uLate*.82);
     float lit=smoothstep(ratio+.02,ratio-.02,h);
     vec3 wc=h2<.62?mix(vec3(1.,.66,.33),vec3(1.,.83,.6),fract(h2*7.)):(h2<.93?vec3(.82,.94,1.):mix(vec3(.4,.7,1.),vec3(1.,.4,.7),fract(h2*31.)));
-    e=wc*m*lit*uNight*(.35+fract(h*37.)*.95)*vC.a;
     vec3 v=normalize(cameraPosition-vW);
+    e=wc*m*lit*uNight*(.35+fract(h*37.)*.95)*vC.a;
+    { float near=smoothstep(95.,40.,distance(cameraPosition,vW)); if(near*lit*m>.02&&abs(n.y)<.5)e*=mix(vec3(1.),rooms(vUv*24.,n,v,h,h2),near); }
     float fr=.12+.75*pow(1.-max(dot(n,v),0.),4.);
     vec3 r=reflect(-v,n);
     vec3 sky=mix(uHor,uZen,smoothstep(0.,.6,abs(r.y)));
@@ -166,14 +185,24 @@ void main(){
     #ifdef COLONLY
       open=1.;
     #endif
-    vec3 c=a*lightAt(vW,n,ao)*mix(1.,.3,clamp(vC.a*1.6,0.,1.)*open);
+    #ifdef PERSON
+      float sk=vC.a<-.5&&vC.a>-1.5?1.:0.,hr=vC.a<-1.5?1.:0.,cl=1.-max(sk,hr); vec3 pv=normalize(cameraPosition-vW);
+      { vec2 q=vUv*vec2(17.,30.)+vec2(0.,vUv.x*13.),i=floor(q),f=fract(q);f=f*f*(3.-2.*f);float w=mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y);a*=1.+cl*(w-.55)*.18*smoothstep(26.,9.,distance(cameraPosition,vW)); }
+    #endif
+    vec3 L0=lightAt(vW,n,ao); vec3 c=a*L0*mix(1.,.3,clamp(vC.a*1.6,0.,1.)*open);
+    #ifdef PERSON
+      { float lum=dot(L0,vec3(.34,.5,.16)),d=max(dot(n,pv),0.); vec3 h=normalize(pv+vec3(.25,1.1,.15));
+        c+=sk*(a*vec3(.20,.055,.03)*lum*(1.-d*.6)+L0*.05*pow(max(dot(n,h),0.),22.)); // blood under the skin, and a little shine on it
+        vec3 T=normalize(vec3(-n.x*n.y,1.-n.y*n.y+.001,-n.z*n.y)); float th=dot(T,h); c+=hr*L0*(a*1.4+.045)*pow(max(0.,1.-th*th),26.)*.9; // the ring of light on hair
+        c+=cl*a*L0*.32*pow(1.-d,3.); } // cloth catches light at its edges
+    #endif
     #ifdef PERSON
     c+=vec3(.42,.58,.85)*uRim*pow(1.-max(dot(n,normalize(cameraPosition-vW)),0.),2.2)*(.16+.84*smoothstep(5.,17.,distance(cameraPosition,vW))); // in a fight, an edge of light round everybody: black coats at night
     #endif
     #ifndef COLONLY
       a=pow(a,vec3(1.12));
     #endif
-    e=a*vC.a*mix(.05,1.,open)*mix(.3,1.,uNight);
+    e=a*max(vC.a,0.)*mix(.05,1.,open)*mix(.3,1.,uNight);
     #ifdef SHINE
       vec3 v=normalize(cameraPosition-vW);
       vec3 r=reflect(-v,n);

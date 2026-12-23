@@ -1,6 +1,7 @@
 // Shadows thrown by the lamps: everybody near a street lamp, or under the lights of a room, has one, and it swings round as they walk past.
 import { THREE } from './core.js';
 import { VERT, U } from './render.js';
+import { coarse } from './bodywork.js';
 
 const N = 8; export const LP = { value: Array.from({ length: N }, () => new THREE.Vector3(0, -99, 0)) }, LR = { value: 15 }, LA = { value: .4 };
 const mats = {}, mat = k => mats[k] ||= new THREE.ShaderMaterial({
@@ -8,8 +9,8 @@ const mats = {}, mat = k => mats[k] ||= new THREE.ShaderMaterial({
   defines: { COLONLY: 1, CAST: 1, ...(k > 0 ? { PERSON: 1 } : {}), ...(k > 1 ? { POSE: 1 } : {}) }, vertexShader: VERT, fragmentShader: 'uniform float uLA;varying vec2 vS;void main(){float a=uLA*vS.x*(1.-vS.y*.62);if(a<.012)discard;gl_FragColor=vec4(0.,0.,.012,a);}', side: THREE.DoubleSide,
 });
 /** a shadow for this mesh. k: 0 anything, 1 people without joints, 2 people with */
-export function cast(m, k = 0) {
-  const s = m.isInstancedMesh ? new THREE.InstancedMesh(m.geometry, mat(k), 1) : new THREE.Mesh(m.geometry, mat(k)); if (m.isInstancedMesh) { s.instanceMatrix = m.instanceMatrix; s.count = 0; many.push([m, s]); } s.frustumCulled = m.frustumCulled; s.renderOrder = 3; s.layers.set(1); m.add(s); m.cast = s; return s;
+export function cast(m, k = 0, geo = k || m.geometry.index.count < 5000 ? m.geometry : coarse(m.geometry, .06)) {
+  const s = m.isInstancedMesh ? new THREE.InstancedMesh(geo, mat(k), 1) : new THREE.Mesh(geo, mat(k)); if (m.isInstancedMesh) { s.instanceMatrix = m.instanceMatrix; s.count = 0; many.push([m, s]); } s.frustumCulled = m.frustumCulled; s.renderOrder = 3; s.layers.set(1); m.add(s); m.cast = s; return s;
 }
 const many = []; const l = [];
 /** which eight lights matter just now. lamps: [x, y, z]. R: the room you are in */

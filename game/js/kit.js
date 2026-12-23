@@ -1,6 +1,7 @@
 // Furniture and light for the inside of every building. Rooms are built in their own space:
 // x runs along the shopfront, y up from the floor, and z comes out towards the street (so the room is at z < 0).
 import { THREE, GB, M, col, mul, UVW, TAU, rng, clamp, lerp, shape } from './core.js';
+import { posture, looks, model, add, headOf, handOf } from './patrons.js';
 import { U, SEAM } from './render.js';
 import { palette, grade, holo, drone, mural } from './neon.js';
 
@@ -14,6 +15,7 @@ attribute vec4 aCol; attribute vec2 aX; varying vec2 vUv; varying vec3 vP,vN,vW,
 void main(){
   vUv=uv; vC=aCol; vX=aX; vec3 p=position,n=normal;
   if(aX.x!=1.){ float k=floor(aX.y+.001),f=fract(aX.y),t=uTime;
+    if(k==8.){ float w=vUv.x; p.y+=smoothstep(.45,.95,sin(t*(.8+f*.5)+f*50.))*.21*w; p.z-=smoothstep(.45,.95,sin(t*(.8+f*.5)+f*50.))*.05*w; vUv=vec2(.0625); k=1.; } // the hand that's busy comes up to the mouth
     if(k==1.||k==2.){ p.x+=sin(t*1.1+f*40.)*.014*max(p.y-.4,0.); p.z+=cos(t*.83+f*70.)*.01*max(p.y-.4,0.); }
     if(k==2.) p.y+=smoothstep(.45,.95,sin(t*(.8+f*.5)+f*50.))*.2;
     if(k==3.){ float a=t*(f>.5?.7:5.); vec2 q=p.xz-uv; p.xz=uv+vec2(q.x*cos(a)-q.y*sin(a),q.x*sin(a)+q.y*cos(a)); vUv=vec2(.0625); }
@@ -67,12 +69,16 @@ void main(){
   if(k==1.){ float s=9.; for(int i=0;i<uBn;i++){ vec2 q=max(abs(P.xz-uBx[i].xy)-uBx[i].zw,0.); s=min(s,length(q)); } ao*=mix(.36,1.,smoothstep(-.02,.5,s)); }
   L*=ao; vec3 st=lamp(vW.xz+vec2(0.))*uNight*.4*smoothstep(3.,0.,-P.z)*(.35+.65*max(n.z,0.)+.3*max(n.y,0.)); L=L*mix(.2,1.,uOn)+st*ao;
   vec3 c=a*L*mix(1.,.35,clamp(vC.a,0.,1.));
+  if(vC.a<-.5||k==0.&&vX.y>=1.&&(vX.y<3.||vX.y>=4.&&vX.y<5.||vX.y>=8.)){ // people: skin, hair and cloth
+    float sk=vC.a<-.5&&vC.a>-1.5?1.:0.,hr=vC.a<-1.5?1.:0.,cl=1.-max(sk,hr),d=max(dot(n,v),0.),lum=dot(L,vec3(.34,.5,.16)); vec3 h=normalize(v+vec3(.25,1.1,.15)),T=normalize(vec3(-n.x*n.y,1.-n.y*n.y+.001,-n.z*n.y)); float th=dot(T,h);
+    c+=sk*(a*vec3(.20,.055,.03)*lum*(1.-d*.6)+L*.05*pow(max(dot(n,h),0.),22.))+hr*L*(a*1.4+.045)*pow(max(0.,1.-th*th),26.)*.9;
+    vec2 q=vec2(P.x*1.3+P.z*.8,P.y)*vec2(17.,30.),i=floor(q),f=fract(q);f=f*f*(3.-2.*f);float w=mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y); c*=1.+cl*(w-.55)*.17*smoothstep(20.,6.,length(vV)); c+=cl*a*L*.32*pow(1.-d,3.); }
   if(gl>0.&&k!=5.||k==5.){ float F=(.04+.7*pow(1.-max(dot(n,v),0.),4.))*gl; vec3 R=uWc*.32;
     if(k==1.&&r.y>.01){ vec3 q=P+r*((uSz.z-P.y)/r.y); float g=0.; for(int i=0;i<int(uLn.x);i++)for(int j=0;j<int(uLn.y);j++){ vec3 l=lightPos(float(i),float(j)); vec2 w=max(abs(q.xz-l.xz)-vec2(.55,.09),0.); g+=exp(-length(w)*mix(9.,3.5,smoothstep(1.,6.,length(vV)))); } if(q.z>0.)R=st*1.4; R+=uLc*g*1.5; }
     if(uNk.x>0.&&k!=5.){ vec3 iv=1./(abs(r)+1e-4),hd=vec3(r.x>0.?uSz.x-P.x:P.x,0.,r.z>0.?-P.z:P.z+uSz.y); float tx=hd.x*iv.x,tz=hd.z*iv.z,tt=min(tx,tz),hy=P.y+r.y*tt; float op=tx<tz?(r.x>0.?uOp.y:uOp.x):(r.z>0.?uOp.z:uOp.w); if(op<.5&&hy<uSz.z+.2&&hy>-.2){ float w=1.+tt*.25; R+=(uNb*exp(-abs(hy-uSz.z+.06)*7./w)+uNa*exp(-abs(hy-.1)*7./w)+uNa*uNk.z*exp(-abs(hy-1.15)*9./w))*3.2; } }
     if(k==2.)R=R*.6+uWc*(.4+.6*smoothstep(-.2,.9,r.y))+uLc*sp*3.;
     c+=R*F*mix(.2,1.,uOn)*ao; if(k==2.)c+=uLc*sp*.25*uOn; }
-  vec3 em=a*vC.a;
+  vec3 em=a*max(vC.a,0.);
   if(uNk.x>0.){ if(k==1.){ float fw=max(fP.x,fP.z); em+=uNa*(ln(wl-.34,.013,fw)*.9+exp(-abs(wl-.34)*22.)*.07); if(wl>1.6)em+=mix(uNb,uNa,step(.5,fract((wl-2.2)*.227)))*ln(mod(wl-1.1,2.2)-1.1,.014,fw)*.5*step(5.,min(uSz.x,uSz.y)); } if(k==6.){ float u=(abs(n.x)>.5?P.z:P.x); float c=floor(u/1.2),q=seam(vec2(u/1.2,.5),.007,vec2((fP.x+fP.z)/1.2,1e-4)); float h=h21(vec2(c,floor(uSz.x*9.))); em+=mix(uNa,uNb,step(.5,h))*q*(.05+.9*smoothstep(.0,.25,.25-abs(fract(P.y*.3-uTime*.22*(.6+h)+h)-.5)))*detail; } }
   if(k==3.){ float tt=floor(uTime*.7+vX.y*9.); em*=.75+.35*h21(vec2(tt,vX.y*7.))+.06*sin(P.y*220.); }
   c+=em*mix(.12,1.,max(uOn,step(2.9,vC.a)*0.));
@@ -204,14 +210,10 @@ export class Kit extends GB {
   /** one of the people who are just here for the evening */
   folk(x, z, yaw, pose = 'stand', o = {}) {
     if (this.R.empty) return;
-    const v0 = this.v;
-    const r = this.r, ph = r() * .9 + .05, A = [0, (o.dance ? 4 : 1) + ph], E = [0, (o.dance ? 4 : 2) + ph], skin = col(o.skin || r.pick(SKIN)), hair = col(o.hair || r.pick(HAIR)), top = col(o.top || r.pick(TOPS)), leg = col(o.leg || r.pick(LEGS)), k = o.k || .94 + r() * .1, long = o.long ?? r() < .4, S = 7;
-    this.at(x, o.y || 0, z, yaw, () => { const sit = pose !== 'stand' && pose !== 'cook' && pose !== 'sing' && pose !== 'phone', hip = sit ? (o.seat || .47) + .06 : .88 * k, sh = hip + .5 * k, hd = sh + .25 * k; this.people.push({ x: 0, z: 0, y: hd, fy: 0, ln: sit ? (pose === 'eat' || pose === 'type' ? .1 : -.03) : pose === 'cook' ? .08 : 0 });
-      for (const s of [-1, 1]) { if (sit) { this.limb([s * .1, hip, 0], [s * .12, hip - .01, .42 * k], .085, .066, leg, 0, A, S); this.limb([s * .12, hip - .01, .42 * k], [s * .12, .08, .4 * k], .062, .046, leg, 0, [0, 0], S); this.geo(shape('Sphere', .065, S, 5), M(s * .12, .05, .46 * k, 0, 0, 0, .85, .65, 1.6), col('#ddd8cc'), 0, [0, 0]); } else { this.limb([s * .1, hip, 0], [s * .11, hip * .52, .02], .088, .066, leg, 0, A, S); this.limb([s * .11, hip * .52, .02], [s * .11, .09, 0], .064, .048, leg, 0, [0, 0], S); this.geo(shape('Sphere', .068, S, 5), M(s * .11, .05, .05, 0, 0, 0, .85, .65, 1.7), col('#ddd8cc'), 0, [0, 0]); } }
-      const ln = sit ? (pose === 'eat' || pose === 'type' ? .1 : -.03) : pose === 'cook' ? .08 : 0; this.geo(shape('Capsule', .158, .3 * k, 3, 9), M(0, hip + .25 * k, ln * .5, ln, 0, 0, 1.1, 1, .74), top, 0, A); if (o.apron) this.geo(shape('Cylinder', .18, .2, .6, 12, 1, true, -1.05, 2.1), M(0, hip + .12, ln * .5 - .13 * Math.sin(ln) + .015, ln, 0, 0, 1.03, 1, .82), col(o.apron), 0, A);
-      const arm = (s, e, h, an) => { const p = [s * .19, sh - .06, ln]; this.limb(p, e, .056, .044, top, 0, A, 6); this.limb(e, h, .036, .03, skin, 0, an, 6); this.ball(h[0], h[1], h[2], .042, skin, 0, an, 1, 6); };
-      if (pose === 'eat') { arm(1, [.27, sh - .3, .12], [.1, sh - .22, .36], E); arm(-1, [-.27, sh - .3, .1], [-.13, sh - .28, .38], A); } else if (pose === 'phone') { arm(1, [.25, sh - .28, .06], [.08, sh - .12, .3], A); arm(-1, [-.24, sh - .3, 0], [-.22, sh - .5, .1], A); { const ax = this.ax; this.ax = A; this.b(.07, sh - .12, .33, .07, .13, .01, '#111'); this.b(.07, sh - .11, .322, .06, .11, .004, '#8fd0ff', 1.4); this.ax = ax; } } else if (pose === 'type') { arm(1, [.27, sh - .28, .1], [.14, sh - .26, .38], E); arm(-1, [-.27, sh - .28, .1], [-.14, sh - .26, .38], A); } else if (pose === 'cook') { arm(1, [.27, sh - .25, .14], [.14, sh - .22, .42], E); arm(-1, [-.27, sh - .27, .1], [-.16, sh - .28, .38], A); } else if (pose === 'sing') { arm(1, [.27, sh - .2, .12], [.05, sh + .06, .2], A); arm(-1, [-.36, sh - .04, .1], [-.42, sh + .2, .2], E); this.limb([.05, sh + .06, .2], [.03, sh + .15, .18], .016, .026, col('#222'), 0, A, 6); } else { arm(1, [.25, sh - .27, .03], [.23, sh - .5, .1], A); arm(-1, [-.25, sh - .27, .03], [-.23, sh - .5, .1], A); }
-      this.cyl(0, sh - .02, sh + .12, ln, .048, .046, 7, skin, 0, A); this.ball(0, hd, ln + .015, .112, skin, 0, A, 1.12, 10); for (const s of [-1, 1]) this.ball(s * .04, hd + .01, ln + .118, .012, col('#1b1518'), 0, A, 1.3, 5); this.geo(shape('Capsule', .0062, .034, 1, 4), M(0, hd - .052, ln + .1165, 0, 0, Math.PI / 2, 1, 1, .8), col('#7a3b34'), 0, A); const cap = (R, y, z, t, a, b, c, q) => this.geo(shape('Sphere', R, 14, 7, 0, TAU, 0, t), M(0, hd + y, ln + z, -.32, 0, 0, a, b, c), q, 0, A); if (o.cap) { cap(.139, .026, .012, 1.45, 1, 1.02, 1.02, col(o.cap)); this.geo(shape('Cylinder', .085, .095, .014, 9, 1, false, -1.4, 2.8), M(0, hd + .05, ln + .1, .15), col(o.cap), 0, A); } if (!o.bald) cap(.13, .012, .011, 1.72, 1, 1.06, 1.02, hair); if (long) this.geo(shape('Capsule', .092, .2, 3, 8), M(0, hd - .13, ln - .062, .1, 0, 0, 1.15, 1, .6), hair, 0, A);
+    const v0 = this.v, r = this.r, ph = r() * .9 + .05, skin = o.skin || r.pick(SKIN), hair = o.hair || r.pick(HAIR), top = o.top || r.pick(TOPS), leg = o.leg || r.pick(LEGS), k = o.k || .94 + r() * .1, long = o.long ?? r() < .4, f = ph * 1009 % 1, sit = !['stand', 'cook', 'sing', 'phone'].includes(pose), V = posture(pose, sit ? o.seat || .47 : undefined, k, f), side = pose === 'sing' ? 4 : pose === 'eat' || pose === 'type' || pose === 'cook' ? 3 : 0;
+    const F = { look: looks({ skin, hair, shirt: top, pants: leg, long: long ? 1 : 0, apron: o.apron, cap: o.cap, bald: o.bald }, f), V, s: k, an: (o.dance ? 4 : 1) + ph, en: (o.dance ? 4 : 8) + ph, side }, [hd, ln] = headOf(V, k); F.hd = hd;
+    this.at(x, o.y || 0, z, yaw, () => { this.people.push({ x: 0, z: 0, y: hd, fy: 0, ln, yaw: 0, F }); F.i0 = this.ni; add(this, model(F, 0), V, k, F.an, F.en, side); F.i1 = this.ni;
+      if (pose === 'phone' || pose === 'sing') { const h = handOf(V, k), ax = this.ax; this.ax = [0, F.an]; if (pose === 'sing') this.limb([h[0] * .7, h[1] - .02, h[2] + .02], [h[0] * .4, h[1] + .09, h[2] - .01], .016, .026, col('#222'), 0, this.ax, 6); else { const X = h[0] + .02, Y = h[1] + .05, Z = h[2] + .035, u = [.0375, .069, .034], q = (a, b, d) => [X + a, Y + b, Z + b * .55 + d]; this.quad(q(u[0], -u[1], 0), q(-u[0], -u[1], 0), q(-u[0], u[1], 0), q(u[0], u[1], 0), undefined, col('#8fd0ff'), 1.4); this.quad(q(-u[0], -u[1], .012), q(u[0], -u[1], .012), q(u[0], u[1], .012), q(-u[0], u[1], .012), undefined, col('#17181c')); } this.ax = ax; }
       if (!o.free) this.sol(0, sit ? .1 : 0, .2, sit ? .26 : .18, 1.2); }); this.skip.push([v0, this.v]);
   }
   keeper(x, z, yaw, look = {}) { if (this.R.empty && !this.R.mem) return; this.keep = { x, z, yaw, look }; }
