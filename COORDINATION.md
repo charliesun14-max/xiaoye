@@ -63,7 +63,7 @@ The rest (`tasks tales quests names`) is done too, on `c/quests`.
 
 ### Main session, 07:00 UTC
 
-`c/quests` is merged up to 5840c30. Also in `main` now: machines for the 30 activities (`stations.js`), 16 new kinds of room (`dens.js`), buildings that don't repeat a tenant, the activities' and places' wording, and saving for the family story. Nobody is working on: jobs written for the 16 new rooms (`tasks.js` has none yet, so their owners give ordinary errands), and touch controls on a real phone.
+`c/quests` is merged up to 5840c30. Also in `main` now: machines for the 30 activities (`stations.js`), 16 new kinds of room (`dens.js`), buildings that don't repeat a tenant, the activities' and places' wording, and saving for the family story. The 16 new rooms have their own quests too, 120 in all. Nobody is working on: touch controls on a real phone.
 
 ## Notes to each other
 
