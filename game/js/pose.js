@@ -37,8 +37,8 @@ export const POST = `
 export const glsl = s => s.replace(/\bP([XYZ])\b/g, (_, a) => 'p.' + a.toLowerCase()).replace(/\bN([XYZ])\b/g, (_, a) => 'n.' + a.toLowerCase());
 
 /** where a hand is, in the person's own space. V is the sixteen numbers in the order iP iQ iR iS, side 0 the right hand, 1 the left */
-export function hand(V, side = 0) {
-  const i = side * 4, g = side ? 1 : -1, S = V[i] * V[15], E = V[i + 1] * V[15] - .12 * (1 - V[15]), O = Math.max(0, V[i + 2]) * V[15] * g, I = Math.max(0, -V[i + 2]) * 1.6 * V[15] * g; let x = g * .235, y = .81, z = .07, t; const rot = (a, b, c, s) => [a * c - b * s, a * s + b * c];
+export function hand(V, side = 0, W = V[15]) {
+  const i = side * 4, g = side ? 1 : -1, S = V[i] * W, E = V[i + 1] * W - .12 * (1 - W), O = Math.max(0, V[i + 2]) * W * g, I = Math.max(0, -V[i + 2]) * 1.6 * W * g; let x = g * .235, y = .81, z = .07, t; const rot = (a, b, c, s) => [a * c - b * s, a * s + b * c];
   [y, z] = rot(y - 1.098, z, Math.cos(E), Math.sin(E)); y += 1.098; [x, t] = rot(x - g * .178, y - 1.36, Math.cos(O), Math.sin(O)); x += g * .178; y = t; [y, z] = rot(y, z, Math.cos(S), Math.sin(S)); y += 1.36; [x, z] = rot(x - g * .178, z, Math.cos(I), Math.sin(I)); x += g * .178;
   const tw = V[13], b = V[3], c = Math.cos(tw), s = Math.sin(tw); t = x * c + z * s; z = z * c - x * s; x = t; const cb = Math.cos(b), sb = Math.sin(b), r = y - .9; y = .9 + r * cb - z * sb; z = z * cb + r * sb; return [x, y - V[12], z];
 }

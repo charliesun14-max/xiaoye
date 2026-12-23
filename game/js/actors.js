@@ -64,6 +64,7 @@ const T = {
   cat: g => cat(g, '#d8893a'), graycat: g => cat(g, '#8a8a90'), dog: g => dog(g, '#d8a86a'), blackdog: g => dog(g, '#2f2b2a'),
   letter: g => { g.cube(0, .3, 0, .34, .22, .02, col('#f8f0dc'), .3); g.cube(0, .33, .013, .3, .015, .004, col('#c4281c'), .5); g.ball(0, .29, .015, .03, col('#c4281c'), .6, undefined, 1, 8); },
   key: g => { g.geo(new THREE.TorusGeometry(.08, .022, 6, 16), M(0, .42, 0), col('#f0c23a'), .7); g.cube(0, .25, 0, .035, .24, .025, col('#f0c23a'), .7); for (const y of [.16, .21]) g.cube(.04, y, 0, .06, .025, .025, col('#f0c23a'), .7); },
+  clip: g => { g.cube(0, 0, 0, .03, .12, .045, col('#3a3f4a'), .15); g.cube(0, .062, 0, .02, .012, .035, col('#d8a33a'), .5); },
   mic: g => { g.limb([0, -.1, 0], [0, .05, .02], .016, .024, col('#1c1d22'), 0, undefined, 7); g.ball(0, .08, .025, .036, col('#8a8f98'), .15, undefined, 1, 8); },
   phone: g => { g.cube(0, .3, 0, .15, .3, .02, col('#17181c')); g.cube(0, .3, .012, .13, .26, .004, col('#7fd8ff'), 1.4); },
   umbrella: g => { g.limb([0, .05, 0], [0, .62, 0], .012, .012, col('#555')); g.geo(new THREE.ConeGeometry(.09, .46, 9), M(0, .36, 0, Math.PI), col('#d8362a'), .25); g.limb([0, .62, 0], [.06, .68, 0], .014, .014, col('#8a5a34')); },

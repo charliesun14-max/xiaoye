@@ -7,6 +7,7 @@ import { LIFE } from './life.js';
 import { floorsOf } from './upstairs.js';
 import { Interiors } from './interiors.js';
 import { person } from './models.js';
+import { fall } from './acts.js';
 import { Actor } from './actors.js';
 import * as F from './family.js';
 import { Crew } from './crew.js';
@@ -279,7 +280,7 @@ export class Jobs {
     const V = this.fam, f = this.walk.foot, C = this.crew, B = this.brawl, x = YARD.x, z = YARD.z; if (k === 'shen') { this.bring(SHEN); const q = C.all.shen; q.put(x + 1.5, z - 1.7, null); q.yaw = Math.atan2(f.x - q.x, f.z - q.z); C.want(['shen']); q.wait = true; }
     if (k === 'gun') { C.all.shen.wait = false; V.guns = ['pistol']; B.kind = 'pistol'; B.mag.pistol = 8; const y = f.y; B.air.tracer([-371.4, y + 4.2, 121], [f.x + .8, y + .9, f.z - .9]); B.air.flash([f.x + .8, y + .9, f.z - .9], .4, .1); this.snd.shot?.('auto', 1); this.snd.ping?.(1); }
     if (k === 'die') { // one shot, from a long way off, in the dark
-      const q = C.all.shen, a = [q.x - 26, q.y + 6, q.z + 58]; B.air.flash(a, 1.2, .12); B.air.tracer(a, [q.x, q.y + 1.5, q.z]); this.snd.shot?.('shotgun', .9); this.snd.boom?.(.12); this.bye('shen'); C.want([]); const m = person(SHEN.look); m.position.set(q.x, q.y, q.z); m.rotation.y = q.yaw; this.scene.add(m); B.old.push({ m, x: q.x, z: q.z, y: q.y, yaw: q.yaw, tilt: .12, age: -120 }); q.shown = q.leave = false; q.m.visible = false; this.shot = 1; this.world.frozen = true; document.body.classList.add('talking'); const h = q.yaw + 1.15, V3 = (x, y, z) => new THREE.Vector3(x, y, z), p1 = V3(q.x + Math.sin(h) * 2.7, q.y + 1.15, q.z + Math.cos(h) * 2.7), p2 = V3(q.x + Math.sin(h) * 2.1, q.y + .75, q.z + Math.cos(h) * 2.1); this.cine({ pos: p1, to: p2, dur: 5, tgt: V3(q.x - Math.sin(q.yaw) * .5, q.y + .52, q.z - Math.cos(q.yaw) * .5), k: 1, fov: 52, t: 0, sway: 1 }); this.walk.wait(() => { this.snd.msg?.(); }, 1700); }
+      const q = C.all.shen, a = [q.x - 26, q.y + 6, q.z + 58]; B.air.flash(a, 1.2, .12); B.air.tracer(a, [q.x, q.y + 1.5, q.z]); this.snd.shot?.('shotgun', .9); this.snd.boom?.(.12); this.bye('shen'); C.want([]); const m = person(SHEN.look); m.position.set(q.x, q.y, q.z); m.rotation.y = q.yaw; this.scene.add(m); B.old.push({ m, x: q.x, z: q.z, y: q.y, yaw: q.yaw, tilt: .12, age: -120 }); fall(m); q.shown = q.leave = false; q.m.visible = false; this.shot = 1; this.world.frozen = true; document.body.classList.add('talking'); const h = q.yaw + 1.15, V3 = (x, y, z) => new THREE.Vector3(x, y, z), p1 = V3(q.x + Math.sin(h) * 2.7, q.y + 1.15, q.z + Math.cos(h) * 2.7), p2 = V3(q.x + Math.sin(h) * 2.1, q.y + .75, q.z + Math.cos(h) * 2.1); this.cine({ pos: p1, to: p2, dur: 5, tgt: V3(q.x - Math.sin(q.yaw) * .5, q.y + .52, q.z - Math.cos(q.yaw) * .5), k: 1, fov: 52, t: 0, sway: 1 }); this.walk.wait(() => { this.snd.msg?.(); }, 1700); }
     if (k === 'kun') { const q = C.all.kun, p = this.beside(-40.2, 6.4, .8, 3); q.put(p.x, p.z, null); q.yaw = PI; j.with = ['kun']; C.want(['kun']); q.post = 1; }
   }
   /** you got as far as the door */
