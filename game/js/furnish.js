@@ -99,3 +99,21 @@ K.register = function (x, y, z, yaw = 0) { // a till: cash drawer, tilted screen
   this.at(x, y, z, yaw, () => { soft(this, 0, .05, 0, .36, .1, .36, .012, '#24262a', 0, shiny); plain.call(this, 0, .02, .181, .3, .055, .004, '#3a3d44', 0, SHINY); plain.call(this, 0, .06, .184, .06, .008, .006, '#9aa0a8'); this.tube(0, .1, -.05, 0, .2, -.03, .028, .02, 8, C('#24262a'), 0, shiny, 0); soft(this, 0, .285, -.014, .33, .22, .026, .009, '#17181b', 0, shiny); this.pic('code', 0, .19, .001, .19, .9, .3, SCREEN);
     soft(this, .25, .018, .08, .08, .034, .14, .009, '#1b1c20', 0, shiny); plain.call(this, .25, .035, .045, .06, .002, .04, '#5fd0b0', .7); for (let i = 0; i < 6; i++) plain.call(this, .232 + i % 3 * .018, .035, .092 + (i / 3 | 0) * .022, .012, .004, .014, '#8a9098'); rod(this, [[.24, .02, .01], [.2, .012, -.06], [.12, .03, -.1]], .004, '#111', 4); });
 };
+
+/** somebody sitting down with their phone. kit.js would stand them up in the middle of the bench */
+const folk = K.folk; K.folk = function (x, z, yaw, pose = 'stand', o = {}) {
+  if (pose !== 'phone' || !(o.seat > .2 && o.seat < .8) || this.R.empty) return folk.call(this, x, z, yaw, pose, o);
+  const k = .97, y = o.seat + .06 + .5 * k - .19, v = this.v; folk.call(this, x, z, yaw, 'eat', { ...o, k }); this.at(x, 0, z, yaw, () => { plain.call(this, .06, y, .4, .075, .14, .01, '#111'); plain.call(this, .06, y + .008, .393, .065, .12, .004, '#8fd0ff', 1.4); }); this.skip.push([v, this.v]);
+};
+
+/** the rooms come in many sizes, so in the small ones a standing customer can end up inside a sofa or a counter. Step them out of it */
+const finish = K.finish; K.finish = function () {
+  if (!this.fin) for (const [v0, v1] of this.skip) this.step(v0, v1); return finish.call(this);
+};
+K.step = function (v0, v1) {
+  const p = this.p; let lo = 9, x0 = 99, x1 = -99, z0 = 99, z1 = -99; for (let i = v0 * 3; i < v1 * 3; i += 3) if (p[i + 1] < lo) lo = p[i + 1]; if (lo > .1) return; for (let i = v0 * 3; i < v1 * 3; i += 3) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); z0 = Math.min(z0, p[i + 2]); z1 = Math.max(z1, p[i + 2]); }
+  const q = this.people.find(q => q.y > 1.35 && q.x > x0 && q.x < x1 && q.z > z0 && q.z < z1); if (!q || q.moved) return; const near = b => Math.abs(b.x - q.x) < .06 && Math.abs(b.z - q.z) < .06, own = b => Math.abs(b.h - 1.2) < .001 && Math.abs(b.x - q.x) < .25 && Math.abs(b.z - q.z) < .25;
+  const solid = this.boxes.filter(b => b.y < .4 && b.h > .2 && b.h < 2.6), hit = (x, z, m) => solid.find(b => !own(b) && Math.abs(x - b.x) < b.hx + m && Math.abs(z - b.z) < b.hz + m), on = hit(q.x, q.z, -.05); if (!on || near(on) && on.h > 1.5) return; // a dummy in a shop window has a box of its own
+  const m = .24, out = []; for (let d = .1; d < 2.2; d += .1) for (let a = 0; a < 16; a++) out.push([q.x + Math.cos(a * PI / 8) * d, q.z + Math.sin(a * PI / 8) * d]); const to = out.find(([x, z]) => x > .35 && x < this.w - .35 && z < -.35 && z > .35 - this.D && !hit(x, z, m) && !this.people.some(o => o !== q && Math.hypot(o.x - x, o.z - z) < .5)); if (!to) return;
+  const dx = to[0] - q.x, dz = to[1] - q.z, mine = this.boxes.find(own); for (let i = v0 * 3; i < v1 * 3; i += 3) { p[i] += dx; p[i + 2] += dz; } if (mine) { mine.x += dx; mine.z += dz; } q.x += dx; q.z += dz; q.moved = 1;
+};
