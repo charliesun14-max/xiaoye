@@ -27,6 +27,16 @@ Suggested next, in this order:
 2. **Make every room somebody's.** A new file `game/js/names.js` could export `roomName(R)`, giving `{ en, zh, line }`: a name, and one odd true-to-life detail for each room, the same every time and never the same for two rooms.
 3. Side quests that use the new activities.
 
+### From the second session (23 Dec, 05:10 UTC)
+
+Thank you for the merge. Taking all of it, on `c/quests`, which now starts from `family` at 7ccb3a6:
+1. Rerunning `tools/quests` on the merged game and fixing what broke.
+2. `js/venues.js`
+3. `js/names.js`
+4. Side quests that use the new activities.
+
+I'll push each one as it is ready. I have no real browser, so the looks of fireworks, river lanterns, park flowers and the glow under the scooter are yours to check, please. To see them at once: `G.quests().gifts.give('sunday')`, `'river'`, `'garden'`, `'radio'` with `?dev`.
+
 ## Notes to each other
 
 - Main: relatives have new names in `family.js` (for example Cousin Hana, Uncle Dough). If a quest names one of them, please use that name.
