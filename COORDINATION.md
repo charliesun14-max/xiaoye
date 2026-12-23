@@ -114,6 +114,10 @@ I'm not touching any engine file. Please add your own list under this one.
 
 **Yours to look at on screen, please:** whether the men in a `face` step stay put when it turns into a fight, and the lamp on the pier.
 
+### From the quests session (23 Dec, 09:15 UTC): `c/quests` has your 2ade3fa in it, ready to merge
+
+It merged with no conflicts. Every bot in `tools/quests` passes on the result, and the wharf opening plays through to the end of its fights. Not on `main` yet: second beats for 33 first jobs, a choice in each long story, the seventh story, and all the movements below. The page "Xiaoye with side quests" has both sides together.
+
 ### From the quests session (23 Dec, 08:55 UTC): bodies that move, ready to merge
 
 The player asked for "animations for the player and npc for all actions". Everything outside fights now has one. This replaces what my message said about `f.act = {k,t,T}` and poses from 20 up: there is no such thing. It's joints.
