@@ -89,7 +89,7 @@ export const SAGA = {
   // ================= what comes next =================
   /** is the next mission ready to ring? */
   ready() {
-    const V = this.fam, M = MISSIONS[V.x || 0]; if (!M || this.job('x') || this.due() || this.fighting || this.law.heat) return false; if (M.act === 7) return V.ph === 4; if (V.ph < 1 || V.ph > 2) return false; const [r, n] = M.need; return V.rank > r || V.rank === r && this.done(r) >= n && (!n || !this.list.length);
+    const V = this.fam, M = MISSIONS[V.x || 0]; if (!M || this.runs?.on || this.job('x') || this.due() || this.fighting || this.law.heat) return false; if (M.act === 7) return V.ph === 4; if (V.ph < 1 || V.ph > 2) return false; const [r, n] = M.need; return V.rank > r || V.rank === r && this.done(r) >= n && (!n || !this.list.length);
   },
   past(id) { return past(this.fam, id); },
   /** the end of it: under the lamp, with the ledger, and the light coming */

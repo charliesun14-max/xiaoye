@@ -10,7 +10,7 @@ import { Shell, skin, pane, wheel, carGlass } from './bodywork.js';
 const RUB = '#17171a', CHR = '#b9c0c4', DRK = '#14171c', P = [1, 0], W1 = [1, 1, 1], PI = Math.PI;
 /** w l: size. max m/s, acc, turn: how quickly it comes round, grip: how soon a slide ends. s: seats, as where somebody's feet would be if they were standing (x is to the left), driver first. cam: distance, height, where it looks */
 export const SPEC = {
-  sedan: { n: 'a saloon', zh: '轎車', med: 'road', w: 1.76, l: 4.4, max: 25, acc: 8.6, turn: 1, grip: 7, R: .31, ax: [-1.32, 1.35], door: [.38, .78, -.4], s: [[.38, -.38, -.12], [-.38, -.38, -.12], [.38, -.36, -.95], [-.38, -.36, -.95]], cam: [6.4, 2.5, 1.3], eng: .62, hp: 10 },
+  sedan: { n: 'a sedan', zh: '轎車', med: 'road', w: 1.76, l: 4.4, max: 25, acc: 8.6, turn: 1, grip: 7, R: .31, ax: [-1.32, 1.35], door: [.38, .78, -.4], s: [[.38, -.38, -.12], [-.38, -.38, -.12], [.38, -.36, -.95], [-.38, -.36, -.95]], cam: [6.4, 2.5, 1.3], eng: .62, hp: 10 },
   taxi: { n: 'a taxi', zh: '計程車', med: 'road', w: 1.76, l: 4.4, max: 25, acc: 8.8, turn: 1, grip: 7, R: .31, ax: [-1.32, 1.35], door: [.38, .78, -.4], s: [[.38, -.38, -.12], [-.38, -.38, -.12], [.38, -.36, -.95], [-.38, -.36, -.95]], cam: [6.4, 2.5, 1.3], eng: .66, hp: 10 },
   police: { n: 'a police car', zh: '警車', med: 'road', w: 1.76, l: 4.4, max: 28, acc: 10, turn: 1.08, grip: 8, R: .31, ax: [-1.32, 1.35], door: [.38, .78, -.4], s: [[.38, -.38, -.12], [-.38, -.38, -.12], [.38, -.36, -.95], [-.38, -.36, -.95]], cam: [6.4, 2.5, 1.3], eng: .6, hp: 12 },
   coupe: { n: 'a sports car', zh: '跑車', med: 'road', w: 1.84, l: 4.3, max: 33, acc: 13, turn: 1.18, grip: 9, R: .32, ax: [-1.3, 1.32], door: [.4, .62, -.5], s: [[.4, -.58, -.3], [-.4, -.58, -.3]], cam: [6.1, 2.1, 1.1], eng: .5, hp: 9 },

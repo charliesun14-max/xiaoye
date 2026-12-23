@@ -109,7 +109,7 @@ export class Drive {
   // ================= at the wheel =================
   /** Rider.step comes here when you are in something */
   step(r, dt, inp, world) {
-    const V = r.car, off = world.frozen || this.seq || V.dead, I = { gas: off ? 0 : inp.gas, st: off ? 0 : inp.steer, br: off ? 1 : inp.brake, up: 0 }; if (!off && V.q.med === 'air') { const k = inp.k; I.up = (k.Space || inp.tu ? 1 : 0) - (k.ShiftLeft || k.ShiftRight || k.KeyC || inp.td ? 1 : 0); const p = inp.pads; if (p) I.up = I.up || (p[0] ? 1 : 0) - (p[1] ? 1 : 0); I.br = 0; } this[V.q.med](r, V, dt, I, world); r.odo += Math.abs(r.v) * dt * .4; this.sync(V); V.gas = I.gas; V.pose(dt, 1); this.own(dt); this.effects(V, dt, I);
+    const V = r.car, off = world.frozen || this.seq || V.dead || this.lock, I = { gas: off ? 0 : inp.gas, st: off ? 0 : inp.steer, br: off ? 1 : inp.brake, up: 0 }; if (!off && V.q.med === 'air') { const k = inp.k; I.up = (k.Space || inp.tu ? 1 : 0) - (k.ShiftLeft || k.ShiftRight || k.KeyC || inp.td ? 1 : 0); const p = inp.pads; if (p) I.up = I.up || (p[0] ? 1 : 0) - (p[1] ? 1 : 0); I.br = 0; } this[V.q.med](r, V, dt, I, world); r.odo += Math.abs(r.v) * dt * .4; this.sync(V); V.gas = I.gas; V.pose(dt, 1); this.own(dt); this.effects(V, dt, I);
   }
   gears(r, q, dt, I, max, coast, rev) { if (I.gas > 0) r.v += (r.v < 0 ? q.acc * 1.6 : q.acc * Math.max(0, 1 - Math.pow(Math.max(0, r.v) / max, 2))) * I.gas * dt; else if (I.gas < 0) r.v += (r.v > .4 ? -(rev[0]) : -q.acc * .55) * -I.gas * dt; else r.v -= r.v * coast * dt; if (r.v > max) r.v = damp(r.v, max, 2, dt); r.v = Math.max(r.v, -rev[1]); }
   /** circles along the length of it, pushed out of walls. Returns what it hit */
