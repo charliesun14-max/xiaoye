@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Xiaoye, a night in Taipei</title>
-<meta name="claude:search" content="Xiaoye (宵夜) is a dark, serious 3D open-world crime story set in a neon, near-future Taipei. You come home to a family of sixty-one relatives who run a five-storey mall, as an undercover police officer looking for whoever had your mother killed. Win five floors' votes before dawn, meet your handler, escape the police, fight a rival's men, and decide what happens to the family's ledger. On foot and by scooter, with real lifts and escalators, rooms to enter in every building, side quests from strangers, karaoke, claw machines, bowling, train rides and other activities.">
+<meta name="claude:search" content="Xiaoye (宵夜) is a dark, serious 3D open-world crime story set in a neon, near-future Taipei. You come home to a family of sixty-one relatives who run a five-storey mall, as an undercover police officer looking for whoever had your mother killed. Seven acts and nineteen missions: win five floors' votes before dawn, meet your handler, escape the police, fight a rival's men, and decide what happens to the family's ledger. On foot, by scooter, or in any car, bus, boat or helicopter in the city, with real elevators and escalators, six safehouses, rooms to enter in every building, side quests from strangers, races, karaoke, claw machines, bowling, train rides and more than fifty activities.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="quests.css">
 </head>
 <body>
-<canvas id="gl" aria-label="The city, seen from behind your scooter"></canvas>
+<canvas id="gl" aria-label="The city, seen from behind you"></canvas>
 
 <section id="load"><div class="sign"><span>宵</span><span>夜</span></div><p id="loadT">Lighting the signs</p><div class="bar"><i id="loadB"></i></div></section>
 
@@ -20,8 +20,8 @@
     <p>You're an undercover cop, and the crime family you've been sent into is your own. Six years ago, one of them had your mother killed. Tonight they're choosing a new boss. Win all five votes before dawn, and find out who did it.</p>
     <p id="tBack" class="off">The game had to restart, most likely because your device ran low on memory. Your place is saved, and the game now uses less memory.</p>
     <div class="btns"><button id="bStart" class="go">Go home</button><button id="bCont" class="off">Continue <span></span></button><button id="bFree" class="off">Free ride</button></div>
-    <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get on or off the scooter</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn</dd></div><div><dt>E</dt><dd>talk to anybody, use, hit</dd></div><div><dt>T</dt><dd>switch job</dd></div><div><dt>B</dt><dd>the family, places</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
-    <p class="keys tc">Drag on the left to steer or walk, on the right to look. Hold Go to ride. Hold Go and Brake together to slide.</p>
+    <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get in or out of anything you can drive</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn</dd></div><div><dt>E</dt><dd>talk to anybody, use, hit</dd></div><div><dt>T</dt><dd>switch job</dd></div><div><dt>B</dt><dd>the family, places</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
+    <p class="keys tc">Drag on the left to steer or walk, on the right to look. Hold Go to ride or drive. Hold Go and Brake together to slide.</p>
   </div>
 </main>
 
@@ -74,7 +74,7 @@
   <label>Detail <select id="oQ"><option value="auto">Automatic</option><option value="2">High</option><option value="1">Medium</option><option value="0">Low</option></select></label>
   <label>Fights in the street <select id="oFights"><option value="2">Often</option><option value="1">Sometimes</option><option value="0">Rarely</option></select></label>
   <label class="ck"><input id="oCalm" type="checkbox"> Steady camera, no shake or tilt</label>
-  <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get on or off the scooter</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn, then let go for a boost</dd></div><div><dt>E</dt><dd>talk to people, take orders, use elevators, play games</dd></div><div><dt>In a gunfight</dt><dd>E or click to shoot, C to get down, R to reload, Q to change gun</dd></div><div><dt>Shift</dt><dd>run, on foot</dd></div><div><dt>Drag, or left and right arrows</dt><dd>look around</dd></div><div><dt>T</dt><dd>switch job</dd></div><div><dt>B</dt><dd>the family, places</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>H</dt><dd>horn</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
+  <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get in or out of anything you can drive</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn, then let go for a boost</dd></div><div><dt>E</dt><dd>talk to people, take orders, use elevators, play games</dd></div><div><dt>In a helicopter</dt><dd>Space to climb, Shift to come down</dd></div><div><dt>In a gunfight</dt><dd>E or click to shoot, C to get down, R to reload, Q to change gun</dd></div><div><dt>Shift</dt><dd>run, on foot</dd></div><div><dt>Drag, or left and right arrows</dt><dd>look around</dd></div><div><dt>T</dt><dd>switch job</dd></div><div><dt>B</dt><dd>the family, places</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>H</dt><dd>horn</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
   <div class="btns tc3"><button id="mRadio">Radio</button><button id="mView">Camera</button><button id="mPhoto">Photo</button></div>
   <div class="btns"><button id="pResume" class="go">Back to the road</button><button id="pSkip" class="off">Skip the opening</button><button id="pTitle">Quit to title</button></div></div></section>
 

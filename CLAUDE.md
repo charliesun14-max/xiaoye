@@ -6,46 +6,48 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 
 1. No flickering floors. Two surfaces must never share a plane, and patterns must fade before they are smaller than a pixel.
 2. Escalators you can walk on. Real lifts: doors open, you walk in, the cabin travels, doors open on your floor. **Nobody is ever teleported.**
-3. Everything indoors is futuristic and neon lit. Neon on every floor of every building outside.
-4. Every room in every building can be entered, and each is different.
-5. Every person can be talked to and has their own job for you.
-6. As many things to do as possible.
-7. All movement is smooth, including the camera.
-8. The story is dark and serious: rising in a crime family of more than fifty. Guns and fights in it, and companions with you on most missions.
-8. The story is dark and serious: undercover in your own crime family. Nobody jokes. Never copy a film or game, only the mood. See COORDINATION.md.
+3. Drive every car, boat and helicopter. Six safehouses. The story is long and told in acts, with companions, fights and gunfights.
+4. Everything indoors is futuristic and neon lit. Neon on every floor of every building outside.
+5. Every room in every building can be entered, and each is different.
+6. Every person can be talked to and has their own job for you.
+7. As many things to do as possible.
+8. All movement is smooth, including the camera.
+9. The story is dark and serious: rising in a crime family of more than fifty. Guns and fights in it, and companions with you on most missions.
+10. The story is dark and serious: undercover in your own crime family. Nobody jokes. Never copy a film or game, only the mood. See COORDINATION.md.
 
 ## Files
 
 | File | What it holds |
 |---|---|
-| `main.js` | the loop, camera modes, deliveries, input |
+| `main.js` | the loop, camera modes, deliveries, input, saving and coming back after a reload |
 | `plan.js` | roads, blocks, route-finding, collision |
-| `facades.js` | neon on every storey, drawn in the façade shader. It patches exact strings in `render.js` |
+| **Story** | |
 | `family.js` `jobs.js` `jobtext.js` | the crime family, everybody's jobs, directions |
-| `missions.js` | the five big missions between the votes, the mountain, and what companions say at the end |
-| `kegs.js` | gas bottles that go up, petrol bottles, fire on the ground |
-| `brawl.js` `chase.js` `guns.js` | fights on foot with fists or guns, gunmen on scooters, and what all of them share: aim, cover, line of sight, muzzle flash |
-| `crew.js` `crewtext.js` | the three who come with you (Ah-Kun, Swallow, Hai): how they move and fight, and what they say |
-| `fishmarket.js` | the closed market on the wharf where your mother died |
-| `law.js` | police chases |
-| `city.js` `neon.js` `landmarks.js` `street.js` | outside |
-| `hub.js` | the mall and its roof |
-| `kit.js` `rooms.js` `upstairs.js` `places.js` `fill.js` | building rooms. `DESIGN[key](k)` furnishes one |
-| `interiors.js` | shows and hides rooms round the player |
-| `lens.js` | what stops the camera on foot apart from walls: parasols, awnings, crates |
-| `foot.js` `walk.js` `lifts.js` | walking, escalators, what E does, lifts |
+| `chapters.js` | the whole story in order: seven acts, 19 missions. `past(V, 'lamp')` says whether one is done |
+| `missions.js` `acts1.js` `acts2.js` `saga.js` | the missions themselves, and the steps that need code |
+| `sofar.js` | "the story so far" on the family page. A new mission needs a line here |
+| `crew.js` `crewtext.js` `company.js` | who comes with you |
+| `quests.js` `tasks.js` `beats*.js` `turns.js` `tales.js` `news.js` `trace.js` | everybody else's jobs and what comes of them |
 | `life.js` `story.js` `ui.js` | what people say, orders, panels |
-| `quests.js` `tasks.js` `tales.js` `gifts.js` | everybody else's jobs, the long stories, and what they leave behind |
-| `pose.js`, `acts.js` | joints for people, and the movements that use them |
-| `beats.js` `beats2.js` | what happens on the way back in the first jobs |
-| `trace.js` | what small jobs leave behind: lamps, things put down, talk, follow-on jobs |
-| `company.js` | people who come with you for one side quest |
-| `turns.js` `news.js` | what you decide in a side quest and what comes of it, second jobs, and what the street hears about the family |
-| `names.js` `venues.js` | what each room is called, which rooms have which activity |
-| `stations.js` | the machines and tables the newer activities are played on |
-| `dens.js` | sixteen more kinds of upstairs room |
+| **Driving and fighting** | |
+| `drive.js` `wheels.js` `craft.js` `bodywork.js` | getting into cars, boats and helicopters, how they look and handle |
+| `runs.js` `runtext.js` | races, rounds, fares and rings: 12 things to do at the wheel |
+| `law.js` `pursue.js` `brawl.js` `guns.js` | police, people chasing you in cars, boats and helicopters, fights |
+| `safe.js` | six safehouses: bed, closet, gun locker, wall |
+| **Outside** | |
+| `city.js` `landmarks.js` `harbour.js` `street.js` `roofs.js` | streets, sights, river, people, rooftops |
+| `facades.js` `neon.js` | neon on every storey, drawn in the façade shader. It patches exact strings in `render.js` |
+| **Inside** | |
+| `hub.js` | the mall and its roof |
+| `kit.js` `furnish.js` `rooms.js` `upstairs.js` `places.js` `dens.js` `fill.js` | building rooms. `DESIGN[key](k)` furnishes one |
+| `interiors.js` | shows and hides rooms round the player |
+| `patrons.js` `stations.js` `venues.js` `names.js` | customers, machines, which room has which activity, what each room is called |
+| `foot.js` `walk.js` `lifts.js` | walking, escalators, what E does, lifts |
 | `games.js` `games2.js` `games3.js` `arcade.js` | the activities |
-| `render.js` `core.js` `models.js` | shaders and bloom, geometry builder, people and vehicles |
+| **Picture and sound** | |
+| `render.js` `post.js` `cast.js` `glow.js` `pano.js` `puffs.js` | shaders and bloom, corners and edges, lamp shadows, light in the air, reflections, smoke |
+| `core.js` `models.js` `people.js` `moped.js` `pose.js` | geometry builder, people, the scooter, how people move |
+| `lean.js` | memory. Still shapes go through `pack`, painted pictures through `letGo` |
 | `audio.js` | music and sound |
 
 ## Rules that save time
@@ -82,6 +84,10 @@ They need Node and Playwright with Chromium.
 | `tools/storykit.js`, then `tools/fights.js` | how hard the fights are, with and without friends, standing still or shooting |
 | `bash tools/action.sh` | contact sheets of every fight and chase in the story |
 | `bash tools/faces.sh` | contact sheets of talking to strangers, customers and shopkeepers |
+| `tools/story.js` | plays the whole story with fights and driving. `FT_N=3` helps three people a floor, `FT_AT=3` starts on floor 3, `FT_END=1` picks the ending |
+| `tools/drive.js` `tools/runs.js` `tools/safe.js` | gets into one of everything; wins every race; uses every safehouse |
+| `tools/quests/*.mjs` | everybody else's jobs, wording, memory. No browser needed |
+| `bash tools/rooms.sh out key:n …` `bash tools/action.sh` | contact sheets of rooms, and of every fight |
 | `tools/play.js` `tools/bot.js` `tools/reach.js` `tools/edges.js` | whole playthroughs, run through `tools/s.sh` |
 
 ## Several people at once

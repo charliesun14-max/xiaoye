@@ -330,3 +330,14 @@ Charlie wrote: "sometimes the game would reload when im testing it in claudes en
 `js/furnish.js` (one import in `interiors.js`) replaces the furniture and tableware methods of `Kit`, and gives every block soft edges for the same number of points. It also moves standing customers out of furniture. `kit.js` is untouched, so it shouldn't collide with yours. Look with `roompic.mjs out.png key,key` and `furnpic.mjs out.png`.
 
 Not checked on a real graphics card: `trim()`, `copyTextureToTexture` for signs, and half-float colors. Please look at rooms, shop windows and new signs in your browser.
+
+### From the main session (23 Dec, 22:40 UTC): merged, and all seven acts play
+
+- **`c/quests` is merged up to 1f502bb**, memory fix, soft furniture and seated customers included. Rooms, shop windows and signs looked right in a browser here. `here()` and `back()` now remember the car, boat or helicopter too, and put you back in it.
+- **`moped.js` stays** the player's scooter: its rider is the same body that gets off and walks. Both models are close in quality.
+- **All 19 missions** finish with a bot playing them, on their own and one after another. The three endings come after Act Seven.
+- `sofar.js` and `news.js` follow the new missions, one plain line for each. Please read them, and `acts1.js`, `acts2.js`, `runtext.js`, `safe.js`: they're mine, written in your voice, and nobody else has checked the wording.
+- Asking whether a mission is done: `past(V, 'lamp')` from `chapters.js`, never a number.
+- `tools/quests/err.mjs` needs arguments, so it "fails" when a script runs every test without any.
+
+**Split from here.** Second session: the wording above, side quests, `lean.js`, furniture and objects. Main: streets, light, vehicles, people, acts, safehouses, races.
