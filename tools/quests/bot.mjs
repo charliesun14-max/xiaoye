@@ -8,17 +8,19 @@ export function bot(G, D, W) {
   o.seek = (re, tries) => { for (const [x, z, R, h] of tries) { o.at(x, z, R, h); const a = w.action(); if (a && re(a)) return a; } return null; };
   o.around = (x, z, R, r = [1.1, 1.5, .8, 1.9]) => { const l = []; for (const q of r) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; l.push([x + Math.sin(a) * q, z + Math.cos(a) * q, R, a + Math.PI]); } return l; };
   /** walk up to somebody and open the conversation */
+  /** relatives give their family job first; this has them all speak for you already */
+  o.family = async () => { const F = await import('../../game/js/family.js'), J = G.jobs?.(); if (J) { J.fam.ph = 9; J.fam.rank = 5; for (const m of F.MEMBERS) J.member(m.k).s = 3; } };
   o.greet = id => {
     let a = null, t; if (id.startsWith('p:')) { const m = G.npcsOf()[id.slice(2)]; m.visible = true; const p = m.position; t = o.around(p.x, p.z, null, [1.5, 2, 2.4, 3]); a = o.seek(q => q.label?.includes(o.name(id)), t); }
     else if (id === 'cat') { const c = G.live().cats[0].position; a = o.seek(q => /cat/.test(q.label || ''), o.around(c.x, c.z, null)); }
     else if (id.startsWith('c:')) { const A = Q.act.find(q => q.id === id)?.a; if (!A) return 0; a = o.seek(q => q.label, o.around(A.x, A.z, null)); }
-    else { const R = o.room(id); if (!R) return 0; const B = inner.build(R), m = B.acts.filter(q => ['main', 'home', 'desk'].includes(q.id)), K = B.keep; const T = []; const S2 = R.street ? null : R; for (const q of m) T.push([q.x, q.z, S2, Math.atan2((K?.x ?? R.cx - R.nx) - q.x, (K?.z ?? R.cz - R.nz) - q.z)], ...o.around(q.x, q.z, S2, [.4, .9])); if (K) T.push(...o.around(K.x, K.z, S2, [1.4, 2, 2.3])); a = o.seek(q => m.length ? ['main', 'home', 'desk'].includes(q.id) : q.label && q.label.includes(w.nameAt(R)), T); }
+    else { const R = o.room(id); if (!R) return 0; const B = inner.build(R), m = B.acts.filter(q => ['main', 'home', 'desk'].includes(q.id)), K = B.keep; const T = []; const S2 = R.street ? null : R; for (const q of m) T.push([q.x, q.z, S2, Math.atan2((K?.x ?? R.cx - R.nx) - q.x, (K?.z ?? R.cz - R.nz) - q.z)], ...o.around(q.x, q.z, S2, [.4, .9])); if (K) T.push(...o.around(K.x, K.z, S2, [1.4, 2, 2.3])); a = o.seek(q => m.length ? ['main', 'home', 'desk'].includes(q.id) : q.id === 'who' || q.label && q.label.includes(w.nameAt(R)), T); }
     if (!a) return 0; w.do(a); return S.mode === 'talk'; };
   o.name = id => Q.whoStory(id.slice(2)).n;
   o.room = id => { if (id.startsWith('k:')) { const h = Q.homes[id.slice(2)]; if (h) return h.R; return o.up[id.slice(2)]; } return null; };
   o.up = {}; { const seen = new Set(); for (const R of inner.list) { const b = R.b; if (!b || b.hub || b.land || seen.has(b)) continue; seen.add(b); const fl = w.floors(R); if (!fl) continue; for (const F of fl) for (const r of F.rooms) if (!o.up[r.key]) o.up[r.key] = r; if (seen.size > 400 && o.up.dentist && o.up.school && o.up.study && o.up.capsule || seen.size > 818) break; } }
   o.choose = re => { const O = G.ui.opts; if (!O) return 0; const i = O.findIndex(t => re.test(t)); if (i < 0) return 0; G.ui.pick(i); return 1; };
-  o.accept = id => { if (!o.greet(id)) return 'cannot greet'; if (!o.choose(/help with anything|Anything else|Ask what it wants|looking for me|wants now/)) return 'no offer: ' + G.ui.opts; o.skip(); if (!o.choose(/do it|Accept/)) return 'no accept: ' + G.ui.opts; return ''; };
+  o.accept = id => { if (!o.greet(id)) return 'cannot greet'; if (!o.choose(/help with anything|Anything else|anything else|Ask what it wants|looking for me|wants now/)) return 'no offer: ' + G.ui.opts; o.skip(); if (!o.choose(/do it|Accept/)) return 'no accept: ' + G.ui.opts; return ''; };
   o.end = () => { let i = 0; while (S.mode === 'talk' && i++ < 20) { o.skip(); if (G.ui.opts) { const q = Q.act.find(q => q.def.end || q.def.steps[q.i]?.q); G.ui.pick(G.ui.opts.length - 1); } } };
   /** do one step for real */
   o.go = q => {
