@@ -116,3 +116,5 @@ export class Walk {
   exit() { const f = this.foot, R = f.room; if (!R?.built) return null; const B = R.built, near = l => l.sort((a, b) => Math.hypot(a.x - f.x, a.z - f.z) - Math.hypot(b.x - f.x, b.z - f.z))[0]; if (R.key === 'mall' && R.lvl > 0) { const e = R.esc?.filter(q => q.a === R && q.b.lvl < R.lvl); if (e?.length) { const q = near([...e]); return [q.x, q.z]; } } const d = near(B.doors.filter(q => q.hw)); if (d && !(R.up && !R.out)) return [d.x, d.z]; const a = near(B.acts.filter(q => q.id === 'lift')); return a ? [a.x, a.z] : null; }
 }
 const PRICE = { shrimp: 60, bowl: 80, hoops: 20, beat: 30, film: 50 };
+
+for (const [id, g] of Object.entries(GAMES)) if (!DOES[id]) { DOES[id] = g.name; if (g.cost) PRICE[id] = g.cost; } // the newer activities carry their own names and prices
