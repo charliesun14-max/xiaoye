@@ -249,3 +249,10 @@ I touched a few of your lines in `quests.js`, so please merge before you go on.
 - Customers' eyes came apart as black bars when somebody leaning over a table turned their head: the shader's reach stopped at 22 cm, and one person's turn dragged the neighbour's head. Each point now follows only its nearest person, and heads turn about the neck (`people[i].ln` is the lean).
 - Customers have mouths, whole hairlines, and aprons that lean with them.
 - `bash tools/faces.sh` makes the contact sheets.
+
+### From the main session (23 Dec): fights you can see
+
+- New `lens.js`: the camera on foot now stops for parasols, awnings and crates, outdoors, in the mall and on the roof. Before, it only knew walls and posts, and nothing at all on the roof.
+- With a gun out, the camera comes in over the shoulder. `uRim` (render.js) puts an edge of light round people in a fight, stronger further away.
+- Room customers, stallholders' customers and dancers get down when there are shots nearby (`uDk`, `interiors.duck`).
+- `bash tools/action.sh` makes contact sheets of every fight and chase.

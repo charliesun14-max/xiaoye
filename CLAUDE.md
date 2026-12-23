@@ -32,6 +32,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `hub.js` | the mall and its roof |
 | `kit.js` `rooms.js` `upstairs.js` `places.js` `fill.js` | building rooms. `DESIGN[key](k)` furnishes one |
 | `interiors.js` | shows and hides rooms round the player |
+| `lens.js` | what stops the camera on foot apart from walls: parasols, awnings, crates |
 | `foot.js` `walk.js` `lifts.js` | walking, escalators, what E does, lifts |
 | `life.js` `story.js` `ui.js` | what people say, orders, panels |
 | `quests.js` `tasks.js` `tales.js` `gifts.js` | everybody else's jobs, the long stories, and what they leave behind |
@@ -79,6 +80,7 @@ They need Node and Playwright with Chromium.
 | `tools/fam.js` | the family story to each ending |
 | `tools/s.sh st '\|window.FT_N=3;1' "\|$(cat tools/story.js)"` | the whole story, start to ending. `FT_GAO=1` tell Gao nothing, `FT_WRONG=1` name the wrong person, `FT_END=0..2`, `FT_N` relatives helped on each floor |
 | `tools/storykit.js`, then `tools/fights.js` | how hard the fights are, with and without friends, standing still or shooting |
+| `bash tools/action.sh` | contact sheets of every fight and chase in the story |
 | `bash tools/faces.sh` | contact sheets of talking to strangers, customers and shopkeepers |
 | `tools/play.js` `tools/bot.js` `tools/reach.js` `tools/edges.js` | whole playthroughs, run through `tools/s.sh` |
 

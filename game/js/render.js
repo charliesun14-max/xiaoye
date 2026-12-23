@@ -8,7 +8,7 @@ export const U = {
   uAT: { value: V3() }, uAB: { value: V3() }, uSC: { value: V3() }, uSD: { value: V3(0, 1, 0) },
   uFC: { value: V3() }, uZen: { value: V3() }, uHor: { value: V3() }, uGlow: { value: V3() }, uCityGlow: { value: V3() },
   uNight: { value: 1 }, uLate: { value: 0 }, uWet: { value: .3 }, uRain: { value: 0 }, uTime: { value: 0 }, uFD: { value: .002 },
-  uHP: { value: V3() }, uHD: { value: V3(0, 0, 1) }, uHI: { value: 0 }, uKey: { value: .3 },
+  uHP: { value: V3() }, uHD: { value: V3(0, 0, 1) }, uHI: { value: 0 }, uKey: { value: .3 }, uRim: { value: 0 },
   uRT: { value: null }, uRM: { value: new THREE.Matrix4() }, uRefl: { value: 1 }, uNoise: { value: null },
   uCloud: { value: .5 }, uStars: { value: 0 },
 };
@@ -23,7 +23,7 @@ uniform sampler2D uLM; uniform vec4 uLMR;
 uniform vec3 uAT,uAB,uSC,uSD,uFC,uGlow,uHP,uHD,uHor,uZen;
 uniform float uNight,uLate,uWet,uRain,uTime,uFD,uHI;
 #ifdef PERSON
-uniform float uKey; // people never go quite black: the darker it is where they stand, the more of this they get
+uniform float uKey,uRim; // people never go quite black: the darker it is where they stand, the more of this they get
 #endif
 #ifdef INDOOR
 uniform vec3 uRc,uRa,uRn,uRm; uniform float uRo;
@@ -147,6 +147,9 @@ void main(){
       open=1.;
     #endif
     vec3 c=a*lightAt(vW,n,ao)*mix(1.,.3,clamp(vC.a*1.6,0.,1.)*open);
+    #ifdef PERSON
+    c+=vec3(.42,.58,.85)*uRim*pow(1.-max(dot(n,normalize(cameraPosition-vW)),0.),2.2)*(.16+.84*smoothstep(5.,17.,distance(cameraPosition,vW))); // in a fight, an edge of light round everybody: black coats at night
+    #endif
     #ifndef COLONLY
       a=pow(a,vec3(1.12));
     #endif
