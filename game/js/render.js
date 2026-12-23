@@ -1,4 +1,5 @@
 // Shared uniforms, city materials, wet-ground reflections, sky, rain and the post chain.
+import { Post } from './post.js';
 import { THREE, lerp, clamp, smooth, col } from './core.js';
 import * as POSE from './pose.js';
 
@@ -55,7 +56,10 @@ vec3 fogged(vec3 c,vec3 p){
   return mix(c,g,f);
 }`;
 
-const VERT = /* glsl */`
+export const VERT = /* glsl */`
+#ifdef CAST
+uniform vec3 uLP[8];uniform float uLR;varying vec2 vS;
+#endif
 attribute vec4 aCol; attribute vec2 aX;
 #ifdef PERSON
 attribute vec4 iA; attribute vec4 iB;
@@ -105,6 +109,15 @@ ${POSE.glsl(POSE.POST)}
     #endif
   #endif
   w=modelMatrix*w; vW=w.xyz; vN=normalize(mat3(modelMatrix)*n);
+  #ifdef CAST
+  { mat4 O=modelMatrix;
+    #ifdef USE_INSTANCING
+    O=O*instanceMatrix;
+    #endif
+    vec3 b=O[3].xyz,L=vec3(0.,-99.,0.); float d1=1e9,d2=1e9; for(int i=0;i<8;i++){ if(uLP[i].y<b.y+1.8||uLP[i].y>b.y+14.)continue; vec2 q=uLP[i].xz-b.xz; float d=dot(q,q); if(d<d1){ d2=d1; d1=d; L=uLP[i]; } else if(d<d2)d2=d; }
+    d1=sqrt(d1); d2=sqrt(d2); float gy=b.y+.022,t=(L.y-gy)/max(L.y-w.y,.45); vS=vec2(L.y>-9.?smoothstep(uLR,uLR*.35,d1)*smoothstep(0.,uLR*.16,d2-d1):0.,clamp((w.y-b.y)/2.,0.,1.));
+    w.xyz=vec3(L.x+(w.x-L.x)*t,gy,L.z+(w.z-L.z)*t); }
+  #endif
   gl_Position=projectionMatrix*viewMatrix*w;
 }`;
 
@@ -361,19 +374,7 @@ export class Stage {
     this.up = pass(`uniform sampler2D t,b;uniform vec2 px;uniform float k;void main(){vec3 c=vec3(0.);
       for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){float w=(i==0?2.:1.)*(j==0?2.:1.);c+=texture2D(t,v+px*vec2(i,j)).rgb*w;}
       gl_FragColor=vec4(texture2D(b,v).rgb+c/16.*k,1.);}`, { t: T(), b: T(), px: P(), k: { value: .85 } });
-    this.final = pass(`uniform sampler2D t,b;uniform float bloom,time,fade,warm,speed;uniform vec2 px;
-      vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-      void main(){vec2 d=v-.5;float r2=dot(d,d);
-        vec2 ab=d*r2*(.006+speed*.02);
-        vec3 c=vec3(texture2D(t,v+ab).r,texture2D(t,v).g,texture2D(t,v-ab).b);
-        c+=texture2D(b,v).rgb*bloom;
-        c*=1.28; c=aces(c);
-        float l=dot(c,vec3(.25,.65,.1)); c=mix(vec3(l),c,1.12);
-        c=mix(c,c*vec3(.93,1.,1.08)+vec3(.0,.005,.014),(1.-l)*(1.-warm)*.8);
-        c*=1.-r2*.62;
-        c=pow(max(c,0.),vec3(1./2.2));
-        float g=fract(sin(dot(v*px+fract(time)*61.,vec2(12.9898,78.233)))*43758.5453); c+=(g-.5)*.012;
-        gl_FragColor=vec4(c*fade,1.);}`, { t: T(), b: T(), bloom: { value: .2 }, time: { value: 0 }, fade: { value: 1 }, warm: { value: 0 }, speed: { value: 0 }, px: P() });
+    this.post = new Post(pass); this.final = { uniforms: this.post.C };
     this.resize();
   }
   setQuality(q) { this.quality = q; this.resize(); }
@@ -382,14 +383,14 @@ export class Stage {
     const q = this.quality, dpr = Math.min(devicePixelRatio || 1, [1, 1.25, 1.75][q]) * this.scale;
     this.r.setPixelRatio(1); this.r.setSize(Math.max(2, w * dpr | 0), Math.max(2, h * dpr | 0), false);
     const W = Math.max(2, w * dpr | 0), H = Math.max(2, h * dpr | 0); this.W = W; this.H = H;
-    this.main?.dispose(); this.mir?.dispose(); this.mips?.forEach(m => m.dispose()); this.ups?.forEach(m => m.dispose());
+    this.main?.depthTexture?.dispose(); this.main?.dispose(); this.mir?.dispose(); this.mips?.forEach(m => m.dispose()); this.ups?.forEach(m => m.dispose());
     const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };
-    this.main = new THREE.WebGLRenderTarget(W, H, { ...o, depthBuffer: true, samples: q ? 4 : 2 });
+    this.main = new THREE.WebGLRenderTarget(W, H, { ...o, depthBuffer: true, stencilBuffer: true, samples: q ? 4 : 2 }); if (q) { const dt = this.main.depthTexture = new THREE.DepthTexture(W, H, THREE.UnsignedInt248Type); dt.format = THREE.DepthStencilFormat; dt.minFilter = dt.magFilter = THREE.NearestFilter; }
     const rs = [.3, .4, .5][q];
     this.mir = new THREE.WebGLRenderTarget(Math.max(2, W * rs | 0), Math.max(2, H * rs | 0), { ...o, depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
     this.mips = []; this.ups = [];
     let a = W >> 1, b = H >> 1; for (let i = 0; i < 6 && a > 7 && b > 7; i++) { this.mips.push(new THREE.WebGLRenderTarget(a, b, o)); this.ups.push(new THREE.WebGLRenderTarget(a, b, o)); a >>= 1; b >>= 1; }
-    U.uRT.value = this.mir.texture; this.aspect = w / h;
+    U.uRT.value = this.mir.texture; this.aspect = w / h; this.post.size(W, H, q);
   }
   blit(mat, to) { this.fs.material = mat; this.r.setRenderTarget(to); this.r.render(this.fsc, this.oc); }
   mirror(scene, cam, hide) {
@@ -413,7 +414,6 @@ export class Stage {
     this.mips.forEach((m, i) => { this.down.uniforms.t.value = src; this.down.uniforms.px.value.set(1 / w, 1 / h); this.down.uniforms.first.value = i ? 0 : 1; this.blit(this.down, m); src = m.texture; w = m.width; h = m.height; });
     let acc = this.mips[this.mips.length - 1];
     for (let i = this.mips.length - 2; i >= 0; i--) { const u = this.up.uniforms; u.t.value = acc.texture; u.b.value = this.mips[i].texture; u.px.value.set(1 / acc.width, 1 / acc.height); this.blit(this.up, this.ups[i]); acc = this.ups[i]; }
-    const f = this.final.uniforms; f.t.value = this.main.texture; f.b.value = acc.texture; f.px.value.set(this.W, this.H); f.time.value = U.uTime.value % 100;
-    this.blit(this.final, null);
+    const f = this.post.C; f.b.value = acc.texture; f.time.value = U.uTime.value % 100; this.post.after(this, this.post.before(this, cam, this.shiny));
   }
 }

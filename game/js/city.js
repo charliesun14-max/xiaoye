@@ -19,6 +19,8 @@ export class LightMap {
 export const lm = new LightMap();
 
 // ---- instanced props, split by area so far ones are culled
+/** where the light of every street lamp comes from */
+export const LAMPS = [];
 export class Props {
   constructor(geo, mat, cell = 65) { Props.all.push(this); this.im = []; this.geo = geo; this.mat = mat; this.cell = cell; this.m = new Map(); }
   add(x, y, z, ry = 0, s = 1, c = null, sy = s) { if (this.crown) CROWNS.push([x, y, z, s, sy]); const k = Math.floor(x / this.cell) + ',' + Math.floor(z / this.cell); (this.m.get(k) || this.m.set(k, []).get(k)).push([M(x, y, z, 0, ry, 0, s, sy, s), c]); }
@@ -263,7 +265,7 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   const along = (A, B, h) => A.forEach(R => { for (const sd of [-1, 1]) { const off = R.c + sd * (R.w / 2 + .9), ln = h ? [-330, 290] : [-260, 260]; if (!h && (R.c === -330 && sd < 0)) continue; let i = 0;
     for (let t = ln[0] + 10; t < ln[1]; t += .8) { const x = h ? t : off, z = h ? off : t; if (isMarket(x, z) || Math.abs(x + 150) < 9 && z > 10 && z < 168) continue; if (crossing(x, z, 8.5) || alleyMouth(x, z) || nearPlace(x, z, 5)) { i = 0; continue; }
       const step = i++ % 34, yawIn = h ? (sd < 0 ? -Math.PI / 2 : Math.PI / 2) : (sd < 0 ? 0 : Math.PI);
-      if (step === 2) { lamps.add(x, .14, z, yawIn); const lx = h ? x : R.c + sd * (R.w / 2 - 1.2), lz = h ? R.c + sd * (R.w / 2 - 1.2) : z; lm.spot(lx, lz, R.w >= 20 ? 17 : 14, R.w >= 14 ? '#fff0d8' : '#ffd09a', .62); solid(x - .12, z - .12, x + .12, z + .12, 1.5); }
+      if (step === 2) { lamps.add(x, .14, z, yawIn); LAMPS.push([x + Math.cos(yawIn) * 1.9, 6.9, z - Math.sin(yawIn) * 1.9]); const lx = h ? x : R.c + sd * (R.w / 2 - 1.2), lz = h ? R.c + sd * (R.w / 2 - 1.2) : z; lm.spot(lx, lz, R.w >= 20 ? 17 : 14, R.w >= 14 ? '#fff0d8' : '#ffd09a', .62); solid(x - .12, z - .12, x + .12, z + .12, 1.5); }
       const tree = (R.w >= 20 || R.c === 100 || R.c === 85 || R.c === 290);
       if (tree && (step === 12 || step === 24)) { trees.add(x, .14, z, r() * 6, .9 + r() * .4); solid(x - .2, z - .2, x + .2, z + .2, 1.5); }
     }
@@ -274,6 +276,6 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   along(VR, HR, 0); along(HR, VR, 1);
   for (const a of alleys) for (let t = a.a + 16; t < a.b - 16; t += r.range(3, 11)) { const o = (r() < .5 ? -1 : 1) * (a.w / 2 - .45), x = a.h ? t : a.c + o, z = a.h ? a.c + o : t; const p = { x, z, y: 0, yaw: a.h ? Math.PI / 2 : 0, c: r.pick(PAINT), ax: 1, az: 0, fall: 0, dir: 0, i: 0, slim: 1 }; p.row = [p]; if (!nearPlace(x, z, 4)) parked.push(p); }
   // promenade
-  for (let z = -240; z < 245; z += 22) { lamps.add(PROM.x1 - 5, .14, z, Math.PI); lm.spot(PROM.x1 - 8, z, 15, '#ffd9a8', .58); trees.add(PROM.x1 - 4, .14, z + 11, r() * 6, 1.2 + r() * .4); solid(PROM.x1 - 5.15, z - .15, PROM.x1 - 4.85, z + .15, 1.5); solid(PROM.x1 - 4.2, z + 10.8, PROM.x1 - 3.8, z + 11.2, 1.5); }
+  for (let z = -240; z < 245; z += 22) { lamps.add(PROM.x1 - 5, .14, z, Math.PI); LAMPS.push([PROM.x1 - 6.9, 6.9, z]); lm.spot(PROM.x1 - 8, z, 15, '#ffd9a8', .58); trees.add(PROM.x1 - 4, .14, z + 11, r() * 6, 1.2 + r() * .4); solid(PROM.x1 - 5.15, z - .15, PROM.x1 - 4.85, z + .15, 1.5); solid(PROM.x1 - 4.2, z + 10.8, PROM.x1 - 3.8, z + 11.2, 1.5); }
   return { rooms, blds, fr, ground: g, lamps, trees, wood, parked, lights, chunks, chunk, flush, face, vsign, building, r, alleyMouth, crossing };
 }

@@ -41,7 +41,7 @@ export class Drive {
     for (const m of this.npc) { const N = m.npc; N.c = new THREE.CatmullRomCurve3(N.P.map(p => new THREE.Vector3(p[0], 0, p[1])), true); N.L = N.c.getLength(); N.at = N.stops.map(i => { let b = 0, bd = 1e9; for (let s = 0; s < 1; s += .002) { const q = N.c.getPointAt(s), d = hyp(q.x - N.P[i][0], q.z - N.P[i][1]); if (d < bd) { bd = d; b = s; } } return b * N.L; }); }
   }
   /** somebody at the wheel */
-  man(m, look, i = 0) { const p = person({ ...look, sit: 0 }); m.body.add(p); (m.men ||= []).push(p); p.si = i; base(p, i ? 'seat' : 'drive'); snap(p, i ? 'seat' : 'drive'); this.sit(p, m, i); return p; }
+  man(m, look, i = 0) { const p = person({ ...look, sit: 0 }); p.cast.visible = false; m.body.add(p); (m.men ||= []).push(p); p.si = i; base(p, i ? 'seat' : 'drive'); snap(p, i ? 'seat' : 'drive'); this.sit(p, m, i); return p; }
   sit(p, m, i) { const s = m.q.s[Math.min(i, m.q.s.length - 1)]; p.position.set(s[0], s[1] + (p.A?.V[12] || 0), s[2]); }
   drift(m, dt, t) {
     const N = m.npc, C = N.c; if (N.wait > 0) { N.wait -= dt; m.v = damp(m.v, 0, 1.4, dt); } else { let sp = N.sp; for (const a of N.at) { const d = ((a - N.s) % N.L + N.L) % N.L; if (d < 40) sp = Math.min(sp, .5 + d * .22); if (d < .7 && N.last !== a) { N.last = a; N.wait = 16; } } if (N.last !== undefined && ((N.s - N.last) % N.L + N.L) % N.L > 60) N.last = undefined; const r = this.rider, f = this.S.foot ? this.walk.foot : r, dx = f.x - m.x, dz = f.z - m.z, ahead = dx * Math.sin(m.h) + dz * Math.cos(m.h); if (m.q.med === 'water' && this.V?.q.med === 'water' && ahead > 0 && ahead < 18 && Math.abs(dx * Math.cos(m.h) - dz * Math.sin(m.h)) < 4) sp *= .2; m.v = damp(m.v, sp, .8, dt); }
@@ -96,7 +96,7 @@ export class Drive {
   leave(force) {
     const V = this.V, S = this.S, r = this.rider, w = this.walk, f = w.foot; if (!V || this.seq && !force) return false; if (!force && Math.abs(r.v) > (V.q.med === 'road' ? 4 : 3)) { this.ui.pop('Slow down first'); return false; } const P = this.spot(V); if (typeof P === 'string') { if (!force) { this.ui.pop(P); return false; } } const [x, z, R, fl] = typeof P === 'string' ? [...(this.dryland(V)), null] : P;
     this.sync(V); V.v = 0; V.gas = 0; V.steer = 0; V.hold = 0; const from = [f.m.position.x, f.m.position.y + (f.m.A?.V[12] || 0) * 0, f.m.position.z]; w.ease(.9); r.car = null; this.seq = null; Object.assign(r, { w: .7, l: 1.9, v: 0, steer: 0, lean: 0, pitch: 0, drift: 0, vy: 0, ...this.home, va: this.home.h }); r.pose(0);
-    S.foot = true; f.on = true; if (fl) this.inner.floor = fl; f.place(x, z, V.h, R || null, R ? undefined : under(x, z, V.y + 1.2).h); f.m.visible = true; base(f.m, null); if (!w.instant && !force) { f.hop = { t: 0, T: .62, dx: from[0] - x, dy: from[1] - f.y, dz: from[2] - z, dh: 0 }; snap(f.m, 'drive'); act(f.m, 'swing', { T: .3 }); V.open = 1; V.shut = .8; } document.body.classList.remove('fly'); w.dressBody(); this.snd.thud?.(.3); if (V.q.med === 'water') V.moored = 1; this.trim(); this.onOut?.(V); return true;
+    S.foot = true; f.on = true; if (fl) this.inner.floor = fl; f.place(x, z, V.h, R || null, R ? undefined : under(x, z, V.y + 1.2).h); f.m.visible = true; f.m.cast.visible = true; base(f.m, null); if (!w.instant && !force) { f.hop = { t: 0, T: .62, dx: from[0] - x, dy: from[1] - f.y, dz: from[2] - z, dh: 0 }; snap(f.m, 'drive'); act(f.m, 'swing', { T: .3 }); V.open = 1; V.shut = .8; } document.body.classList.remove('fly'); w.dressBody(); this.snd.thud?.(.3); if (V.q.med === 'water') V.moored = 1; this.trim(); this.onOut?.(V); return true;
   }
   /** for when there is no choice: the nearest pier or street */
   dryland(V) { let b = [PROM.x0 + 2, clamp(V.z, -250, 250)]; if (dry(V.x, V.z)) { for (let r = 1; r < 40; r += 1.5) for (let a = 0; a < 6.2; a += .5) { const x = V.x + Math.sin(a) * r, z = V.z + Math.cos(a) * r; if (dry(x, z) && open(x, z, .4)) return [x, z]; } } else for (const p of PIERS) { const x = clamp(V.x, p.x0 + 1, p.x1), z = (p.z0 + p.z1) / 2; if (hyp(x - V.x, z - V.z) < hyp(b[0] - V.x, b[1] - V.z)) b = [x, z]; } return b; }
@@ -137,7 +137,7 @@ export class Drive {
   }
   /** you, in the seat */
   own(dt) {
-    const f = this.walk.foot, V = this.V, m = f.m, s = this.seq; if (!V) return; V.root.updateMatrixWorld(true); if (s) { this.play(s, dt); return; } const p = V.q.s[0]; m.visible = !this.first; m.position.set(p[0], p[1] + (m.A?.V[12] || 0), p[2]).applyMatrix4(V.body.matrixWorld); m.quaternion.setFromRotationMatrix(V.body.matrixWorld); { const C = this.chaser, g = !!C?.on, tg = g && C.tg; if (g !== !!this.armed) { this.armed = g; base(m, g ? 'wheelgun' : 'drive'); if (g && m.gun?.k !== C.brawl.kind) give(m, C.brawl.kind, this.mats); } m.walk(.05); this.aim = damp(this.aim || 0, tg ? clamp(angDiff(V.h, Math.atan2(tg.x - V.x, tg.z - V.z)), -.9, 1.5) : 0, 8, dt); if (g || Math.abs(this.aim) > .01) m.quaternion.multiply(this.q.setFromAxisAngle(this.up3 ||= new THREE.Vector3(0, 1, 0), this.aim * .55)); if (m.gun) hold(m, g, 0, this.kick = damp(this.kick || 0, 0, 9, dt)); } f.x = V.x; f.z = V.z; f.y = V.y; f.h = V.h; f.yaw = V.h;
+    const f = this.walk.foot, V = this.V, m = f.m, s = this.seq; if (!V) return; V.root.updateMatrixWorld(true); if (s) { this.play(s, dt); return; } const p = V.q.s[0]; m.visible = !this.first; m.cast.visible = false; m.position.set(p[0], p[1] + (m.A?.V[12] || 0), p[2]).applyMatrix4(V.body.matrixWorld); m.quaternion.setFromRotationMatrix(V.body.matrixWorld); { const C = this.chaser, g = !!C?.on, tg = g && C.tg; if (g !== !!this.armed) { this.armed = g; base(m, g ? 'wheelgun' : 'drive'); if (g && m.gun?.k !== C.brawl.kind) give(m, C.brawl.kind, this.mats); } m.walk(.05); this.aim = damp(this.aim || 0, tg ? clamp(angDiff(V.h, Math.atan2(tg.x - V.x, tg.z - V.z)), -.9, 1.5) : 0, 8, dt); if (g || Math.abs(this.aim) > .01) m.quaternion.multiply(this.q.setFromAxisAngle(this.up3 ||= new THREE.Vector3(0, 1, 0), this.aim * .55)); if (m.gun) hold(m, g, 0, this.kick = damp(this.kick || 0, 0, 9, dt)); } f.x = V.x; f.z = V.z; f.y = V.y; f.h = V.h; f.yaw = V.h;
   }
   /** walk round to the door, open it, sit down, shut it */
   play(s, dt) {
@@ -166,7 +166,7 @@ export class Drive {
     this.puffs.step(dt);
   }
   /** back to how the night starts */
-  reset() { const V = this.V; if (V) { const f = this.walk.foot; base(f.m, null); this.rider.car = null; Object.assign(this.rider, { w: .7, l: 1.9, vy: 0 }); this.drop(V); } this.seq = null; document.body.classList.remove('fly'); this.home = null; }
+  reset() { const V = this.V; if (V) { const f = this.walk.foot; base(f.m, null); f.m.cast.visible = true; this.rider.car = null; Object.assign(this.rider, { w: .7, l: 1.9, vy: 0 }); this.drop(V); } this.seq = null; document.body.classList.remove('fly'); this.home = null; }
   /** how near the nearest rotor is, 0 to 1, for the sound of it */
   near1(f) { let k = 0; for (const m of this.list) if (m.q.med === 'air' && m.rpm > .1 && m !== this.V) k = Math.max(k, m.rpm * clamp(1 - hyp(m.x - f.x, m.z - f.z, (m.y - (f.y || 0)) * .8) / 130, 0, 1) ** 1.6); return k; }
   /** how far a line from your head gets before there is a vehicle in the way */

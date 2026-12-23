@@ -1,0 +1,21 @@
+// Shadows thrown by the lamps: everybody near a street lamp, or under the lights of a room, has one, and it swings round as they walk past.
+import { THREE } from './core.js';
+import { VERT, U } from './render.js';
+
+const N = 8; export const LP = { value: Array.from({ length: N }, () => new THREE.Vector3(0, -99, 0)) }, LR = { value: 15 }, LA = { value: .4 };
+const mats = {}, mat = k => mats[k] ||= new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp, uniforms: { uTime: U.uTime, uLP: LP, uLR: LR, uLA: LA },
+  defines: { COLONLY: 1, CAST: 1, ...(k > 0 ? { PERSON: 1 } : {}), ...(k > 1 ? { POSE: 1 } : {}) }, vertexShader: VERT, fragmentShader: 'uniform float uLA;varying vec2 vS;void main(){float a=uLA*vS.x*(1.-vS.y*.62);if(a<.012)discard;gl_FragColor=vec4(0.,0.,.012,a);}', side: THREE.DoubleSide,
+});
+/** a shadow for this mesh. k: 0 anything, 1 people without joints, 2 people with */
+export function cast(m, k = 0) {
+  const s = m.isInstancedMesh ? new THREE.InstancedMesh(m.geometry, mat(k), 1) : new THREE.Mesh(m.geometry, mat(k)); if (m.isInstancedMesh) { s.instanceMatrix = m.instanceMatrix; s.count = 0; many.push([m, s]); } s.frustumCulled = m.frustumCulled; s.renderOrder = 3; s.layers.set(1); m.add(s); m.cast = s; return s;
+}
+const many = []; const l = [];
+/** which eight lights matter just now. lamps: [x, y, z]. R: the room you are in */
+export function lights(cam, lamps, R, night) {
+  for (const [m, s] of many) s.count = m.count; const c = cam.position; l.length = 0;
+  if (R?.built && !R.open && !R.street) { const u = R.built.mat.uniforms, n = u.uLn.value, z = u.uSz.value, g = R.built.g; for (let i = 0; i < n.x; i++) for (let j = 0; j < n.y; j++) { const v = new THREE.Vector3(z.x * (i + .5) / n.x, z.z - .1, -z.y * (j + .5) / n.y).applyMatrix4(g.matrixWorld); l.push([(v.x - c.x) ** 2 + (v.z - c.z) ** 2, v.x, v.y, v.z]); } LR.value = 5.5; LA.value = .3 * u.uOn.value; }
+  else { for (const p of lamps) { const d = (p[0] - c.x) ** 2 + (p[2] - c.z) ** 2; if (d < 3600) l.push([d, ...p]); } LR.value = 15; LA.value = .62 * night; }
+  l.sort((a, b) => a[0] - b[0]); for (let i = 0; i < N; i++) l[i] ? LP.value[i].set(l[i][1], l[i][2], l[i][3]) : LP.value[i].set(0, -99, 0);
+}

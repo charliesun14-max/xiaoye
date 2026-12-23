@@ -3,7 +3,7 @@ import { THREE, GB, M, rng, col, clamp, lerp, damp, smooth, angDiff, TAU, UVW } 
 import { U, env, applyEnv, material, groundMaterial, makeSky, makeNoise, makeRain, Stage } from './render.js';
 import { edges, nodes, rayClear, collide, LMRECT, MARKET, HILL, heightAt, kerbAt, route, solid, districtAt, DISTRICTS, streetAt, isMarket, PROM } from './plan.js';
 import { facadeSheets, shopSheet, decalSheet, adSheet, canvasTex } from './paint.js';
-import { buildCity, lm, Props } from './city.js';
+import { buildCity, lm, Props, LAMPS } from './city.js';
 import { buildLandmarks, landmarkSigns } from './landmarks.js';
 import { PLACES, STAMPS } from './places.js';
 import { person, playerScooter } from './models.js';
@@ -24,6 +24,7 @@ import { Chase as Riders } from './chase.js';
 import { fishMarket, YARD } from './fishmarket.js';
 import { Kegs } from './kegs.js';
 import { Drive } from './drive.js';
+import { lights } from './cast.js';
 import { solidGeo } from './wheels.js';
 import * as FAM from './family.js';
 
@@ -221,7 +222,7 @@ function step(dt, raw = dt) { jobs?.back();
   sound(playing, focus); if (playing) hudStep(dt); draw(); perf(raw);
 }
 function shade() { shadows.begin(); const near = (x, z) => Math.abs(x - cam.position.x) < 80 && Math.abs(z - cam.position.z) < 80; for (const o of traffic.v) if (near(o.x, o.z)) shadows.add(o.x, 0, o.z, o.yaw, o.w * 1.45, o.l * 1.18); if (truck.m.visible && near(truck.x, truck.z)) shadows.add(truck.x, 0, truck.z, truck.yaw, 3.2, 9); { const h = rider.car ? drive.home : rider; if (rider.m.root.visible) shadows.add(h.x, h.y, h.z, h.h, 1.05, 2.3); } drive.shade(shadows, near); if (S.foot && walk.foot.m.visible) shadows.add(walk.foot.x, walk.foot.y, walk.foot.z, 0, .8, .8); street.shade(shadows, near); jobs.shade(shadows); for (const p of crowd.p) if (p.ready && p.on <= 1 && Math.hypot(p.x - cam.position.x, p.z - cam.position.z) < 34) shadows.add(p.x, kerbAt(p.x, p.z), p.z, 0, .75, .75); for (const k in npcs) if (npcs[k].visible && k !== 'hao') shadows.add(npcs[k].position.x, npcs[k].position.y, npcs[k].position.z, 0, .8, .8); shadows.end(); }
-function draw() { const gl = clamp((30 - cam.position.y) / 6, 0, 1), refl = opt.q > 0 && gl > 0 && !walk?.lifts.dark; if (U.uRefl0 === undefined) U.uRefl0 = U.uRefl.value; U.uRefl.value = U.uRefl0 * gl; stage.final.uniforms.speed.value = opt.calm ? 0 : clamp((Math.abs(rider.v) - 14) / 12, 0, 1); stage.final.uniforms.warm.value = smooth(28.6, 29.5, env.hour) + smooth(18.8, 17.8, env.hour); stage.render(scene, cam, [ground], refl); } S.skip = 0;
+function draw() { stage.shiny = true; lights(cam, LAMPS, S.foot ? walk?.foot.room : null, U.uNight.value); { const f = stage.post.C, t = S.mode === 'talk' ? .9 : S.film > 0 || S.sitting ? .5 : 0, P = jobs?.P, me1 = S.foot ? walk?.foot : rider, o = S.mode === 'talk' && P?.x !== undefined ? P : me1; f.dof.value = opt.calm && !t ? 0 : f.dof.value + (t - f.dof.value) * .08; if (o) { const d = Math.max(1, Math.hypot(o.x - cam.position.x, o.z - cam.position.z)); f.foc.value += (Math.min(d, 9) - f.foc.value) * .15; } } const gl = clamp((30 - cam.position.y) / 6, 0, 1), refl = opt.q > 0 && gl > 0 && !walk?.lifts.dark; if (U.uRefl0 === undefined) U.uRefl0 = U.uRefl.value; U.uRefl.value = U.uRefl0 * gl; stage.final.uniforms.speed.value = opt.calm ? 0 : clamp((Math.abs(rider.v) - 14) / 12, 0, 1); stage.final.uniforms.warm.value = smooth(28.6, 29.5, env.hour) + smooth(18.8, 17.8, env.hour); stage.render(scene, cam, [ground], refl); } S.skip = 0;
 function perf(raw) { if (!opt.auto || document.hidden || raw > .5) return; fps.t += raw; if (++fps.n < 70) return; const a = fps.t / fps.n; fps.t = fps.n = 0; if (a > 1 / 40) fps.bad++; else fps.bad = Math.max(0, fps.bad - 1); if (fps.bad >= 2) { fps.bad = 0; if (stage.scale > .85 && opt.q === 2) { opt.q = 1; } else if (stage.scale > .75) stage.scale = Math.max(.7, stage.scale - .18); else if (opt.q > 0) { opt.q--; } else return; applyOpt(); } }
 
 function mission(dt) {

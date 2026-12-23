@@ -3,6 +3,7 @@ import { THREE, GB, M, rng, col, clamp, lerp, TAU, angDiff, UVW } from './core.j
 import { VR, HR, slabs, MARKET, heightAt, kerbAt, collide } from './plan.js';
 import { material, U } from './render.js';
 import { solidGeo } from './wheels.js';
+import { cast } from './cast.js';
 import { trafficScooterGeo, parkedGeo, personGeo, personMat, poseMat, joints, umbrellaGeo } from './models.js';
 import { ACTS, sample } from './acts.js';
 import { hand } from './pose.js';
@@ -73,7 +74,7 @@ const SHIRT = ['#e8e4da', '#33435c', '#b8433a', '#d8a13a', '#5f7f6a', '#1f2126',
 export class Crowd {
   constructor(scene, nWalk = 150, nMarket = 90, nCross = 34, nJog = 10) {
     const looks = [{ hair: '#17141a' }, { hair: '#2a1c18', long: 1, dress: 1, pants: '#e2ae86' }, { hair: '#1a1618', pack: '#c8352c' }, { hair: '#8f8a86', perm: 1 }, { hair: '#141216', shorts: 1, cap: '#2f5a8a' }];
-    this.p = []; this.kinds = [0, 1].flatMap(lod => looks.map(o => { const g = personGeo({ ...o, lod }), n = lod ? 110 : 40, m = new THREE.InstancedMesh(g, lod ? personMat() : poseMat(), n), J = lod ? null : joints(g, n); const A = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), B = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); g.setAttribute('iA', A); g.setAttribute('iB', B); m.frustumCulled = false; scene.add(m); return { m, A, B, J, n: 0, max: n }; }));
+    this.p = []; this.kinds = [0, 1].flatMap(lod => looks.map(o => { const g = personGeo({ ...o, lod }), n = lod ? 110 : 40, m = new THREE.InstancedMesh(g, lod ? personMat() : poseMat(), n), J = lod ? null : joints(g, n); const A = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), B = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); g.setAttribute('iA', A); g.setAttribute('iB', B); m.frustumCulled = false; scene.add(m); if (!lod) cast(m, 2); return { m, A, B, J, n: 0, max: n }; }));
     { const g = new GB(); g.cube(0, .02, 0, .075, .15, .012, col('#17181d')); g.cube(0, .02, -.0075, .064, .132, .002, col('#8fd0ff'), 1.6); this.phones = new THREE.InstancedMesh(g.build(), material({ COLONLY: 1 }), 60); this.phones.frustumCulled = false; this.phones.count = 0; scene.add(this.phones); }
     this.um = new THREE.InstancedMesh(umbrellaGeo(), material({ COLONLY: 1 }), 200); this.um.frustumCulled = false; this.um.setColorAt(0, new THREE.Color()); scene.add(this.um);
     for (let i = 0; i < nWalk + nMarket + nCross + nJog; i++) this.p.push({ mk: i >= nWalk && i < nWalk + nMarket, cr: i >= nWalk + nMarket && i < nWalk + nMarket + nCross, jog: i >= nWalk + nMarket + nCross, dog: i < nWalk && i % 13 === 3, k: r.int(0, 4), sh: r.pick(SHIRT), pa: r.pick(PANTS), uc: new THREE.Color(r.pick(['#d8362a', '#2a6fa8', '#f2c21a', '#e8e8e4', '#2f8a6a', '#e07aa0', '#1f2126', '#8a5ad0'])), ph: r() * 6, sp: r.range(.9, 1.55), h: r.range(.9, 1.06), ox: 0, oz: 0, x: 1e5, z: 0, yaw: 0, on: r(), hab: r(), hw: 0 });

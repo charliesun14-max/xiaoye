@@ -1,6 +1,7 @@
 // People, scooters, cars. All built from code; everything shares the city's lighting.
 import { THREE, GB, M, col, mul, UVW, TAU } from './core.js';
 import { material } from './render.js';
+import { cast } from './cast.js';
 
 const LEG_L = 1, LEG_R = 2, ARM_L = 3, ARM_R = 4;
 /** a person 1.7 m tall, facing +z. aX = [tint slot, moving part] */
@@ -38,7 +39,7 @@ export const joints = (g, n) => { g.J = ['iP', 'iQ', 'iR', 'iS'].map(k => { cons
 export function person(o = {}) {
   const geo = personGeo({ detail: 1, ...o }), g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
   const a = new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1, Math.random() * 6]), 4), b = new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1, .06]), 4); g.setAttribute('iA', a); g.setAttribute('iB', b); joints(g, 1); g.instanceCount = 1;
-  const m = new THREE.Mesh(g, poseMat()); m.frustumCulled = false; m.joints = g.J; m.walk = v => { m.code = v; b.array[3] = v; b.needsUpdate = true; }; const s = o.h || 1; m.scale.set(s * (o.wide || 1), s, s * (o.wide || 1)); return m;
+  const m = new THREE.Mesh(g, poseMat()); m.frustumCulled = false; m.joints = g.J; cast(m, 2); m.walk = v => { m.code = v; b.array[3] = v; b.needsUpdate = true; }; const s = o.h || 1; m.scale.set(s * (o.wide || 1), s, s * (o.wide || 1)); return m;
 }
 
 // ================= scooters =================
@@ -100,7 +101,7 @@ export function playerScooter() {
   const head = new THREE.Group(); head.position.set(0, 1.62, -.2); rider.add(head); g = new GB(); const sk = col('#e2ae86'); g.ball(0, 0, .02, .115, sk, 0, undefined, 1.1, 14); for (const s of [-1, 1]) g.ball(s * .04, .0, .125, .013, col('#1b1518'), 0, undefined, 1.3, 6); g.ball(0, -.02, .14, .013, mul(sk, .92));
   g.geo(new THREE.SphereGeometry(.165, 20, 12, 0, TAU, 0, 1.72), M(0, .035, -.01, -.2, 0, 0, 1, 1, 1.08), col('#f4efe2')); g.geo(new THREE.TorusGeometry(.163, .012, 6, 26), M(0, .02, -.012, Math.PI / 2 - .2, 0, 0, 1, 1.08, 1), col('#c8352c')); g.geo(new THREE.TorusGeometry(.166, .02, 5, 16, Math.PI), M(0, .03, -.01, 0, Math.PI / 2, 0, 1.08, 1, 1), col('#c8352c')); g.geo(new THREE.CylinderGeometry(.12, .155, .02, 14, 1, false, -1.2, 2.4), M(0, .055, .1, .22), col('#c8352c')); for (const s of [-1, 1]) g.limb([s * .13, -.03, .0], [s * .03, -.13, .06], .008, .008, col(DRK), 0, undefined, 4); g.geo(new THREE.CapsuleGeometry(.055, .16, 3, 8), M(0, -.13, -.13, .5), col('#1d1719')); add(g, head);
   const parts = []; root.traverse(m => { const a = m.geometry?.attributes?.aCol; if (!a) return; for (const [k, c] of [['paint', MINT], ['jacket', col('#4f79a8')]]) { const l = []; for (let i = 0; i < a.count; i++) { const q = a.getX(i) / c[0]; if (Math.abs(a.getY(i) / c[1] - q) < .02 && Math.abs(a.getZ(i) / c[2] - q) < .02 && q > .7 && q < 1.02) l.push(i, q); } if (l.length) parts.push([k, a, l]); } });
-  const recolor = o => { for (const [k, a, l] of parts) { if (!o[k]) continue; const c = col(o[k]); for (let i = 0; i < l.length; i += 2) a.setXYZ(l[i], c[0] * l[i + 1], c[1] * l[i + 1], c[2] * l[i + 1]); a.needsUpdate = true; } };
+  const own = []; root.traverse(m => m.isMesh && m.material === mat && own.push(m)); for (const m of own) cast(m); const recolor = o => { for (const [k, a, l] of parts) { if (!o[k]) continue; const c = col(o[k]); for (let i = 0; i < l.length; i += 2) a.setXYZ(l[i], c[0] * l[i + 1], c[1] * l[i + 1], c[2] * l[i + 1]); a.needsUpdate = true; } };
   return { root, body, front, wf, wr, head, rider, dry, wet, recolor };
 }
 

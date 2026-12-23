@@ -1,5 +1,6 @@
 // The edge of the river: the rail along the wharf, three piers, the platform at the end of the middle one, buoys, and the painted circles that helicopters land on.
 import { THREE, GB, M, col, mul, UVW, TAU } from './core.js';
+import { LAMPS } from './city.js';
 import { PROM, PIERS, PADS, RIVER, solid, solidsNear, heightAt, kerbAt } from './plan.js';
 
 const ND = [2, 0], PI = Math.PI;
@@ -9,7 +10,7 @@ export function pad(g, x, y, z, R, h, c = '#14dcff', c2 = '#ffd31c') {
   ring(.001, R, y, col('#23262d'), 0); ring(R * .86, R * .93, y + .012, col('#e8e4d8'), .22); const s = Math.sin(h), k = Math.cos(h), at = (a, b) => [x + a * k + b * s, y + .012, z - a * s + b * k], bar = (a0, b0, a1, b1) => g.quad(at(a0, b0), at(a1, b0), at(a1, b1), at(a0, b1), UVW, col('#f4f0e2'), .3, ND), u = R * .1; bar(-u * 3.2, -u * 4, -u * 2.1, u * 4); bar(-u * 3.2, u * 4, -u * 2.1, -u * 4); bar(u * 2.1, -u * 4, u * 3.2, u * 4); bar(u * 2.1, u * 4, u * 3.2, -u * 4); bar(-u * 2.1, -u * .55, u * 2.1, u * .55); bar(-u * 2.1, u * .55, u * 2.1, -u * .55);
   for (let i = 0; i < N; i++) { const p = i / N * TAU, q = (i + 1) / N * TAU; g.tube(x + Math.cos(p) * R, y + .05, z + Math.sin(p) * R, x + Math.cos(q) * R, y + .05, z + Math.sin(q) * R, .04, .04, 5, col(c), 2.4, ND, 0); } for (let i = 0; i < 12; i++) { const p = i / 12 * TAU; g.cyl(x + Math.cos(p) * R * .97, y, y + .14, z + Math.sin(p) * R * .97, .09, .07, 7, col(c2), 4, ND); }
 }
-const lampPost = (g, lm, x, y, z, c, n = 9) => { g.cyl(x, y, y + 2.5, z, .05, .035, 6, col('#2a3038')); g.cube(x, y + 2.52, z, .34, .06, .1, col('#1c2028')); g.cube(x, y + 2.47, z, .3, .04, .08, col(c), 5, ND); lm?.spot(x, z, n, c, .5); };
+const lampPost = (g, lm, x, y, z, c, n = 9) => { g.cyl(x, y, y + 2.5, z, .05, .035, 6, col('#2a3038')); g.cube(x, y + 2.52, z, .34, .06, .1, col('#1c2028')); g.cube(x, y + 2.47, z, .3, .04, .08, col(c), 5, ND); lm?.spot(x, z, n, c, .5); LAMPS.push([x, y + 2.45, z]); };
 
 export function harbour(g, lm, blds) {
   const W = col('#d8dcdc'), Z = [[-300, -172], [-168, -2], [2, 174], [178, 300]], f = { x: PROM.x0 + .3, z: -270, tx: 0, tz: 1, nx: -1, nz: 0 };

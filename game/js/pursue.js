@@ -18,7 +18,7 @@ export function ashore(q, r = 1.4) { const p = { x: q.x, z: q.z }, h = collide(p
 
 /** a vehicle with people in it, that somebody else's code moves about */
 export class Crewed {
-  constructor(scene, k, color, looks, mats, guns = []) { this.V = new Machine(scene, k, color); this.V.root.visible = true; this.men = looks.map((l, i) => { const p = person(l); this.V.body.add(p); base(p, i ? guns[i] ? 'guncar' : 'seat' : 'drive'); snap(p, i ? guns[i] ? 'guncar' : 'seat' : 'drive'); if (guns[i]) { give(p, guns[i], mats); p.armed = 1; } return p; }); }
+  constructor(scene, k, color, looks, mats, guns = []) { this.V = new Machine(scene, k, color); this.V.root.visible = true; this.men = looks.map((l, i) => { const p = person(l); p.cast.visible = false; this.V.body.add(p); base(p, i ? guns[i] ? 'guncar' : 'seat' : 'drive'); snap(p, i ? guns[i] ? 'guncar' : 'seat' : 'drive'); if (guns[i]) { give(p, guns[i], mats); p.armed = 1; } return p; }); }
   /** q: { x, y, z, yaw, v }. e: how hard it is turning. tg: who the passenger is looking at */
   pose(q, dt, e = 0, tg = null) {
     const V = this.V, k = V.q.med; Object.assign(V, { x: q.x, y: q.y || 0, z: q.z, h: q.yaw, v: q.v }); V.steer = damp(V.steer, clamp(e * 1.6, -1, 1), 6, dt); if (k === 'road') { V.lean = damp(V.lean, clamp(e, -1, 1) * .05 * Math.min(1, q.v / 9), 6, dt); V.slope = q.slope || 0; } else if (k === 'water') { V.lean = damp(V.lean, -clamp(e * 1.4, -1, 1) * .22 * Math.min(1, q.v / 14), 3, dt); V.pitch = damp(V.pitch, Math.min(.08, q.v * .004), 2, dt); } else { V.air = q.air ?? 1; V.hold = q.dead ? 0 : 1; V.lean = damp(V.lean, -clamp(e, -1, 1) * .32, 2.4, dt); V.pitch = damp(V.pitch, clamp(q.v / 27, 0, 1) * .16, 2.4, dt); }
