@@ -58,7 +58,7 @@ export class Brawl {
   clean(q) { this.scene.remove(q.m); q.m.geometry.dispose(); }
   end() { for (const q of this.e) q.dead ? this.old.push(q) : this.clean(q); this.e = []; this.on = false; this.o = null; this.rest(); }
   /** put the guns away */
-  rest() { document.body.classList.remove('fight', 'guns'); this.air.off(); const f = this.foot; f.armed = 0; f.lock = null; f.duck = 0; this.duck = 0; this.down = 0; if (f.m?.gun) f.m.gun.visible = false; this.sight.className = ''; this.tg = null; this.road = 0; this.hud(); }
+  rest() { document.body.classList.remove('fight', 'guns', 'chase'); this.air.off(); const f = this.foot; f.armed = 0; f.lock = null; f.duck = 0; this.duck = 0; this.down = 0; if (f.m?.gun) f.m.gun.visible = false; this.sight.className = ''; this.tg = null; this.road = 0; this.hud(); }
   hudFor(v) { this.road = v ? 1 : 0; this.hud(); }
   get up() { return this.e.filter(q => q.hp > 0); }
   get gunfight() { return !!(this.o?.guns || this.o?.boss?.gun); }
