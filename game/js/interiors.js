@@ -1,4 +1,5 @@
 // Keeps the rooms: builds the ones near you, puts them away again, and lays out every floor of every building.
+import { apart } from './apart.js';
 import { fill, clearWay } from './fill.js';
 import { stations } from './stations.js';
 import { THREE, rng, clamp } from './core.js';
@@ -13,7 +14,7 @@ import { SPARE, trim, letGo } from './lean.js';
 
 const V = new THREE.Vector3();
 /** a room is made in this order: furniture, things to do, clutter, and then the mesh itself */
-const STAGES = [(h, I) => { h.k = new Kit(h.R, I.sheet); (DESIGN[h.R.cells ? 'cells' : h.R.key] || DESIGN.door)(h.k); }, h => { stations(h.k); }, h => { fill(h.k); }, h => { clearWay(h.k); }, h => { h.k.finish(); }, h => { h.g = h.k.done(); }];
+const STAGES = [(h, I) => { h.k = new Kit(h.R, I.sheet); (DESIGN[h.R.cells ? 'cells' : h.R.key] || DESIGN.door)(h.k); }, h => { stations(h.k); }, h => { fill(h.k); }, h => { clearWay(h.k); }, h => { h.k.finish(); }, h => { apart(h.k); }, h => { h.g = h.k.done(); }];
 export class Interiors {
   constructor(scene, city) {
     this.scene = scene; this.list = city.rooms; this.sheet = roomSheet(); setRoomMap(this.sheet.tex); this.live = new Set(); this.R = 34; this.cell = new Map(); this.floor = null; this.hook = null; this.fr = null;

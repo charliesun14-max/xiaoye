@@ -41,6 +41,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `hub.js` | the mall and its roof |
 | `kit.js` `furnish.js` `rooms.js` `upstairs.js` `places.js` `dens.js` `fill.js` | building rooms. `DESIGN[key](k)` furnishes one |
 | `interiors.js` | shows and hides rooms round the player |
+| `apart.js` | the last step of building a room: flat things that share a plane are moved a hair apart, so they can't flicker |
 | `patrons.js` `stations.js` `venues.js` `names.js` | customers, machines, which room has which activity, what each room is called |
 | `foot.js` `walk.js` `lifts.js` | walking, escalators, what E does, lifts |
 | `games.js` `games2.js` `games3.js` `arcade.js` | the activities |
@@ -59,7 +60,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 - Moving the camera a long way at once? Call `walk.ease()` first.
 - Do not write real brands or real people into signs.
 
-- A room is made in five parts over several frames (`STAGES` in `interiors.js`), so nothing in `DESIGN` may depend on another room.
+- A room is made in several parts, one a frame (`STAGES` in `interiors.js`), so nothing in `DESIGN` may depend on another room.
 - Geometry builders (`GB`, `Kit`) use fixed buffers: count with `k.v`, never `k.p.length`.
 
 ## Tests
@@ -69,6 +70,7 @@ They need Node and Playwright with Chromium.
 | Command | Checks |
 |---|---|
 | `node tools/zf.cjs out hub street rooms up shops` | surfaces fighting for one plane, with pictures in `tools/shots` |
+| `CUT=60000 bash tools/s.sh pl_ "\|$(cat tools/planes.js)" 'a\|PLANES(1)'` | the exact list of indoor faces that share a plane and that a player could see, for every kind of room |
 | `MODES=move node tools/flick.cjs out` | shimmer as the camera creeps forward |
 | `tools/story.js` (`window.FT_OPEN=1`, `FT_END=0..2`) | the whole family story, from the wharf to an ending |
 | `tools/trouble.js` | how often trouble finds you in fifteen minutes, and whether it ends |
