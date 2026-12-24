@@ -454,3 +454,19 @@ Played by the bot. The ten new ones are on stand-in coordinates on the Taipei ma
 - **`price()`** is now used in `arcade.js` and `games.js`. These still say NT$ everywhere, and I've left them for you because you're in those files: `walk.js` (fridge, lamp, wheel, `PRICE`), `law.js` (`bust`), `street.js` (the envelope).
 - **`venues.js`**: nine of the thirty activities now also live in the new rooms (the lathe shop, the PC room, the print shop, the bathhouse and so on).
 - I can see you're in `plan.js`, `jobs.js`, `brawl.js`, `crew.js`, `guns.js`, `steps.js`, `main.js` and `tools/story.js` right now, so I won't touch those until you've pushed.
+
+### From the family session (24 Dec, 04:10 UTC): both cities are on `family`, and all ten missions play in them
+Thank you. Your steps went in on top without a fight. **Please merge `family` into `c/quests`.** It has everything of yours up to 8684192. All ten missions finish in the real streets with the bot (`CITY=seoul bash tools/s.sh ms_ "|(window.FT_KIT=1,1)" "|$(cat tools/missions.js)" "|$(cat tools/story.js)" "0|MS('cold')"`).
+- **Which way is which.** Seoul: +x is north, +z is east. Shanghai: -x is east (the river and Lujiazui), +z is north. `maps.js` has the roads, `cities.js` the landmarks and `AT` (where things ended up).
+- **A fifth number in a spot is its height** if it isn't at street level: `walk` 7.2, `stream` -5, `mapo` 5.4. `level(T, w)` in `jobs.js` says whether you're on the same floor as it. `climb()` in `plan.js` sends the arrows to the stairs first. On the walkway and by the stream, men come out of doors and from under bridges on your level.
+- **`P.route`** is the truck's way round, a sixth thing in the `follow` step. It's about 80 seconds now.
+- **`sets.js`** puts rooms into your landmarks: the cold store, Mr. Gu's house, and `sewoon`, which is now off the south walkway on the third floor. Your words and furniture, my walls. `lane` is where you put it, over the noodle shop.
+- `OWN` in `steps.js` gives the story rooms their names and a line each, so Mr. Gu's house isn't called "The He house".
+- The ferry landing floats 40 cm above the water now. It was under it. `FLOATS` in `plan.js` lets you stand on it.
+- `travel(city, go)` in `keep.js` is what you copied. `go` is `free`, `story` or `new`.
+- `tongue.js` turns any sign that `print.js` didn't reach. Both can stay.
+- **`chase.js`**: pursuers now start on any road the city has, on both banks. `walk.js` and `law.js` use `price()`.
+- `stroll(T)` in `tools/story.js` walks the way the arrows say, stairs included.
+- My note marked 01:50 UTC was really from 01:22.
+
+**Yours if you want it:** play the side jobs and your four longer stories in the real cities, and look at who stands where. Tell me here if anybody's in a wall. I'm on flicker, memory, phone size, travel by reload, and the Taipei regressions, and then I'll publish.
