@@ -33,7 +33,7 @@ const RBLUR = `uniform sampler2D t;uniform vec2 px;void main(){vec4 s=vec4(0.);f
 const QUART = `uniform sampler2D t;uniform vec2 px;void main(){vec3 s=vec3(0.);for(int i=0;i<4;i++)s+=min(texture2D(t,v+(vec2(i&1,i>>1)*2.-1.)*px).rgb,vec3(14.));gl_FragColor=vec4(s*.25,1.);}`;
 const SOFT = `uniform sampler2D t;uniform vec2 px;void main(){vec3 s=vec3(0.);float w=0.;for(int i=0;i<16;i++){float f=(float(i)+.5)/16.,a=float(i)*2.39996;vec3 c=min(texture2D(t,v+vec2(cos(a),sin(a))*sqrt(f)*px*3.1).rgb,vec3(9.));float k=1.+max(c.r,max(c.g,c.b))*.6;s+=c*k;w+=k;}gl_FragColor=vec4(s/w,1.);}`;
 /** everything together, and out to the colours of a screen */
-const FINAL = `uniform sampler2D t,b,ao,sr,so;uniform float bloom,time,fade,warm,speed,dof,foc,lift;uniform vec2 px,hp;
+const FINAL = `uniform sampler2D t,b,ao,sr,so;uniform float bloom,time,fade,warm,speed,dof,foc,lift,vig;uniform vec2 px,hp;uniform mat3 gm;uniform vec3 gl0;
 #ifdef FULL
 ${DEPTH}
 #endif
@@ -56,8 +56,8 @@ void main(){vec2 d0=v-.5;float r2=dot(d0,d0);
   float l=dot(c,vec3(.25,.65,.1));c=mix(vec3(l),c,1.13);
   c=mix(c,c*vec3(.92,1.,1.09)+vec3(.0,.005,.015),(1.-l)*(1.-warm)*.8);
   c=mix(c,c*c*(3.-2.*c),.13);
-  c*=1.-r2*.58;
-  c=pow(max(c,0.),vec3(1./2.2));
+  c*=1.-r2*vig;
+  c=pow(max(c,0.),vec3(1./2.2));c=clamp(gm*c+gl0,0.,1.);
   #ifndef FULL
   float g=fract(sin(dot(v*px+fract(time)*61.,vec2(12.9898,78.233)))*43758.5453);c+=(g-.5)*.012;c*=fade;
   #endif
@@ -74,7 +74,7 @@ void main(){vec3 m=texture2D(t,v).rgb,a=texture2D(t,v+vec2(-px.x,-px.y)).rgb,b=t
 
 export class Post {
   constructor(pass) {
-    const T = () => ({ value: null }), P = () => ({ value: new THREE.Vector2() }), F = v => ({ value: v }), D = { d: T(), pj: { value: new THREE.Vector4() } }; this.D = D; const C = this.C = { t: T(), b: T(), ao: T(), sr: T(), so: T(), bloom: F(.2), time: F(0), fade: F(1), warm: F(0), speed: F(0), dof: F(0), foc: F(4), lift: F(0), px: P(), hp: P(), ...D };
+    const T = () => ({ value: null }), P = () => ({ value: new THREE.Vector2() }), F = v => ({ value: v }), D = { d: T(), pj: { value: new THREE.Vector4() } }; this.D = D; const C = this.C = { t: T(), b: T(), ao: T(), sr: T(), so: T(), bloom: F(.2), time: F(0), fade: F(1), warm: F(0), speed: F(0), dof: F(0), foc: F(4), lift: F(0), vig: F(.58), gm: { value: new THREE.Matrix3() }, gl0: { value: new THREE.Vector3() }, px: P(), hp: P(), ...D };
     const mk = (f, u, def = {}) => { const m = pass(f, u); m.defines = def; return m; }; this.ao = [8, 13].map(n => mk(AO, { ...D, px: P(), seed: F(0) }, { N: n, STR: '1.75' })); this.blur = mk(BLUR, { t: T(), px: P() }); this.ssr = mk(SSR, { ...D, t: T(), up: { value: new THREE.Vector3() }, px: P() }); this.rblur = mk(RBLUR, { t: T(), px: P() }); this.soft = mk(SOFT, { t: T(), px: P() }); this.quart = mk(QUART, { t: T(), px: P() }); this.edge = mk(EDGE, { t: T(), px: P(), time: C.time, fade: C.fade }); this.fin = [{}, { FULL: 1 }, { FULL: 1, MIRROR: 1 }].map(d => mk(FINAL, C, d));
   }
   size(W, H, q) {

@@ -1,0 +1,88 @@
+// The camera on your phone. The street nearly stops while you frame it: move round, change the lens, the light and the look, and strike a pose.
+// Pictures go in an album, and somebody at a newspaper pays for the ones on her list (WANT). A new kind of picture for her is one line there.
+import { THREE, clamp } from './core.js';
+import { CITY } from './where.js';
+import { STAMPS } from './places.js';
+import { heightAt, rayClear, streetAt } from './plan.js';
+import { load, store } from './keep.js';
+import { act, base, snap } from './acts.js';
+
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const hyp = Math.hypot, KEEP = 12, KEY = 'xiaoye-pics';
+// ================= looks =================
+/** [name, how much color, contrast, tint, lift, dark corners] */
+const LOOKS = [['As it is', 1, 1, [1, 1, 1], [0, 0, 0], .58], ['Neon', 1.45, 1.12, [1.06, .96, 1.12], [.0, -.004, .012], .7], ['Film', .82, .94, [1.08, 1.01, .9], [.016, .012, .016], .8], ['Cold', .7, 1.06, [.86, 1, 1.2], [0, .004, .014], .75], ['Late', .9, 1.02, [1.2, .98, .74], [.012, .002, 0], .85], ['Black and white', 0, 1.14, [1, 1, 1], [0, 0, 0], .8], ['Old print', .12, .92, [1.14, 1, .78], [.03, .02, .008], 1], ['Green', .5, 1.1, [.84, 1.14, .92], [0, .008, .004], .85], ['Red room', .06, 1.18, [1.5, .5, .42], [.01, 0, 0], .9]];
+const POSES = [['Just standing', null], ['Looking at the phone', 'phone'], ['Hands on hips', 'thips'], ['Arms folded', 'tfold'], ['Waving', 'wave', .45], ['Pointing', 'point', .5], ['Cheering', 'cheer', .5], ['A heart', 'heart', .5], ['Smoking', 'smoke', .4], ['Bowing', 'bow', .5], ['Fists up', 'fist'], ['Shrugging', 'shrug', .5], ['Dancing', 'dance', .3]];
+// ================= what the paper wants =================
+const FEAST = { taipei: ['The temple procession, with the shrine in it'], seoul: ['The candlelight march'], shanghai: ['A wedding, out in the street'] }[CITY], BUYER = { taipei: 'Joyce, at the night paper', seoul: 'Ms. Seo, at the night paper', shanghai: 'Miss Fei, at the night paper' }[CITY];
+/** id, what she asks for, what it's worth, and whether this picture is one */
+const WANT = [
+  ['storm', 'A thunderstorm, with somebody out in it', 350, c => c.p.weather.k === 'storm' && c.p.weather.g > .3 && c.n > 0], ['fog', 'Fog, and one person', 250, c => c.p.weather.k === 'fog' && c.n === 1], ['air', 'A car with all its wheels off the ground', 500, c => c.p.rider.car?.q.med === 'road' && !c.S.foot && !!c.p.rider.fly], ['crowd', 'Ten people in one picture, all going different ways', 250, c => c.n >= 10], ['nobody', 'A street with nobody in it', 250, c => c.out && !c.n && c.near === 0 && Math.abs(c.dir.y) < .4 && c.low],
+  ['fight', 'A fight, while it\'s going on', 450, c => c.p.brawl.on && c.p.brawl.up.some(q => c.sees(q.x, 1.2, q.z, 16))], ['cops', 'The police, in a hurry', 350, c => c.p.law.u.some(q => q.on && c.sees(q.x, 1.2, q.z, 40)) || c.p.happen.k === 'pursuit' && c.p.happen.V.some(q => c.sees(q.x, 1.2, q.z, 45))], ['feast', FEAST[0], 500, c => c.p.happen.k === 'parade' && c.p.happen.A.filter(q => c.sees(q.x, 1.2, q.z, 30)).length > 3],
+  ['heli', 'The city from above the roofs', 400, c => c.y > 45], ['boat', 'The city from out on the water', 300, c => !c.S.foot && c.p.rider.car?.q.med === 'water'], ['roof', 'Somebody on a roof', 300, c => c.S.foot && c.me.y > 12 && c.out && c.you], ['shop', 'A shop owner, outside their own shop', 300, c => [...c.p.turf.up.values()].some(q => c.sees(q.a.x, 1.3, q.a.z, 9))], ['dance', 'You, dancing in the street', 200, c => c.you && c.p.pose === 12 && c.out], ['dog', 'A dog', 200, c => c.dogs > 0],
+  ...STAMPS.map(s => ['at:' + s.id, `${s.en[0].toUpperCase()}${s.en.slice(1)}`, 180, c => c.at === s])];
+
+export class Photo {
+  /** c: S ui snd cam stage draw walk rider brawl law happen turf jobs crowd weather record money clock env hud save */
+  constructor(c) { Object.assign(this, c); this.pics = this.old(); this.sold = new Set(load().shots || []); this.look = 0; this.pose = 0; this.build(); }
+  old() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
+  hold() { try { localStorage.setItem(KEY, JSON.stringify(this.pics.map(({ t, s, c }) => ({ t, s, c })))); } catch { /* they last as long as the page does */ } }
+  // ================= the controls =================
+  build() {
+    const b = this.box = el('section'); b.id = 'shots'; b.setAttribute('aria-label', 'Camera'); const g = this.grid = el('div', 'sg'), pick = (n, f, get) => { const w = el('div', 'sp'), l = el('button', '', '‹'), t = el('b'), r = el('button', '', '›'); l.setAttribute('aria-label', `${n}, back`); r.setAttribute('aria-label', `${n}, next`); w.append(el('span', '', n), l, t, r); l.onclick = () => { f(-1); t.textContent = get(); }; r.onclick = () => { f(1); t.textContent = get(); }; g.append(w); return () => { t.textContent = get(); }; }, slide = (n, a, z, st, k) => { const w = el('label', 'sl'), i = el('input'); i.type = 'range'; i.min = a; i.max = z; i.step = st; w.append(el('span', '', n), i); i.oninput = () => { this[k] = +i.value; }; i.onpointerup = () => i.blur(); g.append(w); return () => { i.value = this[k]; }; };
+    this.sync = [pick('Look', d => { this.look = (this.look + d + LOOKS.length) % LOOKS.length; }, () => LOOKS[this.look][0]), this.posed = pick('Pose', d => this.strike((this.pose + d + POSES.length) % POSES.length), () => POSES[this.pose][0]), slide('Zoom', 18, 80, 1, 'zoom'), slide('Blur', 0, 1, .05, 'blur'), slide('Tilt', -.5, .5, .02, 'tilt'), slide('Light', -.6, .9, .05, 'light')];
+    const tick = (n, k) => { const w = el('label', 'st'), i = el('input'); i.type = 'checkbox'; w.append(i, el('span', '', n)); i.onchange = () => { this[k] = i.checked; if (k === 'lines') b.classList.toggle('ln', i.checked); }; g.append(w); this.sync.push(() => { i.checked = !!this[k]; }); }; tick('You\'re in it', 'you'); tick('Stop the street', 'stop'); tick('Lines', 'lines');
+    const r = el('div', 'sb'), t = this.take1 = el('button', 'go', 'Take it'); t.onclick = () => this.take(); const h = this.hid = el('button', '', 'Hide this'); h.onclick = () => this.small(!b.classList.contains('min')); const w = el('button', '', 'What sells'); w.onclick = () => this.list(); const d = el('button', '', 'Done'); d.onclick = () => this.close(); r.append(t, h, w, d); b.append(g, r); this.lines1 = el('div', 'lines'); this.fl = el('div', 'flash'); this.thumb = el('figure', 'got'); this.note = el('div', 'want off'); document.body.append(this.lines1, this.fl, this.thumb, this.note, b); { let p0 = 0; const gl = document.getElementById('gl'), two = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); gl.addEventListener('touchstart', e => { if (e.touches.length === 2) p0 = two(e); }, { passive: true }); gl.addEventListener('touchmove', e => { if (this.on && e.touches.length === 2 && p0) { const n = two(e); this.d = clamp(this.d * p0 / Math.max(20, n), .9, 30); p0 = n; } }, { passive: true }); } this.lines1.id = 'shLines'; this.fl.id = 'shFlash'; this.thumb.id = 'shGot'; this.note.id = 'shWant';
+  }
+  reset() { Object.assign(this, { zoom: 48, blur: .35, tilt: 0, light: 0, you: true, stop: false, lines: false, ox: 0, oy: 0, oz: 0 }); this.box.classList.remove('ln'); this.small(document.body.classList.contains('touch')); }
+  small(on) { this.box.classList.toggle('min', on); this.hid.textContent = on ? 'Settings' : 'Hide this'; }
+  get on() { return this.S.mode === 'photo'; }
+  toggle() { this.on ? this.close() : this.open(); }
+  open() {
+    const S = this.S; if (S.mode !== 'ride') return; this.walk.ease(.6); const f = this.walk.foot; S.mode = 'photo'; this.reset(); this.pose = 0; this.look = 0; const R = S.foot && f.room && !f.room.open; Object.assign(this, { yaw: S.foot ? f.h + .45 : this.rider.h + .65, el: .12, d: R ? 3 : S.foot ? 4.2 : 5.4 + (this.rider.car?.q.l || 0) * .5 }); this.box.classList.toggle('ride', !S.foot); for (const q of this.sync) q(); this.put = STAMPS.flatMap(s => [s.m, s.r]).filter(q => q?.visible); for (const q of this.put) q.visible = false; document.exitPointerLock?.(); document.body.classList.add('photo'); this.snd.shutter(); document.activeElement?.blur?.();
+  }
+  close() { if (!this.on) return; const S = this.S; this.strike(0); this.walk.ease(.6); S.mode = 'ride'; document.body.classList.remove('photo'); this.note.classList.add('off'); this.thumb.classList.remove('on'); document.activeElement?.blur?.(); if (S.foot) this.walk.foot.m.visible = true; for (const q of this.put) q.visible = true; this.grade(null); }
+  /** the pose is held still, at its best moment */
+  strike(i) { const m = this.walk.foot.m; this.pose = i; const [, n, k] = POSES[i]; if (!this.S.foot || m.gun) return; base(m, n); if (n) snap(m, n, k ?? 0); }
+  key(c, e) {
+    const t = e?.target; if (document.getElementById('shBig')) return; if (t?.tagName === 'BUTTON' && (c === 'Enter' || c === 'Space') && t.closest('#shots,#shWant')) { if (c === 'Space') t.click(); return; } const step = (i, d) => this.grid.children[i].querySelectorAll('button')[d < 0 ? 0 : 1].click();
+    if (c === 'KeyE' || c === 'Enter' || c === 'Space') this.take(); else if (c === 'KeyX') this.small(!this.box.classList.contains('min')); else if (c === 'KeyF') this.list(); else if (c === 'Comma' || c === 'Period') step(0, c === 'Comma' ? -1 : 1); else if (c.startsWith('Arrow') && this.S.foot) step(1, c === 'ArrowLeft' ? -1 : 1);
+  }
+  drag(dx, dy) { this.yaw -= dx * .006 * Math.min(1, this.zoom / 48); this.el = clamp(this.el + dy * .004 * Math.min(1, this.zoom / 48), -.35, 1.45); }
+  wheel(d) { this.d = clamp(this.d * (1 + d * .001), .9, 30); }
+  // ================= where it stands =================
+  camera(dt, inp) {
+    const S = this.S, cam = this.cam, f = this.walk.foot, m = S.foot ? f : this.rider, R = S.foot ? f.room : null, k = inp.k, c = Math.cos(this.el), top = S.foot ? 1.15 : 1; { const x = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0), z = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), y = (k.KeyR ? 1 : 0) - (k.KeyC ? 1 : 0), p = inp.pad, X = p && Math.abs(p[0]) > .15 ? p[0] : x, Z = p && Math.abs(p[1]) > .15 ? -p[1] : z, v = dt * 2.6; if (p) { if (Math.abs(p[2]) > .12) this.yaw -= p[2] * dt * 1.8; if (Math.abs(p[3]) > .12) this.el = clamp(this.el + p[3] * dt * 1.1, -.35, 1.45); }
+      const s1 = Math.sin(this.yaw), c1 = Math.cos(this.yaw); this.ox += (-X * -c1 - Z * s1) * v; this.oz += (-X * s1 - Z * c1) * v; this.oy = clamp(this.oy + y * v, -.9, 6); const l = hyp(this.ox, this.oz); if (l > 9) { this.ox *= 9 / l; this.oz *= 9 / l; } }
+    const X = m.x + this.ox, Z = m.z + this.oz, Y = m.y + top + this.oy; let D = this.d; const sx = Math.sin(this.yaw) * c, sz = Math.cos(this.yaw) * c; if (R && !R.open) { D = Math.min(D, f.clear(sx, Math.sin(this.el), sz, D, Y)); this.ox = clamp(this.ox, -2, 2); this.oz = clamp(this.oz, -2, 2); } else if (!R && Y < 9) D = Math.min(D, Math.max(.6, rayClear(X, Z, Math.sin(this.yaw), Math.cos(this.yaw), D, Y + Math.sin(this.el) * D * .5) - .25));
+    cam.position.set(X + sx * D, Math.max((R ? m.y : heightAt(m.x + sx * D, m.z + sz * D, m.y + 1)) + .18, Y + Math.sin(this.el) * D), Z + sz * D); cam.lookAt(X, Y, Z); cam.rotateZ(this.tilt); if (cam.fov !== this.zoom) { cam.fov = this.zoom; cam.updateProjectionMatrix(); } if (S.foot) f.m.visible = this.you && !f.fp || this.you; else if (this.rider.m) this.rider.m.root.visible = this.you || !!this.rider.car; this.grade(LOOKS[this.look]);
+  }
+  /** what the look does to the picture */
+  grade(L) {
+    const u = this.stage.post.C, e = u.gm.value.elements, [, s, k, t, l, v] = L || LOOKS[0], g = L ? this.light : 0, W = [.3, .59, .11]; for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) e[c * 3 + r] = (W[c] * (1 - s) + (c === r ? s : 0)) * t[r] * k * (1 + g * .9); u.gl0.value.set(l[0] + (1 - k) * .2, l[1] + (1 - k) * .2, l[2] + (1 - k) * .2); u.vig.value = v;
+  }
+  // ================= taking one =================
+  /** what's in front of the lens */
+  view() {
+    const cam = this.cam, S = this.S, v = this.v ||= new THREE.Vector3(), me = S.foot ? this.walk.foot : this.rider, R = S.foot ? me.room : null, out = !R || R.open || R.street; cam.updateMatrixWorld(); const p = cam.position, dir = new THREE.Vector3(); cam.getWorldDirection(dir); const g = me.y || 0;
+    const sees = (x, y, z, max) => { const d = hyp(x - p.x, z - p.z); if (d > max) return false; v.set(x, y + g, z).project(cam); return v.z < 1 && Math.abs(v.x) < .95 && Math.abs(v.y) < .95 && (d < 1.5 || p.y > g + 9 || rayClear(p.x, p.z, (x - p.x) / d, (z - p.z) / d, d, Math.min(p.y, g + 2)) > d - .8); }; let n = 0, near = 0, dogs = 0; if (out) for (const q of this.crowd.p) { if (!q.vis) continue; if (hyp(q.x - p.x, q.z - p.z) < 26) near++; if (sees(q.x, 1.1, q.z, 42)) { n++; if (q.dog) dogs++; } }
+    let at = null, bd = 1e9; if (out) for (const s of STAMPS) { const d = hyp(s.x - p.x, s.z - p.z); if (d > (s.id === 'tower' ? 260 : 75) || d > bd) continue; v.set(s.x, Math.min(8, d * .3) + heightAt(s.x, s.z), s.z).project(cam); if (v.z < 1 && Math.abs(v.x) < .8 && Math.abs(v.y) < 1.1) { bd = d; at = s; } } const f = this.walk.foot; return { p: this, S, me, y: p.y, dir, out, n, near, dogs, at, sees, low: p.y < g + 6, you: S.foot && this.you && sees(f.x, 1.1, f.z, 30) };
+  }
+  caption(c) { const me = c.me, w = c.at?.en || (c.S.foot && me.room && !me.room.street ? this.nameOf(me.room) : streetAt(me.x, me.z).en), n = { taipei: 'Taipei', seoul: 'Seoul', shanghai: 'Shanghai' }[CITY]; return `${w[0].toUpperCase()}${w.slice(1)}, ${n}. ${this.clock(this.env.hour)}`; }
+  take() {
+    if (!this.on || this.busy) return; this.busy = 1; const gl = this.stage.r.domElement, c = this.view(); this.draw(); const W = gl.width, H = gl.height, k = Math.min(1, 1920 / Math.max(W, H)), full = el('canvas'), sm = el('canvas'); full.width = Math.round(W * k); full.height = Math.round(H * k); full.getContext('2d').drawImage(gl, 0, 0, full.width, full.height); const q = Math.min(1, 380 / Math.max(W, H)); sm.width = Math.round(W * q); sm.height = Math.round(H * q); sm.getContext('2d').drawImage(full, 0, 0, sm.width, sm.height);
+    this.snd.shutter(); this.fl.classList.remove('go'); void this.fl.offsetWidth; this.fl.classList.add('go'); const P = { t: Date.now(), s: sm.toDataURL('image/jpeg', .76), c: this.caption(c) }; full.toBlob(b => { if (b) P.f = URL.createObjectURL(b); }, 'image/jpeg', .92); this.pics.unshift(P); for (const o of this.pics.splice(KEEP)) if (o.f) URL.revokeObjectURL(o.f); this.hold(); this.record?.()?.add('photo');
+    let pay = 0; const hit = []; for (const [id, , n, ok] of WANT) { const u = CITY + ':' + id; if (this.sold.has(u)) continue; let y = false; try { y = ok(c); } catch { /* not that one */ } if (y) { this.sold.add(u); pay += n; hit.push(id); } } if (pay) { this.S.money += pay; store({ shots: [...this.sold] }); this.record?.()?.add('sold2', hit.length); setTimeout(() => this.snd.cash?.(), 350); this.save(); }
+    this.last = { n: c.n, at: c.at?.id, hit }; const F = this.thumb; F.textContent = ''; const i = el('img'); i.src = P.s; i.alt = ''; F.append(i, el('figcaption', '', P.c)); if (pay) F.append(el('em', '', `${BUYER}: +${this.money(pay)}`)); F.classList.remove('on'); void F.offsetWidth; F.classList.add('on'); clearTimeout(this.tt); this.tt = setTimeout(() => F.classList.remove('on'), pay ? 4200 : 2400); if (!this.note.classList.contains('off')) this.list(1); setTimeout(() => { this.busy = 0; }, 260); return this.last;
+  }
+  // ================= the list and the album =================
+  list(keep) { const N = this.note; if (!keep) N.classList.toggle('off'); if (N.classList.contains('off')) return; N.textContent = ''; const x = el('button', '', 'Close'); x.onclick = () => N.classList.add('off'); N.append(el('h3', '', BUYER), el('p', '', 'She\'ll pay you once for each of these.')); this.rows(N); N.append(x); }
+  rows(b) { const L = [...WANT].sort((x, y) => this.sold.has(CITY + ':' + x[0]) - this.sold.has(CITY + ':' + y[0])); for (const [id, t, n] of L) { const ok = this.sold.has(CITY + ':' + id), r = el('div', 'wr' + (ok ? ' ok' : '')); r.append(el('span', '', t), el('b', '', ok ? 'Sold' : this.money(n))); b.append(r); } }
+  page(b, phone) {
+    phone.row(b, 'Camera', 'P does the same', 'Open', () => { phone.close(); this.open(); }); const g = el('div', 'album'); for (const P of this.pics) { const q = el('button'), i = el('img'); i.src = P.s; i.alt = P.c; q.append(i); q.onclick = () => this.big(P); g.append(q); } if (this.pics.length) b.append(g); else b.append(el('p', 'no', 'No pictures yet.')); b.append(el('h3', '', BUYER)); const n = WANT.filter(w => this.sold.has(CITY + ':' + w[0])).length; b.append(el('p', 'no', `She'll pay you once for each of these. ${n} of ${WANT.length} sold.`)); this.rows(b);
+  }
+  /** one picture, as large as it goes. A long press or a right click keeps it */
+  big(P) {
+    const o = el('div'), i = el('img'), c = el('p', '', P.c), r = el('div', 'btns'), x = el('button', 'go', 'Close'), done = () => { o.remove(); removeEventListener('keydown', k, true); }, k = e => { if (e.code === 'Escape' || e.code === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); done(); } }; o.id = 'shBig'; i.src = P.f || P.s; i.alt = P.c; x.onclick = done; if (P.f) { const a = el('a', '', 'Save it'); a.href = P.f; a.download = `xiaoye-${CITY}-${new Date(P.t).toISOString().slice(0, 16).replace(/[:T]/g, '-')}.jpg`; r.append(a); } r.append(x); o.append(i, c, r); document.body.append(o); addEventListener('keydown', k, true); x.focus();
+  }
+}

@@ -534,3 +534,9 @@ Everything on `main` up to 5708c4f is merged in, and `bodies()` still returns ea
 - **`record.js`**: skills, 51 things to have done, and counts, kept across the story and free roam. If you add something worth counting, call `record.add('name')` and add a line to `DEEDS`. It wraps `quests.chat` to count conversations.
 - **`turf.js`**: 15 businesses with somebody standing outside each. `S.turf[id]` is there if the player owns it, so a quest can say something different to an owner.
 - The phone has Business and Record on it now.
+
+### From the main session (24 Dec, 12:10 UTC): camera, controllers, options
+- **`photo.js`**: `G.photo().open()`, `.take()`. `WANT` is the list of pictures the paper pays for: a line each. Your `snap` step still works as it did (S.mode is still `photo`).
+- **`pad.js`**: a controller plays everything, menus too. `help()` hints get translated by the table `SAY`, so if you write a new keyboard hint, look at `G.pad().say('your hint')` once.
+- The menu has three pages. New settings: width of view, size of words, how much is on the screen, miles an hour, speed of looking.
+- Being knocked out while defending a business now loses it for the moment: they wreck the place and you pay for repairs.

@@ -43,7 +43,7 @@ export class Phone {
       { id: 'places', n: 'Places', c: '#7a5a2a', go: go(() => { this.do.book(true); this.do.tab(1); }) },
       { id: 'radio', n: 'Radio', c: '#c0367a', page: b => this.radio(b) },
       { id: 'sky', n: 'Weather', c: '#4a7ab8', page: b => this.weatherPage(b) },
-      { id: 'cam', n: 'Camera', c: '#4a5058', go: go(() => this.do.photo()) },
+      { id: 'cam', n: 'Camera', c: '#4a5058', page: b => this.photo.page(b, this) },
       { id: 'view', n: 'View', c: '#2a6a7a', go: () => this.do.view() },
       { id: 'set', n: 'Settings', c: '#3a4048', go: go(() => this.do.pause(true)) }];
   }
