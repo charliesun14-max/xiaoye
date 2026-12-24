@@ -12,7 +12,7 @@ export const U = {
   uFC: { value: V3() }, uZen: { value: V3() }, uHor: { value: V3() }, uGlow: { value: V3() }, uCityGlow: { value: V3() },
   uNight: { value: 1 }, uLate: { value: 0 }, uWet: { value: .3 }, uRain: { value: 0 }, uTime: { value: 0 }, uFD: { value: .002 },
   uHP: { value: V3() }, uHD: { value: V3(0, 0, 1) }, uHI: { value: 0 }, uKey: { value: .3 }, uRim: { value: 0 },
-  uRT: { value: null }, uRM: { value: new THREE.Matrix4() }, uRefl: { value: 1 }, uNoise: { value: null },
+  uHill: { value: new THREE.Vector4(1e5, 1e5, 1, 0) }, uRT: { value: null }, uRM: { value: new THREE.Matrix4() }, uRefl: { value: 1 }, uNoise: { value: null },
   uCloud: { value: .5 }, uStars: { value: 0 }, uPan: { value: null }, uPlan: { value: 1 }, uShore: { value: new THREE.Vector2(1e5, 1e5) },
 };
 
@@ -23,7 +23,7 @@ float seam(vec2 q,float w,vec2 f){f=max(f,vec2(1e-4));vec2 d=.5-abs(fract(q)-.5)
 float cel(vec2 f){return 1.-smoothstep(.2,.7,max(f.x,f.y));}`;
 const COMMON = /* glsl */`
 uniform sampler2D uLM; uniform vec4 uLMR;
-uniform vec3 uAT,uAB,uSC,uSD,uFC,uGlow,uHP,uHD,uHor,uZen; uniform vec2 uShore;
+uniform vec4 uHill; uniform vec3 uAT,uAB,uSC,uSD,uFC,uGlow,uHP,uHD,uHor,uZen; uniform vec2 uShore;
 uniform float uNight,uLate,uWet,uRain,uTime,uFD,uHI;
 #ifdef PERSON
 uniform float uKey,uRim; // people never go quite black: the darker it is where they stand, the more of this they get
@@ -33,7 +33,7 @@ uniform vec3 uRc,uRa,uRn,uRm; uniform float uRo;
 #endif
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 ${SEAM}
-float hg(vec3 p){vec2 h=p.xz-vec2(436.,88.);return dot(h,h)<1600.?p.y-54.:p.y;} // height over the street, or over the lookout on the mountain
+float hg(vec3 p){float k=clamp((1.-length(p.xz-uHill.xy)/uHill.z)*1.1494,0.,1.);return p.y-uHill.w*k*(.55+.45*k*(3.-2.*k));} // height over the street, or over the side of the hill (baseH in plan.js)
 vec3 lamp(vec2 xz){vec3 l=texture2D(uLM,(xz-uLMR.xy)*uLMR.zw).rgb;l*=l*4.6;vec2 h=xz-vec2(436.,88.);float q=dot(h,h);if(q<2500.)l+=vec3(.62,.46,.32)*exp(-q/240.);return l/(1.+l*.42);}
 vec3 lightAt(vec3 p,vec3 n,float ao){
   #ifdef INDOOR
@@ -43,6 +43,7 @@ vec3 lightAt(vec3 p,vec3 n,float ao){
   vec3 l=mix(uAB,uAT,n.y*.5+.5)*ao;
   l+=uSC*max(dot(n,uSD),0.)*smoothstep(3.,17.,p.y);
   { float y=max(hg(p)-2.,0.),q=.5+.5*sin(p.x*.043+sin(p.z*.031)*1.7+1.3),s=.5+.5*sin(p.z*.037-p.x*.019+4.1); l+=mix(mix(vec3(.72,.2,.86),vec3(.14,.62,.98),q),vec3(1.,.42,.22),s*s*.5)*uNight*(.075*exp(-y/22.)+.03*exp(-y/90.))*(1.+max(n.y,0.)*(smoothstep(6.,13.,hg(p))*1.6-.45)); } // a city this bright lights its own walls
+  { float k=1.-smoothstep(uHill.z*.86,uHill.z,length(p.xz-uHill.xy)); l+=vec3(.105,.135,.175)*k*uNight*(.72+.28*n.y)*exp(-max(hg(p)-9.,0.)/14.); } // under the trees on the hill: the sky over a city never goes dark
   l+=lamp(p.xz+n.xz*1.6)*exp(-max(hg(p)-1.5,0.)/7.)*(.75+.25*n.y)*uNight;
   vec3 d=p-uHP;float r=length(d);d/=max(r,.01);
   float c=dot(d,uHD);
@@ -104,7 +105,7 @@ ${POSE.glsl(POSE.POST)}
     #endif
     if(aX.x>.5&&aX.x<1.5)vC.rgb*=iA.rgb; else if(aX.x>1.5)vC.rgb*=iB.rgb;
   #endif
-  #if defined(COLONLY)&&!defined(PERSON)&&defined(USE_INSTANCING)
+  #if (defined(COLONLY)||defined(LEAF))&&!defined(PERSON)&&defined(USE_INSTANCING)
     if(aX.y>6.5){ float q=uTime*1.25+instanceMatrix[3].x*.7+instanceMatrix[3].z*.3; float k=max(0.,p.y-1.8); p.x+=(sin(q)*.02+sin(q*2.7+p.z*2.+p.y)*.012)*k; p.z+=(cos(q*.83)*.018+sin(q*3.1+p.x*2.)*.012)*k; } // leaves in the wind
   #endif
   vec4 w=vec4(p,1.);
@@ -136,6 +137,9 @@ const FRAG = /* glsl */`
 #ifndef COLONLY
 uniform sampler2D map;
 #endif
+#ifdef LEAF
+uniform float uTS;
+#endif
 #ifdef FACADE
 uniform sampler2D emap;
 #endif
@@ -143,6 +147,18 @@ varying vec2 vUv; varying vec3 vW,vN; varying vec4 vC; flat varying vec2 vX;
 ${COMMON}
 #ifdef SHINE
 ${PANO}
+// through the side window of a bus: seats, whoever is in them, poles, the lights along the ceiling and the windows on the other side. q: along the bus and up. d: the way you look, x going in
+vec3 cabin(vec2 q,vec3 d){
+  d.x=max(d.x,.035); float far=2.36/d.x,ty=d.y>0.?(2.6-q.y)/max(d.y,1e-4):(.98-q.y)/min(d.y,-1e-4),t=min(far,ty); vec3 p=vec3(d.x*t,q.y+d.y*t,q.x+d.z*t),c;
+  if(ty<far)c=d.y>0.?mix(vec3(.5,.54,.58),vec3(2.1,2.25,2.4),smoothstep(.17,.11,abs(p.x-1.18))*step(.1,fract(p.z/1.42))):vec3(.07,.075,.09);
+  else { float w=fract((p.z+4.1)/1.42); c=p.y>1.5&&p.y<2.48&&w<.915?vec3(.012,.015,.03)+vec3(.05,.022,.06)*h21(vec2(floor(p.z*1.7),floor(p.y*5.))):vec3(.26,.28,.3)*(.4+.4*p.y/2.5); }
+  for(int i=0;i<5;i++){ float X=i==0?1.98:i==1?1.6:i==2?1.12:i==3?.74:.34,u=X/d.x; if(u>t)continue; float y=q.y+d.y*u,z=q.x+d.z*u+20.; if(y>2.6||y<.98)continue;
+    if(i==2){ float a=abs(fract(z/1.6)-.5)*1.6; if(a<.02)c=vec3(.85,.62,.12); else { float b=abs(fract(z/.4)-.5)*.4; if(abs(y-2.4)<.012)c=vec3(.6,.63,.66); else if(y>2.2&&y<2.4&&(b<.008||y<2.27&&b<.045&&!(y>2.215&&y<2.25&&b<.03)))c=vec3(.7,.72,.7); } continue; }
+    float k=floor(z/.8),f=(z-k*.8)+(y-1.5)*.1,h=h21(vec2(k*1.7+3.,float(i)*5.3)),g=.26+.3*smoothstep(1.2,2.3,y);
+    if(h<.44){ vec2 e=vec2(f-.35,y-2.03); vec3 s=mix(vec3(.62,.42,.3),vec3(.72,.53,.4),fract(h*37.)),hr=mix(vec3(.03,.026,.03),vec3(.3,.29,.28),step(.36,h)); if(length(e*vec2(1.18,.92))<.115)c=(e.x<.02+e.y*.5||e.y>.055?hr:s)*g*1.35; else if(y<1.9-pow(abs(f-.31)*3.6,3.)&&abs(f-.31)<.17)c=mix(vec3(.08,.09,.13),mix(vec3(.42,.16,.15),vec3(.2,.3,.44),fract(h*91.)),fract(h*53.))*g*1.3; else if(y<1.96&&abs(f-.31)<.05)c=s*g; }
+    if(f>.03&&f<.13&&y<1.93||f>.03&&f<.52&&y<1.4)c=vec3(.08,.2,.42)*g*1.2; else if(f>.045&&f<.115&&y<2.0)c=vec3(.07,.075,.09); }
+  return c;
+}
 #endif
 #ifdef FACADE
 // a room behind every lit window: where the line of sight meets its back wall, sides, ceiling or floor
@@ -184,7 +200,11 @@ void main(){
   #else
     #ifndef COLONLY
       vec4 t=texture2D(map,vUv);
+      #ifdef LEAF
+        { vec2 q=vUv*uTS,x=dFdx(q),y=dFdy(q); if(t.a*(1.+max(0.,.5*log2(max(dot(x,x),dot(y,y))))*.3)<.45)discard; float d=distance(cameraPosition,vW); if(d<3.3&&h21(floor(gl_FragCoord.xy))>smoothstep(1.3,3.3,d))discard; } // far off, a leaf is less than a pixel: keep as much of the crown as there was
+      #else
       if(t.a<.35)discard;
+      #endif
       a*=t.rgb;
     #endif
     float open=vX.x>1.5||vX.x<=0.?1.:smoothstep(uLate-.02,uLate+.02,vX.x);
@@ -200,7 +220,7 @@ void main(){
       { float lum=dot(L0,vec3(.34,.5,.16)),d=max(dot(n,pv),0.); vec3 h=normalize(pv+vec3(.25,1.1,.15));
         c+=sk*(a*vec3(.20,.055,.03)*lum*(1.-d*.6)+L0*.05*pow(max(dot(n,h),0.),22.)); // blood under the skin, and a little shine on it
         vec3 T=normalize(vec3(-n.x*n.y,1.-n.y*n.y+.001,-n.z*n.y)); float th=dot(T,h); c+=hr*L0*(a*1.4+.045)*pow(max(0.,1.-th*th),26.)*.9; // the ring of light on hair
-        c+=cl*a*L0*.32*pow(1.-d,3.); } // cloth catches light at its edges
+        c+=cl*a*L0*.32*pow(max(1.-d,0.),3.); } // cloth catches light at its edges
     #endif
     #ifdef PERSON
     c+=vec3(.42,.58,.85)*uRim*pow(1.-max(dot(n,normalize(cameraPosition-vW)),0.),2.2)*(.16+.84*smoothstep(5.,17.,distance(cameraPosition,vW))); // in a fight, an edge of light round everybody: black coats at night
@@ -212,7 +232,8 @@ void main(){
     #ifdef SHINE
       vec3 v=normalize(cameraPosition-vW);
       vec3 r=reflect(-v,n);
-      float met=vX.y>.5&&vX.y<1.5?1.:0., mt=vX.y>1.5?0.:1., fr=mix(.05+.68*pow(1.-max(dot(n,v),0.),4.2),.62,met)*mt; // aX.y: 1 is chrome, 2 has no shine at all
+      if(vX.y>2.5){ vec3 zx=normalize(cross(n,vec3(0.,1.,0.)))*(vX.y<3.5?1.:-1.); c=mix(vec3(.3,.33,.38),cabin(vUv,vec3(dot(v,n),-v.y,-dot(v,zx))),smoothstep(75.,30.,distance(cameraPosition,vW)))*mix(.3,.86,uNight); e=vec3(0.); }
+      float met=vX.y>.5&&vX.y<1.5?1.:0., mt=vX.y>1.5&&vX.y<2.5?0.:1., fr=mix(.05+.68*pow(1.-max(dot(n,v),0.),4.2),.62,met)*mt; // aX.y: 1 is chrome, 2 has no shine at all
       vec3 s=mix(uHor,uZen,smoothstep(0.,.7,r.y))+lamp(vW.xz+r.xz*5.)*uNight*(.2+.4*smoothstep(-.2,.3,r.y))+pano(r,vW,.6)*uNight*smoothstep(26.,6.,hg(vW));
       { float m=max(c.r,max(c.g,c.b)); c*=m>.5?(.5+(m-.5)/(1.+(m-.5)*2.4))/m:1.; } // pale paint under a street lamp keeps its shape
       c=mix(c,c*.35,met)+s*fr*(vC.a>.01?0.:1.);
@@ -223,7 +244,7 @@ void main(){
 
 export function material(opts = {}) {
   const defines = {};
-  for (const k of ['FACADE', 'COLONLY', 'PERSON', 'POSE', 'SHINE', 'INDOOR']) if (opts[k]) defines[k] = 1;
+  for (const k of ['FACADE', 'COLONLY', 'PERSON', 'POSE', 'SHINE', 'INDOOR', 'LEAF']) if (opts[k]) defines[k] = 1;
   const u = { ...U };
   if (opts.map) u.map = { value: opts.map };
   if (opts.emap) u.emap = { value: opts.emap };
@@ -258,12 +279,12 @@ export function groundMaterial(decals) {
           float t=mix(.5,h21(floor(q)),cel(fq)); a*=(.84+.26*t)*(1.-line*.42); gloss=.4;
         } else if(k<2.5){ a*=.72+.4*smoothstep(.2,.45,n2+n3*.3); gloss=.5; }
         else if(k<3.5){ gloss=1.; }
-        else if(k<4.5){ a*=.6+.8*n2; gloss=0.; }
+        else if(k<4.5){ float b1=texture2D(uNoise,p*vec2(2.7,.9)).g,b2=texture2D(uNoise,p.yx*vec2(3.1,1.1)+.37).b,b=max(b1,b2); a*=(.55+.7*n2)*mix(1.,.45+1.25*smoothstep(.35,.8,b),detail)*mix(vec3(1.),vec3(1.32,1.08,.6),smoothstep(.45,.75,n1)*.55); gloss=0.; } // blades, and drier patches
         else { vec2 q=p*.62,fq=fp*.62; a*=(.9+.16*mix(.5,h21(floor(q)),cel(fq)))*(1.-seam(q,.01,fq)*.35); gloss=.7; }
         float puddle=smoothstep(.60-.22*uWet,.74-.16*uWet,n1*.8+n2*.2)*step(.5,gloss*2.);
         float wet=clamp(uWet*(.42+.2*n2)+puddle*uWet*1.1,0.,1.)*step(.01,gloss);
         vec3 V=normalize(cameraPosition-vW); float c=max(V.y,0.);
-        float F=.03+.97*pow(1.-c,5.);
+        float F=.03+.97*pow(max(1.-c,0.),5.);
         float rs; float lod;
         if(k>2.5&&k<3.5){ // river
           float t=uTime; vec2 g=vec2(0.),d1=vec2(.8,.6),d2=vec2(-.5,.866),d3=vec2(.966,-.259); float nr=exp(-D*.03),md=exp(-D*.006);
@@ -423,7 +444,7 @@ export class Stage {
     const T = () => ({ value: null }), P = () => ({ value: new THREE.Vector2() });
     this.down = pass(`uniform sampler2D t;uniform vec2 px;uniform float first;void main(){
       vec3 c=texture2D(t,v).rgb*.5+(texture2D(t,v+px).rgb+texture2D(t,v-px).rgb+texture2D(t,v+vec2(px.x,-px.y)).rgb+texture2D(t,v+vec2(-px.x,px.y)).rgb)*.125;
-      if(first>.5){c=min(c,vec3(14.));float l=max(c.r,max(c.g,c.b));c*=smoothstep(.55,1.5,l);}gl_FragColor=vec4(c,1.);}`, { t: T(), px: P(), first: { value: 0 } });
+      if(any(isnan(c))||any(isinf(c)))c=vec3(0.);if(first>.5){c=min(c,vec3(14.));float l=max(c.r,max(c.g,c.b));c*=smoothstep(.55,1.5,l);}gl_FragColor=vec4(c,1.);}`, { t: T(), px: P(), first: { value: 0 } });
     this.up = pass(`uniform sampler2D t,b;uniform vec2 px;uniform float k;void main(){vec3 c=vec3(0.);
       for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){float w=(i==0?2.:1.)*(j==0?2.:1.);c+=texture2D(t,v+px*vec2(i,j)).rgb*w;}
       gl_FragColor=vec4(texture2D(b,v).rgb+c/16.*k,1.);}`, { t: T(), b: T(), px: P(), k: { value: .85 } });

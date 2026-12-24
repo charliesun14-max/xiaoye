@@ -1,6 +1,6 @@
 // node shot.cjs out-prefix 'name|js' 'name|js' ...   (js runs in the page; G is the dev handle)
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const root = path.join(__dirname, '../game'), T = { html: 'text/html', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2' };
+const root = process.env.ROOT || path.join(__dirname, '../game'), T = { html: 'text/html', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2' };
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(root, q.url.split('?')[0] === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream' }); r.end(d); }); }).listen(0);
   const [w, h] = (process.env.SIZE || '1100x620').split('x').map(Number); const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

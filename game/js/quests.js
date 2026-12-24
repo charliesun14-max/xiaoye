@@ -145,7 +145,7 @@ export class Quests {
     else if (!R) {
       for (const k in this.npcs) { const m = this.npcs[k]; if (!m.visible || this.tgt()?.who === k) continue; const st = PLACES[PEOPLE[k].at]?.stall; near(m.position.x, m.position.z, st ? 3.3 : 2.5, st ? 1.4 : .5, () => ({ id: 'q', label: `Talk to ${PEOPLE[k].name}`, f: () => this.chat(this.whoStory(k)) })); }
       for (const q of this.act) if (q.a) near(q.a.x, q.a.z, 1.9, .6, () => ({ id: 'q', label: `Talk to ${q.g.n}`, f: () => { q.a.face = Math.atan2(f.x - q.a.x, f.z - q.a.z); this.chat({ id: q.id, n: q.g.n, zh: '', c: q.c, g: { x: q.a.x, z: q.a.z }, h: q.a.h }); } }));
-      this.crowd.p.forEach((p, i) => { if (p.vis && !p.jog && Math.abs(p.x - f.x) < 2 && Math.abs(p.z - f.z) < 2) near(p.x, p.z, 1.75, 0, () => ({ id: 'q', label: `Talk to ${NAMES[(i * 7 + 3) % NN]}`, f: () => this.stop(i) })); });
+      this.crowd.p.forEach((p, i) => { if (p.vis && !p.jog && !p.kn && Math.abs(p.x - f.x) < 2 && Math.abs(p.z - f.z) < 2) near(p.x, p.z, 1.75, 0, () => ({ id: 'q', label: `Talk to ${NAMES[(i * 7 + 3) % NN]}`, f: () => this.stop(i) })); });
       for (const S2 of this.inner.live) if (S2.street && Math.abs(S2.cx - f.x) + Math.abs(S2.cz - f.z) < 12) (S2.built?.people || []).forEach((p, i) => near(p.x, p.z, 1.45, -.1, () => { const o = this.whoFolk(S2, i); return { id: 'q', label: `Talk to ${o.n}`, f: () => this.chat(o) }; }));
       const c = this.live.cats[0]; if (c) near(c.position.x, c.position.z, 2, .3, () => ({ id: 'q', label: 'Crouch down to the ginger cat', f: () => { this.snd.meow(); w.did('cat'); this.chat({ id: 'cat', key: 'cat', n: 'The ginger cat', zh: '', g: { x: c.position.x, z: c.position.z }, h: .28, cat: 1 }); } }));
     }

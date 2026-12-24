@@ -23,7 +23,8 @@ export class Rider {
   get yaw() { return this.h; }
   step(dt, inp, world) {
     if (this.car) return this.drive.step(this, dt, inp, world);
-    const gas = world.frozen ? 0 : inp.gas, st = world.frozen ? 0 : inp.steer, br = world.frozen ? 1 : inp.brake;
+    const P = this.spill, off = world.frozen || P; if (P) { P.t += dt; const u = clamp((P.t - P.T) / .75, 0, 1); P.a = P.t < P.T ? Math.min(1.16, P.a + (P.v += dt * 10) * dt) : 1.16 * (1 - u * u * (3 - 2 * u)); if (u >= 1) this.spill = null; } // on its side, and picking it up
+    const gas = off ? 0 : inp.gas, st = off ? 0 : inp.steer, br = off ? 1 : inp.brake;
     this.steer = damp(this.steer, st, 9, dt); const market = isMarket(this.x, this.z), max = (market ? 9.5 : 17.5) + (this.boost > 0 ? 8 : 0) + (market ? 0 : this.zip || 0);
     const wasD = this.drift; if (br && Math.abs(this.v) > 7.5 && Math.abs(this.steer) > .25 && !world.frozen) { if (!this.drift) this.drift = Math.sign(this.steer); } else if (!br || this.v < 4.5) this.drift = 0;
     if (wasD && !this.drift && !br) { if (this.charge > .55 && !market) { this.boost = clamp(this.charge * .85, .6, 1.8); world.event('boost', this.charge); } this.charge = 0; } if (this.drift) this.charge += dt * (Math.abs(angDiff(this.va, this.h)) * 1.6 + .25);
@@ -52,11 +53,11 @@ export class Rider {
   bump(n, world, k) {
     const vx = Math.sin(this.va) * this.v, vz = Math.cos(this.va) * this.v, into = -(vx * n.x + vz * n.z); if (into <= 0) return; const sp = Math.abs(this.v) || 1, frac = into / sp;
     let tx = vx + n.x * into * 1.12, tz = vz + n.z * into * 1.12; const s2 = Math.hypot(tx, tz) * (1 - frac * .42); if (frac < .93 && s2 > .6) { const a = Math.atan2(tx, tz) + (this.v < 0 ? Math.PI : 0); this.h += clamp(angDiff(this.h, a), -.5, .5) * .5; this.va = this.h; this.v = s2 * Math.sign(this.v); } else this.v *= -.18;
-    if (into > 2.6) { this.shake = Math.min(1, into * .07 * k); this.wob = 1; this.drift = 0; this.charge = 0; world.event('hit', into * k); }
+    if (into > 2.6) { this.shake = Math.min(1, into * .07 * k); this.wob = 1; this.drift = 0; this.charge = 0; world.event('hit', into * k); if (k === 1) world.kn?.own(null, n, into, 1); if (into > 10.5 && frac > .55 && !this.spill && world.kn?.calm()) { this.spill = { t: 0, T: .95, a: 0, v: 1.6, s: Math.sign(n.x * Math.cos(this.h) - n.z * Math.sin(this.h)) || 1 }; this.boost = 0; } }
   }
   pose(dt, gas = 0, br = 0) {
     const m = this.m, sp = Math.abs(this.v), sl = angDiff(this.va, this.h), tgt = clamp(-this.steer * Math.min(1, sp / 9) * .5 - sl * .35, -.72, .72); this.lean = damp(this.lean, tgt, 8, dt); this.wob = damp(this.wob, 0, 4, dt); this.pitch = damp(this.pitch, -gas * .035 * (sp < 13 ? 1 : .3) + (br && sp > 2 ? .05 : 0), 7, dt); this.spin += this.v * dt / .25;
-    m.root.position.set(this.x, this.y, this.z); m.root.rotation.set(-this.slope || 0, this.h, 0, 'YXZ'); m.body.rotation.set(this.pitch, 0, this.lean + Math.sin(this.odo * 9) * this.wob * .12 + (sp < .6 ? -.03 : 0)); m.front.rotation.y = this.steer * lerp(.5, .16, Math.min(1, sp / 12)) * (this.drift ? -.6 : 1) + this.wob * Math.sin(this.odo * 13) * .2; m.wf.rotation.x = m.wr.rotation.x = this.spin; m.head.rotation.set(-.04, this.steer * .5, -this.lean * .55, 'YXZ'); m.look?.(); m.rider.rotation.z = this.lean * -.18; m.rider.position.y = Math.sin(this.odo * 3.1) * .004 * Math.min(1, sp / 5);
+    const tp = this.spill ? this.spill.a : 0; m.root.position.set(this.x, this.y + Math.sin(tp) * .2, this.z); m.root.rotation.set(-this.slope || 0, this.h, 0, 'YXZ'); m.body.rotation.set(this.pitch, 0, this.lean + Math.sin(this.odo * 9) * this.wob * .12 + (sp < .6 ? -.03 : 0) - (tp ? tp * this.spill.s : 0)); m.front.rotation.y = this.steer * lerp(.5, .16, Math.min(1, sp / 12)) * (this.drift ? -.6 : 1) + this.wob * Math.sin(this.odo * 13) * .2; m.wf.rotation.x = m.wr.rotation.x = this.spin; m.head.rotation.set(-.04, this.steer * .5, -this.lean * .55, 'YXZ'); m.look?.(); m.rider.rotation.z = this.lean * -.18; m.rider.position.y = Math.sin(this.odo * 3.1) * .004 * Math.min(1, sp / 5);
   }
 }
 

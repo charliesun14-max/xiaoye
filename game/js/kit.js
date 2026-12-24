@@ -74,7 +74,7 @@ void main(){
   if(vC.a<-.5||k==0.&&vX.y>=1.&&(vX.y<3.||vX.y>=4.&&vX.y<5.||vX.y>=8.)){ // people: skin, hair and cloth
     float sk=vC.a<-.5&&vC.a>-1.5?1.:0.,hr=vC.a<-1.5?1.:0.,cl=1.-max(sk,hr),d=max(dot(n,v),0.),lum=dot(L,vec3(.34,.5,.16)); vec3 h=normalize(v+vec3(.25,1.1,.15)),T=normalize(vec3(-n.x*n.y,1.-n.y*n.y+.001,-n.z*n.y)); float th=dot(T,h);
     c+=sk*(a*vec3(.20,.055,.03)*lum*(1.-d*.6)+L*.05*pow(max(dot(n,h),0.),22.))+hr*L*(a*1.4+.045)*pow(max(0.,1.-th*th),26.)*.9;
-    vec2 q=vec2(P.x*1.3+P.z*.8,P.y)*vec2(17.,30.),i=floor(q),f=fract(q);f=f*f*(3.-2.*f);float w=mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y); c*=1.+cl*(w-.55)*.17*smoothstep(20.,6.,length(vV)); c+=cl*a*L*.32*pow(1.-d,3.); }
+    vec2 q=vec2(P.x*1.3+P.z*.8,P.y)*vec2(17.,30.),i=floor(q),f=fract(q);f=f*f*(3.-2.*f);float w=mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y); c*=1.+cl*(w-.55)*.17*smoothstep(20.,6.,length(vV)); c+=cl*a*L*.32*pow(max(1.-d,0.),3.); }
   if(gl>0.&&k!=5.||k==5.){ float F=(.04+.7*pow(1.-max(dot(n,v),0.),4.))*gl; vec3 R=uWc*.32;
     if(k==1.&&r.y>.01){ vec3 q=P+r*((uSz.z-P.y)/r.y); float g=0.; for(int i=0;i<int(uLn.x);i++)for(int j=0;j<int(uLn.y);j++){ vec3 l=lightPos(float(i),float(j)); vec2 w=max(abs(q.xz-l.xz)-vec2(.55,.09),0.); g+=exp(-length(w)*mix(9.,3.5,smoothstep(1.,6.,length(vV)))); } if(q.z>0.)R=st*1.4; R+=uLc*g*1.5; }
     if(uNk.x>0.&&k!=5.){ vec3 iv=1./(abs(r)+1e-4),hd=vec3(r.x>0.?uSz.x-P.x:P.x,0.,r.z>0.?-P.z:P.z+uSz.y); float tx=hd.x*iv.x,tz=hd.z*iv.z,tt=min(tx,tz),hy=P.y+r.y*tt; float op=tx<tz?(r.x>0.?uOp.y:uOp.x):(r.z>0.?uOp.z:uOp.w); if(op<.5&&hy<uSz.z+.2&&hy>-.2){ float w=1.+tt*.25; R+=(uNb*exp(-abs(hy-uSz.z+.06)*7./w)+uNa*exp(-abs(hy-.1)*7./w)+uNa*uNk.z*exp(-abs(hy-1.15)*9./w))*3.2; } }
@@ -91,7 +91,7 @@ const roomMat = R => new THREE.ShaderMaterial({ polygonOffset: true, polygonOffs
 let gmat; const glassMat = () => gmat ||= new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, uniforms: { uHor: U.uHor, uZen: U.uZen, uNight: U.uNight, uLM: U.uLM, uLMR: U.uLMR },
   vertexShader: 'varying vec3 vW,vN,vP;void main(){vP=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader: 'uniform vec3 uHor,uZen;uniform float uNight;uniform sampler2D uLM;uniform vec4 uLMR;varying vec3 vW,vN,vP;void main(){vec3 v=normalize(cameraPosition-vW),n=normalize(vN);float d=dot(n,v);if(d<0.){n=-n;d=-d;}float F=.05+.8*pow(1.-d,4.);vec3 r=reflect(-v,n);vec3 l=texture2D(uLM,(vW.xz+r.xz*6.-uLMR.xy)*uLMR.zw).rgb;l*=l*3.;float s=smoothstep(.0,.06,sin((vP.x+vP.z)*1.7+vP.y*1.3)-.86)*.03;gl_FragColor=vec4(mix(uHor,uZen,.4)*.9+l*uNight*.8+.1,clamp(F+s,0.,.8));}',
+  fragmentShader: 'uniform vec3 uHor,uZen;uniform float uNight;uniform sampler2D uLM;uniform vec4 uLMR;varying vec3 vW,vN,vP;void main(){vec3 v=normalize(cameraPosition-vW),n=normalize(vN);float d=dot(n,v);if(d<0.){n=-n;d=-d;}float F=.05+.8*pow(max(1.-d,0.),4.);vec3 r=reflect(-v,n);vec3 l=texture2D(uLM,(vW.xz+r.xz*6.-uLMR.xy)*uLMR.zw).rgb;l*=l*3.;float s=smoothstep(.0,.06,sin((vP.x+vP.z)*1.7+vP.y*1.3)-.86)*.03;gl_FragColor=vec4(mix(uHor,uZen,.4)*.9+l*uNight*.8+.1,clamp(F+s,0.,.8));}',
 });
 
 // ================= the kit =================

@@ -95,7 +95,7 @@ vec3 neon(vec3 wall){
     float gw=wb*2.,of=floor(r1*2.)*wb,gi=floor((s+of)/gw),gx=s+of-gi*gw,sw=min(gw*.86,hb*1.8*6.375),sh=sw/6.375;
     if(sg>.5&&k>.5&&(k-bc)<n&&gi*gw-of>-.1&&(gi+1.)*gw-of<L+.1){ float h=h21(vec2(gi+k*13.,sd+21.)); if(h<sg*.075){ vec2 p=vec2(gx-gw*.5,dv),e=abs(p)-vec2(sw,sh)*.5;
       float in1=bx(p.x,-sw*.5,sw*.5,fs)*bx(p.y,-sh*.5,sh*.5,fy); vec2 o=uSg[int(h21(vec2(gi+5.,k+sd))*${NS}.)],z=vec2(.0996,.03125),t=clamp(p/vec2(sw,sh)+.5,.01,.99);
-      vec2 gd=z/vec2(sw,sh); vec3 tx=textureGrad(uSign,o+t*z,dx*gd,dy*gd).rgb; float th=.1+fract(h*911.)*1.6,on=1.-.8*smoothstep(th-.03,th+.03,uLate); nM=in1; lit=pow(tx,vec3(1.12))*.85*in1*on;
+      vec2 gd=z/vec2(sw,sh); vec3 tx=textureGrad(uSign,o+t*z,dx*gd,dy*gd).rgb; float th=.1+fract(h*911.)*1.6,on=1.-.8*smoothstep(th-.03,th+.03,uLate); nM=in1; lit=pow(max(tx,0.),vec3(1.12))*.85*in1*on;
       hole=1.-bx(p.x,-sw*.5-.28,sw*.5+.28,fs); tb(max(e.x,e.y)-.09,e.x>e.y?fs:fy,A,.85); } }
     vec3 kE=nE,kH=nH; float kM=nM; if(k<.5&&sg>.5)hole=0.; // the shop sign is there
     nE=vec3(0.);nH=vec3(0.);nM=0.;

@@ -10,7 +10,7 @@ const cabMat = o => new THREE.ShaderMaterial({ side: THREE.FrontSide, uniforms: 
     #endif
     vP=position; vN=normal; vC=aCol; vK=aX.x; vec4 w=m*vec4(position,1.); vV=transpose(mat3(m))*(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: `uniform float uTime,uS; uniform vec3 uA,uB; varying vec3 vP,vN,vV; varying vec4 vC; flat varying float vK; void main(){ vec3 n=normalize(vN),v=normalize(vV),a=vC.rgb; float F=pow(1.-max(dot(n,v),0.),3.);
-    float up=clamp(vP.y/2.3,0.,1.); vec3 L=vec3(.10,.11,.15)+vec3(.55,.6,.72)*(.12+.42*up*up)*(.6+.4*abs(n.y))+uA*.16*pow(1.-up,2.)+uB*.14*up*up; vec3 c=a*L; vec3 r=reflect(-v,n);
+    float up=clamp(vP.y/2.3,0.,1.); vec3 L=vec3(.10,.11,.15)+vec3(.55,.6,.72)*(.12+.42*up*up)*(.6+.4*abs(n.y))+uA*.16*pow(max(1.-up,0.),2.)+uB*.14*up*up; vec3 c=a*L; vec3 r=reflect(-v,n);
     if(vK>.5&&vK<1.5){ c+=(uA*.4*exp(-abs(r.y+.35)*7.)+uB*.35*exp(-abs(r.y-.4)*7.)+vec3(.5,.55,.65)*exp(-abs(r.x*.8+r.y*.35)*6.)*.2)*(.16+.84*F); }
     float e=vC.a; if(vK>8.5){ float q=fract(vP.y*.42+uS); e*=.12+smoothstep(.0,.08,q)*smoothstep(.34,.12,q)*1.5; }
     gl_FragColor=vec4(c*mix(1.,.3,min(e,1.))+a*e,1.); }` });

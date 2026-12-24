@@ -1,4 +1,6 @@
-@font-face{font-family:NS;src:url(fonts/ns.woff2) format("woff2");font-weight:100 900}
+/* two halves of one file: the Korean and simplified fonts in fonts.css are split at 600, and a browser only puts faces together when their weights are the same */
+@font-face{font-family:NS;src:url(fonts/ns.woff2) format("woff2");font-weight:100 600}
+@font-face{font-family:NS;src:url(fonts/ns.woff2) format("woff2");font-weight:700 900}
 @font-face{font-family:SF;src:url(fonts/sf.woff2) format("woff2");font-weight:900}
 @font-face{font-family:GR;src:url(fonts/gr.woff2) format("woff2");font-weight:500 900}
 @font-face{font-family:WK;src:url(fonts/wk.woff2) format("woff2");font-weight:700}
@@ -154,3 +156,21 @@ body:not(.touch) #hView,body:not(.touch) #hPhoto{display:none}
 /* free roam: which city */
 #tCity h2{font-size:26px;font-weight:900;margin:20px 0 2px}#tCity p{font-size:16px;text-shadow:0 1px 8px #000}.cities{display:grid;gap:8px;margin:14px 0 12px}.cities button{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline;text-align:left;padding:11px 18px 12px;min-height:60px}.cities b{font-size:20px;font-weight:900}.cities span{font:500 16px NS,sans-serif;opacity:.75}.cities i{grid-column:1/-1;font-style:normal;font-weight:600;font-size:14px;opacity:.78}#tCity:not(.off)~.keys{display:none}
 .go2{font-weight:700;margin:10px 0 0}.btns.gc{margin-top:8px}
+
+/* the map of the whole city (atlas.js) */
+#map{pointer-events:auto;cursor:pointer}
+.touch #hMap{display:none}
+#atlas{position:fixed;inset:0;z-index:6;background:#17141c;color:var(--paper);animation:atl .16s ease-out}@keyframes atl{from{opacity:0}}
+#aCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#aSide{position:absolute;left:0;top:0;bottom:0;width:min(330px,42vw);padding:calc(16px + var(--st)) 16px calc(16px + var(--sb)) calc(16px + var(--sl));display:flex;flex-direction:column;gap:12px;background:rgba(27,20,25,.94);border-right:1px solid rgba(255,220,160,.16);overflow:auto}
+#aSide header{display:flex;align-items:center;justify-content:space-between;gap:12px}#aSide h2{font-size:28px;font-weight:900;line-height:1.05}#aSide h3{font-size:14px;font-weight:700;opacity:.8;margin:2px 0 6px}
+#aKinds{display:flex;flex-wrap:wrap;gap:6px}#aKinds button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 11px 0 8px;font:700 14px NS,sans-serif;background:rgba(255,246,226,.1);color:var(--paper);border-radius:18px}#aKinds button:hover{background:rgba(255,246,226,.2)}#aKinds button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+#atlas svg{width:18px;height:18px;flex:none;padding:3px;border-radius:50%;background:var(--c);fill:#17121b;box-sizing:content-box}#aKinds svg{width:14px;height:14px}
+#aInfo ul{list-style:none;padding:0;display:grid;gap:4px}#aInfo li button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:7px 10px;min-height:48px;background:rgba(255,246,226,.07);color:var(--paper);font:500 14px/1.3 NS,sans-serif}#aInfo li button:hover{background:rgba(255,246,226,.17)}#aInfo li b{display:block;font-weight:800;font-size:15px}#aInfo li i{font-style:normal;opacity:.75}#aInfo p{font-size:15px;opacity:.9}
+#aInfo .one,#aInfo .set{display:flex;gap:12px;align-items:flex-start;line-height:1.3}#aInfo .one svg{width:26px;height:26px;padding:6px}#aInfo .one b{display:block;font-size:20px;font-weight:900}#aInfo .one i{font-style:normal;font-size:16px;opacity:.85}#aInfo .one p{margin-top:4px}#aInfo .acts2{display:flex;gap:8px;margin-top:14px}#aInfo .acts2 .go{flex:1;font-size:17px;min-height:50px}
+#aInfo .set{align-items:center;background:rgba(70,224,255,.13);border-radius:10px;padding:8px 8px 8px 10px;margin-bottom:12px;font-size:15px}#aInfo .set div{flex:1}#aInfo .set button{min-height:36px;padding:0 12px;font-size:14px}
+#aZoom{position:absolute;right:calc(16px + var(--sr));top:calc(16px + var(--st));display:grid;gap:6px;justify-items:end}#aZoom button{min-width:46px;font-size:20px;padding:0;background:rgba(27,20,25,.88);color:var(--paper)}#aZoom button:last-child{font-size:14px;padding:0 12px}#aZoom button:hover{background:#3a2f3a}
+#aTip{position:absolute;right:calc(110px + var(--sr));top:calc(18px + var(--st));max-width:min(460px,calc(100vw - 520px));font-size:14px;text-align:right;padding:5px 10px;border-radius:8px;background:rgba(27,20,25,.8);pointer-events:none;animation:atip .5s 7s forwards}@keyframes atip{to{opacity:0}}
+@media(max-width:720px) and (min-height:481px){#aSide{top:auto;width:100%;max-height:46vh;border-right:0;border-top:1px solid rgba(255,220,160,.16);padding:12px 14px calc(14px + var(--sb));gap:9px}#aSide h2{font-size:22px}#aKinds{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:0 14px;flex:none;scrollbar-width:none}#aKinds button{white-space:nowrap;flex:none;min-height:40px}#aTip{right:auto;left:14px;text-align:left;max-width:calc(100vw - 110px)}}
+@media(max-height:480px){#aSide{width:min(300px,44vw);padding:10px 12px 10px calc(12px + var(--sl));gap:8px}#aSide h2{font-size:20px}#aSide header button{min-height:38px}#aKinds{flex-wrap:nowrap;overflow-x:auto;flex:none;scrollbar-width:none}#aKinds button{white-space:nowrap;flex:none}#aTip{display:none}#aInfo .one b{font-size:17px}#aInfo .acts2{margin-top:8px}#aInfo .acts2 .go{min-height:44px}}
+@media(prefers-reduced-motion:reduce){#atlas{animation:none}}

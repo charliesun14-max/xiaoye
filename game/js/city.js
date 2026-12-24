@@ -1,5 +1,6 @@
 // Builds the ordinary fabric of the city: ground, buildings, signs, lamps, trees and the baked light map.
 import { THREE, GB, M, rng, col, mul, sidesOf, UVW, clamp, lerp, TAU } from './core.js';
+import { treeGeo, leafMat, shade } from './leaves.js';
 import { VR, HR, LMRECT, MARKET, slabs, PROM, solid, solids, alleys, isMarket, heightAt, CROWNS, QUAY, W0, E0, N0, S0, SINKS, SHORE, stretches, exists, drivable } from './plan.js';
 import { MAP } from './maps.js';
 import { CITY } from './where.js';
@@ -30,7 +31,7 @@ export const LAMPS = [];
 export class Props {
   /** low: a plainer one, from further off and in the wet ground. dry: never seen in the wet ground */
   constructor(geo, mat, cell = 65, low = null) { Props.all.push(this); this.low = low; this.lo = []; this.im = []; this.geo = geo; this.mat = mat; this.cell = cell; this.m = new Map(); }
-  add(x, y, z, ry = 0, s = 1, c = null, sy = s) { if (this.crown) CROWNS.push([x, y, z, s, sy]); const k = Math.floor(x / this.cell) + ',' + Math.floor(z / this.cell); (this.m.get(k) || this.m.set(k, []).get(k)).push([M(x, y, z, 0, ry, 0, s, sy, s), c]); }
+  add(x, y, z, ry = 0, s = 1, c = null, sy = s) { if (this.tint) { const t = this.tint(x, z); c = c ? c.map((v, i) => v * t[i]) : t; } if (this.crown) CROWNS.push([x, y, z, s, sy]); const k = Math.floor(x / this.cell) + ',' + Math.floor(z / this.cell); (this.m.get(k) || this.m.set(k, []).get(k)).push([M(x, y, z, 0, ry, 0, s, sy, s), c]); }
   build(scene) {
     for (const l of this.m.values()) {
       const im = new THREE.InstancedMesh(this.geo, this.mat, l.length); const tint = l.some(e => e[1]);
@@ -281,13 +282,10 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
 
   // ================= street furniture =================
   const lampG = (() => { const q = new GB(), c = col('#4d5a55'); q.cyl(0, 0, 6.6, 0, .11, .06, 7, c); q.cyl(0, 0, .5, 0, .18, .16, 7, c); q.limb([0, 6.5, 0], [1.5, 6.95, 0], .05, .04, c); q.cube(1.9, 6.95, 0, .95, .1, .3, col('#5d6a66')); q.cube(1.95, 6.88, 0, .8, .05, .24, col('#fff1d6'), 7); return q.build(); })();
-  const mkTree = (n, det) => { const q = new GB(), R = rng(5), G = ['#365c2c', '#2b4c28', '#476b33', '#3b6230'], bark = col('#5f5145'), L = [1, 7]; q.limb([0, -.1, 0], [.05, .5, .02], .26, .18, bark, 0, undefined, det ? 7 : 4); q.limb([.05, .5, .02], [.12, 2.3, .05], .18, .13, bark, 0, undefined, det ? 7 : 4); for (const [x, y, z] of det ? [[.9, 3.4, .4], [-.8, 3.3, -.4], [.1, 3.6, -.8], [-.3, 3.5, .8]] : [[.9, 3.4, .4], [-.8, 3.3, -.4]]) q.limb([.11, 2.15, .03], [x, y, z], .1, .045, bark, 0, undefined, 4);
-    for (let i = 0; i < n; i++) { const rad = (det ? .85 : 1.15) + R() * .55, g2 = new THREE.IcosahedronGeometry(rad, det), p = g2.attributes.position; for (let k = 0; k < p.count; k++) { const s = 1 + Math.sin(p.getX(k) * 7 + p.getY(k) * 5 + i) * .1; p.setXYZ(k, p.getX(k) * s, p.getY(k) * s * .8, p.getZ(k) * s); } const a = i * 2.4, d = i ? .5 + R() * 1.05 : 0, X = Math.cos(a) * d, Y = 3.5 + R() * 1.5, Z = Math.sin(a) * d, c = col(R.pick(G)); q.geo(g2, M(X, Y, Z), mul(c, det ? .8 : 1), 0, L);
-      for (let k = 0; k < (det ? 26 : 7); k++) { const u = R() * TAU, v = R() * 1.9 - .85, h = Math.sqrt(Math.max(0, 1 - Math.min(1, Math.abs(v)) ** 2)), nx = Math.cos(u) * h, nz = Math.sin(u) * h, P = [X + nx * rad * .98, Y + v * rad * .8, Z + nz * rad * .98], w = (det ? .24 : .4) * (.7 + R() * .7), t = R() * TAU, ax = [-nz, Math.sin(t) * .4, nx], up = [nx * .5 + Math.cos(t) * .5, .75 - Math.abs(v) * .3, nz * .5 + Math.sin(t) * .5], f = mul(c, .75 + R() * .75), A = P.map((o, j) => o - ax[j] * w), B = P.map((o, j) => o + ax[j] * w), C = P.map((o, j) => o + ax[j] * w * .3 + up[j] * w * 1.5), E = P.map((o, j) => o - ax[j] * w * .3 + up[j] * w * 1.5); q.quad(A, B, C, E, UVW, f, 0, L); if (det) q.quad(E, C, B, A, UVW, f, 0, L); } } // tufts of leaves standing off the round shapes
-    return q.build(); }; const treeG = mkTree(8, 1), woodG = mkTree(4, 0);
+  const treeG = treeGeo(1), woodG = treeGeo(0, 9, 1), lm0 = leafMat();
   /** strings of small lights through a tree */
   const fairyG = (() => { const q = new GB(), R = rng(9), o = new THREE.OctahedronGeometry(.045, 0); for (let i = 0; i < 90; i++) { const t = i / 90, a = t * TAU * 5.3, d = 1.75 + Math.sin(i * 1.7) * .45 - t * .7; q.geo(o, M(Math.cos(a) * d, 2.7 + t * 2.4 + Math.sin(i * .9) * .2, Math.sin(a) * d), [1, 1, 1], 4.5 * (.5 + R() * .7), [1, 7]); } for (let i = 0; i < 26; i++) { const a = i * .62; q.geo(o, M(Math.cos(a) * .24, .3 + i * .085, Math.sin(a) * .24), [1, 1, 1], 4, [1, 0]); } return q.build(); })();
-  const lamps = new Props(lampG, mats.c), trees = new Props(treeG, mats.c, 45, mkTree(6, 0)), wood = new Props(woodG, mats.c, 90), fairy = new Props(fairyG, mats.c); trees.crown = wood.crown = wood.dry = 1;
+  const lamps = new Props(lampG, mats.c), trees = new Props(treeG, lm0, 45, treeGeo(0)), wood = new Props(treeGeo(1, 9, 1), lm0, 62, woodG), fairy = new Props(fairyG, mats.c); trees.crown = wood.crown = wood.dry = 1; trees.tint = wood.tint = shade;
   const crossing = (x, z, m) => { const nv = VR.some(v => Math.abs(x - v.c) < v.w / 2 + m && (v.all || exists(v, z, v.w / 2 + m))), nh = HR.some(v => Math.abs(z - v.c) < v.w / 2 + m && (v.all || exists(v, x, v.w / 2 + m))); return nv && nh; };
   const alleyMouth = (x, z) => alleys.some(a => a.h ? Math.abs(z - a.c) < a.w / 2 + 1.2 && x > a.a - 8 && x < a.b + 8 : Math.abs(x - a.c) < a.w / 2 + 1.2 && z > a.a - 8 && z < a.b + 8);
   const byMarket = (x, z) => MARKET.h ? Math.abs(z - MARKET.c) < 10 && x > MARKET.a - 4 && x < MARKET.b + 5 : Math.abs(x - MARKET.x) < 9 && z > MARKET.z0 - 4 && z < MARKET.z1 + 5;
@@ -307,5 +305,5 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   for (const a of alleys) for (let t = a.a + 16; t < a.b - 16; t += r.range(3, 11)) { const o = (r() < .5 ? -1 : 1) * (a.w / 2 - .45), x = a.h ? t : a.c + o, z = a.h ? a.c + o : t; const p = { x, z, y: 0, yaw: a.h ? Math.PI / 2 : 0, c: r.pick(PAINT), ax: 1, az: 0, fall: 0, dir: 0, i: 0, slim: 1 }; p.row = [p]; if (!nearPlace(x, z, 4)) parked.push(p); }
   // promenade
   for (let z = -240; z < S0 - 15; z += 22) { if (SINKS.some(s => s.x0 < PROM.x1 - 4 && z > s.z0 - 4 && z < s.z1 + 4 || s.x0 < PROM.x1 - 4 && z + 11 > s.z0 - 4 && z + 11 < s.z1 + 4)) continue; lamps.add(PROM.x1 - 5, .14, z, Math.PI); LAMPS.push([PROM.x1 - 6.9, 6.9, z]); lm.spot(PROM.x1 - 8, z, 15, '#ffd9a8', .58); trees.add(PROM.x1 - 4, .14, z + 11, r() * 6, 1.2 + r() * .4); solid(PROM.x1 - 5.15, z - .15, PROM.x1 - 4.85, z + .15, 1.5); solid(PROM.x1 - 4.2, z + 10.8, PROM.x1 - 3.8, z + 11.2, 1.5); }
-  return { rooms, blds, fr, ground: g, lamps, trees, wood, fairy, parked, lights, chunks, chunk, flush, roofs, face, vsign, building, r, alleyMouth, crossing };
+  return { small: m => { m.layers.set(0); small.push(m); }, rooms, blds, fr, ground: g, lamps, trees, wood, fairy, parked, lights, chunks, chunk, flush, roofs, face, vsign, building, r, alleyMouth, crossing };
 }

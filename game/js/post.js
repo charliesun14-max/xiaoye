@@ -24,7 +24,7 @@ void main(){
   float s=.05+z*.012,k=s*(.4+j*.8),q=0.;vec2 u=v;bool hit=false;
   for(int i=0;i<26;i++){vec3 w=p+r*k;if(w.z<.12)break;u=S(w);if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)break;float d1=w.z-L(u);if(d1>.02&&d1<s*2.2+.25){hit=true;break;}q=k;s*=1.16;k+=s;}
   if(!hit)return;for(int i=0;i<5;i++){float m=(q+k)*.5;vec3 w=p+r*m;if(w.z>L(S(w)))k=m;else q=m;}u=S(p+r*k);
-  vec2 ed=smoothstep(vec2(0.),vec2(.09),u)*smoothstep(vec2(0.),vec2(.09),1.-u);float F=(.1+.72*pow(1.-c,3.))*g*ed.x*ed.y*exp(-k*.09);
+  vec2 ed=smoothstep(vec2(0.),vec2(.09),u)*smoothstep(vec2(0.),vec2(.09),1.-u);float F=(.1+.72*pow(max(1.-c,0.),3.))*g*ed.x*ed.y*exp(-k*.09);
   vec3 o=(textureLod(t,u,0.).rgb*2.+textureLod(t,u+px*2.5,0.).rgb+textureLod(t,u-px*2.5,0.).rgb+textureLod(t,u+vec2(px.x,-px.y)*2.5,0.).rgb+textureLod(t,u+vec2(-px.x,px.y)*2.5,0.).rgb)/6.;gl_FragColor=vec4(min(o,vec3(5.))*F,F);
 }`;
 /** the same again for reflections, wider the further they reach */
@@ -40,7 +40,7 @@ ${DEPTH}
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){vec2 d0=v-.5;float r2=dot(d0,d0);
   vec2 ab=d0*r2*(.004+speed*.02);
-  vec3 c=vec3(texture2D(t,v+ab).r,texture2D(t,v).g,texture2D(t,v-ab).b);
+  vec3 c=vec3(texture2D(t,v+ab).r,texture2D(t,v).g,texture2D(t,v-ab).b);if(any(isnan(c))||any(isinf(c)))c=vec3(0.);
   #ifdef FULL
   float z=L(v);
   { vec4 q[4];vec2 g=v/hp-.5,f=fract(g);g=(floor(g)+.5)*hp;float w=0.,s=0.;for(int i=0;i<4;i++){vec2 o=vec2(i&1,i>>1);vec4 a=textureLod(ao,g+o*hp,0.);float k=(o.x>.5?f.x:1.-f.x)*(o.y>.5?f.y:1.-f.y)*(.002+max(0.,1.-abs(a.g-z)/(.04+z*.04)))+1e-5;s+=a.r*k;w+=k;}s/=w;
