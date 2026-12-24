@@ -1,4 +1,5 @@
 // People and things that quests put into the city: walkers with somewhere to go, lost property, checkpoints, and the marker over whoever you are looking for.
+import { DRESS, winter } from './dress.js';
 import { idle, CALM, KIDS, TENSE } from './acts.js';
 import { THREE, GB, M, rng, col, clamp, lerp, damp, angDiff, TAU } from './core.js';
 import { VR, HR, slabs, solidsNear, heightAt, kerbAt, route, HILL, PROM, isMarket, inside, SHORE, FLOOR, bars } from './plan.js';
@@ -7,11 +8,11 @@ import { U } from './render.js';
 import { THINGS } from './things.js';
 
 export const ground = (x, z) => heightAt(x, z, FLOOR.y + .3) + kerbAt(x, z, FLOOR.y + .3);
-const LOOKS = [{ hair: '#17141a' }, { hair: '#2a1c18', long: 1, dress: 1, pants: '#e2ae86' }, { hair: '#1a1618', pack: '#c8352c' }, { hair: '#8f8a86', perm: 1 }, { hair: '#141216', shorts: 1, cap: '#2f5a8a' }];
+const LOOKS = DRESS.looks;
 /** the same passer-by, up close */
 export const lookOf = p => ({ ...LOOKS[p.k], h: p.h });
 const CLOTH = ['#c8352c', '#4f79a8', '#e0a83a', '#5f7f6a', '#e8e4da', '#8a5ad0', '#e07aa0', '#33435c', '#2f8a6a'], HAIR = ['#17141a', '#2a1c18', '#6a3a28', '#8d8784', '#1a1618'];
-export const randomLook = r => ({ hair: r.pick(HAIR), shirt: r.pick(CLOTH), pants: r.pick(['#23252c', '#3a3f4a', '#8a7d68', '#2b3040']), long: r() < .35 ? 1 : 0, bun: r() < .15 ? 1 : 0, glasses: r() < .25 ? 1 : 0, cap: r() < .2 ? r.pick(CLOTH) : undefined, h: r.range(.92, 1.06) });
+export const randomLook = r => winter({ hair: r.pick(HAIR), shirt: r.pick(CLOTH), pants: r.pick(['#23252c', '#3a3f4a', '#8a7d68', '#2b3040']), long: r() < .35 ? 1 : 0, bun: r() < .15 ? 1 : 0, glasses: r() < .25 ? 1 : 0, cap: r() < .2 ? r.pick(CLOTH) : undefined, h: r.range(.92, 1.06) });
 
 /** free pavement between rmin and rmax metres of a point. always the same answer for the same seed */
 export function spot(x, z, rmin, rmax, seed) {

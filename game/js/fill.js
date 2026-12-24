@@ -15,13 +15,13 @@ const SET = [
   [.8, .5, (k, r) => { k.folk(-.36, 0, PI / 2, 'stand', { free: 1 }); k.folk(.36, 0, -PI / 2, r() < .5 ? 'stand' : 'phone', { free: 1 }); }, 5],
 ];
 export function fill(k) {
-  const { R, w, D } = k; if (R.cells || NOT.has(R.key) || w < 4 || D < 4 || w * D < 26 || R.street || (R.open && R.key !== 'roof' && R.key !== 'deck')) return;
+  const { R, w, D } = k; if (R.cells || k.plain || NOT.has(R.key) || w < 4 || D < 4 || w * D < 26 || R.street || (R.open && R.key !== 'roof' && R.key !== 'deck')) return;
   const r = rng((R.seed | 0) + 991), G = .95, roof = R.key === 'roof', B = k.boxes.filter(b => b.y < 1.6).concat(roof ? (R.extra || []).map(b => ({ x: (b.x0 + b.x1) / 2 - R.x, z: (b.z0 + b.z1) / 2 - R.z, hx: (b.x1 - b.x0) / 2, hz: (b.z1 - b.z0) / 2, y: 0 })) : []);
   const pts = [...k.acts.map(a => [a.x, a.z, 1.0]), ...k.doors.filter(d => d.hw).map(d => [d.x, d.z, 1.7]), ...k.people.map(p => [p.x, p.z, .55]), ...(k.keep ? [[k.keep.x, k.keep.z, .8]] : [])];
   const ok = (x, z, hx, hz) => x - hx > .85 && x + hx < w - .85 && z + hz < -1.35 && z - hz > -D + .85 && !B.some(b => Math.abs(b.x - x) < b.hx + hx + G && Math.abs(b.z - z) < b.hz + hz + G) && !pts.some(([a, b, m]) => Math.abs(a - x) < hx + m && Math.abs(b - z) < hz + m);
   let left = Math.min(roof || R.key === 'deck' ? 16 : 10, Math.round(w * D / 14)); const spots = []; for (let x = 1.3; x < w - 1.2; x += .45) for (let z = -1.8; z > -D + 1.2; z -= .45) spots.push([x, z]); for (let i = spots.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [spots[i], spots[j]] = [spots[j], spots[i]]; }
   const bag = SET.flatMap(s => Array(s[3]).fill(s)); let used = new Set(), n0 = 0;
-  for (const [x, z] of [...spots, ...spots]) { if (!left) break; const s = n0++ < spots.length * .6 ? SET[r() * 3 | 0] : r.pick(bag); if (used.has(s) && r() < .3) continue; const [hx, hz, fn] = s; if (!ok(x, z, hx, hz)) continue; used.add(s); k.at(x, 0, z, r() < .5 ? 0 : PI, () => { fn(k, r); }); B.push({ x, z, hx, hz, y: 0 }); left--; }
+  for (const [x, z] of [...spots, ...spots]) { if (!left) break; const s = n0++ < spots.length * .6 ? SET[r() * 3 | 0] : r.pick(bag); if (used.has(s) && r() < .3) continue; if (k.dull && s === SET[3]) continue; const [hx, hz, fn] = s; if (!ok(x, z, hx, hz)) continue; used.add(s); k.at(x, 0, z, r() < .5 ? 0 : PI, () => { fn(k, r); }); B.push({ x, z, hx, hz, y: 0 }); left--; }
 }
 /** rooms with two doors, and roofs full of tanks: make sure one way in leads to the other, letting go of whatever small thing is in the way */
 export function clearWay(k) {

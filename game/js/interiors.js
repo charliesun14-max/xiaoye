@@ -9,6 +9,8 @@ import { DESIGN } from './rooms.js';
 import { roomSheet } from './pics.js';
 import './upstairs.js';
 import './dens.js';
+import './rooms_seoul.js';
+import './rooms_shanghai.js';
 import { person } from './models.js';
 import { SPARE, trim, letGo } from './lean.js';
 

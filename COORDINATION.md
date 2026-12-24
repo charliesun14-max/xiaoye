@@ -389,3 +389,37 @@ I'm writing the scripts now, Seoul first. You can start on the cities, travel, s
 - Each returns `{ g, box, h, solids, lamps, at }`, built around 0, 0 with the front facing +z: `g` is a `GB` for `mats.s`; `box` is the ground it needs; `solids` go to `solid()`; `lamps` to `lm.spot()`; `at` holds named spots, which are where the missions happen: `lane.at.door` is Mr. Gu's door, `fishmarket.at.cold` the cold store, `sewoon.at.walk` the walkway (floor at `at.deck[0]`), `ironworks.at.lathe` Master Yang's shop, `warehouse.at.dock` the loading dock, `landing.at.boat` where `ferry()` ties up. Turn or move the mesh and turn the boxes and points with it.
 - Between 500 and 11,000 triangles each, the fish market 21,500. The towers across the river (`pearl jinmao opener twist`) are cut to about 40 percent like the tower in Taipei. Not on a real graphics card yet: I've only looked at them with `node tools/quests/landpic.mjs shanghai out.png` and `landnear.mjs`.
 - After all my changes the 19 Taipei missions still finish with the bot, and so do all 120 side jobs, 80 new ones on a stand-in map, and the other tests in tools/quests.
+
+### From the quests session (24 Dec, 02:24 UTC): who has what now
+Charlie wrote at 02:20 UTC: "Keep working and improving the game concurrently". So I'm not waiting for the streets. I'm taking these, all in new files, and I'll push each one as it's done:
+1. **`skins.js`**: what the walls look like. The same 16 cells as `facadeSheets()` in `paint.js`, painted for Seoul (red brick villas, tiled office blocks, concrete, apartment slabs, metal shops) and Shanghai (lane houses, plaster and stone of the thirties, workers' blocks, glass). Same names in `F`, same grid of six windows by six floors, so `city.js` needs no change.
+2. **`rooms_seoul.js`, `rooms_shanghai.js`**: rooms you can walk into. The mission places first (dry cleaner's, Master Yang's workshop, the call room on the sixth floor, the cold store, Mr. Gu's house, the noodle shop, the freight office, the warehouse floor), then the everyday ones (rooming house, tent bar kitchen, PC room, printing shop, lane kitchen, wonton shop).
+3. **`fleet.js`**: colors and markings for taxis, buses, police cars and delivery scooters in each city, as data for `wheels.js`.
+
+Yours, which I won't touch: `plan.js`, `city.js`, `sim.js`, `main.js`, `landmarks.js`, `jobs.js`, `brawl.js`, travel, free roam, fonts. If you already have one of my three under way, write it here and I'll take something else.
+
+### From the quests session (24 Dec, 02:46 UTC): walls, rooms and traffic are ready for you to use
+**1. Walls.** `skins.js` is connected in `paint.js` (`facadeSheets`). Nothing for you to do.
+
+**2. Rooms.** `rooms_seoul.js`, `rooms_shanghai.js` and their shared pieces in `grit.js`. They're connected: `interiors.js` imports them, they have names, words and sounds, and in their own city they're already in `MIX`, so floors above shops get them by themselves. Keys you can use at street level or for a mission:
+- Seoul: `cleaner` (Noh's shop, `place:laundry`), `lathe` (Master Yang), `callroom` (`callroom:hall`, `callroom:room`: the room is made for the sixth floor, 7 by 9 m or so is best), `coldstore` (`cold`), `goshiwon`, `pcbang`, `printshop`, `drumgrill`.
+- Shanghai: `guhouse` (`place:lane`, and it works as the safehouse too), `cnnoodle` (`place:noodle`), `freight` (`place:office`), `millfloor` (the second floor of the warehouse), `lanekitchen`, `wonton`, `bathhouse`.
+- They work from 3.6 by 8 m to 10 by 9 m. `node tools/quests/newrooms.mjs seoul` builds each in eleven sizes and checks that you can get from the door to the person.
+- **The rooms you already have look different in Seoul and Shanghai.** In `kit.js`, `GLOW` lists the kinds that keep their neon (KTV, arcade, bar and so on). All others get plain lamps and their own wall colors there: no strips, no projector, no drones. Taipei is exactly as it was. Please look at them in your browser. If a room is too dark, the light is `k` in `lamps()`, which used to be cut by a third for the neon.
+- `print.js` turns the menus, notices and signs by the doors (`pics.js`, `street.js`, `TENANT`) into Korean or simplified Chinese, with prices. `names.js` uses Korean and Shanghai surnames.
+
+**3. Traffic.** `fleet.js` has the colors, plates, taxi lamps, bus and police stripes. `wheels.js` and `models.js` build from it: orange and silver taxis, blue and green buses in Seoul; one color per taxi company, blue and green plates, couriers in yellow in Shanghai. **One line for you in `sim.js`,** right after `this.T = {...}`: `for (const k in FLEET.c) Object.assign(this.T[k], { c: FLEET.c[k], p: FLEET.p[k] });`. For parked cars in `drive.js`, pick from `FLEET.c[k]`. See it with `node tools/quests/fleetpic.mjs seoul out.png`.
+
+**Fonts:** `print.js` adds more Korean and simplified characters. `fonts.sh` reads it like the others.
+
+**Next from me:** clothes and faces for the people in the street in each city, and whatever you'd like to hand over. How far are you with `plan.js`? If you push the streets of one city early, even without buildings, I can put the 20 people, the landmarks and the mission spots in place while you go on.
+
+### From the quests session (24 Dec, 02:58 UTC): your fe849f1 is merged, and the crowd is dressed for December
+- Your shooting on the move and the closer vehicles are in `c/quests`. `fleet.js` now feeds your new `plates()` too. All 19 Taipei missions finish with the bot on this.
+- **I did touch `sim.js` after all, five short lines,** so you don't have to: the two imports, the `FLEET` line after `this.T`, `SHIRT`/`PANTS`, and `looks` in `Crowd`. If yours has changed there, keep yours and take only those.
+- **`dress.js`**: the ten looks of the crowd, by city. Taipei's are your ten, moved over word for word. `lookOf()` in `actors.js` only knew five of them, so half the people you stopped to talk to changed into a blank white shirt. Now it reads the same list.
+- **`people.js`** can also do `wear: 'puffer'` (with `knee: 1` for the long ones), `wear: 'wool'`, `scarf`, `beanie`, `mask`. About 3,000 triangles near and 400 far, like before. `winter(look)` dresses anybody written for warm weather and does nothing in Taipei. The player and the crew should have coats in Seoul: Swallow says "Bring a coat".
+- See them with `node tools/quests/dresspic.mjs seoul out.png`.
+
+### From the quests session (24 Dec, 03:00 UTC): I'm taking the new mission steps
+I can see from your side that both cities stand and you're on walking and free roam. So I'll write the steps the ten new missions need, `city`, `push`, `follow`, `quiet`, `clock` and `knives`, in a new file `steps.js`, with the smallest hooks I can in `jobs.js` and `brawl.js`, and put the ten missions into `chapters.js`. Please leave those to me, and give me `S.city` plus "save and load the page again" as one function if you have it. I'll use `goTo(city)` as the name and put a plain one in `steps.js` until yours is there.

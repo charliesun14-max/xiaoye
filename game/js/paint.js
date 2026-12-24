@@ -1,6 +1,8 @@
 // Everything drawn on a 2D canvas: façades, shopfronts, signs, road decals, advertising screens.
 import { THREE, rng, col } from './core.js';
 import { HERE, shopNames } from './signs.js';
+import { CITY } from './where.js';
+import { SKIN } from './skins.js';
 
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: false })]; };
 export function canvasTex(c, { srgb = true, repeat = false, aniso = 8, mip = true, flip = true } = {}) {
@@ -24,7 +26,7 @@ const lg = (g, x0, y0, x1, y1, ...s) => { const q = g.createLinearGradient(x0, y
 
 // ================= façades: a 4x4 sheet, each cell six bays by six floors =================
 export const F = { beige: 0, pink: 1, ribbon: 2, white: 3, brick: 4, fins: 5, glass: 6, dark: 7, tin: 8, dihua: 9, tower: 10, grid: 11, brown: 12, side: 13, hotel: 14, roof: 15 };
-export function facadeSheets(seed = 7) {
+export function facadeSheets(seed = 7, which = CITY) {
   const S = 2048, C = 512, B = C / 6, [a, g] = cv(S, S), [b, e] = cv(S, S), r = rng(seed);
   R(e, '#000', 0, 0, S, S);
   const cell = (k, base, fn) => {
@@ -53,6 +55,8 @@ export function facadeSheets(seed = 7) {
   const ac = (x, y) => { R(g, '#d6d6d0', x, y, 21, 14); R(g, '#9a9c9a', x + 2, y + 2, 12, 10); g.strokeStyle = '#6d6f6e'; g.beginPath(); g.arc(x + 8, y + 7, 4, 0, 7); g.stroke(); R(g, 'rgba(0,0,0,.3)', x, y + 14, 21, 3); };
 
   const flat = (cageC, frameC) => () => bays(() => { const w = 56, x = 14, y = 20, h = 40; R(g, 'rgba(0,0,0,.18)', x - 3, y - 4, w + 6, 4); pane(x, y, w, h); frame(x, y, w, h, frameC, 2); if (r() < .72) grille(x - 3, y - 2, w + 6, h + 6, cageC); if (r() < .4) ac(r() < .5 ? 3 : 60, 64); });
+  const glass = (c1, c2, mull, sp) => () => bays(() => { g.fillStyle = lg(g, 0, 0, B, B, c1, c2); g.fillRect(0, 0, B + 1, B + 1); const v = 120 + r() * 120 | 0; e.fillStyle = lg(e, 0, 14, 0, 74, `rgb(${v},${v},${v})`, `rgb(${v * .45 | 0},${v * .45 | 0},${v * .45 | 0})`); e.fillRect(3, sp, B - 5, B - sp - 5); R(g, 'rgba(8,14,22,.45)', 0, 0, B + 1, sp - 2); for (const q of [g, e]) { q.fillStyle = q === g ? mull : '#000'; q.fillRect(0, 0, 2.5, B + 1); q.fillRect(B / 2, 0, 1.6, B + 1); q.fillRect(0, sp - 2, B + 1, 2.5); } if (r() < .5) { e.fillStyle = 'rgba(255,255,255,.8)'; e.fillRect(10, sp + 4, 24, 3); e.fillRect(48, sp + 4, 24, 3); } });
+  const own = SKIN[which]; if (own) { own({ g, e, cell, bays, tiles, stains, pane, frame, grille, ac, R, lg, r, C, B, fit, glass }); return { map: canvasTex(a), emap: canvasTex(b, { srgb: false }) }; }
   cell(F.beige, '#c9b594', () => { tiles(.12, .1, 9, 5); flat('#8d8f8c', '#c9ccca')(); stains(26); });
   cell(F.pink, '#c79c92', () => { tiles(.12, .1, 8, 8); bays(() => { // balcony flats
     pane(10, 14, 64, 48); frame(10, 14, 64, 48, '#e4e1da', 3); R(g, '#e6ddd0', 4, 60, 78, 18); R(g, 'rgba(0,0,0,.25)', 4, 76, 78, 4); g.fillStyle = 'rgba(0,0,0,.2)'; for (let i = 0; i < 9; i++) g.fillRect(8 + i * 8, 63, 3, 11);
@@ -65,7 +69,6 @@ export function facadeSheets(seed = 7) {
     pane(24, 30, 38, 40); g.fillStyle = '#d8c9ab'; e.fillStyle = '#000'; frame(24, 30, 38, 40, '#4d6a5c', 2); g.beginPath(); g.moveTo(24, 30); g.arc(43, 32, 19, Math.PI, 0); g.fillStyle = '#26303a'; g.fill(); g.strokeStyle = '#efe4cb'; g.lineWidth = 3; g.beginPath(); g.arc(43, 32, 20, Math.PI, 0); g.stroke(); R(g, '#efe4cb', 40, 10, 6, 8);
   }); });
   cell(F.fins, '#a8a49b', () => { tiles(.06, .05, 32, 32); bays(() => { pane(12, 10, B - 24, 60, false); R(g, '#c6c1b5', 0, 0, 9, B + 1); R(g, 'rgba(0,0,0,.3)', 9, 0, 4, B + 1); R(g, '#8d897f', 9, 70, B, 14); for (const q of [g, e]) R(q, q === g ? '#777b80' : '#000', 41, 10, 2, 60); }); stains(20); });
-  const glass = (c1, c2, mull, sp) => () => bays(() => { g.fillStyle = lg(g, 0, 0, B, B, c1, c2); g.fillRect(0, 0, B + 1, B + 1); const v = 120 + r() * 120 | 0; e.fillStyle = lg(e, 0, 14, 0, 74, `rgb(${v},${v},${v})`, `rgb(${v * .45 | 0},${v * .45 | 0},${v * .45 | 0})`); e.fillRect(3, sp, B - 5, B - sp - 5); R(g, 'rgba(8,14,22,.45)', 0, 0, B + 1, sp - 2); for (const q of [g, e]) { q.fillStyle = q === g ? mull : '#000'; q.fillRect(0, 0, 2.5, B + 1); q.fillRect(B / 2, 0, 1.6, B + 1); q.fillRect(0, sp - 2, B + 1, 2.5); } if (r() < .5) { e.fillStyle = 'rgba(255,255,255,.8)'; e.fillRect(10, sp + 4, 24, 3); e.fillRect(48, sp + 4, 24, 3); } });
   cell(F.glass, '#3d5a70', glass('#48687f', '#31495c', '#8ea2ae', 16));
   cell(F.dark, '#23303a', glass('#2c3b47', '#1b2630', '#55636c', 24));
   cell(F.tower, '#3f6e68', () => { glass('#4c8078', '#2f5a56', '#a9c4b8', 18)(); g.fillStyle = 'rgba(200,225,205,.35)'; for (let i = 0; i < 6; i++) g.fillRect(i * B, 0, 7, C); });
