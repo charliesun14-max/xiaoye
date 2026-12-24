@@ -2,7 +2,7 @@
 import { DRESS, winter } from './dress.js';
 import { idle, CALM, KIDS, TENSE } from './acts.js';
 import { THREE, GB, M, rng, col, clamp, lerp, damp, angDiff, TAU } from './core.js';
-import { VR, HR, slabs, solidsNear, heightAt, kerbAt, route, HILL, PROM, isMarket, inside, SHORE, FLOOR, bars, LEVELS, levelAt } from './plan.js';
+import { VR, HR, slabs, solidsNear, heightAt, kerbAt, route, HILL, BRIDGE, PROM, isMarket, inside, SHORE, FLOOR, bars, LEVELS, levelAt } from './plan.js';
 import { person } from './models.js';
 import { U } from './render.js';
 import { THINGS } from './things.js';
@@ -27,12 +27,22 @@ export function spot(x, z, rmin, rmax, seed) {
 /** open ground such as the park, the wharf or a square */
 export function openSpot(x, z, rad, seed) { const r = rng(seed); for (let t = 0; t < 80; t++) { const a = r() * TAU, q = Math.sqrt(r()) * rad, X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q; if (clearAt(X, Z, .55)) return [X, Z]; } return spot(x, z, 0, rad * 1.5, seed); }
 /** is there room to stand here? judged from the floor that's really at this point, not from the one the player happens to be on */
-export function clearAt(x, z, m) { const l = LEVELS.length && FLOOR.y ? levelAt(x, z, FLOOR.y + .3) : null, y = l !== null && Math.abs(l - FLOOR.y) < 1 ? FLOOR.y : 0; for (const s of solidsNear(x, z)) if (s.h > .1 && bars(s, y) && x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m) return false; return x > PROM.x0 + .8 && inside(x, z) || SHORE && x > SHORE.x0 + 1 && x < SHORE.x1 - 1 && z > SHORE.z0 + 1 && z < SHORE.z1 - 1 || Math.hypot(x - HILL.x, z - HILL.z) < 9; }
+export function clearAt(x, z, m) { const l = LEVELS.length && FLOOR.y ? levelAt(x, z, FLOOR.y + .3) : null, y = l !== null && Math.abs(l - FLOOR.y) < 1 ? FLOOR.y : 0; for (const s of solidsNear(x, z)) if (s.h > .1 && bars(s, y) && x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m) return false; return x > PROM.x0 + .8 && inside(x, z) || BRIDGE && x < PROM.x0 + 1 && x > BRIDGE.d && Math.abs(Math.abs(z - BRIDGE.z) - BRIDGE.w / 2 + 1.6) < 1.1 || SHORE && x > SHORE.x0 + 1 && x < SHORE.x1 - 1 && z > SHORE.z0 + 1 && z < SHORE.z1 - 1 || Math.hypot(x - HILL.x, z - HILL.z) < 9; }
 
 /** a road route pulled over to the pavement, for people on foot (side 1 or -1) or something rolling along the kerb */
+/** how much of a straight line is inside something, sampled every two metres */
+const stuck = (ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 2)); let k = 0; for (let i = 0; i <= n; i++) { const x = lerp(ax, bx, i / n), z = lerp(az, bz, i / n); for (const s of solidsNear(x, z)) if (s.h > .9 && s.y0 === undefined && !s.low && x > s.x0 - .2 && x < s.x1 + .2 && z > s.z0 - .2 && z < s.z1 + .2) { k++; break; } } return k; };
+/** the middle of the road nearest to a point, straight across from it */
+const across = (x, z) => { let b = null, d = 40; for (const [A, h] of [[VR, 0], [HR, 1]]) for (const r of A) { const e = Math.abs((h ? z : x) - r.c); if (e < d && (r.a === undefined || (h ? x : z) > r.a && (h ? x : z) < r.b)) { d = e; b = h ? [x, r.c] : [r.c, z]; } } return b; };
+/** along the pavements from one place to another. side: which one to start with; it changes over where that side is built up */
 export function walkway(x0, z0, x1, z1, side = 1) {
   const { pts } = route(x0, z0, x1, z1), P = [[x0, z0]]; const wide = (x, z, h) => { let w = 6; for (const v of h ? HR : VR) if (Math.abs((h ? z : x) - v.c) < v.w / 2) w = v.w; return w / 2 + 1.5; };
-  for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 14) continue; const tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L, w = wide((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.abs(tx) > .5), ox = -tz * w * side, oz = tx * w * side, k = Math.min(6.5, L * .3); P.push([a[0] + tx * k + ox, a[1] + tz * k + oz], [b[0] - tx * k + ox, b[1] - tz * k + oz]); }
+  // the first and last stretch, from where you are to the first corner
+  const join = (q, x, z) => { const a = across(x, z); return a && q && (Math.abs(a[0] - q[0]) < 1 || Math.abs(a[1] - q[1]) < 1) && Math.hypot(a[0] - q[0], a[1] - q[1]) > 9 ? a : null; }, a0 = join(pts[0], x0, z0), a1 = join(pts.at(-1), x1, z1), N = [...(a0 ? [a0] : []), ...pts, ...(a1 ? [a1] : [])];
+  for (let i = 0; i < N.length - 1; i++) {
+    const a = N[i], b = N[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 14) continue; const tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L, w = wide((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.abs(tx) > .5), ka = i || !a0 ? Math.min(6.5, L * .3) : 0, kb = i < N.length - 2 || !a1 ? Math.min(6.5, L * .3) : 0;
+    let best = null, bs = 1e9; for (const s of [side, -side]) for (const e of [0, -.8, .9, -2.2, 2.8, 4.6]) { const ox = -tz * (w + e) * s, oz = tx * (w + e) * s, q = [[a[0] + tx * ka + ox, a[1] + tz * ka + oz], [b[0] - tx * kb + ox, b[1] - tz * kb + oz]], c = stuck(...q[0], ...q[1]) * 3 + stuck(...P.at(-1), ...q[0]) * 3 + (s === side ? 0 : 2) + Math.abs(e) * .6; if (c < bs) { bs = c; best = q; } if (c < .1) break; } P.push(...best);
+  }
   P.push([x1, z1]); return P;
 }
 export const lengthOf = P => { let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return L; };
