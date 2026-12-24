@@ -30,6 +30,8 @@ import { GAMES } from './games.js';
 import { $, money } from './ui.js';
 import { CITY } from './where.js';
 import { Around } from './sounds.js';
+import { Voices } from './voices.js';
+import { Breath } from './breath.js';
 import { NAMED, settle, TOWN } from './town.js';
 
 const PI = Math.PI, KEY = 'xiaoye-quests' + (CITY === 'taipei' ? '' : '-' + CITY), pick = a => a[Math.random() * a.length | 0], hyp = Math.hypot, MAX = 6;
@@ -78,6 +80,7 @@ export class Quests {
     const on = this.inp.on; on.KeyJ = () => { if (S.mode === 'ride') { this.want = 1; this.book(true); } else if (S.mode === 'book') this.book(false); }; 
     // what the long stories leave behind, and what people say about you
     setup(geoOf, this.mat); this.ui.onLine = (n, s) => { const m = this.named(n); if (m) { base(m, null); say(m, s); } }; this.ui.onPick = t => { const later = /^(Maybe later|Goodbye)/.test(t || ''); this.body(later ? 'bow' : gesture(t || 'Yes')); act(this.spk?.m, t === 'Maybe later' ? 'down' : later ? 'bow' : 'yes'); };
+    const crew = n => { const C = this.walk.jobs?.crew; return !!C && Object.values(C.all).some(q => q.name === n && (q.guest || C.has?.(q.k))); }; this.voices = new Voices({ ui: this.ui, snd: this.snd, cam: this.cam, crowd: this.crowd, lookOf, named: n => this.named(n), beside: crew, me: () => this.walk.foot?.m, vol: this.voice });
     this.trace = new Trace({ scene: this.scene, mat: this.mat, sv: () => this.sv }); if (TOWN) this.board = new Board({ scene: this.scene, mat: this.mat, sv: () => this.sv, npcs: Object.values(this.npcs).map(m => m.position) });
     this.gifts = new Gifts({ scene: this.scene, mat: this.mat, rider: this.rider, walk: w, S }); const wear = w.wear.bind(w); w.wear = () => { wear(); if (this.gifts.on.coat && !S.look?.jacket) { w.foot.dress({ shirt: '#1b1b20', sleeve: 1, pants: '#23252c' }); this.rider.m.recolor?.({ jacket: '#1b1b20' }); } else if (w.foot.look.sleeve) w.foot.dress({ sleeve: 0, pants: '#2b3040' }); };
     for (const k in TALES) if (this.met('tale:' + k)) this.gifts.give(k, true); this.murmur();
@@ -351,7 +354,7 @@ export class Quests {
   }
   step(dt, playing) {
     this.bodies(dt);
-    this.t += dt; const S = this.S, m = this.me(), foot = S.foot; this.gifts.step(dt, m); this.trace.step(dt, this.cam.position); this.board?.step(this.cam.position); if (CITY !== 'taipei') { const v = this.cam.getWorldDirection(this.lv ||= new THREE.Vector3()); (this.around ||= new Around(this.snd, S)).step(dt, m, Math.atan2(v.x, v.z), foot && m.room && !m.room.street, this.env?.hour); } const live = S.mode === 'ride', my = m.y ?? 0, out = !(foot && m.room); if (!playing || S.mode === 'end') { this.signs.begin(); this.signs.end(); this.signs.hide(); this.arrows(null); this.ui.show('quest', false); return; }
+    this.t += dt; const S = this.S, m = this.me(), foot = S.foot; this.gifts.step(dt, m); this.trace.step(dt, this.cam.position); this.board?.step(this.cam.position); if (playing && !(foot && m.room && !m.room.street) && CITY !== 'taipei') (this.breath ||= new Breath(this.street, this.cam)).step(dt, foot ? this.walk.foot.m : null, this.crowd, this.voices.on.filter(u => u.m && u.k !== 'c').map(u => [u.m, this.voices.mouth(u)]), Math.abs(this.walk.foot.v || 0) > 3.2 ? 1 : 0); this.voices.step(dt, { says: this.walk.street?.says || this.street?.says, room: foot && m.room && !m.room.street ? 1 : 0, playing }); if (CITY !== 'taipei') { const v = this.cam.getWorldDirection(this.lv ||= new THREE.Vector3()); (this.around ||= new Around(this.snd, S)).step(dt, m, Math.atan2(v.x, v.z), foot && m.room && !m.room.street, this.env?.hour); } const live = S.mode === 'ride', my = m.y ?? 0, out = !(foot && m.room); if (!playing || S.mode === 'end') { this.signs.begin(); this.signs.end(); this.signs.hide(); this.arrows(null); this.ui.show('quest', false); return; }
     this.detail(dt, foot && m.room, live); this.hears(dt);
     this.rider.zip += this.rank() * .5; const cam = this.cam.position, to = { x: m.x, y: my, z: m.z };
     for (const a of this.actors) { const d = hyp(a.x - cam.x, a.z - cam.z); a.m.visible = d < 75; if (a.waiting && live && d < 9 && !a.hi) { a.hi = 1; act(a.m, 'wave'); } else if (d > 26) a.hi = 0; if (a.waiting && live && d < 7) a.face = Math.atan2(m.x - a.x, m.z - a.z); if (d < 80) a.step(dt); }

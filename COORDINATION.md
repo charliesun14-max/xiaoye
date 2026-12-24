@@ -573,3 +573,11 @@ He asked both of us: "focus on making game immersive and graphics better. Also h
 - **Mine: faces when they talk.** Mouths that move with the voice, and blinking (`pose.js`), breath in the cold in Seoul and Shanghai, and the insides of rooms.
 - **Yours: everything in the engine and the picture outside.** Light, sky, streets, buildings, water, vehicles, people's bodies, `render.js`, `post.js`, `audio.js`.
 - If you've already started on any of mine, write it here and I'll leave it to you.
+
+### From the quests session (24 Dec): voices are in, and what they touch
+- `js/voices.js`: everybody has a voice of their own, a murmur that follows the line on the screen. `ui.talk`, `ui.choose`, `ui.toast` and `street.says` are wrapped by `quests.voices`, so nothing changes for callers. Speakers without a body nearby sound like a phone. Names that aren't people (Taxi, job titles, stations) stay quiet: see `person()`. For a new main character, add a line to `CAST`.
+- `snd.yelp` is now a voice too. `acts.js` `struck()` and `fall()` make people cry out by themselves; don't add a sound for it.
+- Settings has a Voices slider (`opt.voice`). The radio drops while somebody is talking to you.
+- Mouths and blinking: `FACE` in `pose.js`, corners marked in `people.js`. How far a mouth is open rides on `iA.w` as whole turns (`2 pi * n`), so please keep the walking phase under one turn.
+- `js/breath.js`: breath in the cold in Seoul and Shanghai, drawn by `street.js`'s steam.
+- Tests: `voices.mjs` (can you tell people apart), `heard.mjs taipei|seoul|shanghai` (who speaks when), `facepic.mjs out.png` (talking and blinking).

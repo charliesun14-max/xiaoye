@@ -33,8 +33,17 @@ export const POST = `
     }
     PY-=iS.x;
 `;
-/** the same lines with vectors named the way the shader has them */
-export const glsl = s => s.replace(/\bP([XYZ])\b/g, (_, a) => 'p.' + a.toLowerCase()).replace(/\bN([XYZ])\b/g, (_, a) => 'n.' + a.toLowerCase());
+/** a face that moves. people.js marks the corners that do: .02 to .22 comes down with the jaw, .26 to .46 with the eyelid. How far the mouth is open rides on top of iA.w, whole turns that make no difference to the walk (voices.js). Blinking goes by itself, everybody in their own time */
+export const FACE = `
+    if(part<.5&&p.y>1.468&&p.y<1.63&&p.z>0.){
+      float mo=floor(iA.w/6.2831853+.001)/15.,bt=fract(uTime*.21+mod(iA.w,6.2831853)*1.7);
+      if(part<.01)p.y-=mo*.0065*(1.-smoothstep(1.505,1.536,p.y))*smoothstep(1.468,1.49,p.y)*smoothstep(.03,.085,p.z);
+      else if(part<.24)p.y-=mo*(part-.02)*.06;
+      else p.y-=smoothstep(0.,.012,bt)*(1.-smoothstep(.02,.034,bt))*(part-.26)*.0775;
+    }
+`;
+/** the same lines with vectors named the way the shader has them. The face goes first, before the head turns */
+export const glsl = s => (s === PRE ? FACE : '') + s.replace(/\bP([XYZ])\b/g, (_, a) => 'p.' + a.toLowerCase()).replace(/\bN([XYZ])\b/g, (_, a) => 'n.' + a.toLowerCase());
 
 /** where a hand is, in the person's own space. V is the sixteen numbers in the order iP iQ iR iS, side 0 the right hand, 1 the left */
 export function hand(V, side = 0, W = V[15]) {
