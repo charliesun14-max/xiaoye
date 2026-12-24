@@ -38,8 +38,8 @@ export class Jobs {
   get rank() { return this.fam.rank; }
   // ================= the cast =================
   cast() {
-    const occ = {}; this.room = {}; this.hub.floors.slice(0, 5).forEach((f, i) => f.rooms.slice(1).forEach(R => { const n = occ[R.key] = (occ[R.key] || 0) + 1, k = n > 1 ? R.key + n : R.key; if (F.byKey[k]) { R.mem = k; this.room[k] = R; } })); this.sky = this.hub.floors.at(-1).hall;
-    for (const q of F.MEMBERS) if (q.roof) { const m = person(q.look), p = this.inner.world(this.sky, q.roof[0], q.roof[1]); m.position.set(p[0], this.sky.fy, p[1]); m.visible = false; this.scene.add(m); this.extra.push({ id: 'm:' + q.k, mem: q.k, name: q.n, zh: q.zh, m, R: this.sky, x: p[0], z: p[1], y: this.sky.fy + 1.45 }); }
+    const occ = {}; this.room = {}; this.hub.floors.slice(0, 5).forEach((f, i) => f.rooms.slice(1).forEach(R => { const n = occ[R.key] = (occ[R.key] || 0) + 1, k = n > 1 ? R.key + n : R.key; if (F.byKey[k]) { R.mem = k; this.room[k] = R; } })); this.sky = this.hub.floors.at(-1)?.hall;
+    for (const q of F.MEMBERS) if (q.roof && this.sky) { const m = person(q.look), p = this.inner.world(this.sky, q.roof[0], q.roof[1]); m.position.set(p[0], this.sky.fy, p[1]); m.visible = false; this.scene.add(m); this.extra.push({ id: 'm:' + q.k, mem: q.k, name: q.n, zh: q.zh, m, R: this.sky, x: p[0], z: p[1], y: this.sky.fy + 1.45 }); }
     const g = person(F.INSPECTOR); g.visible = false; this.scene.add(g); this.gao = { id: 'm:gao', mem: 'gao', name: 'Inspector Gao', zh: '高警官', m: g, R: null, x: 0, z: 0, y: 0 }; this.extra.push(this.gao);
   }
   /** your handler wants a word: after the second vote, and after the fourth */

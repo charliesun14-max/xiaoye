@@ -1,4 +1,5 @@
 // Where things happen. Rings sit on the road; people stand on the pavement and look at them.
+import { CITY } from './where.js';
 const P = (id, zh, en, ring, npc, face, more = {}) => ({ id, zh, en, ring, npc, face, ...more });
 const E = -Math.PI / 2, W = Math.PI / 2, S = 0, N = Math.PI; // facing: S looks towards +z
 export const PLACES = Object.fromEntries([
@@ -34,4 +35,4 @@ export const STAMPS = [
   { id: 'cats', x: -40, z: 215.5, zh: '貓巷', en: 'Cat lane', fact: 'Nobody owns the cats here, and everybody feeds them. It\'s the one thing on this street the gangs don\'t take a cut of.' },
   { id: 'summit', x: 436, z: 88, zh: '象山', en: 'Elephant Mountain', fact: 'From the city, the ridge looks like an elephant\'s head. Your mother used to bring you up here to watch the sunrise.' },
 ];
-export const nearPlace = (x, z, d = 6) => Object.values(PLACES).some(p => Math.hypot(p.ring[0] - x, p.ring[1] - z) < d || Math.hypot(p.npc[0] - x, p.npc[1] - z) < d);
+export const nearPlace = (x, z, d = 6) => Object.values(PLACES).some(p => !p.spot === (CITY === 'taipei') && (Math.hypot(p.ring[0] - x, p.ring[1] - z) < d || Math.hypot(p.npc[0] - x, p.npc[1] - z) < d));

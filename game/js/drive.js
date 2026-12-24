@@ -7,6 +7,7 @@ import { person } from './models.js';
 import { act, base, snap, rest, inCar } from './acts.js';
 import { open, give, hold } from './guns.js';
 import { Puffs } from './puffs.js';
+import { MOORED, PARKED, WATER, AIR } from './abroad.js';
 import { Interiors } from './interiors.js';
 import { floorsOf } from './upstairs.js';
 import { Actor, randomLook } from './actors.js';
@@ -29,17 +30,19 @@ export class Drive {
   /** what is waiting for somebody to take it */
   moor() {
     const W = (k, c, x, z, h) => { const m = this.add(k, c, x, z, h); m.moored = 1; m.at = [x, z, h]; return m; }, C = (k, c, x, z, h) => { const m = this.add(k, c, x, z, h); m.at = [x, z, h]; return m; };
-    W('speed', '#c8352c', -386, 3.6, PI / 2); W('speed', '#e8ecf0', -396, 3.6, PI / 2); W('fish', '#2a7f8a', -391, -4.1, -PI / 2); W('fish', '#c86a2a', -392, 180.2, PI / 2); W('speed', '#2a2f8a', -391, 172.5, -PI / 2); W('speed', '#e0a83a', -389, -173.4, PI / 2); W('patrol', '#ffffff', -399, -166.2, -PI / 2);
+    if (MOORED) { for (const q of MOORED) W(...q); } else { W('speed', '#c8352c', -386, 3.6, PI / 2); W('speed', '#e8ecf0', -396, 3.6, PI / 2); W('fish', '#2a7f8a', -391, -4.1, -PI / 2); W('fish', '#c86a2a', -392, 180.2, PI / 2); W('speed', '#2a2f8a', -391, 172.5, -PI / 2); W('speed', '#e0a83a', -389, -173.4, PI / 2); W('patrol', '#ffffff', -399, -166.2, -PI / 2); }
     for (const p of PADS) if (p.k) { const m = this.add(p.k, p.c, p.x, p.z, p.h || 0, p.y ?? under(p.x, p.z, 200).h); m.at = [p.x, p.z, p.h || 0]; m.pad = p; }
+    if (PARKED) { for (const q of PARKED) C(...q); return; }
     C('coupe', '#c81e3a', -344.5, 11, PI); C('van', '#3f6f9f', -343.6, 187, PI); C('sedan', '#17191d', -344.2, -160, 0); C('taxi', '#f5b81a', -343.8, 44, 0); C('coupe', '#23262e', -345, -28, 0); C('sedan', '#cdd1d6', -344, -186, PI);
   }
   // ================= other people's =================
   people() {
     const R = RIVER, mk = (k, c, P, sp, look, stops = []) => { const m = this.add(k, c, P[0][0], P[0][1], 0, SPEC[k].med === 'water' ? 0 : 60); m.npc = { P, s: Math.random() * 400, sp, stops, wait: 0 }; m.v = sp; this.man(m, look); this.npc.push(m); return m; };
-    mk('ferry', '#e8e4d8', [[-411, -200], [-411, -170], [-411, -140], [-446, -90], [-452, 0], [-440, 110], [-405, 150], [-404.9, 176], [-405, 204], [-452, 214], [-486, 120], [-492, -60], [-470, -190], [-430, -222]], 7.5, { hair: '#8d8784', shirt: '#e8ecf0', cap: '#1c2a4a', sleeve: 1 }, [1, 7]);
+    if (WATER) { const L = [{ hair: '#8d8784', shirt: '#e8ecf0', cap: '#1c2a4a', sleeve: 1 }, { hair: '#5a5450', shirt: '#5a6a5a', cap: '#d8c48a' }, { hair: '#17141a', shirt: '#2a4a8a', cap: '#1c2a4a', sleeve: 1 }]; for (const [k, c, P, sp, stops] of WATER) mk(k, c, P, sp, L[k === 'ferry' ? 0 : k === 'patrol' ? 2 : 1], stops); for (const [k, c, P, sp] of AIR) mk(k, c, P, sp, L[2]); }
+    else { mk('ferry', '#e8e4d8', [[-411, -200], [-411, -170], [-411, -140], [-446, -90], [-452, 0], [-440, 110], [-405, 150], [-404.9, 176], [-405, 204], [-452, 214], [-486, 120], [-492, -60], [-470, -190], [-430, -222]], 7.5, { hair: '#8d8784', shirt: '#e8ecf0', cap: '#1c2a4a', sleeve: 1 }, [1, 7]);
     mk('fish', '#7a5636', [[-520, -240], [-505, -120], [-540, 0], [-505, 110], [-530, 200], [-565, 60], [-560, -120]], 4.6, { hair: '#5a5450', shirt: '#5a6a5a', cap: '#d8c48a' }); mk('fish', '#2f6a4a', [[-392, -90], [-420, -60], [-428, -110], [-400, -130]], 3, { hair: '#17141a', shirt: '#7a4a3a', cap: '#c8b48a' });
     mk('speed', '#e07aa0', [[-430, -260], [-468, -80], [-470, 60], [-432, 222], [-432, 250], [-470, 300], [-528, 250], [-528, 222], [-530, 0], [-548, -190]], 15, { hair: '#2a1c18', long: 1, shirt: '#e8e4da' }); mk('patrol', '#ffffff', [[-456, 290], [-456, 222], [-476, 40], [-476, -280], [-560, -260], [-574, 20], [-552, 222], [-552, 250], [-510, 300]], 10, { hair: '#17141a', shirt: '#2a4a8a', cap: '#1c2a4a', sleeve: 1 });
-    mk('heli', '#e8a21c', [[-300, -120], [-60, -200], [150, -130], [250, 60], [120, 210], [-120, 200], [-330, 120], [-480, 10]], 15, { hair: '#17141a', shirt: '#3a4454', cap: '#2a3038' }); mk('pheli', '#ffffff', [[60, 60], [-110, 90], [-210, -40], [-90, -150], [90, -190], [200, -30]], 12, { hair: '#17141a', shirt: '#2a4a8a', cap: '#2a3038' });
+    mk('heli', '#e8a21c', [[-300, -120], [-60, -200], [150, -130], [250, 60], [120, 210], [-120, 200], [-330, 120], [-480, 10]], 15, { hair: '#17141a', shirt: '#3a4454', cap: '#2a3038' }); mk('pheli', '#ffffff', [[60, 60], [-110, 90], [-210, -40], [-90, -150], [90, -190], [200, -30]], 12, { hair: '#17141a', shirt: '#2a4a8a', cap: '#2a3038' }); }
     for (const m of this.npc) { const N = m.npc; N.c = new THREE.CatmullRomCurve3(N.P.map(p => new THREE.Vector3(p[0], 0, p[1])), true); N.L = N.c.getLength(); N.at = N.stops.map(i => { let b = 0, bd = 1e9; for (let s = 0; s < 1; s += .002) { const q = N.c.getPointAt(s), d = hyp(q.x - N.P[i][0], q.z - N.P[i][1]); if (d < bd) { bd = d; b = s; } } return b * N.L; }); }
   }
   /** somebody at the wheel */

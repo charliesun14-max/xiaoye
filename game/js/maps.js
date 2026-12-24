@@ -8,7 +8,7 @@
 //   beyond    the city past the edges, only looked at. arcade: which fronts the pavement runs under, if not all. gaps: how far apart the rows of parked scooters are
 //   lanes     how far from the middle cars drive, if it isn't the usual. truss: its bridge over the creek is the old steel one
 //   carve     part of a block given over to a landmark, the rest stays as it is: x0 z0 x1 z1
-//   shore     the bank on the other side of the river. bridge: the one that goes there. quayEnd, reach: how far the quay and the river go
+//   shore     the bank on the other side of the river. bridge: the one that goes there. quayEnd, reach: how far the quay and the river go. landings: gaps in the rail for a ferry
 //   sink      ground cut away: a stream or a creek, with its floor. decks: flat things over it or over the river. ramps: the same, but sloping
 import { CITY } from './where.js';
 
@@ -97,7 +97,7 @@ const shanghai = {
   decks: [], ramps: [],
   market: { h: 1, c: 170, a: -66, b: 278 },
   piers: [{ x0: -414, x1: -376, z0: -2, z1: 2 }, { x0: -436, x1: -414, z0: -11, z1: 11, pad: 1 }, { x0: -408, x1: -376, z0: -206, z1: -202 }, { x0: -402, x1: -376, z0: 118, z1: 122 }],
-  shore: { x0: -650, x1: -590, z0: 40, z1: 220 }, quayEnd: 440, reach: 470, deep: { '0,5': 50 }, carve: { '5,0': [133, -250, 157, -176] },
+  shore: { x0: -650, x1: -590, z0: 40, z1: 220 }, quayEnd: 440, reach: 470, landings: [[401.4, 406.6]], deep: { '0,5': 50 }, carve: { '5,0': [133, -250, 157, -176] },
   pads: [{ id: 'river', x: -425, z: 0, h: Math.PI / 2, k: 'heli', c: '#23262e', name: 'River platform' }],
   beyond: [[-320, -450, 330, -322, 26], [-330, 420, 330, 550, 26], [340, -450, 560, 550, 28], [-330, -570, 330, -460, 34]], arcade: (k, x0, z0, x1, z1) => k === 'S' && Math.abs(z1 + 100.6) < 3 || k === 'N' && Math.abs(z0 + 79.4) < 3, gaps: 1.6,
   quay: { zh: '外滩', en: 'The Bund' }, lane: n => [n + '弄', `Lane ${n}`],

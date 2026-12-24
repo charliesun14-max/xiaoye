@@ -1,5 +1,6 @@
 // Things that go up. Gas bottles stand outside the kitchens and on the building sites, as they do all over the city: put a bullet in one and it takes whoever is beside it.
 // The petrol bottles that Pan's people throw are in here too: a ring on the ground, a second to move, and fire for a while.
+import { KEGS } from './abroad.js';
 import { THREE, GB, M, col, rng, clamp } from './core.js';
 import { solid, heightAt, kerbAt, slabs } from './plan.js';
 import { open } from './guns.js';
@@ -21,7 +22,7 @@ export class Kegs {
   add(x, z, R = null) { this.l.push({ x, z, y: R ? R.fy : Y(x, z), R, live: 1, keg: 1, hp: 1, top: 1, dk: 0, st: 'keg' }); if (!R) solid(x - .42, z - .28, x + .42, z + .58, 1.05); }
   /** where they stand: the places with a story, and kitchens' back steps all over the city */
   place() {
-    const P = [[-369.2, 132], [-359.4, 126.5], [-366, 119.8], [-361.5, 214.5], [-368.6, 226], [-354.5, 208.4], [-50.5, 9.4], [-33.4, 7.6], [-41.5, 11.2], [-197, 92.6], [-182.6, 92.6], [43.4, -162.8], [57, -162.8]]; for (const [x, z] of P) for (const [a, b] of [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.3], [0, -1.3], [2, 1.5], [-2, -1.5]]) if (open(x + a, z + b, .75)) { this.add(x + a, z + b); break; }
+    const P = KEGS || [[-369.2, 132], [-359.4, 126.5], [-366, 119.8], [-361.5, 214.5], [-368.6, 226], [-354.5, 208.4], [-50.5, 9.4], [-33.4, 7.6], [-41.5, 11.2], [-197, 92.6], [-182.6, 92.6], [43.4, -162.8], [57, -162.8]]; for (const [x, z] of P) for (const [a, b] of [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.3], [0, -1.3], [2, 1.5], [-2, -1.5]]) if (open(x + a, z + b, .75)) { this.add(x + a, z + b); break; }
     const r = rng(7117), doors = this.inner.list.filter(q => !q.up && !q.b?.hub && q.fy < 1); for (let q = 0, n = 0; q < 900 && n < 44; q++) { const s = slabs[r() * slabs.length | 0]; if (s.sp) continue; const E = ['S', 'E', 'N', 'W'].filter(k => s.edge[k] === 'street'); if (!E.length) continue; const k = E[r() * E.length | 0], w = (s.block.sw[k] || 3.6) - .62, h = k === 'S' || k === 'N', x = h ? s.x0 + 2 + r() * (s.x1 - s.x0 - 4) : k === 'W' ? s.x0 + w : s.x1 - w, z = h ? k === 'N' ? s.z0 + w : s.z1 - w : s.z0 + 2 + r() * (s.z1 - s.z0 - 4); if (!open(x, z, .7) || doors.some(d => hyp(d.cx - x, d.cz - z) < 3.4) || this.l.some(o => hyp(o.x - x, o.z - z) < 26)) continue; this.add(x, z); n++; }
   }
   spark(x, y, z, vx, vy, vz, s, T, g = 0) { const p = this.sp[this.si = (this.si + 1) % this.sp.length]; Object.assign(p, { x, y, z, vx, vy, vz, sc: s, T, t: T, g }); p.s.visible = true; }
