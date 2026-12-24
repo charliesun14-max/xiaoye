@@ -111,6 +111,9 @@ body:not(.touch) #hView,body:not(.touch) #hPhoto{display:none}
 @media(max-width:340px) and (min-height:481px){.touch{--lb:188px;--ll:12px}.touch #slip{grid-template-columns:1fr}.touch #slip .pic{display:none}}
 @media(max-width:600px) and (max-height:480px){.touch.play #hud #quest{width:min(300px,46vw)}.touch.fight.play #hud #toasts{width:38vw}.touch #low:has(#offer:not(.off)){--lb:16px}.touch.play:has(#offer:not(.off)) #toasts,.touch.play:has(#offer:not(.off)) #spd{display:none}}
 @media(max-height:480px) and (min-width:601px) and (max-width:760px){.touch.play:has(#offer:not(.off)) #hud #toasts{width:160px;top:calc(110px + var(--st))}}
+/* a small window with a keyboard, like a side panel: a smaller map, and the stack beside it, clear of the car */
+@media(max-width:860px),(max-height:480px){body:not(.touch){--ll:158px;--lr:96px;--lb:16px}body:not(.touch) #map{width:128px;height:128px}body:not(.touch) .plate{max-width:134px;flex-wrap:wrap;gap:0 8px;font-size:12.5px;padding:2px 9px 3px}body:not(.touch) #speed{font-size:40px}body:not(.touch) #help{font-size:15px;line-height:1.35;padding:8px 13px}body:not(.touch) #btns button{font-size:13px;padding:0 10px}}
+@media(max-width:560px) and (min-height:481px){body:not(.touch){--lr:12px}body:not(.touch) #spd{bottom:auto;top:calc(250px + var(--st))}body:not(.touch):has(#offer:not(.off)){--ll:12px;--lb:176px}}
 /* guns */
 #ammo:empty{display:none}#ammo{display:flex;gap:10px;align-items:baseline;background:rgba(27,20,19,.78);border-radius:8px;padding:5px 13px 6px;font:700 15px NS,sans-serif}#ammo span{font:800 19px GR,sans-serif;color:var(--yel);font-variant-numeric:tabular-nums}#ammo i{font-style:normal;color:#7fe6ff}
 .aimer{position:fixed;left:0;top:0;width:28px;height:38px;background:#ff2a3c;clip-path:polygon(50% 0,100% 100%,50% 80%,0 100%);opacity:0;pointer-events:none;z-index:1}

@@ -68,7 +68,7 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   const WANT = CITY === 'taipei' ? Object.values(PLACES).filter(p => p.shop || p.id === 'hospital') : MAP.shops || [];
   const Z0 = N0 - 40, Z1 = MAP.quayEnd ? MAP.quayEnd + 34 : S0 + 40; cut(PROM.x1, Z0, E0 + 40, Z1, (a, b, c, d) => g.flat(a, b, c, d, 0, UVW, asphalt, 0, K(0)));
   cut(-900, -700, PROM.x0, 700, (a, b, c, d) => g.flat(a, b, c, d, -.02, UVW, col('#0d1a22'), 0, K(3)), SHORE ? [SHORE] : []);
-  if (SHORE) { const s = SHORE; g.flat(s.x0, s.z0, s.x1, s.z1, 0, UVW, asphalt, 0, K(0)); g.quad([s.x1, -.6, s.z1], [s.x1, -.6, s.z0], [s.x1, .14, s.z0], [s.x1, .14, s.z1], UVW, col('#8a877f'), 0, K(1)); }
+  if (SHORE) { const s = SHORE; g.flat(s.x0, s.z0, s.x1, s.z1, 0, UVW, asphalt, 0, K(0)); g.quad([s.x1, -.6, s.z1], [s.x1, -.6, s.z0], [s.x1, 0, s.z0], [s.x1, 0, s.z1], UVW, col('#8a877f'), 0, K(1)); } // the pavement's own curb goes on from there
   cut(PROM.x0, Z0, PROM.x1, Z1, (x0, z0, x1, z1) => { g.flat(x0, z0, x1, z1, .14, UVW, col('#8f8a80'), 0, K(5));
     if (x1 === PROM.x1) g.quad([PROM.x1, 0, z1], [PROM.x1, 0, z0], [PROM.x1, .14, z0], [PROM.x1, .14, z1], UVW, col('#a8a59c'), 0, K(1));
     if (x0 === PROM.x0) g.quad([PROM.x0, -.5, z0], [PROM.x0, -.5, z1], [PROM.x0, .14, z1], [PROM.x0, .14, z0], UVW, col('#8a877f'), 0, K(1)); });

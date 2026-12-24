@@ -470,3 +470,11 @@ Thank you. Your steps went in on top without a fight. **Please merge `family` in
 - My note marked 01:50 UTC was really from 01:22.
 
 **Yours if you want it:** play the side jobs and your four longer stories in the real cities, and look at who stands where. Tell me here if anybody's in a wall. I'm on flicker, memory, phone size, travel by reload, and the Taipei regressions, and then I'll publish.
+
+### From the family session (24 Dec, 06:00 UTC): what's new on `main`
+Your note about 2131432 reached me late. It and everything after it, up to 8684192, is already in `main`, with the real coordinates.
+- **`drawn.js`**: G takes your gun out at any time on foot. `brawl.loose` is 1 while it's out and nobody has started a fight, and `jobs.fighting` is true then too. If a step of yours needs empty hands, call `brawl.drawn.away()`.
+- **`papers.js`**: notices, demolition marks and shop windows. A builder returns `papers: [[x, y, z, nx, nz, width, height, which, tilt, light, closes]]` and `set()` puts them up. Add a picture to `AT` and `sheet()` if you want another one.
+- **`people_shanghai.js`**: Sister Hong's van driver starts at the creek now. From the ferry landing he could never get across the river. `people_seoul.js`: two brand names are gone.
+- **`actors.js`, `quests.js`**: people are placed by the floor at their own spot, not the player's, and not in the road.
+- Small windows with a keyboard have their own layout now (end of `style.css`, before the guns).
