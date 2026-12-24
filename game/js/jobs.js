@@ -168,8 +168,9 @@ export class Jobs {
   }
   /** just before the picture is drawn: passers-by who are in the way of whoever is talking are left out of it. back() undoes it */
   clearShot() {
-    const P = this.P, c = this.cam.position, f = this.walk.foot; if (!P || P.x === undefined) return; const x = P.mate?.x ?? P.a?.x ?? P.x, z = P.mate?.z ?? P.a?.z ?? P.z, dx = x - c.x, dz = z - c.z, L = Math.hypot(dx, dz) || 1; if (L > 7) return;
+    const P = this.P, c = this.cam.position, f = this.walk.foot; if (!P || P.x === undefined) return null; const x = P.mate?.x ?? P.a?.x ?? P.x, z = P.mate?.z ?? P.a?.z ?? P.z, dx = x - c.x, dz = z - c.z, L = Math.hypot(dx, dz) || 1; if (L > 7) return null;
     for (const m of this.scene.children) { if (!m.joints || !m.visible || m === f.m) continue; const p = m.position, ex = p.x - c.x, ez = p.z - c.z, d = Math.hypot(ex, ez); if (d > L || Math.abs(p.y + 1 - c.y) > 1.6 || Math.hypot(p.x - x, p.z - z) < .35) continue; const t = (ex * dx + ez * dz) / L, o = Math.abs(ex * dz - ez * dx) / L; if (t > -.4 && t < L - .25 && (d < 1.1 || o < .3 + t * .12)) { m.visible = false; this.hid.push(m); } }
+    return { x: c.x, z: c.z, ux: dx / L, uz: dz / L, L, y: P.y, w: Math.tan(this.cam.fov * PI / 360) * this.cam.aspect + .08 }; // the same for the street: see veiled() in sim.js
   }
   back() { for (const m of this.hid) m.visible = true; this.hid.length = 0; }
   /** how much other people spoil the view of T from here. 0: not at all. 6: the lens is inside somebody */
@@ -219,7 +220,7 @@ export class Jobs {
   }
   /** a step or two towards you, if they're standing off and the way is clear. P is then where they'll be */
   nearer(P) {
-    const f = this.walk.foot, d = Math.hypot(P.x - f.x, P.z - f.z), q = P.mate || P.a, R = P.R && !P.R.street ? P.R : null; if (!q || d < 2 || d > 9) return P; const x = f.x + (P.x - f.x) / d * 1.6, z = f.z + (P.z - f.z) / d * 1.6; if (!open(x, z, .3, R) || clearTo(P.x, P.z, x, z, R) < 1 || [...this.crew.on.filter(p => p.shown), ...this.folk].some(p => p !== q && Math.hypot(p.x - x, p.z - z) < .75)) return P; if (P.mate) this.sc.go = { q, x, z }; else q.go([[q.x, q.z], [x, z]], 1.5); return { ...P, x, z };
+    const f = this.walk.foot, d = Math.hypot(P.x - f.x, P.z - f.z), q = P.mate || P.a, R = P.R && !P.R.street ? P.R : null; if (!q || d < 2 || d > 9 || P.mate && d > 4.2) return P; const x = f.x + (P.x - f.x) / d * 1.6, z = f.z + (P.z - f.z) / d * 1.6; if (!open(x, z, .3, R) || clearTo(P.x, P.z, x, z, R) < 1 || this.drive?.inWay(P.x, P.z, x, z, f.y, .2) || [...this.crew.on.filter(p => p.shown), ...this.folk].some(p => p !== q && Math.hypot(p.x - x, p.z - z) < .75)) return P; if (P.mate) this.sc.go = { q, x, z }; else q.go([[q.x, q.z], [x, z]], 1.5); return { ...P, x, z };
   }
   open_() { const S = this.S; S.mode = 'talk'; this.world.frozen = true; document.body.classList.add('talking'); }
   close_() { const S = this.S, P = this.P; if (!this.shot) this.cine(null); S.mode = 'ride'; this.world.frozen = false; document.body.classList.remove('talking'); if (P) { if (P.K) P.K.turn = null; if (P.m) P.m.turn = null; if (P.a) P.a.face = null; if (P.npc) this.npcs[P.npc].userData.turn = null; } this.P = null; }
@@ -307,8 +308,8 @@ export class Jobs {
   bye(k) { this.guests?.delete(k); this.pt0 = 0; }
   /** the story between the votes, who is at your side, and trouble that finds you */
   night(dt, w, live) {
-    const V = this.fam, X = this.job('x'); if ((this.pt0 = (this.pt0 || 0) - dt) < 0) { this.pt0 = .4; const g = this.party(w), G = this.guests; if (G?.size && !(X && this.track === 'x') && V.ph !== 3 && V.ph !== 4) { g.length = Math.min(g.length, 1); g.unshift(...G); } if (V.ph === 1 && !g.length && this.crew.on.length && this.due()) this.crew.say(this.crew.on[0], 'You go ahead. I\'ll catch up with you.', 4200); this.crew.want(g); this.cast2 = V.ph === 3 || V.ph === 4 || !!X && this.track === 'x'; } this.actStep(dt, live); if (X) this.voices(X, dt); if (!live) return;
-    for (const a of [...this.folk]) { a.m.visible = Math.hypot(a.x - w.x, a.z - w.z) < 70 && (!a.R || this.inner.live.has(a.R)); if (a.R?.built) { a.mt ||= person.indoor(); person.light(a.mt, a.R.built.mat.uniforms); a.m.material = a.mt; } a.step(dt); if (Math.hypot(a.x - w.x, a.z - w.z) > 65) { a.off(); this.folk.splice(this.folk.indexOf(a), 1); } }
+    const V = this.fam, X = this.job('x'); if ((this.pt0 = (this.pt0 || 0) - dt) < 0) { this.pt0 = .4; const g = this.party(w), G = this.guests; if (G?.size && !(X && this.track === 'x') && V.ph !== 3 && V.ph !== 4) { g.length = Math.min(g.length, 1); g.unshift(...G); } if (V.ph === 1 && !g.length && this.crew.on.length && this.due()) this.crew.say(this.crew.on[0], 'You go ahead. I\'ll catch up with you.', 4200); this.crew.want(g); this.cast2 = V.ph === 3 || V.ph === 4 || !!X && this.track === 'x'; } this.actStep(dt, live); if (X) this.voices(X, dt); if (!live && this.S.mode !== 'talk') return;
+    /* they move while they talk, too */ for (const a of [...this.folk]) { a.m.visible = Math.hypot(a.x - w.x, a.z - w.z) < 70 && (!a.R || this.inner.live.has(a.R)); if (a.R?.built) { a.mt ||= person.indoor(); person.light(a.mt, a.R.built.mat.uniforms); a.m.material = a.mt; } a.step(dt); if (Math.hypot(a.x - w.x, a.z - w.z) > 65) { a.off(); this.folk.splice(this.folk.indexOf(a), 1); } } if (!live) return;
     if (this.ready()) { if ((this.xt = (this.xt ?? 9) - dt) < 0) { this.xt = 9; this.mission(V.x); return; } }
     if (V.ph === 0 && V.op && !V.lan && this.S.foot && this.walk.foot.room?.key === 'mall' && !this.fighting && (this.lt = (this.lt || 0) + dt) > 2.4) { this.lt = 0; V.lan = 1; this.keepSave(); this.aunt(); return; }
     // the first time somebody walks up to you
@@ -365,7 +366,7 @@ export class Jobs {
   }
   /** give whoever is with you and has something to say time to get out, or to catch up */
   here(l, st, dt) {
-    const f = this.walk.foot; let ok = 1; for (const [n] of l) { const k = Object.keys(CREW).find(q => CREW[q].name === n), q = k && this.crew.has(k) && this.crew.all[k]; if (!q || q.shown && q.st === 'foot' && q.R === f.room && Math.hypot(q.x - f.x, q.z - f.z) < 3.8) continue; ok = 0; if ((st.gw || 0) > 4 && q.shown && q.st !== 'in' && !f.on2 && this.crew.unseen(q)) { q.shown = false; q.retry = .1; st.gw = 2; } }
+    const f = this.walk.foot; let ok = 1; for (const [n] of l) { const k = Object.keys(CREW).find(q => CREW[q].name === n), q = k && this.crew.has(k) && this.crew.all[k]; if (!q || q.shown && q.st === 'foot' && q.R === f.room && Math.hypot(q.x - f.x, q.z - f.z) < 3.8 && !this.drive?.inWay(f.x, f.z, q.x, q.z, f.y, .1)) continue; ok = 0; if ((st.gw || 0) > 4 && q.shown && q.st !== 'in' && !f.on2 && this.crew.unseen(q)) { q.shown = false; q.retry = .1; st.gw = 2; } }
     st.gt = (st.gt || 0) + dt; return !!ok || (st.gw = (st.gw || 0) + dt) > 7 || st.gt > 9; // and never longer than nine seconds, however often somebody has to be fetched
   }
   /** nobody is standing there already, and nothing is parked there */

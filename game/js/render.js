@@ -37,7 +37,8 @@ float hg(vec3 p){vec2 h=p.xz-vec2(436.,88.);return dot(h,h)<1600.?p.y-54.:p.y;} 
 vec3 lamp(vec2 xz){vec3 l=texture2D(uLM,(xz-uLMR.xy)*uLMR.zw).rgb;l*=l*4.6;vec2 h=xz-vec2(436.,88.);float q=dot(h,h);if(q<2500.)l+=vec3(.62,.46,.32)*exp(-q/240.);return l/(1.+l*.42);}
 vec3 lightAt(vec3 p,vec3 n,float ao){
   #ifdef INDOOR
-  return (uRa*(.75+.25*n.y)+uRc*(.42+.58*max(n.y*.7+n.z*.2+.25,0.))+uRn*(.5+.5*n.x)+uRm*(.5-.5*n.x))*mix(.2,1.,uRo);
+  vec3 li=(uRa*(.75+.25*n.y)+uRc*(.42+.58*max(n.y*.7+n.z*.2+.25,0.))+uRn*(.5+.5*n.x)+uRm*(.5-.5*n.x))*mix(.2,1.,uRo);
+  float lm=max(dot(li,vec3(.3,.55,.15)),.001),le=max(lm-.5,0.); return li*(min(lm,.5)+le/(1.+le*1.9))/lm; // the brightest rooms don't wash a face out to white
   #endif
   vec3 l=mix(uAB,uAT,n.y*.5+.5)*ao;
   l+=uSC*max(dot(n,uSD),0.)*smoothstep(3.,17.,p.y);

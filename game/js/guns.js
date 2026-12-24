@@ -47,6 +47,12 @@ export function push(q, r = .28, R = null) {
   if (R) { const k = R.rect; q.x = clamp(q.x, k[0] + r + .06, k[2] - r - .06); q.z = clamp(q.z, k[1] + r + .06, k[3] - r - .06); } else if (q.x < PROM.x0 + .9 && !onPier(q.x, q.z)) { const w = Math.abs(q.x - PROM.x0) < 1.6; if (w) q.x = PROM.x0 + .9; }
   for (const s of boxesOf(R, q.x, q.z)) { if (low(s) > (R ? 1.5 : 3) || top(s) < .13 || !R && s.h < .3 && s.h > 0) continue; const b = rect(s), cx = clamp(q.x, b.x0, b.x1), cz = clamp(q.z, b.z0, b.z1), ex = q.x - cx, ez = q.z - cz, l = Math.hypot(ex, ez); if (l < r && l > 1e-4) { q.x += ex / l * (r - l); q.z += ez / l * (r - l); } else if (l <= 1e-4) { const e = [[q.x - b.x0, -1, 0], [b.x1 - q.x, 1, 0], [q.z - b.z0, 0, -1], [b.z1 - q.z, 0, 1]].sort((p, o) => p[0] - o[0])[0]; q.x += e[1] * (e[0] + r); q.z += e[2] * (e[0] + r); } }
 }
+/** up against something low on the way to (x, z), a crate or a table: the corner of it to walk to first, or null */
+export function corner(q, x, z, R = null) {
+  const L = Math.hypot(x - q.x, z - q.z) || 1, ux = (x - q.x) / L, uz = (z - q.z) / L; let best = null, low1 = 1e9;
+  for (const s of boxesOf(R, q.x + ux * .3, q.z + uz * .3)) { if (low(s) > (R ? 1.5 : 3) || top(s) < .13) continue; const b = rect(s), cx = clamp(q.x, b.x0, b.x1), cz = clamp(q.z, b.z0, b.z1); if (Math.hypot(q.x - cx, q.z - cz) > .5 || (cx - q.x) * ux + (cz - q.z) * uz < .02) continue;
+    for (const X of [b.x0 - .42, b.x1 + .42]) for (const Z of [b.z0 - .42, b.z1 + .42]) { const d = Math.hypot(X - q.x, Z - q.z), over = (X < b.x0) !== (q.x < cx + 1e-3) && (Z < b.z0) !== (q.z < cz + 1e-3), c = d + Math.hypot(x - X, z - Z) + (over ? 5 : 0); if (d > .3 && c < low1 && open(X, Z, .24, R)) { low1 = c; best = [X, Z]; } } } return best;
+}
 export const open = (x, z, m, R = null) => { if (R) { const k = R.rect; if (x < k[0] + m || x > k[2] - m || z < k[1] + m || z > k[3] - m) return false; } else if (x < PROM.x0 + 1 && !onPier(x, z, m) || Math.abs(z) > 266) return false; for (const s of boxesOf(R, x, z)) { if (low(s) > (R ? 1.5 : 3) || top(s) < .13) continue; const b = rect(s); if (x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m) return false; } return true; };
 export const floorAt = (x, z, R) => R ? R.fy : heightAt(x, z) + kerbAt(x, z);
 

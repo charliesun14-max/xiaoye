@@ -80,6 +80,8 @@ They need Node and Playwright with Chromium.
 | `tools/keep.js` | `bash tools/s.sh kp_ "\|$(cat tools/keep.js)" "a\|KEEP()"`: nobody on foot is ever left standing inside a parked vehicle |
 | `tools/getout.js` | `GETOUT(240,'bus','sedan','truck')`: parks in 240 places, gets out, and checks you can walk away |
 | `tools/outtalk.js` | `OUTTALK(40,'truck','heli','sedan')` and `PADTALK(40)`: you and your crew get out and talk, and no vehicle is ever across a face |
+| `tools/wedge.js` | `WEDGE(60,'truck')`: rams a big vehicle into things and checks it can always be got out again |
+| `node tools/mem.cjs [game folder] [minutes]` | what a real browser uses on a phone-sized screen while you walk about. It should level off, not keep growing |
 | `bash tools/scenes.sh` | a picture of every family scene, on contact sheets: faces hidden, dark or out of the frame |
 | `bash tools/ride.sh` | lifts and escalators, and the biggest jump in any one frame |
 | `node tools/save.cjs` | Continue, Start again and free ride across real reloads |
