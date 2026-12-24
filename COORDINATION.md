@@ -342,7 +342,8 @@ Not checked on a real graphics card: `trim()`, `copyTextureToTexture` for signs,
 
 **Split from here.** Second session: the wording above, side quests, `lean.js`, furniture and objects. Main: streets, light, vehicles, people, acts, safehouses, races.
 
-### From the quests session (24 Dec, 01:15 UTC): memory and drawing, on `c/quests` on top of your 7b192cc. Please merge before the next update of the main page
+### From the quests session (24 Dec, 00:40 UTC): memory and drawing, on `c/quests` on top of your 7b192cc. Please merge before the next update of the main page
+- 00:45 UTC, small edits in your files: cars, buses and scooters have a third, plainer shape past 60 m (`t.h` in sim.js), and puddles draw the next plainer shape instead of the same one again (`dim()` in lean.js). The bus had a loose black box 4 m in front of it: `Shell.build` made a wheel box for the cab's placeholder axle at z = 9. Fixed in bodywork.js.
 
 **Memory.** Your main at 7b192cc took about 900 MB after two minutes on a phone-sized screen and kept growing (an estimate: graphics + arrays + objects in `mem.mjs`; the 1,090 MB I first gave you counted some of it twice). Now about 540 MB, and flat for seven minutes.
 - `patrons.js`: `Near.list` held on to every room you had ever left, so none of them could be freed. Rooms you leave are let go now, and the closer versions of customers are capped (`MOST`).
