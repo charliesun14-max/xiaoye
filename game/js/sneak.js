@@ -20,7 +20,7 @@ class Eyes {
 
 export class Sneak {
   /** c: S ui snd scene cam mats inp walk brawl chaser law weather help say bits record() */
-  constructor(c) { Object.assign(this, c); this.f = c.walk.foot; this.eyes = new Eyes(this.scene, this.cam); this.kill = null; this.lamps = []; this.men = () => []; this.fly = null; this.n = 5; this.cd = 0; this.soft = 1; this.b0 = document.body.classList; }
+  constructor(c) { Object.assign(this, c); this.f = c.walk.foot; this.eyes = new Eyes(this.scene, this.cam); this.kill = null; this.lamps = []; this.also = []; this.men = () => []; this.fly = null; this.n = 5; this.cd = 0; this.soft = 1; this.b0 = document.body.classList; }
   // ================= you =================
   get able() { const f = this.f, S = this.S; return S.foot && S.mode === 'ride' && !(S.film > 0) && !f.armed && !f.wet && !f.air && !f.kd && !f.on2 && !f.top && !f.room?.lift && !this.brawl.on && !this.brawl.loose && !(S.phone && !f.low); }
   /** C, or the button on the glass */
@@ -44,17 +44,20 @@ export class Sneak {
   all() { const B = this.brawl, l = this.men().filter(q => !q.out); if (B.o && !B.on && !B.loose && !B.lost && !B.src?.spar && !B.won) for (const q of B.up) { q.R = B.o.R || null; l.push(q); } return l; }
   action() { if (this.kill || !this.able) return null; const T = this.target(); return T ? { id: 'quiet', T, x: T.x, z: T.z, d: 0, hot: 1 } : null; }
   text() { return 'Take him down quietly'; }
-  do(a) { const T = a.T, f = this.f; f.low = 1; f.auto = null; f.v = 0; this.kill = { T, t: 0, x: f.x, z: f.z, h: T.yaw, s: 0 }; T.held = 1; T.path = null; T.v = 0; T.vx = T.vz = 0; T.fd = -1; T.tilt = 0; if (T.hp !== undefined) { T.hp = 0; T.st = 'taken'; } act(f.m, 'choke'); act(T.m, 'choked', { T: 1.95 }); this.snd.whoosh?.(); this.snd.stroke?.(.3); }
+  do(a) { const f = this.f; f.low = 1; f.auto = null; this.kill = this.grip(f, a.T); }
+  /** one of yours does it (posse.js). Gives back something whose done says when */
+  take(q, T) { const f = { m: q.m, v: 0, get x() { return q.x; }, set x(n) { q.x = n; }, get z() { return q.z; }, set z(n) { q.z = n; }, get h() { return q.yaw; }, set h(n) { q.yaw = n; } }, K = this.grip(f, T); this.also.push(K); return K; }
+  grip(f, T) { f.v = 0; const K = { T, f, t: 0, x: f.x, z: f.z, h: T.yaw, s: 0 }; T.held = 1; T.path = null; T.v = 0; T.vx = T.vz = 0; T.fd = -1; T.tilt = 0; if (T.hp !== undefined) { T.hp = 0; T.st = 'taken'; } act(f.m, 'choke'); act(T.m, 'choked', { T: 1.95 }); this.snd.whoosh?.(); this.snd.stroke?.(.3); return K; }
   /** the two of you, for as long as it takes */
-  hold(dt) {
-    const K = this.kill, T = K.T, f = this.f, t = K.t += dt, sx = sin(K.h), sz = cos(K.h), in1 = min(1, t / .2), e = in1 * in1 * (3 - 2 * in1), g = clamp((t - HOLD) / (DONE - HOLD), 0, 1), back = .31 + .5 * g * g * (3 - 2 * g); if (K.ox === undefined) { K.ox = T.x; K.oz = T.z; } const X = T.x - sx * back, Z = T.z - sz * back; f.x += (X - f.x) * (in1 < 1 ? e : 1); f.z += (Z - f.z) * (in1 < 1 ? e : 1); f.h += angDiff(f.h, K.h) * min(1, dt * 16); f.v = 0; T.yaw = K.h;
+  hold(dt, K = this.kill) {
+    const T = K.T, f = K.f, t = K.t += dt, sx = sin(K.h), sz = cos(K.h), in1 = min(1, t / .2), e = in1 * in1 * (3 - 2 * in1), g = clamp((t - HOLD) / (DONE - HOLD), 0, 1), back = .31 + .5 * g * g * (3 - 2 * g); if (K.ox === undefined) { K.ox = T.x; K.oz = T.z; } const X = T.x - sx * back, Z = T.z - sz * back; f.x += (X - f.x) * (in1 < 1 ? e : 1); f.z += (Z - f.z) * (in1 < 1 ? e : 1); f.h += angDiff(f.h, K.h) * min(1, dt * 16); f.v = 0; T.yaw = K.h;
     if (!K.s && t > .5) { K.s = 1; this.snd.stroke?.(.2); } if (K.s === 1 && t > DONE - .26) { K.s = 2; fall(T.m, -1); } if (g > 0) { T.tilt = 1.52 * g * g * (3 - 2 * g); }
-    if (t >= DONE) { T.tilt = 1.52; T.held = 0; T.out = 1; this.kill = null; this.snd.thud?.(.35); this.record?.()?.add('quiet'); if (T.hp !== undefined) { T.st = 'down'; T.dead = 1; T.t = 2; const B = this.brawl; if (!B.up.length && B.o) { B.o.waves = []; B.won = .9; } } T.onOut?.(); }
+    if (t >= DONE) { T.tilt = 1.52; T.held = 0; T.out = 1; K.done = 1; if (this.kill === K) { this.kill = null; this.record?.()?.add('quiet'); } this.snd.thud?.(.35); if (T.hp !== undefined) { T.st = 'down'; T.dead = 1; T.t = 2; const B = this.brawl; if (!B.up.length && B.o) { B.o.waves = []; B.won = .9; } } T.onOut?.(); }
   }
   // ================= people waiting for a fight =================
   /** brawl.js asks: they're near enough to start, but have they noticed? true: not yet */
   hush(dt) {
-    const B = this.brawl; if (this.kill) return true; if (!this.f.low) { for (const q of B.up) q.eye = 0; return false; } let hot = 0; for (const q of B.up) { q.R = B.o.R || null; q.h0 ??= q.yaw; const r = this.rate(q); q.eye = clamp((q.eye || 0) + dt * (r || -.22), 0, 1); if (q.look > 0) { q.look -= dt; q.yaw += angDiff(q.yaw, q.la) * min(1, dt * 4); } else if (q.eye > .4) q.yaw += angDiff(q.yaw, atan2(this.f.x - q.x, this.f.z - q.z)) * min(1, dt * 2); else q.yaw += angDiff(q.yaw, q.h0 + sin((this.sw = (this.sw || 0) + dt * .12) * 3 + q.want * 5) * .9) * min(1, dt * 1.4); if (q.eye >= 1) hot = 1; } if (hot) { this.snd.drum?.(); this.stand(); } return !hot;
+    const B = this.brawl; if (this.kill || this.also.length) return true; if (!this.f.low) { for (const q of B.up) q.eye = 0; return false; } let hot = 0; for (const q of B.up) { q.R = B.o.R || null; q.h0 ??= q.yaw; const r = this.rate(q); q.eye = clamp((q.eye || 0) + dt * (r || -.22), 0, 1); if (q.look > 0) { q.look -= dt; q.yaw += angDiff(q.yaw, q.la) * min(1, dt * 4); } else if (q.eye > .4) q.yaw += angDiff(q.yaw, atan2(this.f.x - q.x, this.f.z - q.z)) * min(1, dt * 2); else q.yaw += angDiff(q.yaw, q.h0 + sin((this.sw = (this.sw || 0) + dt * .12) * 3 + q.want * 5) * .9) * min(1, dt * 1.4); if (q.eye >= 1) hot = 1; } if (hot) { this.snd.drum?.(); this.stand(); } return !hot;
   }
   // ================= something to make them look the other way =================
   toss() {
@@ -69,10 +72,10 @@ export class Sneak {
   heard(x, z, r) { for (const q of this.all()) { if (hyp(q.x - x, q.z - z) > r || (q.eye || 0) >= 1) continue; if (q.hear) q.hear(x, z); else { q.la = atan2(x - q.x, z - q.z); q.look = 4.5; } } }
   // ================= every frame =================
   step(dt) {
-    const f = this.f, S = this.S; this.cd = max(0, this.cd - dt); if (f.low && !this.kill && (!this.able || f.lp)) this.stand(); if (this.fly) this.toss1(dt); if (this.kill) this.hold(dt);
+    const f = this.f, S = this.S; this.cd = max(0, this.cd - dt); if (f.low && !this.kill && (!this.able || f.lp)) this.stand(); if (this.fly) this.toss1(dt); if (this.kill) this.hold(dt); if (this.also.length) { for (const K of this.also) this.hold(dt, K); this.also = this.also.filter(K => !K.done); }
     if (f.low) { const go = !this.kill && (f.real || 0) > .15; base(f.m, go ? 'prowl' : 'crouch'); if (go) f.m.A.bt = (f.m.A.bt + f.real * dt / STEP) % 1; }
     const l = S.foot && S.mode === 'ride' ? this.all() : [], near = l.some(q => hyp(q.x - f.x, q.z - f.z) < 34); this.eyes.draw(l, f.low, f, dt); const c = `${f.low ? 1 : 0}${near && this.able ? 1 : 0}`; if (c !== this.cls) { this.cls = c; this.b0.toggle('low', !!f.low); this.b0.toggle('lurk', !!f.low || c[1] === '1'); }
     if (near && !f.low && this.able && !S.tipLurk && this.brawl.o && !this.brawl.on) { S.tipLurk = 1; this.help('They haven\'t seen you. C to crouch, and you can get behind them.', 'They haven\'t seen you. Tap Sneak, and you can get behind them.'); }
   }
-  off() { this.stand(); if (this.kill) { this.kill.T.held = 0; this.kill = null; } if (this.fly) { this.scene.remove(this.fly.m); this.fly = null; } this.b0.remove('low', 'lurk'); this.cls = ''; }
+  off() { this.stand(); if (this.kill) { this.kill.T.held = 0; this.kill = null; } for (const K of this.also) { K.T.held = 0; K.done = 1; } this.also = []; if (this.fly) { this.scene.remove(this.fly.m); this.fly = null; } this.b0.remove('low', 'lurk'); this.cls = ''; }
 }

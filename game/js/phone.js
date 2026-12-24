@@ -12,6 +12,7 @@ import { $ } from './ui.js';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const pick = a => a[Math.random() * a.length | 0];
 const G = {
+  crew: 'M8 4.2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm8 0a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2.500 19c0-4 2.300-6.800 5.500-6.800 1.600 0 2.900.7 4 1.800 1.100-1.100 2.400-1.800 4-1.800 3.200 0 5.500 2.800 5.500 6.800z',
   biz: 'M4 4h16l1.500 5a2.700 2.700 0 0 1-2 3V20.500h-6V15h-3.500v5.500h-5.500V12a2.700 2.700 0 0 1-2-3zm1.700 2l-.9 3h14.400l-.9-3z',
   rec: 'M7 3h10v2.2h3.2v2.6a4.6 4.6 0 0 1-4.1 4.6 5.2 5.2 0 0 1-3 2.3V17h3.4v3.4H7.5V17h3.4v-2.3a5.2 5.2 0 0 1-3-2.3 4.6 4.6 0 0 1-4.1-4.6V5.2H7zm0 4.2H5.8v.6A2.6 2.6 0 0 0 7.2 10 9 9 0 0 1 7 8.300zm10 0v1.1a9 9 0 0 1-.2 1.7 2.6 2.6 0 0 0 1.4-2.2v-.6z',
   sky: 'M7.5 9.2a4.8 4.8 0 0 1 9.3-1.2 4 4 0 0 1 .9 7.9H6.8a3.4 3.4 0 0 1 .7-6.7zM8.2 17.5h1.9l-1.3 3.7H6.9zm4 0h1.9l-1.3 3.7h-1.9zm4 0h1.9l-1.3 3.7h-1.9z',
@@ -39,6 +40,7 @@ export class Phone {
       { id: 'car', n: 'Garage', c: '#b8442a', page: b => this.cars(b) },
       { id: 'biz', n: 'Business', c: '#2f8a5a', page: b => this.turf.page(b, this) },
       { id: 'rec', n: 'Record', c: '#b88a1a', page: b => this.record.page(b, this) },
+      { id: 'crew', n: 'Crew', c: '#b86a2a', page: b => this.posse.page(b, this) },
       { id: 'fam', n: 'Family', c: '#8a2a3a', go: go(() => { this.do.book(true); this.do.tab(2); }) },
       { id: 'places', n: 'Places', c: '#7a5a2a', go: go(() => { this.do.book(true); this.do.tab(1); }) },
       { id: 'radio', n: 'Radio', c: '#c0367a', page: b => this.radio(b) },
