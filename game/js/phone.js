@@ -4,6 +4,7 @@ import { CITY } from './where.js';
 import { SHOP } from './garage.js';
 import { STATIONS } from './audio.js';
 import { soFar } from './sofar.js';
+import { KIND } from './weather.js';
 import { act, base } from './acts.js';
 import { rng } from './core.js';
 import { $ } from './ui.js';
@@ -11,6 +12,7 @@ import { $ } from './ui.js';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const pick = a => a[Math.random() * a.length | 0];
 const G = {
+  sky: 'M7.5 9.2a4.8 4.8 0 0 1 9.3-1.2 4 4 0 0 1 .9 7.9H6.8a3.4 3.4 0 0 1 .7-6.7zM8.2 17.5h1.9l-1.3 3.7H6.9zm4 0h1.9l-1.3 3.7h-1.9zm4 0h1.9l-1.3 3.7h-1.9z',
   map: 'M12 2.6a6.6 6.6 0 0 1 6.6 6.6c0 4.9-6.6 12-6.6 12s-6.6-7.1-6.6-12A6.6 6.6 0 0 1 12 2.6zm0 4.2a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8z', msg: 'M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v9.6a1.5 1.5 0 0 1-1.5 1.5h-8.4L7 21v-3.9H4a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 4 4.5z', call: 'M6.7 3.2l3 .5 1 4-2 1.7c1 2.4 3.4 4.8 5.9 5.9l1.7-2 4 1 .5 3c-.4 1.9-1.8 2.9-3.6 2.9C9.6 20.2 3.8 14.4 3.8 6.8c0-1.8 1-3.2 2.9-3.6z', car: 'M5 11l1.7-4.6A2 2 0 0 1 8.6 5h6.8a2 2 0 0 1 1.9 1.4L19 11a2 2 0 0 1 2 2v5h-2v2h-3v-2H8v2H5v-2H3v-5a2 2 0 0 1 2-2zm2.2-.2h9.6l-1.3-3.6H8.5z', job: 'M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.6L12 17.2 6.1 20.4l1.3-6.6L2.5 9.3l6.6-.8z', fam: 'M12 4a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 12 4zM5.6 7.4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm12.8 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM12 11.8c3 0 5.2 2 5.2 4.8V20H6.8v-3.4c0-2.8 2.2-4.8 5.2-4.8zM5.2 13.6c-2 .3-3.7 1.7-3.7 3.9V20h3.6v-3.4c0-1.1 0-2.1.1-3zm13.6 0c2 .3 3.7 1.7 3.7 3.9V20h-3.6z',
   places: 'M8 3.5h8l-1.2 7.3h4.7V16h-15v-5.2h4.7zM5 18h14v2.6H5z', radio: 'M9 4l11-2.2v13.4a3 3 0 1 1-2-2.8V6.6l-7 1.4v9.4a3 3 0 1 1-2-2.8z', cam: 'M8.6 5l1.2-1.8h4.4L15.4 5H19a2 2 0 0 1 2 2v10.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM12 8a4.2 4.2 0 1 0 0 8.4A4.2 4.2 0 0 0 12 8z', set: 'M10.3 2.5h3.4l.5 2.6 1.7.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.7 2.6.5v3.4l-2.6.5-.7 1.7 1.5 2.2-2.4 2.4-2.2-1.5-1.7.7-.5 2.6h-3.4l-.5-2.6-1.7-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.7-2.6-.5v-3.4l2.6-.5.7-1.7-1.5-2.2 2.4-2.4 2.2 1.5 1.7-.7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', taxi: 'M9.5 2.5h5V5h1a2 2 0 0 1 1.9 1.4L19 11a2 2 0 0 1 2 2v5h-2v2h-3v-2H8v2H5v-2H3v-5a2 2 0 0 1 2-2l1.6-4.6A2 2 0 0 1 8.5 5h1zM7.2 10.8h9.6l-1.3-3.6h-7z', view: 'M12 5c5 0 8.6 3.7 10 7-1.4 3.3-5 7-10 7s-8.6-3.7-10-7c1.4-3.3 5-7 10-7zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z' };
 /** what she says when there's nothing pressing */
@@ -36,6 +38,7 @@ export class Phone {
       { id: 'fam', n: 'Family', c: '#8a2a3a', go: go(() => { this.do.book(true); this.do.tab(2); }) },
       { id: 'places', n: 'Places', c: '#7a5a2a', go: go(() => { this.do.book(true); this.do.tab(1); }) },
       { id: 'radio', n: 'Radio', c: '#c0367a', page: b => this.radio(b) },
+      { id: 'sky', n: 'Weather', c: '#4a7ab8', page: b => this.weatherPage(b) },
       { id: 'cam', n: 'Camera', c: '#4a5058', go: go(() => this.do.photo()) },
       { id: 'view', n: 'View', c: '#2a6a7a', go: () => this.do.view() },
       { id: 'set', n: 'Settings', c: '#3a4048', go: go(() => this.do.pause(true)) }];
@@ -56,7 +59,8 @@ export class Phone {
   home() {
     this.app = null; $('phT').textContent = ''; const b = $('phB'); b.textContent = ''; b.className = 'h'; const t = el('div', 'big'); t.append(el('b', '', this.clock(this.env.hour)), el('span', '', this.sky())); b.append(t); const g = el('div', 'apps'); for (const a of this.apps) { const q = el('button'), i = el('i'); q.dataset.app = a.id; i.style.background = a.c; i.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${G[a.id]}"/></svg>`; if (a.id === 'msg' && this.new) i.append(el('em', '', this.new > 9 ? '9+' : this.new)); q.append(i, el('span', '', a.n)); q.onclick = () => a.page ? this.open(a.id) : a.go(); g.append(q); } b.append(g); $('phHome').classList.add('off'); if (this.last) b.querySelector(`[data-app=${this.last}]`)?.focus({ preventScroll: true }); else g.firstChild.focus({ preventScroll: true });
   }
-  sky() { const r = this.env.rain || 0, n = { taipei: 'Taipei', seoul: 'Seoul', shanghai: 'Shanghai' }[CITY]; return `${n}, ${r > .6 ? 'heavy rain' : r > .15 ? 'rain' : 'dry'}`; }
+  sky() { return `${{ taipei: 'Taipei', seoul: 'Seoul', shanghai: 'Shanghai' }[CITY]}, ${this.weather.name.toLowerCase()}`; }
+  weatherPage(b) { const W = this.weather, a = W.ahead(); this.row(b, W.name, 'Right now').classList.add('on'); if (a) this.row(b, a[0], a[1][0].toUpperCase() + a[1].slice(1)); if (!this.S.free) return; b.append(el('h3', '', 'Choose it yourself')); for (const [k, v] of [[null, 'Let it change by itself'], ...Object.entries(KIND).map(([k, q]) => [k, q.n])]) { const on = (this.S.wx || null) === k; this.row(b, v, '', on ? '' : 'Choose', () => { W.set(k); this.open('sky'); }).classList.toggle('on', on); } }
   open(id) { const a = this.apps.find(q => q.id === id), b = $('phB'); if (!a?.page) return; const same = this.app === id, top = same ? b.scrollTop : 0; this.app = this.last = id; $('phT').textContent = this.clock(this.env.hour); b.textContent = ''; b.className = 'p'; b.append(el('h2', '', a.n)); $('phHome').classList.remove('off'); a.page(b); b.scrollTop = top; if (!same) (b.querySelector('button') || $('phHome')).focus({ preventScroll: true }); }
   row(b, t, s, act1, f, off) { const r = el('div', 'gr'), l = el('p'); l.append(el('b', '', t), el('span', '', s || '')); r.append(l); if (act1) { const q = el('button', '', act1); q.disabled = !!off; q.onclick = f; r.append(q); } b.append(r); return r; }
   messages(b) { this.new = 0; this.badge(); if (!this.msgs.length) { b.append(el('p', 'no', 'Nobody\'s written to you yet.')); return; } for (const m of [...this.msgs].reverse()) { const d = el('div', 'ms'); d.append(el('b', '', m.who), el('time', '', m.at), el('p', '', m.text)); b.append(d); } }

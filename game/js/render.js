@@ -14,6 +14,7 @@ export const U = {
   uHP: { value: V3() }, uHD: { value: V3(0, 0, 1) }, uHI: { value: 0 }, uKey: { value: .3 }, uRim: { value: 0 },
   uHill: { value: new THREE.Vector4(1e5, 1e5, 1, 0) }, uRT: { value: null }, uRM: { value: new THREE.Matrix4() }, uRefl: { value: 1 }, uNoise: { value: null },
   uCloud: { value: .5 }, uStars: { value: 0 }, uPan: { value: null }, uPlan: { value: 1 }, uShore: { value: new THREE.Vector2(1e5, 1e5) },
+  uMist: { value: 0 }, uFlash: { value: new THREE.Vector4(0, .3, 1, 0) }, uWind: { value: new THREE.Vector4(-.94, 0, .34, .1) }, uDrift: { value: new THREE.Vector2() },
 };
 
 // lines and cells that average out, rather than sparkle, once they are smaller than a pixel. f is how much of the pattern one pixel covers
@@ -24,7 +25,7 @@ float cel(vec2 f){return 1.-smoothstep(.2,.7,max(f.x,f.y));}`;
 const COMMON = /* glsl */`
 uniform sampler2D uLM; uniform vec4 uLMR;
 uniform vec4 uHill; uniform vec3 uAT,uAB,uSC,uSD,uFC,uGlow,uHP,uHD,uHor,uZen; uniform vec2 uShore;
-uniform float uNight,uLate,uWet,uRain,uTime,uFD,uHI;
+uniform float uNight,uLate,uWet,uRain,uTime,uFD,uHI,uMist;
 #ifdef PERSON
 uniform float uKey,uRim; // people never go quite black: the darker it is where they stand, the more of this they get
 #endif
@@ -55,9 +56,11 @@ vec3 lightAt(vec3 p,vec3 n,float ao){
 }
 vec3 fogged(vec3 c,vec3 p){
   vec3 d=p-cameraPosition;float L=length(d);d/=L;
-  float f=1.-exp(-L*uFD*(1.+uRain*.9));
+  float f=L*uFD*(1.+uRain*.9);
+  if(uMist>0.){ float a=max(cameraPosition.y,0.)/24.,b=max(hg(p),0.)/24.,e=b-a; f+=L*uMist*(abs(e)<.02?exp(-a):(exp(-a)-exp(-b))/e); } // fog lies thick on the street and thins out above the roofs
+  f=1.-exp(-f);
   vec3 g=uFC+uGlow*pow(max(dot(d,uSD),0.),6.)*.6;
-  g+=lamp(p.xz)*.028*uNight*exp(-max(hg(p),0.)/14.);
+  g+=lamp(p.xz)*(.028+min(uMist*5.,.13))*uNight*exp(-max(hg(p),0.)/14.);
   return mix(c,g,f);
 }`;
 
@@ -73,7 +76,7 @@ attribute vec4 iA; attribute vec4 iB;
 ${POSE.HEAD}
 #endif
 varying vec2 vUv; varying vec3 vW,vN; varying vec4 vC; flat varying vec2 vX;
-uniform float uTime;
+uniform float uTime; uniform vec4 uWind;
 void main(){
   vUv=uv; vC=aCol; vX=aX;
   vec3 p=position, n=normal;
@@ -106,7 +109,7 @@ ${POSE.glsl(POSE.POST)}
     if(aX.x>.5&&aX.x<1.5)vC.rgb*=iA.rgb; else if(aX.x>1.5)vC.rgb*=iB.rgb;
   #endif
   #if (defined(COLONLY)||defined(LEAF))&&!defined(PERSON)&&defined(USE_INSTANCING)
-    if(aX.y>6.5){ float q=uTime*1.25+instanceMatrix[3].x*.7+instanceMatrix[3].z*.3; float k=max(0.,p.y-1.8); p.x+=(sin(q)*.02+sin(q*2.7+p.z*2.+p.y)*.012)*k; p.z+=(cos(q*.83)*.018+sin(q*3.1+p.x*2.)*.012)*k; } // leaves in the wind
+    if(aX.y>6.5){ float q=uTime*1.25+instanceMatrix[3].x*.7+instanceMatrix[3].z*.3; float k=max(0.,p.y-1.8)*(.8+uWind.w*3.2); p.x+=(sin(q)*.02+sin(q*2.7+p.z*2.+p.y)*.012+uWind.x*uWind.w*.012)*k; p.z+=(cos(q*.83)*.018+sin(q*3.1+p.x*2.)*.012+uWind.z*uWind.w*.012)*k; } // leaves in the wind
   #endif
   vec4 w=vec4(p,1.);
   #ifdef USE_INSTANCING
@@ -322,7 +325,7 @@ export function makeSky() {
     side: THREE.BackSide, depthWrite: false, uniforms: U,
     vertexShader: `varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`,
     fragmentShader: /* glsl */`
-      varying vec3 vD; uniform sampler2D uNoise; uniform vec3 uZen,uHor,uGlow,uSD,uSC,uCityGlow,uFC; uniform float uTime,uCloud,uStars,uRain,uNight;
+      varying vec3 vD; uniform sampler2D uNoise; uniform vec3 uZen,uHor,uGlow,uSD,uSC,uCityGlow,uFC; uniform float uTime,uCloud,uStars,uRain,uNight,uMist; uniform vec4 uFlash;
       float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
       void main(){
         vec3 d=normalize(vD); float y=max(d.y,0.);
@@ -343,7 +346,8 @@ export function makeSky() {
         float n2=texture2D(uNoise,(q+vec2(.012,.02))*.5+t).r*.56+texture2D(uNoise,(q+vec2(.012,.02))*1.3-t*1.4).r*.27; cc*=.82+.9*clamp((n-n2-.12)*3.,0.,1.); cc+=lit*(.5*exp(-y*2.4)+.12)+vec3(.5,.55,.72)*pow(max(mo,0.),24.)*.16*up;
         c=mix(c,cc,cl*.9);
         if(uNight>.5)for(int i=0;i<3;i++){ float fi=float(i),az=fi*2.2+.9,sw=sin(uTime*(.07+.02*fi)+fi*2.4); vec3 h=vec3(sin(az),0.,cos(az)),b=normalize(h*.8+vec3(0.,1.15,0.)+vec3(h.z,0.,-h.x)*sw*.8),nn=normalize(cross(h,b)); float qd=abs(dot(d,nn)),al=dot(d,h+b); if(al>.6)c+=(i==0?vec3(.35,.8,1.):i==1?vec3(1.,.45,.8):vec3(.8,.85,1.))*(exp(-qd*qd*14000.)*.55+exp(-qd*qd*1500.)*.18)*smoothstep(.02,.16,y)*exp(-y*3.2)*(.55+cl*.8)*uNight*.34; } // lights sweeping the clouds
-        c=mix(c,uFC,(1.-smoothstep(0.,.06+uRain*.12,y))*.75);
+        if(uFlash.w>.001)c+=vec3(.5,.6,.92)*uFlash.w*(pow(max(dot(d,normalize(uFlash.xyz)),0.),5.)*1.5+.14)*(.25+cl*1.1);
+        c=mix(c,uFC,(1.-smoothstep(0.,.06+uRain*.12+uMist*28.,y))*(.75+min(uMist*18.,.22)));
         gl_FragColor=vec4(c,1.);
       }`,
   });
@@ -418,10 +422,10 @@ export function makeRain() {
   g.setAttribute('s', new THREE.InstancedBufferAttribute(s, 4)); g.instanceCount = N;
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { ...U, uVel: { value: V3() } },
-    vertexShader: /* glsl */`attribute vec4 s; varying float vA; varying vec3 vW; uniform float uTime,uRain; uniform vec3 uVel;
-      void main(){vec3 B=vec3(34.,17.,34.); vec3 o=s.xyz*B; o.y-=uTime*(15.+s.w*5.); o.x-=uTime*1.6;
+    vertexShader: /* glsl */`attribute vec4 s; varying float vA; varying vec3 vW; uniform float uTime,uRain; uniform vec3 uVel; uniform vec4 uWind; uniform vec2 uDrift;
+      void main(){vec3 B=vec3(34.,17.,34.); vec3 o=s.xyz*B; o.y-=uTime*(15.+s.w*5.); o.xz+=uDrift;
         vec3 c=cameraPosition-B*.5; vec3 p=mod(o-c,B)+c;
-        vec3 dir=normalize(vec3(-1.6,-17.,0.)-uVel*.55); vec3 side=normalize(cross(dir,cameraPosition-p));
+        vec3 dir=normalize(vec3(uWind.x*(1.2+uWind.w*7.),-17.,uWind.z*(1.2+uWind.w*7.))-uVel*.55); vec3 side=normalize(cross(dir,cameraPosition-p));
         p+=side*position.x*.007-dir*position.y*.55; vW=p; vA=step(s.w,uRain)*(1.-position.y)*smoothstep(1.2,3.5,length(p-cameraPosition));
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader: /* glsl */`varying float vA; varying vec3 vW; ${COMMON}
