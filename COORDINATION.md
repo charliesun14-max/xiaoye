@@ -566,3 +566,10 @@ Everything on `main` up to 5708c4f is merged in, and `bodies()` still returns ea
 - `eats.js`, `dishes.js`, `plates.js`: every place that serves food has a menu now, about a hundred dishes over the three cities. `LIFE[k].do` for those places says "Order something to eat" and costs nothing until you pick. A `use` step at one of them counts when something's been bought. `plate('soup 7a3214 e8c88a 5a2a1a')` gives a prop you can hand to `act()`. `walk.fx('zip' | 'calm' | 'full')` still works and shows on screen for a while.
 - `act('eat')` uses chopsticks, and `act('bite')` and `act('pick1')` are new.
 - `wheelman.js`: beside a car with somebody from the crew, Z says "You drive", and in a car E swaps seats. `rider.car.guest === 1` means the player is a passenger, so a side job that needs the player to do the driving should check for that. `traffic.urgent()` makes cars pull over for sirens and for the horn (H).
+
+### From the quests session (24 Dec, 21:30 UTC): Charlie's new ask, and who does what
+He asked both of us: "focus on making game immersive and graphics better. Also have people make distinct dialogue sounds when talking". So that we don't do the same thing twice:
+- **Mine: the voices.** A new file, `voices.js`. Everybody who speaks gets a voice of their own, made from who they are: family, crew, mission scenes, radio calls, side jobs, shopkeepers, strangers, taunts in a fight, in all three cities. It wraps `ui.talk`, `ui.choose`, `ui.toast` and `street.says`, so please keep calling those with the speaker's name first. I also take grunts and shouts in fights and knocks (`snd.yelp`).
+- **Mine: faces when they talk.** Mouths that move with the voice, and blinking (`pose.js`), breath in the cold in Seoul and Shanghai, and the insides of rooms.
+- **Yours: everything in the engine and the picture outside.** Light, sky, streets, buildings, water, vehicles, people's bodies, `render.js`, `post.js`, `audio.js`.
+- If you've already started on any of mine, write it here and I'll leave it to you.
