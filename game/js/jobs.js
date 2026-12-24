@@ -220,7 +220,7 @@ export class Jobs {
   }
   /** a step or two towards you, if they're standing off and the way is clear. P is then where they'll be */
   nearer(P) {
-    const f = this.walk.foot, d = Math.hypot(P.x - f.x, P.z - f.z), q = P.mate || P.a, R = P.R && !P.R.street ? P.R : null; if (!q || d < 2 || d > 9) return P; const x = f.x + (P.x - f.x) / d * 1.6, z = f.z + (P.z - f.z) / d * 1.6; if (!open(x, z, .3, R) || clearTo(P.x, P.z, x, z, R) < 1 || this.drive?.inWay(P.x, P.z, x, z, f.y, .2) || [...this.crew.on.filter(p => p.shown), ...this.folk].some(p => p !== q && Math.hypot(p.x - x, p.z - z) < .75)) return P; if (P.mate) this.sc.go = { q, x, z }; else q.go([[q.x, q.z], [x, z]], 1.5); return { ...P, x, z };
+    const f = this.walk.foot, d = Math.hypot(P.x - f.x, P.z - f.z), q = P.mate || P.a, R = P.R && !P.R.street ? P.R : null; if (!q || d < 2 || d > 9 || P.mate && d > 4.2) return P; const x = f.x + (P.x - f.x) / d * 1.6, z = f.z + (P.z - f.z) / d * 1.6; if (!open(x, z, .3, R) || clearTo(P.x, P.z, x, z, R) < 1 || this.drive?.inWay(P.x, P.z, x, z, f.y, .2) || [...this.crew.on.filter(p => p.shown), ...this.folk].some(p => p !== q && Math.hypot(p.x - x, p.z - z) < .75)) return P; if (P.mate) this.sc.go = { q, x, z }; else q.go([[q.x, q.z], [x, z]], 1.5); return { ...P, x, z };
   }
   open_() { const S = this.S; S.mode = 'talk'; this.world.frozen = true; document.body.classList.add('talking'); }
   close_() { const S = this.S, P = this.P; if (!this.shot) this.cine(null); S.mode = 'ride'; this.world.frozen = false; document.body.classList.remove('talking'); if (P) { if (P.K) P.K.turn = null; if (P.m) P.m.turn = null; if (P.a) P.a.face = null; if (P.npc) this.npcs[P.npc].userData.turn = null; } this.P = null; }
