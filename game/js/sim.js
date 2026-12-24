@@ -17,7 +17,7 @@ import { tumble, shove, leap, brace, fell, down, shunted, tip } from './knocks.j
 import { settle } from './springs.js';
 
 const r = rng(4242), D = new THREE.Object3D(); D.rotation.order = 'YXZ';
-const LANES = R => { const w = R.w; return R.lanes || (R.mid > 8 ? [R.mid - 2, R.mid + 2.6] : w >= 26 ? [4, 9.4] : w >= 24 ? [3.3, 8.4] : w >= 20 ? [2.9, 7.2] : [3]); };
+export const LANES = R => { const w = R.w; return R.lanes || (R.mid > 8 ? [R.mid - 2, R.mid + 2.6] : w >= 26 ? [4, 9.4] : w >= 24 ? [3.3, 8.4] : w >= 20 ? [2.9, 7.2] : [3]); };
 /** how high the road is, for cars: only bridges are anything but flat */
 const BUMPY = SINKS.length || BRIDGE ? 1 : 0, roadY = (x, z) => BUMPY ? heightAt(x, z) + (BRIDGE && x < -336 && x > BRIDGE.a - 1 ? .155 : .015) : .015;
 /** is there a junction of these two, and can you drive on from it in this direction */
@@ -34,6 +34,15 @@ export class Traffic {
     this.clock = 0; this.honk = null;
   }
   lanePos(o) { const R = o.h ? HR[o.i] : VR[o.i]; o.h ? (o.x = o.s, o.z = R.c + o.dir * o.off, o.yaw = o.dir * Math.PI / 2) : (o.z = o.s, o.x = R.c - o.dir * o.off, o.yaw = o.dir > 0 ? 0 : Math.PI); }
+  /** on the lane, and as far out of it as it takes to get round something */
+  line(o) { this.lanePos(o); if (o.ev) { o.x += Math.cos(o.yaw) * o.ev; o.z -= Math.sin(o.yaw) * o.ev; o.yaw += o.et || 0; } }
+  /** what is standing in the road: cars left there, and you if you have been sitting there a while */
+  still(P, dt) { const S = this.st ||= []; S.length = 0; this.pst = Math.abs(P.v || 0) < .3 ? (this.pst || 0) + dt : 0; if (this.cars) for (const m of this.cars()) if (!m.auto && !m.gone1 && m.q.med === 'road' && Math.abs(m.v) < .5) S.push({ x: m.x, z: m.z, yaw: m.h, l: m.l, w: m.w }); if (this.pst > 2.2 && !P.in) S.push({ x: P.x, z: P.z, yaw: P.yaw || 0, l: P.l || 1.9, w: P.w || .7, me: 1 }); return S; }
+  /** how far to pull out to get round what is ahead: [how far, how near it is], or nothing */
+  round(o, S, all, red) {
+    const h = o.h ? o.dir * Math.PI / 2 : o.dir > 0 ? 0 : Math.PI, fx = Math.sin(h), fz = Math.cos(h), R = o.h ? HR[o.i] : VR[o.i]; let best = null; for (const p of S) { const dx = p.x - o.x, dz = p.z - o.z, f = dx * fx + dz * fz, al = Math.abs(Math.cos(p.yaw - h)), pl = (p.l * al + p.w * (1 - al)) / 2, gap = f - o.l / 2 - pl; if (gap < -(o.l + pl * 2 + 1.2) || gap > 24 || p.me && red) continue; const lr = dz * fx - dx * fz - (o.ev || 0), half = (o.w + p.w * al + p.l * (1 - al)) / 2 + .45; if (Math.abs(lr) >= half) continue; const right = -(half + lr), ev = lr < -.2 && o.off - right < R.w / 2 - o.w / 2 - .15 ? right : half - lr; if (!best || Math.abs(ev) > Math.abs(best[0])) best = [ev, Math.min(gap, best?.[1] ?? 99), 0]; }
+    if (best && best[0] > .2 && o.off - best[0] < o.w / 2 + .2) for (const p of all) { if (p === o || p.turn) continue; const dx = p.x - o.x, dz = p.z - o.z, f = dx * fx + dz * fz; if (f < 0 || f > 42 || Math.cos(p.yaw - h) > -.5) continue; if (Math.abs(dz * fx - dx * fz - (o.ev || 0) + best[0]) < (o.w + p.w) / 2 + .3) { best[2] = 1; break; } } return best;
+  }
   spawn(px, pz, near, cam) {
     for (let q = 0; q < 14; q++) {
       const h = r() < .5 ? 1 : 0, A = h ? HR : VR, W = A.map(a => a.w); let i = 0, t = r() * W.reduce((a, b) => a + b * b, 0); for (; i < A.length - 1; i++) { t -= W[i] * W[i]; if (t <= 0) break; }
@@ -42,7 +51,7 @@ export class Traffic {
       const w = R.w; if (k === 'bus' && (w < 20 || R.w !== 20 && R.truss)) k = 'taxi'; const T = this.T[k], ls = LANES(R), li = r.int(0, ls.length - 1);
       const o = { h, i, s, dir: r() < .5 ? 1 : -1, k, T, l: T.l, w: T.w, off: k === 'scoot' ? w / 2 - 1.5 - r() * .5 : k === 'bus' ? ls[ls.length - 1] : ls[li], v: 7, max: k === 'bus' ? 9 : k === 'scoot' ? r.range(10, 14) : r.range(9, 13), c: new THREE.Color(r.pick(T.c)), stuck: 0, ghost: 0, lean: 0 }; o.hex = r.pick(T.c); o.c.set(o.hex);
       this.lanePos(o); const dx = o.x - px, dz = o.z - pz, d = Math.hypot(dx, dz); if (d < near || d > 200) continue; if (cam && d < 120 && (dx * cam.x + dz * cam.z) / d > .3) continue;
-      const cross = (h ? VR : HR).some(c => Math.abs(s - c.c) < c.w / 2 + 6 && meets(R, c)); if (cross) continue; if (this.v.some(p => Math.hypot(p.x - o.x, p.z - o.z) < 9 + (p.l + o.l) / 2)) continue; this.v.push(o); return;
+      const cross = (h ? VR : HR).some(c => Math.abs(s - c.c) < c.w / 2 + 6 && meets(R, c)); if (cross) continue; if (this.v.some(p => Math.hypot(p.x - o.x, p.z - o.z) < 9 + (p.l + o.l) / 2) || this.st?.some(p => Math.hypot(p.x - o.x, p.z - o.z) < 14 + (p.l + o.l) / 2)) continue; this.v.push(o); return;
     }
   }
   choose(o) { // what to do at the next junction
@@ -56,7 +65,7 @@ export class Traffic {
     this.clock = t; const sig = signalAt(t), want = Math.round(this.max * (this.thin || 1) * (hour < 23 ? 1 : hour < 28 ? lerp(1, .38, (hour - 23) / 3 > 1 ? 1 : (hour - 23) / 3) : .5)), P = pl;
     for (let i = this.v.length - 1; i >= 0; i--) { const o = this.v[i]; if (o.dead || Math.hypot(o.x - P.x, o.z - P.z) > 215) this.v.splice(i, 1); }
     for (let k = 0; k < 2 && this.v.length < want; k++) this.spawn(P.x, P.z, 75, cam);
-    const all = this.extra ? this.v.concat(this.extra) : this.v, flat = this.flat;
+    const all = this.extra ? this.v.concat(this.extra) : this.v, flat = this.flat, S = this.still(P, dt);
     for (const o of this.v) {
       const fx = Math.sin(o.yaw), fz = Math.cos(o.yaw); let tgt = o.max, red = false;
       if (!o.turn) {
@@ -64,14 +73,17 @@ export class Traffic {
         if (stop > -1 && (st === 'r' || (st === 'y' && stop > o.v * .7))) { tgt = Math.min(tgt, Math.sqrt(Math.max(0, stop) * 6.5)); if (stop < .4) tgt = 0; red = stop < 30; }
         if (o.next.act !== 's') tgt = Math.min(tgt, Math.max(4.6, dist * .55 + 4.6));
       } else tgt = Math.min(tgt, 5.2);
+      // round anything left standing in the lane, once nothing is coming the other way
+      let ev = 0, wait = 0; if (S.length && !o.turn && !(o.next.act !== 's' && (o.next.C.c - o.s) * o.dir < o.next.C.w / 2 + 3)) { const g = this.round(o, S, all, red); if (g) { if (g[2] && g[1] > 0 && Math.abs((o.ev || 0) - g[0]) > .4) { wait = 1; tgt = Math.min(tgt, Math.sqrt(Math.max(0, g[1] - 6.5) * 6.5)); } else { ev = g[0]; tgt = Math.min(tgt, Math.abs(ev - (o.ev || 0)) > .25 ? 3 + Math.max(0, g[1]) * .3 : 7.5); } } }
       let blocked = null; const look = 4 + o.v * 1.25 + o.l / 2;
-      if (o.ghost <= 0) { const chk = (p, pl2, pw) => { const dx = p.x - o.x, dz = p.z - o.z, f = dx * fx + dz * fz; if (f <= .1 || f > look + pl2) return; const lat = Math.abs(dx * fz - dz * fx), al = Math.abs(Math.cos(p.yaw - o.yaw)); if (lat > (o.w + pw * al + pl2 * (1 - al)) / 2 + .22) return; const gap = f - o.l / 2 - (pl2 * al + pw * (1 - al)) / 2; const s = clamp((gap - 1.1) * 1.5, 0, 30); if (s < tgt) { tgt = s; blocked = p; } }; for (const p of all) if (p !== o && !(p.turn && o.turn)) chk(p, p.l, p.w); if (flat) for (const p of flat) chk(p, 1.6, 1.6); chk(P, P.l || 1.9, P.w || .7); }
+      if (o.ghost <= 0) { const chk = (p, pl2, pw) => { const dx = p.x - o.x, dz = p.z - o.z, f = dx * fx + dz * fz; if (f <= .1 || f > look + pl2) return; const lat = Math.abs(dx * fz - dz * fx), al = Math.abs(Math.cos(p.yaw - o.yaw)); if (lat > (o.w + pw * al + pl2 * (1 - al)) / 2 + .22) return; const gap = f - o.l / 2 - (pl2 * al + pw * (1 - al)) / 2; const s = clamp((gap - 1.1) * 1.5, 0, 30); if (s < tgt) { tgt = s; blocked = p; } }; for (const p of all) if (p !== o && !(p.turn && o.turn)) chk(p, p.l, p.w); if (flat) for (const p of flat) chk(p, 1.6, 1.6); if (o.turn) for (const p of S) if (!p.me) chk(p, p.l, p.w); if (!(this.pst > 2.2 && !P.in && (ev || wait || o.ev))) chk(P, P.l || 1.9, P.w || .7); }
       if (o.stop > 0) { o.stop -= dt; tgt = 0; red = true; } const v0 = o.v; // hit, and pulling themselves together
       o.v = tgt < o.v ? Math.max(tgt, o.v - 11 * dt) : Math.min(tgt, o.v + 3.6 * dt);
       if (o.v < .25 && blocked && !red) { o.stuck += dt; if (blocked === P && o.stuck > 1.4 && this.honk) { this.honk(o); o.stuck = -2; if ((o.hk = (o.hk || 0) + 1) > 2) { o.hk = 0; o.stuck = 0; o.ghost = 3; } } if (o.stuck > 7) { o.ghost = 2.5; o.stuck = 0; } } else o.stuck = Math.max(0, o.stuck - dt); o.ghost -= dt; o.dive = lerp(o.dive || 0, clamp((v0 - o.v) / Math.max(dt, .004) * (o.k === 'bus' ? .0022 : .0042), -.02, .045), Math.min(1, dt * 7)); if (o.kn) o.yaw -= o.kn.r + o.kn.st;
+      if (ev || o.ev) { const e0 = o.ev || 0, m = .42 * o.v * dt; o.ev = e0 + clamp((ev - e0) * Math.min(1, dt * 3), -m, m); if (!ev && Math.abs(o.ev) < .02) o.ev = 0; o.et = lerp(o.et || 0, o.v > .3 ? Math.atan2(o.ev - e0, o.v * dt) : 0, Math.min(1, dt * 8)); }
       const ds = o.v * dt; let ty = 0;
-      if (o.turn) { const q = o.turn; q.t += ds / q.L; const k = Math.min(1, q.t), a = 1 - k, x = a * a * q.a[0] + 2 * a * k * q.b[0] + k * k * q.c[0], z = a * a * q.a[1] + 2 * a * k * q.b[1] + k * k * q.c[1], dx = 2 * a * (q.b[0] - q.a[0]) + 2 * k * (q.c[0] - q.b[0]), dz = 2 * a * (q.b[1] - q.a[1]) + 2 * k * (q.c[1] - q.b[1]); o.x = x; o.z = z; const ny = Math.atan2(dx, dz); ty = angDiff(o.yaw, ny); o.yaw = ny; if (q.t >= 1) { Object.assign(o, q.n); o.turn = null; o.next = null; this.lanePos(o); } }
-      else { o.s += ds * o.dir; const C = o.next.C, e = C.c - o.dir * (C.w / 2 + .8); if ((o.s - e) * o.dir > 0) { if (o.next.act === 's') { if ((o.s - C.c) * o.dir > C.w / 2 + .6) o.next = null; } else if (o.next.act === 'u') { const me = o.h ? HR[o.i] : VR[o.i], ls = LANES(me), n = { h: o.h, i: o.i, dir: -o.dir, off: o.k === 'scoot' ? me.w / 2 - 1.7 : ls[ls.length - 1], s: o.s - o.dir * 2 }, T = { ...n }; this.lanePos(T); this.lanePos(o); const a = [o.x, o.z], c = [T.x, T.z], b = o.h ? [o.x + o.dir * 9, (a[1] + c[1]) / 2] : [(a[0] + c[0]) / 2, o.z + o.dir * 9]; o.turn = { a, b, c, t: 0, n, L: Math.hypot(a[0] - c[0], a[1] - c[1]) + 7 }; } else { const nd = o.next.act, me = o.h ? HR[o.i] : VR[o.i], ls = LANES(C), off = o.k === 'scoot' ? C.w / 2 - 1.7 : ls[ls.length - 1]; const n = { h: 1 - o.h, i: o.next.j, dir: nd, off, s: me.c + nd * (me.w / 2 + .8) }, T = { ...n }; this.lanePos(T); this.lanePos(o); const a = [o.x, o.z], c = [T.x, T.z], b = o.h ? [c[0], a[1]] : [a[0], c[1]]; o.turn = { a, b, c, t: 0, n, L: (Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(c[0] - b[0], c[1] - b[1])) * .82 + .1 }; } } if (!o.turn) this.lanePos(o); }
+      if (o.turn) { const q = o.turn; q.t += ds / q.L; const k = Math.min(1, q.t), a = 1 - k, x = a * a * q.a[0] + 2 * a * k * q.b[0] + k * k * q.c[0], z = a * a * q.a[1] + 2 * a * k * q.b[1] + k * k * q.c[1], dx = 2 * a * (q.b[0] - q.a[0]) + 2 * k * (q.c[0] - q.b[0]), dz = 2 * a * (q.b[1] - q.a[1]) + 2 * k * (q.c[1] - q.b[1]); o.x = x; o.z = z; const ny = Math.atan2(dx, dz); ty = angDiff(o.yaw, ny); o.yaw = ny; if (q.t >= 1) { Object.assign(o, q.n); o.turn = null; o.next = null; o.ev = o.et = 0; this.lanePos(o); } }
+      else { o.s += ds * o.dir; const C = o.next.C, e = C.c - o.dir * (C.w / 2 + .8); if ((o.s - e) * o.dir > 0) { if (o.next.act === 's') { if ((o.s - C.c) * o.dir > C.w / 2 + .6) o.next = null; } else if (o.next.act === 'u') { const me = o.h ? HR[o.i] : VR[o.i], ls = LANES(me), n = { h: o.h, i: o.i, dir: -o.dir, off: o.k === 'scoot' ? me.w / 2 - 1.7 : ls[ls.length - 1], s: o.s - o.dir * 2 }, T = { ...n }; this.lanePos(T); this.line(o); const a = [o.x, o.z], c = [T.x, T.z], b = o.h ? [o.x + o.dir * 9, (a[1] + c[1]) / 2] : [(a[0] + c[0]) / 2, o.z + o.dir * 9]; o.turn = { a, b, c, t: 0, n, L: Math.hypot(a[0] - c[0], a[1] - c[1]) + 7 }; } else { const nd = o.next.act, me = o.h ? HR[o.i] : VR[o.i], ls = LANES(C), off = o.k === 'scoot' ? C.w / 2 - 1.7 : ls[ls.length - 1]; const n = { h: 1 - o.h, i: o.next.j, dir: nd, off, s: me.c + nd * (me.w / 2 + .8) }, T = { ...n }; this.lanePos(T); this.line(o); const a = [o.x, o.z], c = [T.x, T.z], b = o.h ? [c[0], a[1]] : [a[0], c[1]]; o.turn = { a, b, c, t: 0, n, L: (Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(c[0] - b[0], c[1] - b[1])) * .82 + .1 }; } } if (!o.turn) this.line(o); }
       if (o.kn) { shunted(o, dt, all); const K = o.kn; if (K) { o.x += K.x; o.z += K.z; o.yaw += K.r + K.st; } } settle(o, dt); o.tp = o.tip ? tip(o, dt) : 0;
       o.lean = lerp(o.lean, clamp(-ty / Math.max(dt, .001) * .16, -.45, .45), Math.min(1, dt * 7));
     }

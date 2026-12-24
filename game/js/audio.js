@@ -103,6 +103,9 @@ export class Sound {
   smash(v = .6) { if (!this.ok) return; const t = this.c.currentTime; this.noise(t, .12, v, 'highpass', 3200, .7, this.sfx); for (let i = 0; i < 5; i++) this.osc('sine', 2400 + Math.random() * 2600, t + i * .025, .1, .04 * v, this.sfx, { d: .1, s: 0, r: .03 }); this.noise(t + .05, .8, .4 * v, 'lowpass', 700, .5, this.sfx); }
   rack(w = 0) { if (!this.ok) return; const t = this.c.currentTime + w; this.noise(t, .035, .3, 'bandpass', 2600, 3, this.sfx); this.noise(t + .09, .045, .34, 'bandpass', 1700, 3, this.sfx); }
   ping(v = .5) { if (!this.ok) return; const t = this.c.currentTime, f = 1900 + Math.random() * 1600; this.osc('sine', f, t, .16, .05 * v, this.sfx, { d: .16, s: 0, r: .04 }); this.noise(t, .07, .2 * v, 'bandpass', 3400, 2, this.sfx); }
+  /** a spray can, and a tube light coming on */
+  hiss(T = 1.4) { if (!this.ok) return; const t = this.c.currentTime; for (let i = 0; i < 4; i++) this.noise(t + i * T / 4, T / 4 + .04, .11, 'highpass', 3600, .6, this.sfx); }
+  zap() { if (!this.ok) return; const t = this.c.currentTime; for (const [w, d] of [[0, .05], [.09, .04], [.2, .5]]) { this.osc('sawtooth', 120, t + w, d, .05, this.sfx, { d, s: .5, r: .04, cut: 1400 }); this.noise(t + w, .03, .1, 'highpass', 4000, 1, this.sfx); } }
   whistle() { if (!this.ok) return; const t = this.c.currentTime; for (const [w, d] of [[0, .12], [.17, .42]]) for (const f of [2350, 2430]) this.osc('square', f, t + w, d, .045, this.sfx, { d, s: .8, r: .05 }); }
   cheer() { if (!this.ok) return; const t = this.c.currentTime; for (let i = 0; i < 26; i++) this.noise(t + Math.random() * 1.6, .035, .2, 'bandpass', 1500 + Math.random() * 1500, 1.4, this.pn(Math.random() * 1.6 - .8, this.sfx)); this.noise(t, 1.5, .25, 'bandpass', 900, .8, this.rev); }
   // ---- continuous, once per frame
