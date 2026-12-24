@@ -4,6 +4,8 @@ import { VR, HR, slabs, MARKET, heightAt, kerbAt, collide } from './plan.js';
 import { material, U } from './render.js';
 import { solidGeo, glassGeo } from './wheels.js';
 import { carGlass, coarse } from './bodywork.js';
+import { FLEET } from './fleet.js';
+import { DRESS } from './dress.js';
 import { cast } from './cast.js';
 import { dim } from './lean.js';
 import { trafficScooterGeo, parkedGeo, parkedFar, personGeo, personMat, poseMat, joints, umbrellaGeo } from './models.js';
@@ -19,6 +21,7 @@ export class Traffic {
   constructor(scene, mat, max = 54) {
     this.max = max; this.v = []; const G = { taxi: solidGeo('taxi'), sedan: solidGeo('sedan'), van: solidGeo('van'), bus: solidGeo('bus'), coupe: solidGeo('coupe'), police: solidGeo('police') }; this.truckGeo = solidGeo('truck');
     this.T = { taxi: { g: G.taxi, w: 1.76, l: 4.4, p: .27, c: ['#f5b81a'] }, sedan: { g: G.sedan, w: 1.76, l: 4.4, p: .2, c: ['#cdd1d6', '#17191d', '#8d959c', '#3a4d66', '#7a2226', '#a8adb4'] }, van: { g: G.van, w: 1.5, l: 3.5, p: .1, c: ['#3f6f9f', '#cfd3d2', '#5f7f6a'] }, bus: { g: G.bus, w: 2.45, l: 10.9, p: .05, c: ['#d0d4d4', '#b9cbd8'] }, scoot: { g: trafficScooterGeo(), w: .7, l: 1.9, p: .3, c: ['#c8352c', '#e8e6df', '#2a2c33', '#5b7fa3', '#7fb2a0', '#e0a83a'] }, coupe: { g: G.coupe, w: 1.84, l: 4.3, p: .05, c: ['#c81e3a', '#23262e', '#cfd4da', '#e0a83a', '#2a4ac8'] }, police: { g: G.police, w: 1.76, l: 4.4, p: .03, c: ['#c9ced6'] } };
+    for (const k in FLEET.c) Object.assign(this.T[k], { c: FLEET.c[k], p: FLEET.p[k] });
     for (const k in this.T) { const t = this.T[k]; t.m = new THREE.InstancedMesh(t.g, mat, k === 'scoot' ? 40 : 30); t.m.frustumCulled = false; t.m.setColorAt(0, new THREE.Color()); scene.add(t.m); const w = k !== 'scoot' && glassGeo(k); if (w) { t.pane = new THREE.InstancedMesh(w, carGlass(), 1); t.pane.instanceMatrix = t.m.instanceMatrix; t.pane.count = 0; t.pane.frustumCulled = false; t.pane.renderOrder = 5; t.pane.layers.set(1); scene.add(t.pane); } const lite = coarse(t.g, k === 'scoot' ? .05 : .085); cast(t.m, 0, coarse(t.g, k === 'scoot' ? .06 : .12)); t.f = new THREE.InstancedMesh(lite, mat, t.m.instanceMatrix.count); t.f.frustumCulled = false; t.f.setColorAt(0, new THREE.Color()); scene.add(t.f); const rough = coarse(t.g, k === 'scoot' ? .1 : .16); t.h = new THREE.InstancedMesh(rough, mat, t.m.instanceMatrix.count); t.h.frustumCulled = false; t.h.setColorAt(0, new THREE.Color()); scene.add(t.h); dim(t.m, lite); dim(t.f, rough); if (w) { t.pane2 = new THREE.InstancedMesh(w, carGlass(), 1); t.pane2.instanceMatrix = t.f.instanceMatrix; t.pane2.count = 0; t.pane2.frustumCulled = false; t.pane2.renderOrder = 5; t.pane2.layers.set(1); scene.add(t.pane2); } }
     this.clock = 0; this.honk = null;
   }
@@ -72,12 +75,12 @@ export class Traffic {
 const dogGeo = () => { const g = new GB(), w = [1, 1, 1], k = col('#1a1618'), S = [1, 0]; g.limb([0, .3, -.2], [0, .32, .16], .1, .11, w, 0, S, 8); g.ball(0, .46, .27, .095, w, 0, S, 1, 8); g.ball(0, .43, .37, .05, w, 0, S, .9, 6); g.ball(0, .445, .415, .018, k); for (const s of [-1, 1]) { g.geo(new THREE.ConeGeometry(.035, .09, 4), M(s * .06, .56, .25), w, 0, S); g.ball(s * .04, .485, .345, .014, k); for (const z of [-.18, .14]) g.cyl(s * .06, 0, .28, z, .024, .034, 5, w, 0, S); } g.limb([0, .36, -.26], [0, .5, -.36], .03, .02, w, 0, S, 5); g.cyl(0, .38, .42, .2, .075, .075, 8, col('#d8302a')); g.limb([0, .4, .2], [.42, .95, -.35], .006, .006, col('#d8302a'), 0, undefined, 3); return g.build(); };
 
 // ================= people =================
-const SHIRT = ['#e8e4da', '#33435c', '#b8433a', '#d8a13a', '#5f7f6a', '#1f2126', '#8fb0c8', '#c88a9a', '#6a5a7a', '#dcdcdc', '#3f6f7f', '#a8553a'].map(col), PANTS = ['#2a2d38', '#4a5468', '#1a1b1f', '#8a7d68', '#5a5f66', '#c2b8a4'].map(col);
+const SHIRT = DRESS.shirts.map(col), PANTS = DRESS.pants.map(col);
 /** while somebody talks: is this in the picture, and nearer than they are? m is how wide it is, from its middle */
 const veiled = (V, x, z, m) => { const ex = x - V.x, ez = z - V.z, t = ex * V.ux + ez * V.uz, o = Math.abs(ex * V.uz - ez * V.ux); return t > -m && t < V.L - .25 + (m > 1 ? m * .5 : 0) && o < Math.max(0, t) * V.w + m; };
 export class Crowd {
   constructor(scene, nWalk = 150, nMarket = 90, nCross = 34, nJog = 10) {
-    const looks = [{ hair: '#17141a', wear: 'shirt' }, { hair: '#2a1c18', long: 1, dress: 1, pants: '#e2ae86' }, { hair: '#1a1618', pack: '#c8352c', wear: 'hoodie' }, { hair: '#8f8a86', perm: 1, wear: 'polo' }, { hair: '#141216', shorts: 1, cap: '#2f5a8a', wear: 'tee' }, { hair: '#1a1416', f: 1, hs: 3, wear: 'jacket' }, { hair: '#17141a', wear: 'suit', glasses: 1 }, { hair: '#3a2620', bun: 1, wear: 'tee' }, { hair: '#6a3a28', hs: 5, wear: 'jacket' }, { hair: '#d8d4cc', hs: 7, wear: 'shirt', skin: '#d29a70' }];
+    const looks = DRESS.looks;
     this.p = []; this.nk = looks.length; this.kinds = [0, 1, 2].flatMap(q => looks.map(o => { const lod = q === 1 ? 1 : 0, g = personGeo({ ...o, lod, detail: q === 2 ? 1 : 0 }), n = q === 2 ? 8 : lod ? 80 : 30, m = new THREE.InstancedMesh(g, lod ? personMat() : poseMat(), n), J = lod ? null : joints(g, n); const A = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), B = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); g.setAttribute('iA', A); g.setAttribute('iB', B); m.frustumCulled = false; scene.add(m); if (!lod) cast(m, 2); return { m, A, B, J, n: 0, max: n }; }));
     { const g = new GB(); g.cube(0, .02, 0, .075, .15, .012, col('#17181d')); g.cube(0, .02, -.0075, .064, .132, .002, col('#8fd0ff'), 1.6); this.phones = new THREE.InstancedMesh(g.build(), material({ COLONLY: 1 }), 60); this.phones.frustumCulled = false; this.phones.count = 0; scene.add(this.phones); }
     this.um = new THREE.InstancedMesh(umbrellaGeo(), material({ COLONLY: 1 }), 200); this.um.frustumCulled = false; this.um.setColorAt(0, new THREE.Color()); scene.add(this.um);

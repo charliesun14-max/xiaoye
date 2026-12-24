@@ -15,6 +15,7 @@ import * as CN from './people_shanghai.js';
 import { SPOTS_SEOUL } from './seoul.js';
 import { SPOTS_SHANGHAI } from './shanghai.js';
 import { rng } from './core.js';
+import { winter } from './dress.js';
 import { openSpot, ground } from './actors.js';
 
 const all = (M, s) => Object.fromEntries(['PEOPLE', 'SIG', 'ERRANDS', 'TOWN', 'ROLES', 'KEEP', 'SURNAMES', 'GIVEN', 'TITLES', 'SERVE'].map(k => [k, M[`${k}_${s}`]]));
@@ -34,7 +35,7 @@ if (TOWN) {
   const T = TOWN; for (const [k, [x, z]] of Object.entries(T.SPOTS)) { AT[k] = [x, z]; AT[k + '^'] = [x, 14, z]; }
   for (const o of [SIG, TALES, NEWS, NIGHT, ECHO, FOLLOW]) wipe(o);
   Object.assign(SIG, T.SIG); Object.assign(PEOPLE, T.PEOPLE);
-  for (const k in T.PEOPLE) { const s = T.PEOPLE[k].at, [x, z, en] = T.SPOTS[s]; PLACES['t:' + k] = { id: 't:' + k, zh: '', en, ring: [x, z], npc: [x, z], face: 0, spot: s }; PEOPLE[k] = { ...T.PEOPLE[k], at: 't:' + k }; }
+  for (const k in T.PEOPLE) { const s = T.PEOPLE[k].at, [x, z, en] = T.SPOTS[s]; PLACES['t:' + k] = { id: 't:' + k, zh: '', en, ring: [x, z], npc: [x, z], face: 0, spot: s }; PEOPLE[k] = { ...T.PEOPLE[k], look: winter(T.PEOPLE[k].look), at: 't:' + k }; }
   fill(TOTAL, T.ERRANDS.map((_, i) => `C${i}:0`)); ERR.town = T.ERRANDS;
   fill(HELLO, T.TOWN.hello); fill(AGAIN, T.TOWN.again); fill(WAITING, T.TOWN.waiting); fill(ROLE, T.ROLES); fill(RESPECT, [[], [], [], [], []].map(() => T.TOWN.again));
   fill(MURMUR, [[], [], [], [], []]);

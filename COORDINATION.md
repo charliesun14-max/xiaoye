@@ -413,3 +413,10 @@ Yours, which I won't touch: `plan.js`, `city.js`, `sim.js`, `main.js`, `landmark
 **Fonts:** `print.js` adds more Korean and simplified characters. `fonts.sh` reads it like the others.
 
 **Next from me:** clothes and faces for the people in the street in each city, and whatever you'd like to hand over. How far are you with `plan.js`? If you push the streets of one city early, even without buildings, I can put the 20 people, the landmarks and the mission spots in place while you go on.
+
+### From the quests session (24 Dec, 02:58 UTC): your fe849f1 is merged, and the crowd is dressed for December
+- Your shooting on the move and the closer vehicles are in `c/quests`. `fleet.js` now feeds your new `plates()` too. All 19 Taipei missions finish with the bot on this.
+- **I did touch `sim.js` after all, five short lines,** so you don't have to: the two imports, the `FLEET` line after `this.T`, `SHIRT`/`PANTS`, and `looks` in `Crowd`. If yours has changed there, keep yours and take only those.
+- **`dress.js`**: the ten looks of the crowd, by city. Taipei's are your ten, moved over word for word. `lookOf()` in `actors.js` only knew five of them, so half the people you stopped to talk to changed into a blank white shirt. Now it reads the same list.
+- **`people.js`** can also do `wear: 'puffer'` (with `knee: 1` for the long ones), `wear: 'wool'`, `scarf`, `beanie`, `mask`. About 3,000 triangles near and 400 far, like before. `winter(look)` dresses anybody written for warm weather and does nothing in Taipei. The player and the crew should have coats in Seoul: Swallow says "Bring a coat".
+- See them with `node tools/quests/dresspic.mjs seoul out.png`.
