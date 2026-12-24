@@ -150,7 +150,7 @@ export class Knocks {
   }
   /** who is moving through the streets and could run into somebody */
   step(dt, focus) {
-    this.t += dt; const M = this.movers; M.length = 0; const S = this.S, w = this.walk.foot, r = this.rider; if (S.mode !== 'title') { if (S.foot) { if (!w.room || w.room.street) M.push({ me: 1, foot: 1, x: w.x, z: w.z, y: w.y || 0, h: w.va ?? w.h, v: w.real || 0, w: .5, l: .5 }); } else if (!r.car || r.car.q.med === 'road') M.push({ me: 1, x: r.x, z: r.z, y: r.y || 0, h: r.h, v: r.v, w: r.w, l: r.l }); } for (const V of this.drive.theirs()) if (V.q.med === 'road') M.push(V);
+    this.t += dt; const M = this.movers; M.length = 0; const S = this.S, w = this.walk.foot, r = this.rider; if (S.mode !== 'title') { if (S.foot) { if (!w.room || w.room.street) M.push({ me: 1, foot: 1, x: w.x, z: w.z, y: w.y || 0, h: w.va ?? w.h, v: w.real || 0, w: .5, l: .5 }); } else if (!r.car || r.car.q.med === 'road') M.push({ me: 1, x: r.x, z: r.z, y: r.y || 0, h: r.h, v: r.v, w: r.w, l: r.l }); } for (const V of this.drive.theirs()) if (V.q.med === 'road') M.push(V); const B = this.crowd.blocks ||= []; B.length = 0; for (const V of this.drive.list) if (V.q.med !== 'water' && !V.npc && !V.gone1 && Math.abs(V.v) < 2.5 && Math.abs(V.x - focus.x) + Math.abs(V.z - focus.z) < 150) B.push(V);
     for (const o of this.traffic.v) { if (o.tip?.hit) { o.tip.hit = 0; const d = hyp(o.x - focus.x, o.z - focus.z); if (d < 40) this.snd.clack?.(); } if (o.clunk) { if (hyp(o.x - focus.x, o.z - focus.z) < 40) { this.snd.hit(o.clunk); this.burst(o.x, .6, o.z, rnd(-1, 1), rnd(-1, 1), o.clunk, o.hex); } o.clunk = 0; } }
     this.driver(dt); this.bits.step(dt);
   }

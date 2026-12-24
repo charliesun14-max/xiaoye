@@ -118,6 +118,15 @@ export class Crowd {
       }
     }
   }
+  /** something with wheels has been left on the pavement: walk round it, and never through it. True while it is in the way */
+  round(p, x, z, yaw, go, dt) {
+    let on = 0; for (const b of this.blocks) {
+      const dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz > 64) continue; const h = b.h, s = Math.sin(h), c = Math.cos(h), hw = b.w / 2 + .36, hl = b.l / 2 + .36, lx = dx * c - dz * s, lz = dx * s + dz * c;
+      if (Math.abs(lx) < hw && Math.abs(lz) < hl) { const px = hw - Math.abs(lx), pz = hl - Math.abs(lz), k = Math.min(Math.min(px, pz), 2.8 * dt), ax = px < pz ? Math.sign(lx) || 1 : 0, az = px < pz ? 0 : Math.sign(lz) || 1; p.ox += (ax * c + az * s) * k; p.oz += (-ax * s + az * c) * k; on = 1; }
+      if (!go) { on ||= Math.abs(lx) < hw + .12 && Math.abs(lz) < hl + .12; continue; } const fx = Math.sin(yaw), fz = Math.cos(yaw); let ahead = 0; for (const e of [.5, 1.1, 1.8, 2.6]) { const ax = lx + (fx * c - fz * s) * e, az = lz + (fx * s + fz * c) * e; if (Math.abs(ax) < hw + .06 && Math.abs(az) < hl + .06) { ahead = e; break; } }
+      if (ahead) { let lo = 1e9, hi = -1e9; for (const i of [-1, 1]) for (const j of [-1, 1]) { const X = i * hw * c + j * hl * s - dx, Z = -i * hw * s + j * hl * c - dz, q = X * fz - Z * fx; lo = Math.min(lo, q); hi = Math.max(hi, q); } p.wy = p.wy && p.wb === b ? p.wy : -lo < hi ? -1 : 1; p.wb = b; const k = p.wy * Math.min(1.5, .5 + 1.6 / ahead) * dt; p.ox += fz * k; p.oz -= fx * k; on = 1; } else if (Math.abs(lx) < hw + .15 && Math.abs(lz) < hl + .15) on = 1;
+    } if (!on) p.wy = 0; return on;
+  }
   step(dt, pl, hour, rain) {
     for (const k of this.kinds) k.n = 0; let dn = 0, pn = 0; const cam = this.cam, look = cam.getWorldDirection(this.dir ||= new THREE.Vector3()), far = pl.in && !pl.in.open ? pl.in.up || pl.in.lvl > 0 ? 0 : 45 : 130; const phs = U.uTime.value % CYCLE, MV = this.movers, clk = this.clk || 0; (this.flat ||= []).length = 0; let un = 0; const busy = hour < 23 ? 1 : lerp(1, .22, clamp((hour - 23) / 3.5, 0, 1)), mb = hour < 24 ? 1 : lerp(1, .12, clamp((hour - 24) / 2, 0, 1)), MH = MARKET.h, inM = MH ? Math.hypot(pl.z - MARKET.c, clamp(pl.x, MARKET.a, MARKET.b) - pl.x) < 120 : Math.hypot(pl.x - MARKET.x, clamp(pl.z, MARKET.z0, MARKET.z1) - pl.z) < 120;
     for (const p of this.p) {
@@ -129,7 +138,7 @@ export class Crowd {
       if (run) { if (p.cow) { if (p.mk) { p.s = q0; if (MH) bx = q0; else bz = q0; } else { p.t = q0; if (p.hz) bx = q0; else bz = q0; } amp = 18.92; } else amp = 1.45; }
       // step out of the scooter's way
       let x = kn ? kn.x : bx + p.ox, z = kn ? kn.z : bz + p.oz; const dx = x - pl.x, dz = z - pl.z, d = Math.hypot(dx, dz), sp = Math.abs(pl.v), rad = pl.w === .5 ? .95 : .75 + (pl.w || .5) * .5 + Math.min(sp, 3) * .13, ox0 = p.ox, oz0 = p.oz;
-      if (kn) { } else if (d < rad && d > .01 && (sp < 3 || pl.w === .5)) { const lx = dx / d, lz = dz / d, k = (rad - d) * Math.min(1, dt * 13); const fx = Math.sin(pl.h), fz = Math.cos(pl.h), side = Math.sign(dx * fz - dz * fx) || 1; p.ox += (lx * .4 + fz * side) * k; p.oz += (lz * .4 - fx * side) * k; } else { const L = Math.hypot(p.ox, p.oz), k = L ? Math.min(L * .8, 1.15) * dt / L : 0; p.ox -= p.ox * k; p.oz -= p.oz * k; }
+      if (kn) { } else if (d < rad && d > .01 && (sp < 3 || pl.w === .5)) { const lx = dx / d, lz = dz / d, k = (rad - d) * Math.min(1, dt * 13); const fx = Math.sin(pl.h), fz = Math.cos(pl.h), side = Math.sign(dx * fz - dz * fx) || 1; p.ox += (lx * .4 + fz * side) * k; p.oz += (lz * .4 - fx * side) * k; } else if (this.blocks?.length && this.round(p, x, z, yaw, amp > .3, dt)) { } else { const L = Math.hypot(p.ox, p.oz), k = L ? Math.min(L * .8, 1.15) * dt / L : 0; p.ox -= p.ox * k; p.oz -= p.oz * k; }
       if (MV && MV.length && !(kn && kn.s !== 'bump' && kn.s !== 'brace' && kn.s !== 'glare')) this.meet(p, x, z, MV, clk, dt);
       if (p.kn) { if (tumble(p, dt, this.thud ||= q => this.kn?.landed(q))) { const K = p.kn; x = K.x; z = K.z; amp = K.amp; if (down(p)) this.flat.push(K); } else { const K = p.kn; p.kn = null; if (p.mk) { const s = MH ? K.x : K.z; if (!p.stand) p.s = clamp(s, MARKET.a + 3, MARKET.b - 3); } else p.t = clamp(p.hz ? K.x : K.z, p.a, p.b); const nx = p.mk ? MH ? p.s : bx : p.hz ? p.t : p.c, nz = p.mk ? MH ? bz : p.s : p.hz ? p.c : p.t; bx = nx; bz = nz; p.ox = K.x - bx; p.oz = K.z - bz; } }
       if (!p.kn) { const sl = Math.hypot(p.ox - ox0, p.oz - oz0) / Math.max(dt, .004); if (amp < .3 && sl > .25 && sl < 6) amp = Math.min(.8, .3 + sl * .3); }
