@@ -35,7 +35,7 @@ export class Turf {
   get mine() { return this.list.filter(b => this.of(b)); }
   /** in every city, for the record */
   get count() { return Object.keys(this.S.turf || {}).length; }
-  rate(b) { const o = this.of(b) || {}; return b.r * (1 + .4 * (o.up || 0)) * (o.boost > 0 ? 2 : 1); }
+  rate(b) { const o = this.of(b) || {}; return b.r * (1 + .4 * (o.up || 0)) * (o.boost > 0 ? 2 : 1) * (1 + .1 * (this.walk.yards?.mine || 0)); }
   cap(b) { return Math.round(b.r * (1 + .4 * (this.of(b)?.up || 0)) * HOLD[this.of(b)?.safe || 0]); }
   cost(b, k) { const l = this.of(b)?.[k] || 0, p = FIT[k][2][l]; return l > 2 ? 0 : Math.round(b.p * p / 50) * 50; }
   fixes(b) { return Math.round(b.p * .1 / 50) * 50; }

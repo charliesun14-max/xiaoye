@@ -44,6 +44,8 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `record.js` | skills, things to have done, and counts, on the phone. Count something new with `record.add('name')`, and put it in `DEEDS` |
 | `swim.js` | in the water: diving in, swimming, climbing out |
 | `trainer.js` `arts.js` | the fight teachers and their practice, and the nine moves they teach |
+| `sneak.js` | crouching (C), who can see and hear you, taking somebody down from behind, throwing a bottle |
+| `yards.js` `yardtext.js` | three guarded yards by the river in each city: the plans, the guards and their torches, the strongbox. `yardAt(x, z)` says whether a spot is inside one |
 | `chute.js` `hunt.js` | off roofs and out of helicopters: wing suit, parachute, landing rings, walking on roofs (`foot.air`, `foot.top`); the 24 hidden things in each city |
 | `photo.js` | the camera on P: looks, poses, lens, the album, and `WANT`, the pictures a newspaper pays for |
 | `pad.js` | controllers. Every button becomes a key; `SAY` turns keyboard hints into controller ones, so write hints for the keyboard |

@@ -1,4 +1,5 @@
 // Life on the street: traffic that obeys the lights, people on the pavement, rows of parked scooters.
+import { clearRun } from './yardtext.js';
 import { THREE, GB, M, rng, col, clamp, lerp, TAU, angDiff, UVW } from './core.js';
 import { VR, HR, slabs, MARKET, heightAt, kerbAt, collide, exists, drivable, isMarket, W0, E0, S0, SINKS, BRIDGE } from './plan.js';
 import { MAP } from './maps.js';
@@ -111,7 +112,7 @@ export class Crowd {
   }
   place(p, px, pz, first) {
     p.low = undefined; p.kn = null; p.ox = p.oz = 0;
-    if (p.jog) { if (p.k % 2 && SINKS[0] && !SINKS[0].wet) { const s = SINKS[0]; if (Math.abs(px - s.x0) > 70) { p.ready = 0; return; } p.a = s.z0 + 8; p.b = s.z1 - 6; p.hz = 0; p.c = r() < .5 ? s.x0 + 3.1 : s.x1 - 1.6; p.low = s.y; p.t = clamp(pz + r.range(-90, 90), p.a, p.b); p.d = r() < .5 ? -1 : 1; p.sp = r.range(1, 1.5); p.ready = 1; return; } if (Math.abs(px + 350) > 130) { p.ready = 0; return; } p.a = -255; p.b = BRIDGE ? 250 : 196; p.hz = 0; p.c = r.range(-368, -361); p.t = clamp(pz + r.range(-90, 90), -250, 250); p.d = r() < .5 ? -1 : 1; p.sp = r.range(2.4, 3.6); p.ready = 1; return; }
+    if (p.jog) { if (p.k % 2 && SINKS[0] && !SINKS[0].wet) { const s = SINKS[0]; if (Math.abs(px - s.x0) > 70) { p.ready = 0; return; } p.a = s.z0 + 8; p.b = s.z1 - 6; p.hz = 0; p.c = r() < .5 ? s.x0 + 3.1 : s.x1 - 1.6; p.low = s.y; p.t = clamp(pz + r.range(-90, 90), p.a, p.b); p.d = r() < .5 ? -1 : 1; p.sp = r.range(1, 1.5); p.ready = 1; return; } if (Math.abs(px + 350) > 130) { p.ready = 0; return; } [p.a, p.b] = clearRun(pz, -255, BRIDGE ? 250 : 196); p.hz = 0; p.c = r.range(-368, -361); p.t = clamp(pz + r.range(-90, 90), p.a, p.b); p.d = r() < .5 ? -1 : 1; p.sp = r.range(2.4, 3.6); p.ready = 1; return; }
     if (p.cr) { // someone waiting to cross
       const l = []; for (const v of VR) for (const h of HR) if (Math.hypot(v.c - px, h.c - pz) < 85 && !v.far && meets(v, h) && drivable(p.hz ? v : h, p.hz ? h.c + 20 : v.c + 20)) l.push([v, h]); if (!l.length) { p.ready = 0; return; } const [v, h] = r.pick(l); p.hz = r() < .5 ? 1 : 0; const A = p.hz ? v : h, B = p.hz ? h : v, side = r() < .5 ? -1 : 1; p.c = B.c + side * (B.w / 2 + 1.2 + r() * (A.mid > 8 ? 1.6 : 2.5)); p.a = A.c - A.w / 2 - .7 - r() * .9; p.b = A.c + A.w / 2 + .7 + r() * .9; if (p.hz ? p.b > E0 + 7 || p.a < W0 - 8 : Math.abs(p.c) > 460) { p.ready = 0; return; } p.d = r() < .5 ? -1 : 1; p.t = p.d > 0 ? p.a : p.b; p.go = 0; p.wt = r() * .9; p.cs = Math.max(1.25, (p.b - p.a) / 11.4); p.ready = 1; return; }
     if (p.mk) { p.stand = r() < .42; p.side = r() < .5 ? -1 : 1; p.d = r() < .5 ? -1 : 1; p.s = r.range(MARKET.a + 4, MARKET.b - 4); p.lane = MARKET.h ? p.stand ? r.range(.6, 6.4) : r.range(2.4, 6.6) : p.stand ? 4.75 : r.range(2.7, 4.4); p.ready = 1; return; }

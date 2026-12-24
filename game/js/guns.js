@@ -44,6 +44,10 @@ const rect = s => s.b?.I ? { x0: s.b.I[0], z0: s.b.I[1], x1: s.b.I[2], z1: s.b.I
 export function clearTo(ax, az, bx, bz, R) {
   const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / .55)); for (let i = 1; i < n; i++) { const t = i / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; for (const s of boxesOf(R, x, z)) { if (top(s) < 1.45 || low(s) > 1.3) continue; const q = rect(s); if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1) return t; } } return 1;
 }
+/** does anything stand across the line from height ha at a to height hb at b? For eyes: a crate hides somebody who's crouching behind it */
+export function blocked(ax, az, ha, bx, bz, hb, R = null) {
+  const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / .25)); for (let i = 1; i < n; i++) { const t = i / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t, h = ha + (hb - ha) * t; for (const s of boxesOf(R, x, z)) { if (top(s) < h || low(s) > h) continue; const q = rect(s); if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1) return true; } } return false;
+}
 /** can the lens see somebody's head and shoulders from here, with no post or pillar across them? */
 export function seen(ax, az, bx, bz, R, w = .24) {
   const L = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / L, uz = (bz - az) / L; for (let d = .1; d < L - .35; d += .14) for (const o of [0, w * Math.min(1, d / L + .3), -w * Math.min(1, d / L + .3)]) { const x = ax + ux * d + uz * o, z = az + uz * d - ux * o; for (const s of boxesOf(R, x, z)) { if (top(s) < 1.25 || low(s) > 1.7) continue; const q = rect(s); if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1) return false; } } return true;

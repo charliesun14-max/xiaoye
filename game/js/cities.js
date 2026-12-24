@@ -1,5 +1,6 @@
 // Seoul and Shanghai: everything in them that isn't an ordinary building. The models are Claude Duet's (land_seoul.js, land_shanghai.js). This puts them on the map,
 // makes the walkways, gates and landings something you can stand on, and adds what lies between them: a palace, a garden, a silver hall, market stalls, tables in an alley.
+import { yardAt } from './yardtext.js';
 import { THREE, GB, M, col, mul, UVW, TAU, lerp, clamp, rng, sidesOf } from './core.js';
 import { bush } from './leaves.js';
 import { slabs, solid, solids, level, DECKS, FLOATS, HILL, PROM, SHORE, VR, HR, MARKET, heightAt } from './plan.js';
@@ -90,7 +91,7 @@ function shanghai({ scene, mats, city, r, live, put, at }) {
     AT.customs = F(S.customs(), 82, 22); AT.bank = F(S.bank(), 128, 23); AT.hotel = F(S.hotel(), 193, 26); let i = 0; for (const [a, b] of [[-83, -13], [13, 50], [207, 253]]) { const n = Math.max(1, Math.round((b - a) / 27)), w = (b - a) / n; for (let k = 0; k < n; k++, i++) F(S.bund(i, w - 1.6, 30), a + w * (k + .5), 19.5); }
     for (let z = -80; z < 252; z += 16) if (!VR.length || HR.every(h => Math.abs(h.c - z) > h.w / 2 + 3)) lm.spot(-318, z, 15, '#ffcf94', .75); }
   // the river walk: planters, benches, lamps in threes
-  { for (let z = PROM.z0 + 10; z < 292; z += 15) { if ([0, 120, -204].some(q => Math.abs(q - z) < 5)) continue; const x = -350; g.box({ x, z, tx: 0, tz: 1, nx: -1, nz: 0 }, -3, 3, .14, .74, -1.2, 1.2, UVW, col('#8a867e'), 0, 'FBLRT'); for (let k = 0; k < 11; k++) bush(x - .8 + (k % 3) * .8, .95, z - 2.6 + k * .52, .5, col(['#3b6230', '#476b33', '#365c2c'][k % 3])); solid(x - 1.2, z - 3, x + 1.2, z + 3, 1.1); lampPost(g, -373.6, z + 7, .14, '#ffe2b4', 4.2, 10); } }
+  { for (let z = PROM.z0 + 10; z < 292; z += 15) { if ([0, 120, -204].some(q => Math.abs(q - z) < 5)) continue; const x = -350; if (yardAt(x, z, 3)) continue; g.box({ x, z, tx: 0, tz: 1, nx: -1, nz: 0 }, -3, 3, .14, .74, -1.2, 1.2, UVW, col('#8a867e'), 0, 'FBLRT'); for (let k = 0; k < 11; k++) bush(x - .8 + (k % 3) * .8, .95, z - 2.6 + k * .52, .5, col(['#3b6230', '#476b33', '#365c2c'][k % 3])); solid(x - 1.2, z - 3, x + 1.2, z + 3, 1.1); if (!yardAt(-373.6, z + 7)) lampPost(g, -373.6, z + 7, .14, '#ffe2b4', 4.2, 10); } }
   elevatedRoad(g, at, S);
   // across the river: the towers everybody comes to look at, and the ferry's other landing
   { at(S.pearl(), -706, 6, 0); at(S.jinmao(), -768, -78, 0); at(S.opener(), -800, -122, 0); at(S.twist(), -786, -26, 0); const E = at(S.landing(), SHORE.x1 - 9.6, 130, 0); AT.ferryE = E; const s = SHORE; for (let z = s.z0 + 8; z < s.z1; z += 14) if (Math.abs(z - 130) > 9) { city.trees.add(-597, .14, z, r() * 6, .9 + r() * .4, [1, 1.05, .95]); if (z % 2 < 1) lampPost(g, -592.4, z + 6, .14, '#eaf4ff', 5); }

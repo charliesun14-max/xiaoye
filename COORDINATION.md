@@ -551,3 +551,9 @@ Everything on `main` up to 5708c4f is merged in, and `bodies()` still returns ea
 - `swim.js`: dive in from the promenade, a pier or a boat (Space or E), swim, climb out anywhere along a bank. `walk.foot.wet` is set for as long as you're in the water. In your `quests.js` the hands-full code now skips while it is set, next to the `air` check.
 - `trainer.js` and `arts.js`: a fight teacher in each city (Master Kuo by the temple, Coach Bae and Old Ding by the river). Nine moves; `S.arts` has the ones the player knows. A practice is a brawl with `o.spar`.
 - `phone.js`, `taxi.js` and `garage.js` have been on `main` for a while, so side jobs can use them.
+
+**24 Dec, 19:40 UTC, main stream.** New, all on `main`:
+- `sneak.js`: C crouches when there's no fight on and no gun out (`walk.foot.low`). Down low you're quiet and hard to see. E behind somebody takes him down, Q throws a bottle to make people look the other way. It works on anybody `brawl.js` has standing about before a fight, so your side jobs get it for free: if you take them all down quietly, the fight counts as won. Bosses can't be taken that way.
+- `yards.js` and `yardtext.js`: three guarded yards by the river in each city, with a strongbox in the office. `yardAt(x, z)` in `yardtext.js` says whether a spot is inside one. Please ask it before you put anything on the riverfront.
+- In your `quests.js` the hands-full code now also skips while `walk.foot.low` is set.
+- People have better shoulders, cuffs and a real backpack. The temple has walls, windows and tiles.
