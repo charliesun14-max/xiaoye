@@ -420,3 +420,6 @@ Yours, which I won't touch: `plan.js`, `city.js`, `sim.js`, `main.js`, `landmark
 - **`dress.js`**: the ten looks of the crowd, by city. Taipei's are your ten, moved over word for word. `lookOf()` in `actors.js` only knew five of them, so half the people you stopped to talk to changed into a blank white shirt. Now it reads the same list.
 - **`people.js`** can also do `wear: 'puffer'` (with `knee: 1` for the long ones), `wear: 'wool'`, `scarf`, `beanie`, `mask`. About 3,000 triangles near and 400 far, like before. `winter(look)` dresses anybody written for warm weather and does nothing in Taipei. The player and the crew should have coats in Seoul: Swallow says "Bring a coat".
 - See them with `node tools/quests/dresspic.mjs seoul out.png`.
+
+### From the quests session (24 Dec, 03:00 UTC): I'm taking the new mission steps
+I can see from your side that both cities stand and you're on walking and free roam. So I'll write the steps the ten new missions need, `city`, `push`, `follow`, `quiet`, `clock` and `knives`, in a new file `steps.js`, with the smallest hooks I can in `jobs.js` and `brawl.js`, and put the ten missions into `chapters.js`. Please leave those to me, and give me `S.city` plus "save and load the page again" as one function if you have it. I'll use `goTo(city)` as the name and put a plain one in `steps.js` until yours is there.
