@@ -86,6 +86,7 @@ export class CarJobs {
   talk(q, s, dt, on) { const d = q.d; if (!s.say || !on || d.say >= s.say.length) return; d.t += dt; if (d.t > (d.say ? 7.5 : 2.5)) { d.t = 0; this.Q.ui.toast(s.with?.n || q.def.t, s.say[d.say++], 6800); } }
   run(q, s, dt, live) {
     const Q = this.Q, D = this.D, d = q.d, me = D.V; if (this.back) this.back = this.back.filter(V => { if (V.gone) return false; if (D.V !== V) { V.sold = 1; V.locked = 1; return false; } return true; });
+    if (q.pal && !q.pal.V.gone) D.sit(q.pal.p, q.pal.V, 1);
     if (d.a) { const a = d.a, m = Q.me(), e = hyp(a.x - m.x, a.z - m.z); if (e < 9) a.face = Math.atan2(m.x - a.x, m.z - a.z); if (e < 7 && !a.hi) { a.hi = 1; act(a.m, 'wave'); } a.step(dt); }
     if (CAR.has(s.k)) {
       const V = q.V; if (!V) { this.spawn(q); return; } if (V.dead) { this.lost(q, `${up(q.def.car.n)} is burned out. They\'ve got the insurance to find another one just like it, and you get one more go.`); return; } if (V.gone) { q.V = null; this.spawn(q); return; }
