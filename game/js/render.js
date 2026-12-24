@@ -333,7 +333,7 @@ export function makeSky() {
         float s=max(dot(d,uSD),0.);
         float low=1.-smoothstep(0.,.5,y);
         c+=uGlow*(pow(s,5.)*.55*low+pow(s,40.)*.9);
-        c+=uGlow*vec3(1.,.8,.5)*smoothstep(.9994,.9998,s)*9.*(1.-uCloud*.6);
+        c+=uGlow*vec3(1.,.8,.5)*smoothstep(.9994,.9998,s)*9.*(1.-uCloud*.6)*smoothstep(.99,.7,uNight);
         vec3 lit=uCityGlow*(.7+.8*texture2D(uNoise,vec2(atan(d.x,d.z)*.318,.37)).r)*mix(vec3(1.15,.8,1.05),vec3(.75,1.05,1.3),smoothstep(.35,.65,texture2D(uNoise,vec2(atan(d.x,d.z)*.159,.81)).r)); // the glow of the city, not the same colour everywhere
         c+=lit*exp(-y*5.5);
         vec3 Mo=normalize(vec3(-.74,.40,.36)); float mo=dot(d,Mo),up=smoothstep(.2,.6,uNight); // the moon, three days off full
