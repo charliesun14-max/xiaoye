@@ -2,10 +2,12 @@
 //   ['quiet', 1] … ['quiet', 0]     in between, firing a gun sends you back to where it started
 //   ['follow', kind, [x, z, heading], where, what to do]    a truck drives from here to there. Stay with it, 15 to 70 m behind
 // P: where vehicles wait. SPOTS_SHANGHAI: [x, z, name]. The numbers belong to whoever builds the city.
-export const P = { arrive: [0, 0, 0], truck: [0, 0, 0], creek: [0, 0, 0], dock: [0, 0, 0], ferry: [0, 0, 0] };
+// A fourth number, 1, means it has to be exactly there. The fifth is how high it is, if it isn't at street level.
+// route: the way the blue truck goes from the ferry, along the creek, over it, back along Beijing Road and over the old steel bridge to the warehouse
+export const P = { arrive: [62, -251.4, 1.5708], truck: [-300, 373.4, 1.5708], creek: [157, -174.8, -1.5708], dock: [-345, 404, 0], ferry: [-401, 404, 1.5708], route: [[-286, 372], [-75, 372], [-72, 364], [-72, 264], [-78, 257], [-320, 257], [-325, 264], [-325, 360], [-322, 372]] };
 export const SPOTS_SHANGHAI = {
-  arrive: [0, 0, 'The parking lot'], lane: [0, 0, 'The last house on the lane'], laneEnd: [0, 0, 'The mouth of the lane'], noodle: [0, 0, 'The noodle shop'], ferryW: [0, 0, 'The Qinhuangdao Road ferry'], ferryE: [0, 0, 'The Qichangzhan ferry'],
-  creek: [0, 0, 'The warehouses on Suzhou Creek'], whouse: [0, 0, 'The warehouse on Yangshupu Road'], dock: [0, 0, 'The loading dock'], bund: [0, 0, 'The river walk on the Bund'], customs: [0, 0, 'The Customs House'], shiliupu: [0, 0, 'The old docks at Shiliupu'], office: [0, 0, 'The freight company on Sichuan Road'],
+  arrive: [62, -247.6, 'The parking lot'], lane: [145.6, -244.4, 'The last house on the lane'], laneEnd: [145, -175, 'The mouth of the lane'], noodle: [162.2, -177.6, 'The noodle shop'], ferryW: [-354.4, 404, 'The Qinhuangdao Road ferry'], ferryE: [-590, 130, 'The Qichangzhan ferry'],
+  creek: [-100, 377.6, 'The warehouses on Suzhou Creek'], whouse: [-312, 380, 'The warehouse on Yangshupu Road'], dock: [-338, 414, 'The loading dock'], bund: [-352, 110, 'The river walk on the Bund'], customs: [-322.4, 82, 'The Customs House'], shiliupu: [-352, -236, 'The old docks at Shiliupu'], office: [-222.6, -62.2, 'The freight company on Sichuan Road'],
 };
 export const FOLK_SHANGHAI = {
   'Mr. Gu': { hair: '#d4d0c8', shirt: '#4f5a55', sleeve: 1, pants: '#33363a', vest: '#6a5f50', glasses: 1, h: .94 },
@@ -105,7 +107,7 @@ export const minutes = {
     ['take', 'ferry', P.ferry, 'Get on the ferry', { c: '#d8dcd6' }],
     ['clock', 0],
     ['radio', [['Luo Jing', 'Ramp\'s up. Is he on? Is Hai on? Somebody look at the back!'], ['Hai', 'I\'m on. I\'ve got him. He bit me. ...Go, girl. Go.'], ['Luo Jing', 'Fifty-eight. Fifty-nine with him. Sit down, everybody. Please sit down. In the middle, not all on one side.']]],
-    ['ride', 'place:ferryE', 'Take them across the river', { r: 18 }],
+    ['ride', 'place:ferryE', 'Take them across the river', { r: 27 }],
     ['scene', 'here', [['A man with a number on his jacket', 'What day is it? ...No, the date. ...My daughter\'s seven. She was five.'], ['Luo Jing', 'My cousin\'s got a bus. She drives the early shift. She\'s going to drive it the wrong way today.'], ['Hai', 'Sit down for a second, kid. Over here. You\'re walking on a broken foot. ...You didn\'t notice? No. You don\'t, until it\'s quiet.']]],
   ],
   after: ['Officer Fang', 'I understand there was a gas leak on Yangshupu Road. I went to look, since I was passing. There\'s a room up there with fifty-nine beds, and a roster on the wall. I took a photograph. I\'m allowed to photograph a gas leak.'],

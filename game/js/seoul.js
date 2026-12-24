@@ -5,10 +5,11 @@
 //   {knives: 1} in a shoot                      men with knives and bats. Nobody has a gun
 //   ['clock', seconds, late], ['clock', 0]      one clock over several steps, and its end
 // P: where vehicles wait, [x, z, heading]. SPOTS_SEOUL: [x, z, name]. The numbers belong to whoever builds the city.
-export const P = { arrive: [0, 0, 0], call: [0, 0, 0], cold: [0, 0, 0], mapo: [0, 0, 0] };
+// A fourth number, 1, means it has to be exactly there. The fifth is how high it is, if it isn't at street level.
+export const P = { arrive: [-103.4, -205, 0], call: [-646.6, -131, 0], cold: [-646.4, 36, 0], mapo: [-474, -165.4, -1.5708] };
 export const SPOTS_SEOUL = {
-  arrive: [0, 0, 'The parking lot'], laundry: [0, 0, 'Noh\'s dry cleaner\'s'], sewoon: [0, 0, 'Sewoon Sangga'], callout: [0, 0, 'The office block in Yeongdeungpo'], lathe: [0, 0, 'Master Yang\'s workshop'],
-  walk: [0, 0, 'The Sewoon walkway'], fishmkt: [0, 0, 'Noryangjin fish market'], pocha: [0, 0, 'The tents on Jongno 3-ga'], mapo: [0, 0, 'The middle of Mapo Bridge'], bank: [0, 0, 'The riverbank under the bridge'], stream: [0, 0, 'The path by the stream'], nogari: [0, 0, 'Nogari Alley'], print: [0, 0, 'The printing alley'], mullae: [0, 0, 'The ironworks in Mullae'],
+  arrive: [-98.6, -211, 'The parking lot'], laundry: [9.9, 39.4, 'Noh\'s dry cleaner\'s'], sewoon: [57, 127.5, 'Sewoon Sangga'], callout: [-649.8, -141, 'The office block in Yeongdeungpo'], lathe: [64.4, 43.6, 'Master Yang\'s workshop'],
+  walk: [86, 140.3, 'The Sewoon walkway', 0, 7.2], fishmkt: [-662, 57, 'Noryangjin fish market'], pocha: [217.4, 42, 'The tents on Jongno 3-ga'], mapo: [-490, -161.3, 'The middle of Mapo Bridge', 0, 5.4], bank: [-598, -146, 'The riverbank under the bridge'], stream: [117, 52, 'The path by the stream', 0, -5], nogari: [-72, 38, 'Nogari Alley'], print: [4, -43, 'The printing alley'], mullae: [-650.5, 94, 'The ironworks in Mullae'],
 };
 export const FOLK_SEOUL = {
   'Noh Mi-kyung': { hair: '#4a4543', bun: 1, shirt: '#3b4149', sleeve: 1, pants: '#24262b', vest: '#5d5a52', h: .95, glasses: 1, grim: 1 },
@@ -40,7 +41,7 @@ export const laundry = {
       ['"My mother sent you that."', 'parcel', 1, [['Noh Mi-kyung', 'I know who sent it. I dust it every Sunday.'], ['Noh Mi-kyung', 'I\'m going to open it tonight, by myself. Then I\'ll tell you what\'s in it. That\'s the best I can do.']]],
       ['"How did you know her?"', 'parcel', 2, [['Noh Mi-kyung', 'She bought me lunch. ...That\'s all I\'m going to say about it standing up.']]],
       ['Reach for it', 'parcel', 3, [['Noh Mi-kyung', 'Don\'t. ...I\'m fifty-four and I\'ve got a bad hip, and I\'d still get there first. Leave it.']]]]],
-    ['scene', 'here', [['Noh Mi-kyung', 'You need somewhere to sleep that doesn\'t want to see a passport. My sister\'s old room\'s on the fifth floor of the Sewoon building. There\'s a heater. It smells of solder.'], ['Noh Mi-kyung', 'Those boys work for Mirinae Credit. They\'ll go back and say two foreigners broke somebody\'s wrist. So don\'t stand by the window.']]],
+    ['scene', 'here', [['Noh Mi-kyung', 'You need somewhere to sleep that doesn\'t want to see a passport. My sister\'s old room\'s in the Sewoon building, third floor, right off the walkway. There\'s a heater. It smells of solder.'], ['Noh Mi-kyung', 'Those boys work for Mirinae Credit. They\'ll go back and say two foreigners broke somebody\'s wrist. So don\'t stand by the window.']]],
     ['home', 'sewoon'],
   ],
   after: ['Swallow', 'There are eleven locks on her back door. I counted. All on the inside.'],

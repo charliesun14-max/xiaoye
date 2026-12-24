@@ -120,6 +120,22 @@ export const SHOPS = {
   door: { zh: ['12號', '14-1號'], sg: ['#2c6b3f', '#fff', 'sans', 0], light: null, late: 0, em: 0, d: [], w: 0 },
 };
 
+/** the kinds of shop that only one city has. The ones with no district stand at one address (maps.js, shops) */
+if (CITY === 'seoul') Object.assign(SHOPS, {
+  cleaner: { zh: ['노씨세탁소'], sg: ['#1f3f9a', '#ffffff', 'sans', 1], light: '#fff0d0', late: 2, em: .9, d: [], w: 0 },
+  lathe: { zh: ['정밀가공', '대우선반', '삼화정밀'], sg: ['#2a3038', '#e8e2d2', 'sans', 0], light: '#ffdca8', late: .45, d: ['old'], w: 1.6 },
+  printshop: { zh: ['당일인쇄', '청첩장 명함', '제본'], sg: ['#e8641b', '#ffffff', 'sans', 0], light: '#f6f8e6', late: .5, d: ['old', 'mid'], w: 1.1 },
+  drumgrill: { zh: ['돼지갈비', '숯불구이', '목살 껍데기'], sg: ['#c4161c', '#ffffff', 'sans', 0], light: '#ffc98a', late: .9, d: ['old', 'mid', 'ximen', 'res'], w: 1.4 },
+  pcbang: { zh: ['PC방 24시', '왕PC방'], sg: ['#101a3c', '#4be3ff', 'sans', 0], light: '#a8c0ff', late: 2, d: ['ximen', 'mid', 'res'], w: .7 },
+});
+if (CITY === 'shanghai') Object.assign(SHOPS, {
+  cnnoodle: { zh: ['阿婆面馆'], sg: ['#7a1f1a', '#ffe9b0', 'serif', 0], light: '#ffe2ae', late: 2, em: .95, d: [], w: 0 },
+  freight: { zh: ['振海货运'], sg: ['#33271e', '#e8d8b0', 'serif', 1], light: '#ffe8c4', late: 2, em: .6, d: [], w: 0 },
+  wonton: { zh: ['小馄饨', '姐妹馄饨', '鲜肉大馄饨'], sg: ['#7a3a2a', '#ffe9b0', 'kai', 0], light: '#ffdca0', late: .8, d: ['old', 'res', 'mid', 'ximen'], w: 1.4 },
+  lanekitchen: { zh: ['弄内 27号', '弄内 9号'], sg: ['#3a322a', '#ffd39a', 'sans', 0], light: '#ffcf96', late: .6, d: ['old'], w: .9 },
+  bathhouse: { zh: ['大众浴室', '清泉浴室'], sg: ['#0c8a8a', '#ffffff', 'round', 1], light: '#e4fbff', late: 2, d: ['old', 'mid'], w: .4 },
+});
+
 // lightbox signs that hang over the street: [characters, ground, ink, face, small line]
 for (const k in SHOPS) SHOPS[k].zh = shopNames(k, SHOPS[k].zh);
 const VSIGN = HERE?.tall || [['牙醫', '#ffffff', '#0b62b0', 'sans', '診所'], ['當舖', '#f7d417', '#c4161c', 'sans', '汽機車借款'], ['火鍋', '#c4161c', '#fff', 'serif', '吃到飽'], ['網咖', '#101a3c', '#4be3ff', 'sans', '24H'], ['旅社', '#7d1220', '#ffd76a', 'serif', '休息 住宿'], ['補習班', '#fff', '#c4161c', 'sans', '數學 理化'], ['檳榔', '#0b7d3e', '#fff04a', 'sans', '冷飲'], ['麵', '#ffcf1c', '#c4161c', 'serif', ''], ['藥', '#fff', '#0d8a56', 'sans', ''], ['豆漿', '#f7f0dc', '#a8201c', 'kai', '燒餅油條'], ['卡拉OK', '#4a1470', '#ff8fd8', 'round', '歡唱'], ['熱炒100', '#d8261c', '#fff24a', 'sans', '生啤酒'], ['當歸鴨', '#a8201c', '#ffe9b0', 'serif', '四神湯'], ['眼鏡', '#1f3f9a', '#fff', 'round', ''], ['推拿', '#f6efe0', '#7a2a1c', 'kai', '腳底按摩'], ['按摩', '#0f5c4a', '#fff4c4', 'round', '養生館'], ['鐘錶', '#1a1a1c', '#f2c65a', 'serif', ''], ['影印', '#ffe03a', '#1b3f8f', 'sans', '彩色輸出'], ['鎖', '#e8261c', '#fff', 'sans', '24H開鎖'], ['印章', '#fff', '#c4161c', 'serif', '刻印'], ['羊肉爐', '#8f1a14', '#fff', 'kai', '岡山'], ['居酒屋', '#141012', '#ff7a4a', 'kai', '營業中'], ['剪髮', '#fff', '#d62e78', 'round', '100元'], ['咖啡', '#3a2418', '#f2dcb4', 'serif', ''], ['書店', '#f2ead4', '#1f4a34', 'kai', '二樓'], ['小兒科', '#ffe9f0', '#c2286a', 'round', '診所'], ['滷味', '#f28a18', '#fff', 'sans', '加熱'], ['鵝肉', '#ffd21c', '#8f1a14', 'serif', '下水湯'], ['海產', '#0a4f8f', '#fff', 'sans', '現撈'], ['電玩', '#0d0d22', '#ff4fd0', 'lub', '遊戲場'], ['素食', '#0f7a3c', '#fff', 'kai', '自助餐'], ['香腸', '#c4161c', '#ffe14d', 'round', '大腸包小腸'], ['算命', '#5a1a5e', '#ffd76a', 'serif', '擇日 命名'], ['鮮魚湯', '#0e6a7a', '#fff', 'sans', ''], ['水餃', '#f6f2e4', '#b81c22', 'kai', '手工'], ['美語', '#1747b5', '#ffe14d', 'round', '兒童'], ['中醫', '#f4efe2', '#0d6a44', 'serif', '針灸'], ['停車', '#1550c8', '#fff', 'sans', 'P'], ['壽司', '#17120f', '#fff', 'serif', '迴轉'], ['青草茶', '#1d6b34', '#fdf6c8', 'kai', '老店'], ['冰', '#dff4ff', '#0b62b0', 'round', '剉冰'], ['酒', '#10110f', '#ffb84a', 'lub', 'BAR']];

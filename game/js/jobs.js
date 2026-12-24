@@ -15,6 +15,8 @@ import { Crew } from './crew.js';
 import { CREW, INTRO, AMBUSH, ROAD, ONJOB } from './crewtext.js';
 const LINES_UP = { kun: ['Get up. Come on, get up! ...Oh, thank God. I pulled you behind the wall. They\'ve backed off, but they\'re still out there.'], swallow: ['Breathe. Your jacket stopped it. They\'ve backed off to regroup, so you\'ve got about half a minute.'], hai: ['No. Not again. ...Open your eyes, kid. That\'s it. They\'re still out there. Let\'s take it slower this time.'] };
 import { FERRY, HILLTOP, LAST, OPENING, SHEN } from './missions.js';
+import { TOWN } from './town.js';
+import { SETS, setAt } from './sets.js';
 import { MISSIONS, FOLK, SPOTS as PLACES2, AT, SEVEN, past, actOf, migrate } from './chapters.js';
 import { SAGA, isNew } from './saga.js';
 import { FISH, YARD } from './fishmarket.js';
@@ -22,7 +24,7 @@ import { seen, open, clearTo } from './guns.js';
 
 const PI = Math.PI, hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) % 2147483000 + 1; }, pick = a => a[Math.random() * a.length | 0], D = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
-const SPOTS = { fish: [FISH.x, FISH.z, 'The old fish market'], lamp: [FISH.lamp[0] + .3, FISH.lamp[1] - 1, 'The lamp', 1], front: [-42, 8, 'Yeguang City, the front doors'], ...PLACES2 };
+const SPOTS = { fish: [FISH.x, FISH.z, 'The old fish market'], lamp: [FISH.lamp[0] + .3, FISH.lamp[1] - 1, 'The lamp', 1], front: [-42, 8, 'Yeguang City, the front doors'], ...PLACES2, ...TOWN?.SPOTS };
 /** the ones worth riding after, and what whoever is with you says about it */
 const BAGMEN = [['Pan\'s bagman', { kun: 'That\'s Pan\'s collector! He\'s got the whole street\'s money on him!', swallow: 'Black bag, new scooter. He\'s carrying Pan\'s money. Let\'s take it off him.', hai: 'That guy used to carry money for us. Now he does it for Pan. Stop him.' }], ['The man with the list', { kun: 'He\'s got a list of the people they\'re going after tomorrow, and my mom\'s on it! Get him!', swallow: 'He\'s the one who writes down who they go after next. I want that list.', hai: 'He was standing outside your aunt\'s house on Tuesday, taking notes. Go after him.' }]];
 /** two of the fifty, in the wrong street */
@@ -81,7 +83,7 @@ export class Jobs {
   beside(x, z, m = .5, from = 1.4) { for (let q = 0; q < 60; q++) { const a = q * 2.4, d = from + q * .1, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; if (kerbAt(X, Z) > .05 && this.free(X, Z, m)) return { x: X, z: Z }; } return { x, z }; }
   /** turn a word like shop:noodle or m:radio into somewhere to go */
   where(w, from, seed) {
-    const [t, k] = w.split(':'), r = rng(hash(seed + w)); if (t === 'place' && SPOTS[k]) return { x: SPOTS[k][0], z: SPOTS[k][1], name: SPOTS[k][2], tight: SPOTS[k][3] };
+    const [t, k] = w.split(':'), r = rng(hash(seed + w)); if (t === 'place' && SPOTS[k]) return { x: SPOTS[k][0], z: SPOTS[k][1], name: SPOTS[k][2], tight: SPOTS[k][3], y: SPOTS[k][4] }; if (SETS[t]) return setAt(w, R => this.lx(R));
     if (t === 'sky') return { R: this.sky, name: 'The roof of Yeguang City' };
     if (t === 'hall') return { R: this.hub.floors[k ? k - 1 : 0].hall, name: k > 1 ? `Yeguang City, floor ${k}` : 'Yeguang City, ground floor' };
     if (t === 'cells') { if (!this.cellR) { let bd = 1e9; for (const B of this.city.blds) { if (!B.n || !(B.stair || B.rooms?.some(q => q.key === 'lobby'))) continue; const d = Math.hypot((B.x0 + B.x1) / 2 + 60, (B.z0 + B.z1) / 2 + 130); if (d >= bd) continue; const f = floorsOf(B, Interiors.rec).at(-1), R = f.roof && f.hall, ar = R ? (R.w * R.D) - (R.extra || []).reduce((a, b) => a + (b.x1 - b.x0) * (b.z1 - b.z0), 0) : 0; if (R && !R.built && Math.min(R.w, R.D) > 11 && ar > 170) { bd = d; this.cellR = { R, Fl: f, name: 'A roof with fourteen doors' }; } } this.cellR.R.cells = 1; } return { ...this.cellR }; }
@@ -108,7 +110,7 @@ export class Jobs {
   }
   toLift(me, no) { const f = this.walk.foot, a = me.built?.acts.filter(q => q.id === 'lift').sort((p, q) => D(p, f) - D(q, f))[0]; if (a) { const b = me.built.bays?.reduce((p, q) => D(q, a) < D(p, a) ? q : p, me.built.bays[0]), c = b && (b.glass ? this.walk.lifts.sky : this.walk.lifts.box); if (c && c.bay === b && c.door.hw) return { x: b.x - b.nx * .9, z: b.z - b.nz * .9, in: 1, hint: 'Step into the elevator' }; return { x: a.x, z: a.z, in: 1, hint: `Take the elevator to ${no}` }; } const d = me.built?.doors.find(q => q.hw); return d ? { x: d.x + d.nx * .7, z: d.z + d.nz * .7, in: 1, hint: 'Out to the elevator' } : { x: f.x, z: f.z, in: 1, hint: `Take the elevator to ${no}` }; }
   /** the exact point of a target, once you're near enough for it to exist */
-  at(t) { if (t.who === 'm:gao') return { x: this.gao.x, z: this.gao.z, y: this.gao.y + .45 }; if (t.npc) { const n = this.npcs[t.npc].position; return { x: n.x, z: n.z, y: n.y + 1.95 }; } if (t.R) { const B = t.R.built; if (t.who && B) { const e = this.extra.find(q => q.id === t.who); if (e) return { x: e.x, z: e.z, y: t.R.fy + 2.1 }; const p = B.keep && !t.R.lone ? { x: B.keep.x, z: B.keep.z, y: 1.95 } : B.people[0] ? { x: B.people[0].x, z: B.people[0].z, y: B.people[0].y + .4 } : null; if (p) return { x: p.x, z: p.z, y: t.R.fy + p.y }; } if (B && !t.spot) t.spot = this.spot(t.R); const s = t.spot || { x: t.R.cx, z: t.R.cz }; return { x: s.x, z: s.z, y: t.R.fy + 1.2 }; } return { x: t.x, z: t.z, y: heightAt(t.x, t.z) + kerbAt(t.x, t.z) + 1.2 }; }
+  at(t) { if (t.who === 'm:gao') return { x: this.gao.x, z: this.gao.z, y: this.gao.y + .45 }; if (t.npc) { const n = this.npcs[t.npc].position; return { x: n.x, z: n.z, y: n.y + 1.95 }; } if (t.R) { const B = t.R.built; if (t.who && B) { const e = this.extra.find(q => q.id === t.who); if (e) return { x: e.x, z: e.z, y: t.R.fy + 2.1 }; const p = B.keep && !t.R.lone ? { x: B.keep.x, z: B.keep.z, y: 1.95 } : B.people[0] ? { x: B.people[0].x, z: B.people[0].z, y: B.people[0].y + .4 } : null; if (p) return { x: p.x, z: p.z, y: t.R.fy + p.y }; } if (B && !t.spot) t.spot = this.spot(t.R); const s = t.spot || { x: t.R.cx, z: t.R.cz }; return { x: s.x, z: s.z, y: t.R.fy + 1.2 }; } return { x: t.x, z: t.z, y: (t.y ?? heightAt(t.x, t.z) + kerbAt(t.x, t.z)) + 1.2 }; }
   // ================= jobs =================
   /** o: id, t title, who {id,name,zh}, do steps, pay, end */
   take(o, i = 0) { const j = { i, ...o, st: {} }; this.list.push(j); this.track = j.id; this.enter(j); return j; }

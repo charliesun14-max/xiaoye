@@ -4,7 +4,7 @@ import { U, env, applyEnv, material, groundMaterial, makeSky, makeNoise, makeRai
 import { CITY, CITIES } from './where.js';
 import './tongue.js';
 import { load, store, travel } from './keep.js';
-import { settle as people } from './town.js';
+import { settle as people, TOWN } from './town.js';
 import { edges, nodes, rayClear, collide, LMRECT, MARKET, HILL, heightAt, kerbAt, route, solid, districtAt, DISTRICTS, streetAt, isMarket, PROM, RIVER } from './plan.js';
 import { facadeSheets, shopSheet, decalSheet, adSheet, canvasTex } from './paint.js';
 import { buildCity, lm, Props, LAMPS } from './city.js';
@@ -33,6 +33,7 @@ import { Chase as Riders } from './chase.js';
 import { fishMarket, YARD } from './fishmarket.js';
 import { Kegs } from './kegs.js';
 import { Safe, upstairs } from './safe.js';
+import { sets } from './sets.js';
 import { Runs } from './runs.js';
 import { sail } from './pursue.js';
 import { Drive, under } from './drive.js';
@@ -61,7 +62,7 @@ async function boot() {
   letGo(stage.r, shop.tex, decal.tex, ads); U.uNoise.value = makeNoise(rng(3)); U.uPan.value = makePano();
   mats = { f: material({ FACADE: 1, map: fac.map, emap: fac.emap }), s: material({ map: shop.tex }), c: material({ COLONLY: 1 }), v: material({ COLONLY: 1, SHINE: 1 }), g0: groundMaterial(decal.tex) };
   await step('Laying out the streets', 50); city = buildCity(scene, mats, { shop, decal });
-  await step('Hanging the lanterns', 68); live = HOME ? buildLandmarks(scene, mats, city, { ...marks, ads }) : buildAway(scene, mats, city, { ads }); live.posters = ads; if (HOME) { upstairs(city); live.hubSign = marks.hub; } hub = HOME ? buildHub(scene, mats, city, live) : { floors: [], B: null };
+  await step('Hanging the lanterns', 68); live = HOME ? buildLandmarks(scene, mats, city, { ...marks, ads }) : buildAway(scene, mats, city, { ads }); live.posters = ads; if (HOME) { upstairs(city); live.hubSign = marks.hub; } else sets(scene, mats, city); hub = HOME ? buildHub(scene, mats, city, live) : { floors: [], B: null };
   HOME ? ends() : fences(scene, mats); ground = new THREE.Mesh(city.ground.build(), mats.g0); scene.add(ground); city.lamps.build(scene); city.trees.build(scene); city.wood.build(scene); city.fairy.build(scene); cut(scene); settle(scene);
   U.uLM.value = canvasTex(lm.c, { srgb: false, flip: false }); U.uLMR.value.set(LMRECT.x0, LMRECT.z0, 1 / (LMRECT.x1 - LMRECT.x0), 1 / (LMRECT.z1 - LMRECT.z0));
   Sound.prep();
@@ -120,7 +121,7 @@ const world = { frozen: false, event(k, v) { if (k === 'hit') { snd.hit(v); if (
 function begin(i, fresh, film) { // film: play the opening. Tests start without it
   snd.start(); $('title').classList.add('off'); S.mode = 'ride'; S.free = false; document.body.classList.add('play'); if (fresh) { Object.assign(S, { order: 0, money: 0, style: 0, domino: 0, log: [], odo: 0, fam: { ph: 0, rank: 0, m: {} } }); S.chat.clear(); jobs.reset(); store({ fam: S.fam, order: 0, money: 0, style: 0, domino: 0, log: [], odo: 0 }); } else { const sv = load(); Object.assign(S, { order: i, money: sv.money || 0, style: sv.style || 0, domino: sv.domino || 0, log: sv.log || [], odo: sv.odo || 0, fam: sv.fam || { ph: 0, rank: 0, m: {} } }); jobs.reset(); env.hour = jobs.hour(); CHAT.forEach((c, k) => c.h < env.hour && S.chat.add(k)); }
   drive.reset(); runs.reset(); safe.begin(); walk.mount(true); parkAtHub(); env.hour = jobs.hour(); env.rain = 0; env.wet = env.hour > 21 && env.hour < 26 ? .8 : .28; rider.m.root.visible = true; chase.snap(rider); traffic.v.length = 0; for (let k = 0; k < 60; k++) traffic.spawn(rider.x, rider.z, 30, null);
-  S.leg = -1; S.carrying = null; path = null; spawnHub(); if (film || !fresh && !S.fam.ph && !S.fam.op) prologue(); else if (fresh || !S.fam.ph) { S.fam.op = 1; wake(); } else { jobs.resume(); if (!back()) { safe.wake(); ui.toast('Auntie Lan', 'You haven\'t answered your phone. Don\'t do that to me, not tonight.'); } S.offT = 200; }
+  S.leg = -1; S.carrying = null; path = null; spawnHub(); if (film || !fresh && !S.fam.ph && !S.fam.op) prologue(); else if (fresh || !S.fam.ph) { S.fam.op = 1; wake(); } else { jobs.resume(); if (!back()) { safe.wake(); if (HOME) ui.toast('Auntie Lan', 'You haven\'t answered your phone. Don\'t do that to me, not tonight.'); } S.offT = 200; }
   watch.start();
 }
 /** where you are, for if the page is shut under you. Saves the night at the same time */
@@ -128,10 +129,11 @@ function here() { if (['load', 'title', 'end'].includes(S.mode) || S.free || !S.
 /** and back there again */
 function back() { const a = watch.at; watch.at = null; if (!a || !Number.isFinite(a.x + a.z)) return false; if (a.up) return safe.wake() || true; Object.assign(rider, { x: a.rx, z: a.rz, y: heightAt(a.rx, a.rz) }); const f = walk.foot; inner.floor = null; f.place(a.x, a.z, a.h || 0, null); inner.step(f.x, f.y, f.z, 0); const c = a.car; if (c && SPEC[c.k]) { const V = drive.add(c.k, c.c || undefined, c.x, c.z, c.h, c.y); V.mine = 1; drive.enter(V, true); if (V.q.med === 'air' && c.y > under(c.x, c.z, c.y).h + 1) { V.air = true; V.rpm = 1; } } return true; }
 function lostGraphics() { $('loadT').textContent = 'Your device ran out of room for the game. Tap to carry on from where you were.'; $('loadB').style.width = '0'; const e = $('load'); e.classList.remove('off'); e.onclick = () => location.reload(); }
-const parkAtHub = () => Object.assign(rider, { x: -48.6, z: 9.6, v: 0, h: Math.PI / 2, va: Math.PI / 2, y: 0 });
+const besideCar = () => { const P = START, s = Math.sin(P.h), c = Math.cos(P.h); Object.assign(rider, { x: P.x - c * 3.5 - s * 3, z: P.z + s * 3.5 - c * 3, v: 0, h: P.h, va: P.h }); rider.y = heightAt(rider.x, rider.z) + kerbAt(rider.x, rider.z); };
+const parkAtHub = () => HOME ? Object.assign(rider, { x: -48.6, z: 9.6, v: 0, h: Math.PI / 2, va: Math.PI / 2, y: 0 }) : besideCar();
 /** the view goes over to somebody, or comes back. Always from where it is now, never in one jump */
 function film(c) { const cut = c?.dur || cine?.dur; if (!cut && (c || cine)) walk?.ease(c ? .85 : .7); if (c && !cut) c.k = 1; cine = c; }
-function spawnHub() { S.foot = true; const f = walk.foot, p = hub.spawn; f.on = true; inner.floor = null; f.place(p.x, p.z, 0, p.floor.hall); f.m.visible = true; walk.dressBody(); inner.step(f.x, f.y, f.z, 0); }
+function spawnHub() { S.foot = true; const f = walk.foot, p = hub.spawn, a = TOWN?.SPOTS.arrive; f.on = true; inner.floor = null; if (a) f.place(a[0], a[1], START.h, null); else f.place(p.x, p.z, 0, p.floor.hall); f.m.visible = true; walk.dressBody(); inner.step(f.x, f.y, f.z, 0); }
 function wake() { // the shift starts on the ground floor of Yeguang City, with a phone call
   S.mode = 'talk'; world.frozen = true; hud(false); const p = PEOPLE.lan; snd.msg(); ui.card('夜光城', 'Yeguang City', 'Ground floor'); $('card').classList.add('hold'); const lan = () => { snd.msg(); ui.talk(p.name + ', on the phone', p.zh, FAM.CALL, () => { $('card').classList.remove('hold'); S.mode = 'ride'; world.frozen = false; hud(true); S.fam.lan = 1; S.offT = 420; help('W to walk, drag or arrows to look, E to talk to people. Follow the arrows to the elevator.', 'Drag left to walk, right to look. Follow the arrows to the elevator.'); }, () => snd.tick()); }; ui.talk('Inspector Gao, on the phone', '高警官', FAM.OPEN, lan, () => snd.tick());
 }
@@ -175,7 +177,7 @@ function freeJob() { const from = ['tea', 'bun', 'tofu', 'beef', 'chicken', 'oys
 /** free roam: any city, a car at the curb, and nobody waiting for you */
 function freeRide(quiet) {
   if (!quiet) snd.start(); $('title').classList.add('off'); Object.assign(S, { mode: 'ride', free: true, leg: -1, money: 3000, log: [], fam: { ph: 9, rank: 5, x: 99, m: {}, met: { kun: 1, swallow: 1, hai: 1 }, free: 1, guns: ['pistol', 'shotgun', 'auto'], homes: safe.here() } }); document.body.classList.add('play'); jobs.reset(); drive.reset(); runs.reset(); safe.begin(); walk.mount(true); const P = START, s = Math.sin(P.h), c = Math.cos(P.h);
-  Object.assign(rider, { x: P.x - c * 3.5 - s * 3, z: P.z + s * 3.5 - c * 3, v: 0, h: P.h, va: P.h }); rider.y = heightAt(rider.x, rider.z) + kerbAt(rider.x, rider.z); rider.pose(0); env.hour = 20.2; env.rain = 0; env.wet = .5; $('fHour').value = 20.2; const f = walk.foot, V = drive.add(P.k, P.c, P.x, P.z, P.h); V.mine = 1; S.foot = true; f.on = true; inner.floor = null; f.place(P.x + c * 2, P.z - s * 2, P.h, null); f.m.visible = true; inner.step(f.x, f.y, f.z, 0); drive.enter(V, true); walk.blend = null; chase.snap(rider);
+  besideCar(); rider.pose(0); env.hour = 20.2; env.rain = 0; env.wet = .5; $('fHour').value = 20.2; const f = walk.foot, V = drive.add(P.k, P.c, P.x, P.z, P.h); V.mine = 1; S.foot = true; f.on = true; inner.floor = null; f.place(P.x + c * 2, P.z - s * 2, P.h, null); f.m.visible = true; inner.step(f.x, f.y, f.z, 0); drive.enter(V, true); walk.blend = null; chase.snap(rider);
   traffic.v.length = 0; for (let k = 0; k < 60; k++) traffic.spawn(rider.x, rider.z, 26, null); ui.show('freeSet', true); hud(true); jobs.at0 = 150; if (HOME) setTimeout(() => S.free && S.mode !== 'title' && S.leg < 0 && freeJob(), 45000); const C = CITIES[CITY]; ui.card(C.zh, C.n, 'Free roam'); help(P.say + ' F to get out, B for places and things to do.', P.say);
 }
 /** which city, on the title screen */
