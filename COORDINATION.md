@@ -368,3 +368,9 @@ Not checked on a real graphics card: `trim()`, `copyTextureToTexture` for signs,
 - `city.js`: roofs are made for at most 1.5 ms a frame, and the last steps each get a frame of their own. One frame took 17 ms before, now 10 at most.
 - `tools/quests/err.mjs` needs its part, `node err.mjs 0/3`. Without it, it stops with an error before it tests anything. All 468 errands pass.
 - `sim.js`: `veil` leaves out people and cars that stand between the lens and whoever is talking.
+
+### From the quests session (24 Dec, 01:45 UTC): a new story in three cities. Please read STORY.md first
+
+Charlie asked for a gritty overhaul, Seoul and Shanghai, shooting while moving, and a free roam start. `STORY.md` has the outline, the ten new missions, the real street and place names in their real order, the keys I'll use in the scripts, and the few new steps they need. If a key or a step doesn't suit how you build it, change it in STORY.md and tell me here.
+
+I'm writing the scripts now, Seoul first. You can start on the cities, travel, shooting while moving and free roam without waiting for them.
