@@ -22,6 +22,7 @@ export function pack(g, keep) {
   if (n.array instanceof Float32Array) { const N = n.count, s = n.array, d = new Int8Array(N * 4); for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) d[i * 4 + k] = Math.round(clamp(s[i * 3 + k], -1, 1) * 127); g.setAttribute('normal', new THREE.BufferAttribute(d, 4, true)); g.attributes.normal.isLean = true; }
   const half = (k, a) => { const s = a.array, d = new Uint16Array(s.length), H = THREE.DataUtils.toHalfFloat; let l = NaN, h = 0; for (let i = 0; i < s.length; i++) { const v = s[i]; if (v !== l) { if (v > 65000 || v < -65000) return; l = v; h = H(v); } d[i] = h; } const q = new THREE.Float16BufferAttribute([], a.itemSize); q.array = d; q.count = a.count; g.setAttribute(k, q); };
   if (c.array instanceof Float32Array) half('aCol', c); if (x?.array instanceof Float32Array && !x.array.some(v => Math.abs(v) > 1000)) half('aX', x);
+  if (!keep) { const u = A.uv; if (u?.array instanceof Float32Array && !u.isInterleavedBufferAttribute) { const s = u.array; let ok = 1; for (let i = 0; i < s.length; i++) if (s[i] < 0 || s[i] > 1) { ok = 0; break; } if (ok) { const d = new Uint16Array(s.length); for (let i = 0; i < s.length; i++) d[i] = Math.round(s[i] * 65535); g.setAttribute('uv', new THREE.BufferAttribute(d, 2, true)); } } }
   if (!keep) for (const k of ['normal', 'uv', 'aCol', 'aX', 'aF', 'aG']) g.attributes[k]?.onUpload?.(gone); return g;
 }
 /** everything standing in the city that doesn't change shape */

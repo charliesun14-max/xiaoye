@@ -5,6 +5,7 @@ import { cast } from './cast.js';
 import { skin } from './bodywork.js';
 import { personGeo } from './people.js';
 import { put, AT } from './patrons.js';
+import { pack, CARE } from './lean.js';
 
 export { personGeo };
 /** neon on a face: keep its brightness, lose half of its colour, so that skin still looks like skin */
@@ -17,14 +18,20 @@ let pmat; export const personMat = () => pmat ||= material({ COLONLY: 1, PERSON:
 let qmat; export const poseMat = () => qmat ||= material({ COLONLY: 1, PERSON: 1, POSE: 1 });
 export const joints = (g, n) => { g.J = ['iP', 'iQ', 'iR', 'iS'].map(k => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a; }); return g.J; };
 /** one posed character. returns the mesh and a setter for walking, plus colours */
-const looks = {}, geoOf = (o, d) => { const { h, wide, ...l } = o, k = d + JSON.stringify(l); return looks[k] ||= personGeo({ ...l, detail: d }); }, all = new Set();
-const over = (geo, from) => { const g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); if (from) { for (const k of ['iA', 'iB', 'iP', 'iQ', 'iR', 'iS']) g.setAttribute(k, from.attributes[k]); g.J = from.J; } g.instanceCount = 1; return g; };
-/** people further than a few steps away are drawn with fewer triangles */
-export function nearer(cam) { const c = cam.position, z = 40 / cam.fov, w = new THREE.Vector3(); for (const m of all) { if (!m.parent) continue; let v = 1, p = m; for (;;) { if (!p.visible) { v = 0; break; } if (!p.parent) break; p = p.parent; } if (!v || !p.isScene) continue; w.setFromMatrixPosition(m.matrixWorld); const far = w.distanceTo(c) * z > (m.far ? 7 : 8.5); if (far !== !!m.far) { m.far = far; m.fine ||= m.geometry; m.rough ||= over(geoOf(m.look, 0), m.fine); m.geometry = far ? m.rough : m.fine; if (m.cast) m.cast.geometry = m.geometry; } } }
+/** one body for everybody who looks the same. n: how many are using it. Bodies nobody uses any more are given up, the oldest first */
+const looks = new Map(), all = new Set(), IDLE = CARE ? 8 : 60, SHARED = ['position', 'normal', 'uv', 'aCol', 'aX'];
+const geoOf = (o, d) => { const { h, wide, ...l } = o, k = d + JSON.stringify(l); let L = looks.get(k); if (L) looks.delete(k); else L = { k, n: 0, g: pack(personGeo({ ...l, detail: d })) }; looks.set(k, L); return L; };
+const tidy = () => { let q = 0; for (const L of looks.values()) if (!L.n) q++; if (q > IDLE) for (const L of looks.values()) { if (L.n) continue; looks.delete(L.k); L.last?.free(); if (--q <= IDLE) break; } };
+const over = (L, from) => { const geo = L.g, g = new THREE.InstancedBufferGeometry(); L.n++; g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); if (from) { for (const k of ['iA', 'iB', 'iP', 'iQ', 'iR', 'iS']) g.setAttribute(k, from.attributes[k]); g.J = from.J; } g.instanceCount = 1; g.boundingSphere = geo.boundingSphere; g.L = L; g.own = !from; g.free = g.dispose; return g; };
+/** give a body back. What it shares with others stays on the graphics chip: the first one that was ever drawn is kept aside, because only through that can it be taken off again */
+const back = g => { const L = g?.L; if (!L) return; L.n--; g.L = null; if (!g.own) for (const k of ['iA', 'iB', 'iP', 'iQ', 'iR', 'iS']) g.deleteAttribute(k); if (g.seen && !L.last) L.last = g; else { for (const k of SHARED) g.deleteAttribute(k); g.index = null; g.free(); } tidy(); };
+/** people further than a few steps away are drawn with fewer triangles, and the full body is only made when you come close */
+export function nearer(cam) { const c = cam.position, z = 40 / cam.fov, w = new THREE.Vector3(); let make = 2; for (const m of all) { if (!m.parent) continue; let v = 1, p = m; for (;;) { if (!p.visible) { v = 0; break; } if (!p.parent) break; p = p.parent; } if (!v || !p.isScene) continue; w.setFromMatrixPosition(m.matrixWorld); const d = w.distanceTo(c) * z, far = d > (m.far ? 7 : 8.5); if (far !== !!m.far) { if (!far && !m.fine) { if (make-- <= 0) continue; m.fine = over(geoOf(m.look, m.look.detail ?? 1), m.rough); m.fine.dispose = m.rough.dispose; } m.far = far; m.geometry = far ? m.rough : m.fine; if (m.cast) m.cast.geometry = m.geometry; } if (far && m.fine && d > 30) { back(m.fine); m.fine = null; } } }
 export function person(o = {}) {
-  const g = over(geoOf(o, o.detail ?? 1));
+  const g = over(geoOf(o, 0));
   const a = new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1, Math.random() * 6]), 4), b = new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1, .06]), 4); g.setAttribute('iA', a); g.setAttribute('iB', b); joints(g, 1); g.instanceCount = 1;
-  const m = new THREE.Mesh(g, poseMat()); m.look = o; if (o.detail ?? 1) { all.add(m); g.addEventListener('dispose', () => all.delete(m)); m.addEventListener('removed', () => all.delete(m)); m.addEventListener('added', () => all.add(m)); } m.frustumCulled = false; m.joints = g.J; cast(m, 2); m.walk = v => { m.code = v; b.array[3] = v; b.needsUpdate = true; }; const s = o.h || 1; m.scale.set(s * (o.wide || 1), s, s * (o.wide || 1)); return m;
+  const m = new THREE.Mesh(g, poseMat()); m.look = o; m.rough = g; m.far = true; m.onBeforeRender = () => { m.geometry.seen = 1; }; g.dispose = () => { all.delete(m); back(m.fine); m.fine = null; m.far = true; m.geometry = m.rough; back(g); };
+  if (o.detail ?? 1) { all.add(m); m.addEventListener('removed', () => all.delete(m)); m.addEventListener('added', () => all.add(m)); } m.frustumCulled = false; m.joints = g.J; cast(m, 2); m.walk = v => { m.code = v; b.array[3] = v; b.needsUpdate = true; }; const s = o.h || 1; m.scale.set(s * (o.wide || 1), s, s * (o.wide || 1)); return m;
 }
 
 // ================= scooters =================

@@ -2,6 +2,7 @@
 import { THREE, GB, col, clamp, M } from './core.js';
 import { personGeo } from './people.js';
 import { hand } from './pose.js';
+import { pack, CARE } from './lean.js';
 
 const PI = Math.PI, rot = (a, i, j, c, s) => { const p = a[i], q = a[j]; a[i] = p * c - q * s; a[j] = p * s + q * c; };
 const o = [0, 0, 0, 0, 0, 0]; /** what the shader does to people with joints (pose.js), for one point */
@@ -49,19 +50,23 @@ export const model = (F, l) => personGeo({ ...F.look, lod: l ? 0 : 1, detail: l 
 export const headOf = (V, s) => { o[0] = 0; o[1] = 1.605; o[2] = 0; o[3] = o[4] = o[5] = 0; bend(0, V); return [o[1] * s, o[2] * s]; };
 export const handOf = (V, s, side = 0) => hand(V, side).map(v => v * s);
 
+/** how many of those stay ready */
+const MOST = [140, 56, 44, 36][CARE];
 /** the ones near the lens are drawn in full */
 export class Near {
-  constructor() { this.list = new Set(); this.c = new THREE.Vector3(); }
+  constructor() { this.list = new Set(); this.made = []; this.c = new THREE.Vector3(); }
   set(B, p, l) { // hide the plain one that's part of the room, show the right one
     const F = p.F, ix = B.g.children[0].geometry.index; if (!!l !== !!p.lv) { const a = ix.array; if (l) { F.keep ||= a.slice(F.i0, F.i1); a.fill(0, F.i0, F.i1); } else a.set(F.keep, F.i0); ix.addUpdateRange(F.i0, F.i1 - F.i0); ix.needsUpdate = true; }
     for (const k of [1, 2]) if (p.ms?.[k]) p.ms[k].visible = k === l; p.lv = l; l ? this.list.add(p) : this.list.delete(p); p.B = B;
   }
   make(B, p, l) {
     const F = p.F, G = new GB(); add(G, model(F, l), F.V, F.s, F.an, F.en, F.side); const c = Math.cos(F.yaw), s = Math.sin(F.yaw); for (let i = 0; i < G.v; i++) { const j = i * 3, x = G.p[j], z = G.p[j + 2], a = G.n[j], b = G.n[j + 2]; G.p[j] = F.x + x * c + z * s; G.p[j + 1] += F.y; G.p[j + 2] = F.z - x * s + z * c; G.n[j] = a * c + b * s; G.n[j + 2] = -a * s + b * c; }
-    const m = new THREE.Mesh(G.build(), B.mat); m.visible = false; B.g.add(m); (p.ms ||= [])[l] = m;
+    const m = new THREE.Mesh(pack(G.build()), B.mat); m.visible = false; B.g.add(m); (p.ms ||= [])[l] = m; m.geometry.addEventListener('dispose', () => { m.gone = 1; }); this.made.push([p, l, m]);
+    for (let i = 0; this.made.length > MOST && i < this.made.length - 4;) { const [q, k, o] = this.made[i]; if (o.visible || q === p) { i++; continue; } if (q.ms[k] === o) q.ms[k] = null; o.parent?.remove(o); o.geometry.dispose(); this.made.splice(i, 1); } // the ones you left longest ago
   }
   step(live, cam) {
-    const c = cam.position, z = 40 / cam.fov, C = this.cand ||= []; C.length = 0; for (const R of live) { const B = R.built; if (!R.shown || !B?.people.length || Math.abs(R.fy + 1.5 - c.y) > 7) continue; for (const p of B.people) { if (!p.F) continue; const d = Math.hypot(p.x - c.x, p.z - c.z, R.fy + p.y - c.y) * z; if (d < 15) C.push([d, B, p]); else if (p.lv) this.set(B, p, 0); } }
+    for (const p of this.list) if (!p.B.g.parent) this.set(p.B, p, 0); // you've left that room
+    if (this.made.some(q => q[2].gone)) this.made = this.made.filter(q => !q[2].gone); const c = cam.position, z = 40 / cam.fov, C = this.cand ||= []; C.length = 0; for (const R of live) { const B = R.built; if (!R.shown || !B?.people.length || Math.abs(R.fy + 1.5 - c.y) > 7) continue; for (const p of B.people) { if (!p.F) continue; const d = Math.hypot(p.x - c.x, p.z - c.z, R.fy + p.y - c.y) * z; if (d < 15) C.push([d, B, p]); else if (p.lv) this.set(B, p, 0); } }
     C.sort((a, b) => a[0] - b[0]); let make = 2, n1 = 0, n2 = 0; for (const [d, B, p] of C) { let l = d < (p.lv === 2 ? 4.8 : 4.2) && n2 < 6 ? 2 : d < (p.lv ? 14.5 : 13) && n1 < 22 ? 1 : 0; if (l === 2) n2++; else if (l) n1++; if (l && !p.ms?.[l]) { if (make <= 0) { if (l === 2 && p.ms?.[1]) l = 1; else if (!p.ms?.[l]) l = p.lv || 0; } else { make -= l; this.make(B, p, l); } } if (l !== (p.lv || 0)) this.set(B, p, l); }
   }
 }

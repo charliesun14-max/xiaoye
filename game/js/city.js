@@ -5,6 +5,7 @@ import { F, fuv, SHOPS } from './paint.js';
 import { PLACES, nearPlace } from './places.js';
 import { slotUV } from './kit.js';
 import { furnish } from './roofs.js';
+import { pack, CARE } from './lean.js';
 import { S as NE, PROUD, scheme, onWall, strip as stripOf, tag, buildWalls, lightFacades } from './facades.js';
 
 const GF = 4.1, FH = 3.15;
@@ -20,6 +21,8 @@ export class LightMap {
 export const lm = new LightMap();
 
 // ---- instanced props, split by area so far ones are culled
+/** a builder that builds nothing, to find out where things will stand */
+const NOTHING = Object.fromEntries(['cube', 'limb', 'cyl', 'quad', 'geo', 'ball'].map(k => [k, () => {}]));
 /** where the light of every street lamp comes from */
 export const LAMPS = [];
 export class Props {
@@ -41,10 +44,15 @@ Props.near = (x, z, R) => { for (const P of Props.all) for (const m of P.im) { c
 export function buildCity(scene, mats, sheets, seed = 2024) {
   const r = rng(seed), { shop } = sheets, vs = shop.vs, dec = sheets.decal;
   const parked = [], bulbs = [], chunks = []; lightFacades(mats.f, shop);
-  const flush = ch => { for (const k of ['f', 's']) if (ch[k].v) { const m = new THREE.Mesh(k === 'f' ? buildWalls(ch.f) : ch.s.build(), mats[k]); scene.add(m); chunks.push(m); } if (ch.t?.v) { const m = new THREE.Mesh(ch.t.build(), mats.s); m.geometry.computeBoundingSphere(); scene.add(m); tops.push(m); } };
+  const flush = ch => { for (const k of ['f', 's']) if (ch[k].v) { const m = new THREE.Mesh(k === 'f' ? buildWalls(ch.f) : ch.s.build(), mats[k]); scene.add(m); chunks.push(m); } if (ch.t?.length) { const X = ch.t.flatMap(a => [a[0], a[2]]), Z = ch.t.flatMap(a => [a[1], a[3]]), x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z); tops.push({ l: ch.t, x: (x0 + x1) / 2, z: (z0 + z1) / 2, r: Math.hypot(x1 - x0, z1 - z0) / 2, i: 0, g: null, m: null }); } };
   /** what stands on the roofs is only there when it's near enough to see */
-  const roofs = p => { const far = p.y < 14 ? 62 : 250; for (const m of tops) { const b = m.geometry.boundingSphere; m.visible = Math.hypot(b.center.x - p.x, b.center.z - p.z) - b.radius < far; } };
-  const chunk = () => ({ f: new GB(), s: new GB(), t: new GB() }), tops = [];
+  const roofs = (p, all) => { // made when you come near, a few roofs a frame, and given up again when you leave
+    const far = p.y < 14 ? 62 : CARE ? 170 : 250; let n = all ? 1e9 : 3, best = null, bd = 1e9; for (const t of tops) { const d = Math.hypot(t.x - p.x, t.z - p.z) - t.r; if (t.m) { t.m.visible = d < far; if (d > far * 1.25 + 30) { scene.remove(t.m); t.m.geometry.dispose(); t.m = null; } } else if (d < far && (all || d < bd)) { bd = d; best = t; if (all) make(t, 1e9); } }
+    if (best && !best.m) make(best, n); };
+  const make = (t, n) => { t.g ||= new GB(); while (n-- > 0 && t.i < t.l.length) { const a = t.l[t.i++]; furnish(t.g, a[0], a[1], a[2], a[3], a[4], a[5], a[6].slice(), a[7]); } if (t.i < t.l.length) return; t.m = new THREE.Mesh(pack(t.g.build()), mats.s); scene.add(t.m); t.g = null; t.i = 0; };
+  /** what will stand on this roof: only where it is, for now */
+  const upTop = (ch, a) => { const l = ch.t, q = [...a.slice(0, 6), a[6].slice(), a[7]]; furnish(NOTHING, ...a); l.push(q); };
+  const chunk = () => ({ f: new GB(), s: new GB(), t: [] }), tops = [];
 
   // ================= ground =================
   const g = new GB(), K = (k, d = 0) => [k, d];
@@ -133,7 +141,7 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
       if (r() < .4) { const f = sd[r.pick(ORDER)]; ch.s.wall(f, f.L * .3, f.L * .3 + 1.6, y + .9, y + 1.9, .02, UVW, col('#ffd9a0'), 1.1, [r() * .9 + .1, 0]); }
     }
     const n = 1 + (r() * 3 | 0); const tx = x0 + 1.3 + r() * Math.max(0, W - 2.6 - n * 1.8), tz = r() < .5 ? z0 + 1.4 : z1 - 1.4; for (let i = 0; i < n && tx + i * 1.8 < x1 - .8; i++) { RB.push({ x0: tx + i * 1.8 - .75, x1: tx + i * 1.8 + .75, z0: tz - .75, z1: tz + .75, h: 2.4 }); tank(ch, tx + i * 1.8, tz, y); }
-    if (!bare) furnish(ch.t, x0, z0, x1, z1, y, d, RB);
+    if (!bare) upTop(ch, [x0, z0, x1, z1, y, d, RB, 0]);
   }
 
   const rooms = [], fr = new GB(), uvOf = G => slotUV(G);
@@ -229,7 +237,7 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
     const y0 = GF + 3 * FH, m = 3 + r() * 3, a = x0 + m, b = x1 - m, c = z0 + m, d = z1 - m, n = r.int(11, 30), k = r.pick([F.glass, F.glass, F.dark, F.grid, F.hotel]), t = .85 + r() * .3, tint = [t, t, t], s2 = sidesOf(a, c, b, d), N = scheme('xinyi', blds[blds.length - 1].seed + 77, k);
     for (const q in s2) face(ch.f, s2[q], 0, s2[q].L, y0, n, k, tint, .38, 0, 3.4, 1.5, N); const top = y0 + n * 3.4;
     ch.f.flat(a, c, b, d, top, fuv(F.roof, 0, 0, 6, 6), [1.1, 1.1, 1.1], 0, [0, 0]); tag(ch.f, { ...N, sc: NE.roof }, F.roof, 0, b - a, 0, d - c, b - a, d - c, d - c); solid(a, c, b, d, top).b = blds[blds.length - 1]; blds[blds.length - 1].tw = { rect: [a, c, b, d], y0, n, fh: 3.4 }; blds[blds.length - 1].roof = [{ x0: (a + b) / 2 - (b - a) * .25, x1: (a + b) / 2 + (b - a) * .25, z0: (c + d) / 2 - (d - c) * .25, z1: (c + d) / 2 + (d - c) * .25, h: 4 }];
-    ch.s.cube((a + b) / 2, top + 2, (c + d) / 2, (b - a) * .5, 4, (d - c) * .5, col('#50565c')); furnish(ch.t, a, c, b, d, top, 'xinyi', blds[blds.length - 1].roof, 1);
+    ch.s.cube((a + b) / 2, top + 2, (c + d) / 2, (b - a) * .5, 4, (d - c) * .5, col('#50565c')); upTop(ch, [a, c, b, d, top, 'xinyi', blds[blds.length - 1].roof, 1]);
     const lc = col(r.pick(['#cfe9ff', '#ffe3b0', '#8fd8ff', '#ffd0a0'])); if (r() < .7) for (const q in s2) { const f = s2[q]; ch.s.box(f, 0, f.L, top + 1.1, top + 1.5, 0, .15, UVW, lc, 1.7, 'F', [2, 0]); }
     if (r() < .5) for (const q in s2) { const f = s2[q]; ch.s.box(f, -.05, .25, y0, top, 0, .15, UVW, lc, 1.2, 'FLR', [2, 0]); }
     if (r() < .5) ch.s.cube((a + b) / 2, top + 6.4, (c + d) / 2, .3, 5, .3, col('#ff3020'), 1.5, [2, 0]);
