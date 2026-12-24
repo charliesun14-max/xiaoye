@@ -27,6 +27,7 @@ const KIND = {
   help: ['People who need help', '#ffb04a', 'M10.2 3.5h3.6l-.6 10.7h-2.4zM10.4 17h3.2v3.4h-3.2z'],
   food: ['Food', '#ff7d5a', 'M3 11h18a9 9 0 0 1-5.4 8.2V21H8.4v-1.8A9 9 0 0 1 3 11zM14 2.6l1.7.7L12.9 10h-1.8zM18.6 3.6l1.4 1L16 10h-2z'],
   shop: ['Shops', '#9fc2ff', 'M4.5 8h15l1 13h-17zM8 8a4 4 0 0 1 8 0h-2a2 2 0 0 0-4 0z'],
+  biz: ['Businesses', '#6fe09a', 'M4 4h16l1.5 5a2.7 2.7 0 0 1-2 3v8.500h-6V15H10v5.500H4.500V12a2.700 2.700 0 0 1-2-3z'],
   play: ['Things to do', '#ff6fc8', 'M12 2.6a3.3 3.3 0 0 1 1.2 6.4v5.2H19v6.4H5v-6.4h5.8V9A3.3 3.3 0 0 1 12 2.6z'],
   home: ['Safehouses', '#7fe0a8', 'M12 3.4l9.2 8.4h-2.6V20h-4.8v-5h-3.6v5H5.4v-8.2H2.8z'],
   race: ['Driving jobs', '#c9a0ff', 'M5.5 3h2.1v1.2H19l-2.6 4L19 12.4H7.6V21H5.5z'],
@@ -101,6 +102,7 @@ export class Atlas {
     // people in the street with something to ask you
     for (const k in this.npcs) { const id = 'p:' + k, m = this.npcs[k]; if (!SIG[id] || Q.sv.done[id] || Q.off(id) || Q.act.some(q => q.id === id) || Math.abs(m.position.x) < .01 && Math.abs(m.position.z) < .01) continue; this.add('help', m.position.x, m.position.z, PEOPLE[k].name, 'Has a job for you'); }
     for (const h of this.safe.list()) { const R = HOMES[h.id].R; if (!R) continue; const p = door(R); this.add('home', p.x, p.z, h.n, h.on ? h.w : 'A safehouse. Not yours yet', { id: h.on ? 'home:' + h.id : null, R, dim: !h.on, big: 1 }); }
+    for (const b of this.turf?.list || []) { const P = this.turf.at(b), o = this.turf.of(b); if (P) this.add('biz', P.man[0], P.man[1], b.n, o ? o.hurt ? 'Yours. Closed until it\'s repaired' : `Yours. ${this.turf.money(Math.floor(o.till || 0))} in the till` : `For sale, ${this.turf.money(b.p)}`, { zh: b.zh, big: 1, dim: !o, R: null }); }
     for (const r of this.runs.list()) this.add('race', r.at[0], r.at[1], r.n, `${r.who}${r.t ? `. Best: ${r.t}` : ''}`, { id: 'run:' + r.id, c: r.c, big: 1 });
     for (const m of this.drive.list) if (!m.npc && m !== this.drive.V && (m.mine || m.at && m.mine !== 0) && (m.mine || hyp(m.x - this.me().x, m.z - this.me().z) < 260)) this.add('ride', m.x, m.z, m.rec?.n || cap(m.q.n.replace(/^(an?|the) /, '')), m.mine ? 'Yours' : 'Parked, with the keys in it', { big: m.mine, small: !m.mine });
     this.add('ride', WORKSHOP.x, WORKSHOP.z, WORKSHOP.en, 'Repairs, paint, tuning, and cars bought and sold', { zh: WORKSHOP.zh, big: 1, c: WORKSHOP.c });

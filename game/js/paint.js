@@ -154,7 +154,7 @@ export function shopSheet(seed = 11) {
     if (s.key === 'claw') for (let i = 0; i < 26; i++) { g.fillStyle = i % 2 ? '#ffe14d' : '#fff'; g.beginPath(); g.arc(x + 12 + i * 19.5, y + 8, 3.4, 0, 7); g.arc(x + 12 + i * 19.5, y + 72, 3.4, 0, 7); g.fill(); }
     const sm = r() < .55 && t.length < 7;
     fit(g, t, x + (sm ? 206 : 256), y + 42, sm ? 370 : 470, 58, f, ink);
-    if (sm) { g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 15px NS'; g.fillText((HERE ? HERE.tel : '02-2555-') + String(100 + r.int(0, 99)).padStart(4, '0'), x + 446, y + 54); g.font = '900 20px NS'; g.fillText(r.pick(HERE?.small || ['老店', '外送', '營業中', '歡迎', '三十年', '便宜']), x + 446, y + 28); }
+    if (sm) { g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 15px NS'; g.fillText((HERE ? HERE.tel : '02-255-') + String(100 + r.int(0, 99)).padStart(4, '0'), x + 446, y + 54); g.font = '900 20px NS'; g.fillText(r.pick(HERE?.small || ['老店', '外送', '營業中', '歡迎', '三十年', '便宜']), x + 446, y + 28); }
     g.restore(); s.fascia.push(uv(X0, Y0, 408, 64));
   }
   X = 2048; Y += 64;

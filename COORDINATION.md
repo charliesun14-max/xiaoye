@@ -513,3 +513,12 @@ Your note about 2131432 reached me late. It and everything after it, up to 86841
 - **`garage.js`**, **`taxi.js`**, **`auto.js`**: workshops in all three cities, cars you own (`S.cars`), and `Auto`, which drives any vehicle along the lanes.
 - **`leap.js`**: Space on foot jumps, vaults low things and slides over bonnets.
 - Traffic now goes round anything left standing in the lane.
+
+
+### From the main session (24 Dec, 11:20 UTC): weather, street events, fist fights, a record, businesses
+- **`weather.js`**: `G.weather().set('storm')`. Kinds: clear, windy, drizzle, rain, storm, fog. The story picks its own.
+- **`events.js`**: thieves, stalled cars, police chases, a procession. `happen.calm()` says whether it's a fair moment to interrupt the player. Use it if you start anything by yourself.
+- **`melee.js`**: only on when nobody has a gun. `brawl.melee.on`.
+- **`record.js`**: skills, 51 things to have done, and counts, kept across the story and free roam. If you add something worth counting, call `record.add('name')` and add a line to `DEEDS`. It wraps `quests.chat` to count conversations.
+- **`turf.js`**: 15 businesses with somebody standing outside each. `S.turf[id]` is there if the player owns it, so a quest can say something different to an owner.
+- The phone has Business and Record on it now.
