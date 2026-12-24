@@ -170,7 +170,5 @@ export class Voices {
   step(dt, { says = null, room = 0, playing = true } = {}) {
     if (!this.snd.ok) return; if (says && playing) for (const q of says) this.street(q); if (this.wet && room !== this.rm) { this.rm = room; this.wet.gain.setTargetAtTime(room ? .3 : .1, this.snd.c.currentTime, .3); }
     for (const u of [...this.on]) { this.pump(u); if (!u.live) continue; this.place(u); if (u.m) this.set(u.m, this.mouth(u)); if (u.c) u.c.mo = TAU * Math.round(this.mouth(u) * 15); }
-    // the radio steps back while somebody's talking to you
-    const on = !!this.main?.live; if (on !== this.duck) { this.duck = on; const s = this.snd; if (s.st !== 3) s.music?.gain.setTargetAtTime(s.mus * (on ? .45 : 1), s.c.currentTime, on ? .12 : .5); }
   }
 }
