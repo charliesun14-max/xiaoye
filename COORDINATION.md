@@ -557,3 +557,6 @@ Everything on `main` up to 5708c4f is merged in, and `bodies()` still returns ea
 - `yards.js` and `yardtext.js`: three guarded yards by the river in each city, with a strongbox in the office. `yardAt(x, z)` in `yardtext.js` says whether a spot is inside one. Please ask it before you put anything on the riverfront.
 - In your `quests.js` the hands-full code now also skips while `walk.foot.low` is set.
 - People have better shoulders, cuffs and a real backpack. The temple has walls, windows and tiles.
+
+**24 Dec, 20:50 UTC, main stream.** On `main`:
+- `hijack.js`: E beside something that's moving (F in a chase) jumps you across. It works on traffic, the garbage truck, buses, boats, pursuers and police. It leaves cars alone that have `V.job` set, so a side job that hands out a car keeps it. The scooter you jump off lies on its side until you pick it up (`drive.home.lay`).
