@@ -5,7 +5,7 @@
 import * as F from './family.js';
 import { MISSIONS, past } from './chapters.js';
 
-export const YOU = 'You\'re Kuei Yun\'s child. Your mother ran the first floor of the family\'s building until somebody shot her at the old fish market six years ago. Your aunt Lan sent you away, and you became a police officer. Tonight you\'ve come home undercover. The family doesn\'t know.';
+export const YOU = 'You\'re Kuei Yun\'s child. Your mother ran the first floor of the family\'s building until somebody shot her at the old fish market six years ago. Your aunt Lan sent you away, and you became a police officer. Now you\'ve come home undercover. The family doesn\'t know.';
 const WANT = 'Inspector Gao, your boss, wants the family\'s ledger. It names everybody they\'ve ever bribed. Mr. Pan, a developer, wants the family\'s building, and somebody inside is helping him. You want to know who killed your mother.';
 
 export const CLUES = [
@@ -25,6 +25,12 @@ export const CLUES = [
   [(d, V) => d('photo2'), 'At her funeral, Uncle Nine shared an umbrella with a stranger who works for Pan. (Ah-Shan)'],
   [(d, V) => past(V, 'families'), 'Inspector Gao gave the Ferryman a watch for twenty years of service. They know each other. (The front doors)'],
   [(d, V) => d('studio'), 'A taxi driver took her there. An old man under the lamp waved him away. (Dax)'],
+  [(d, V) => past(V, 'laundry'), 'Nine days before she died, your mother mailed a parcel to a dry cleaner in Seoul. The same day, she mailed one to Shanghai. (Ms. Quill\'s receipts)'],
+  [(d, V) => past(V, 'lathe'), 'Six police pistols that were supposed to be melted down were rebuilt in Seoul and sold to Pan. One of them killed her. Inspector Gao signed the paper that said they\'d been destroyed. (Master Yang\'s order book)'],
+  [(d, V) => past(V, 'bridge'), 'Pan\'s people first hired somebody else to kill her. She came to Taipei, had lunch with your mother, and couldn\'t do it. She never warned her. (Noh Mi-kyung)'],
+  [(d, V) => past(V, 'payroll'), 'Your mother asked Pan\'s bookkeeper in Shanghai to copy the payroll, and he hid it in his wall for six years. He\'s dead now. (Mr. Gu)'],
+  [(d, V) => past(V, 'clock'), 'Pan\'s side paid Inspector Gao four times. The first payment came eight days before she died. (Tao Zhenhai)'],
+  [(d, V) => past(V, 'clock'), 'Somebody in your own family has been paid the same amount every month for six years. The payroll doesn\'t give a name, only a nine. (Mr. Gu\'s notebooks)'],
   [(d, V) => past(V, 'fare'), 'The old man under the lamp had a pipe, and he waved the way you\'d wave to family. She had a box of matches in her hand, and she said they were a present. (Uncle Lin, the taxi driver)'],
   [(d, V) => past(V, 'doctor'), 'An ambulance was called for her eleven minutes before she was shot, from a police radio. The police knew. (Dr. Kao)'],
   [(d, V) => d('tarot'), 'Madame Violet drew the Nine, upside down. It means a friend who\'s lying to you.'],
@@ -48,6 +54,16 @@ export const WHY = {
   wedding: 'A father who owes money to Pan\'s banker is giving him his daughter to pay for it. She wants out. Get her away from the wedding.',
   names: 'The police have a list of nine hundred people your family gave new names to. It\'s in a police helicopter. Steal it before they can read it.',
   padlocks: 'Pan has people locked up on a roof, behind fourteen doors. Help Swallow get them out.',
+  laundry: 'Pan sends the people he locks up to Seoul. Your mother mailed something to a dry cleaner there. Find out what.',
+  caller: 'A loan company called Mirinae Credit is making people work off their debts in a locked room in Yeongdeungpo. Get Master Yang\'s granddaughter out, and he\'ll talk to you.',
+  lathe: 'Master Yang rebuilds guns, and he writes everything down. Go and see what\'s in his order book.',
+  cold: 'Mirinae\'s collectors have thirty-one people in a cold store at the fish market. Get them out.',
+  bridge: 'Ma Tae-sik, who owns Mirinae, wants to make a deal on Mapo Bridge.',
+  lane: 'Pan\'s money comes from a freight company in Shanghai. The man who used to do its books lives in the last house on a lane that\'s being torn down. Go and see him.',
+  ferry: 'Luo Jing pilots the ferry that runs all night. She\'ll show you where the trucks go. Don\'t fire a gun here.',
+  payroll: 'The payroll is bricked into Mr. Gu\'s wall, and he isn\'t answering. Get to him.',
+  minutes: 'Fifty-nine people are locked in a warehouse on Yangshupu Road. You have nine minutes from the first shot until the armed police come.',
+  clock: 'Tao Zhenhai, who owns the freight company, wants to sell you a letter. Meet him on the Bund before it gets light.',
   gas: 'Pan had a truck full of propane parked at the night market, with a timer on it. Get it away from there, and find out who parked it.',
   nightboat: 'Pan is shipping people out of the city by boat tonight. Go after it with Swallow.',
   envelopes: 'You\'re going to a boy\'s funeral at the temple with Hai. The man who killed your mother may be there too.',
@@ -67,11 +83,11 @@ const FLOOR = ['first', 'second', 'third', 'fourth', 'fifth'];
 export function now(V, need, cap, on, soon) {
   if (on) return WHY[on];
   if (!V.ph) return V.op ? 'Your grandmother, the head of the family, is waiting for you on the roof. Go up and talk to her.' : 'You\'re meeting Shen at the wharf. He\'s a police officer, and he\'s been undercover in your family for four years.';
-  if (V.ph === 1) return `Your grandmother is dying. Tonight the family's five captains choose who takes over, and she wants it to be you. You need all five votes, one from each floor. ${V.rank ? `You have ${V.rank} so far` : 'You don\'t have any yet'}. ` + (soon ? 'There\'s a bigger job to do first. Somebody will call you in a minute.' : need > 0 && V.rank < 5 ? `To get the captain of the ${FLOOR[V.rank]} floor to talk to you, do favors for ${need} more ${need === 1 ? 'person' : 'people'} there.` : `${cap} runs the ${FLOOR[V.rank]} floor, and is ready to talk to you.`);
+  if (V.ph === 1) return `Your grandmother is dying. The family's five captains have eight days to choose who takes over, and she wants it to be you. You need all five votes, one from each floor. ${V.rank ? `You have ${V.rank} so far` : 'You don\'t have any yet'}. ` + (soon ? 'There\'s a bigger job to do first. Somebody will call you in a minute.' : need > 0 && V.rank < 5 ? `To get the captain of the ${FLOOR[V.rank]} floor to talk to you, do favors for ${need} more ${need === 1 ? 'person' : 'people'} there.` : `${cap} runs the ${FLOOR[V.rank]} floor, and is ready to talk to you.`);
   if (V.ph === 2) return soon ? 'You have all five votes. Before you go up to your grandmother, there are people to get out. Mrs. Page will call you in a minute.' : 'You have all five votes. Go up to the roof, and tell your grandmother who betrayed your mother.';
-  if (V.ph === 4) return (V.x || 0) >= MISSIONS.length ? 'It\'s over, and you have the ledger. Decide what happens to it.' : 'You have the ledger, but Pan\'s men have attacked the building. Get back to your family.';
+  if (V.ph === 4) return (V.x || 0) >= MISSIONS.length ? 'It\'s over, and you have all three books. Decide what happens to them.' : 'You have the ledger, but Pan\'s men have attacked the building. Get back to your family.';
   if (V.ph === 3) return V.beat ? 'You\'ve caught Uncle Nine on Elephant Mountain, and he has the ledger with him. Talk to him.' : 'It was Uncle Nine. He\'s run off with the ledger, and he\'s waiting on Elephant Mountain to sell it to Pan. Stop him.';
-  return 'The night is over. You decided what happened to the ledger.';
+  return 'It\'s over. You decided what happened to the three books.';
 }
 export function soFar(jobs) {
   const V = jobs.fam, M = MISSIONS[V.x || 0], j = jobs.list?.find(q => q.id === 'x'), d = k => jobs.fam.m[k]?.s === 3, on = l => l.filter(c => c[0](d, V)).map(c => c[1]), f = Math.min(4, V.rank || 0);
