@@ -2,13 +2,13 @@
 // The main session puts the machine or table in. Until a room has one (an act with the game's id), quests.js lets you ask whoever runs the place.
 export const VENUES = {
   // kitchens and counters
-  ramen: ['noodle'], boba: ['tea'], fold: ['cookery', 'hotpot'], stack: ['breakfast'], sushi: ['sushi'], pour: ['teahouse'], roast: ['herb', 'teahouse'], bao: ['bakery'], scent: ['boutique', 'incense', 'massage'],
+  ramen: ['noodle', 'cnnoodle'], boba: ['tea'], fold: ['cookery', 'hotpot', 'wonton'], stack: ['breakfast', 'drumgrill'], sushi: ['sushi'], pour: ['teahouse'], roast: ['herb', 'teahouse'], bao: ['bakery', 'lanekitchen'], scent: ['boutique', 'incense', 'massage'],
   // fair and arcade
-  ringt: ['toys', 'xblanket'], pachi: ['arcade'], puck: ['arcade'], darts: ['bar'], goldf: ['aquarium'], tiles: ['boardgame', 'mahjong'], lantern: ['sky', 'xwish'],
+  ringt: ['toys', 'xblanket'], pachi: ['arcade'], puck: ['arcade'], darts: ['bar'], goldf: ['aquarium'], tiles: ['boardgame', 'mahjong', 'bathhouse'], lantern: ['sky', 'xwish'],
   // things that need fixing, sorting or sending
-  wires: ['moto', 'phone'], racks: ['netcafe', 'office'], rails: ['station'], sort: ['cloth', 'laundry'], drone: ['dispatch', 'roof'],
+  wires: ['moto', 'phone', 'lathe'], racks: ['netcafe', 'office', 'pcbang'], rails: ['station'], sort: ['cloth', 'laundry', 'cleaner', 'freight'], drone: ['dispatch', 'roof'],
   // hands, eyes and ears
-  stars: ['planet'], ink: ['paperie', 'school'], press: ['art'], piano: ['studio', 'ktv'], drum: ['dance', 'temple'], scratch: ['record', 'radio'], pet: ['catcafe'],
+  stars: ['planet'], ink: ['paperie', 'school'], press: ['art', 'printshop'], piano: ['studio', 'ktv'], drum: ['dance', 'temple'], scratch: ['record', 'radio'], pet: ['catcafe'],
   // on your feet
   pong: ['gym', 'yoga'], climb: ['gym'] };
 /** the activities a kind of room holds */

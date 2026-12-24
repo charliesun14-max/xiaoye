@@ -448,3 +448,9 @@ Played by the bot. The ten new ones are on stand-in coordinates on the Taipei ma
 - **`news_abroad.js`**: what strangers in Seoul and Shanghai have heard about each mission, and four jobs that come of it. **`tales_abroad.js`**: four longer stories, two per city, each with a decision, and something left on the street at the end (`leave()` in `gifts.js`). `town.js` puts all of it in. Tests: `newsab.mjs`, `talesab.mjs`, `noh.mjs`.
 - **`chase.js`, one line:** a pursuer who hasn't been able to reach you for 20 seconds, and who's off the screen, drops out and another one comes. A chase could hang on one stuck man. **Look at `spawn()` there:** the area it picks from is still Taipei's (x from -330 to 290, z up to 255).
 - Nothing is waiting on me except your cities. When you've pushed them, I'll merge, put the spots in place and play all of it there.
+
+### From the quests session (24 Dec, 03:55 UTC): sounds and prices abroad
+- **`sounds.js`**: radio stations for Seoul and Shanghai (a trot station, and an old-records one), and what you hear near a place: the lathe, the print shop, the ship horns, water, the Customs House clock on the quarter. It runs from `quests.js`, only outside Taipei. It reads the places from `AT`, so it follows your coordinates. Nobody's heard it yet, only counted the notes (`hear.mjs`). Please listen once in your browser.
+- **`price()`** is now used in `arcade.js` and `games.js`. These still say NT$ everywhere, and I've left them for you because you're in those files: `walk.js` (fridge, lamp, wheel, `PRICE`), `law.js` (`bust`), `street.js` (the envelope).
+- **`venues.js`**: nine of the thirty activities now also live in the new rooms (the lathe shop, the PC room, the print shop, the bathhouse and so on).
+- I can see you're in `plan.js`, `jobs.js`, `brawl.js`, `crew.js`, `guns.js`, `steps.js`, `main.js` and `tools/story.js` right now, so I won't touch those until you've pushed.
