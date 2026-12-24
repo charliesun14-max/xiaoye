@@ -2,7 +2,7 @@
 import { DRESS, winter } from './dress.js';
 import { idle, CALM, KIDS, TENSE } from './acts.js';
 import { THREE, GB, M, rng, col, clamp, lerp, damp, angDiff, TAU } from './core.js';
-import { VR, HR, slabs, solidsNear, heightAt, kerbAt, route, HILL, PROM, isMarket, inside, SHORE, FLOOR, bars } from './plan.js';
+import { VR, HR, slabs, solidsNear, heightAt, kerbAt, route, HILL, PROM, isMarket, inside, SHORE, FLOOR, bars, LEVELS, levelAt } from './plan.js';
 import { person } from './models.js';
 import { U } from './render.js';
 import { THINGS } from './things.js';
@@ -26,7 +26,8 @@ export function spot(x, z, rmin, rmax, seed) {
 }
 /** open ground such as the park, the wharf or a square */
 export function openSpot(x, z, rad, seed) { const r = rng(seed); for (let t = 0; t < 80; t++) { const a = r() * TAU, q = Math.sqrt(r()) * rad, X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q; if (clearAt(X, Z, .55)) return [X, Z]; } return spot(x, z, 0, rad * 1.5, seed); }
-export function clearAt(x, z, m) { for (const s of solidsNear(x, z)) if (s.h > .1 && bars(s, FLOOR.y) && x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m) return false; return x > PROM.x0 + .8 && inside(x, z) || SHORE && x > SHORE.x0 + 1 && x < SHORE.x1 - 1 && z > SHORE.z0 + 1 && z < SHORE.z1 - 1 || Math.hypot(x - HILL.x, z - HILL.z) < 9; }
+/** is there room to stand here? judged from the floor that's really at this point, not from the one the player happens to be on */
+export function clearAt(x, z, m) { const l = LEVELS.length && FLOOR.y ? levelAt(x, z, FLOOR.y + .3) : null, y = l !== null && Math.abs(l - FLOOR.y) < 1 ? FLOOR.y : 0; for (const s of solidsNear(x, z)) if (s.h > .1 && bars(s, y) && x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m) return false; return x > PROM.x0 + .8 && inside(x, z) || SHORE && x > SHORE.x0 + 1 && x < SHORE.x1 - 1 && z > SHORE.z0 + 1 && z < SHORE.z1 - 1 || Math.hypot(x - HILL.x, z - HILL.z) < 9; }
 
 /** a road route pulled over to the pavement, for people on foot (side 1 or -1) or something rolling along the kerb */
 export function walkway(x0, z0, x1, z1, side = 1) {

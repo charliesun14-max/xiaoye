@@ -1,7 +1,7 @@
 // Everybody can be talked to, and everybody has something they need doing.
 // This file hangs itself on the outside of Walk, UI, Street and the arcade, so those files barely know it is here. See start() for every place it listens.
 import { THREE, M, rng, clamp, angDiff, damp, col } from './core.js';
-import { heightAt, kerbAt, route, solidsNear } from './plan.js';
+import { heightAt, kerbAt, route, solidsNear, VR, HR, exists } from './plan.js';
 import { PEOPLE } from './story.js';
 import { LIFE, KIN, STREET } from './life.js';
 import { byKey } from './family.js';
@@ -52,6 +52,8 @@ const NAT = { sing: 1, beat: 1, shrimp: 12, hoops: 6, bowl: 3, quiz: 30 }; // wh
 const kerb = (x, z, a, b, seed) => { for (const r of [b, b * 2, b * 4]) { const p = spot(x, z, a, r, seed); if (p[0] !== x || p[1] !== z) return p; } return spot(-42, 30, 0, 60, seed); };
 /** the look of the i-th man in a fight (brawl.js), so that nobody changes clothes when the talking stops */
 const tough = (i, shirt) => ({ hair: ['#17141a', '#3a2a22', '#6a6a72', '#1f1a1c'][i % 4], shirt: shirt || ['#2a2c34', '#3a3f4a', '#d8dade', '#23262e', '#4a4038'][i % 5], pants: '#1c222c', sleeve: 1, grim: 1, vest: i ? 0 : '#1a1c22', cap: i % 3 === 2 ? '#22303c' : 0, wide: 1 + (i % 3) * .07, h: .98 + (i % 3) * .05, glasses: i % 4 === 1 });
+/** would they be standing where the cars go? */
+const inRoad = (x, z) => VR.some(r => Math.abs(x - r.c) < r.w / 2 + .2 && exists(r, z)) || HR.some(r => Math.abs(z - r.c) < r.w / 2 + .2 && exists(r, x));
 export class Quests {
   constructor(c) { Object.assign(this, c); const s = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })(); this.sv = { done: {}, act: [], home: {}, seen: [], n: 0, best: {}, met: 0, tale: {}, turn: {}, sec: {}, at: {}, word: [], heard: {}, left: [], echo: [], fol: [], ...s }; this.act = []; this.leaving = []; this.t = 0; this.tk = 0; this.pt = null; this.actors = []; this.start(); }
   save() { const act = this.act.map(q => ({ id: q.id, code: q.code, seed: q.seed, i: q.i, g: q.g, look: q.look, c: q.c, d: q.keep || {} })); try { localStorage.setItem(KEY, JSON.stringify({ ...this.sv, act, track: this.track?.id })); } catch { /* private window */ } }
@@ -258,7 +260,7 @@ export class Quests {
   turnUgly(q, s) { const c = q.keep.at, armed = this.S.fam?.guns?.length; q.d.o = { x: c[0], z: c[1], n: s.men, guns: armed ? s.guns || 0 : 0, waves: [], shirt: s.shirt, who: s.n, say: s.bad }; }
   /** whoever has come along for a job stays until it's handed in */
   company() { const J = this.walk.jobs; if (!J?.bring) return; const want = new Set(this.act.filter(q => q.def.mate && q.def.steps[q.i]).map(q => q.def.mate)), on = this.mates ||= new Set(); for (const k of want) if (!on.has(k)) { on.add(k); J.bring(MATES[k]); } for (const k of [...on]) if (!want.has(k)) { on.delete(k); J.bye(k); } }
-  standing(n, seed) { if (Array.isArray(n)) return openSpot(n[0], n[1], 5, seed); const p = AT[n]; return TOWN || ['park', 'pier', 'wharf', 'temple', 'cats', 'plaza'].includes(n) ? openSpot(p[0], p[p.length - 1], 12, seed) : spot(p[0], p[p.length - 1], 0, 26, seed); }
+  standing(n, seed) { if (Array.isArray(n)) return openSpot(n[0], n[1], 5, seed); const p = AT[n]; if (TOWN) { for (let i = 0; i < 12; i++) { const c = openSpot(p[0], p[p.length - 1], 12 - i * .8, seed + i * 31); if (!inRoad(c[0], c[1])) return c; } return [p[0], p[p.length - 1]]; } return ['park', 'pier', 'wharf', 'temple', 'cats', 'plaza'].includes(n) ? openSpot(p[0], p[p.length - 1], 12, seed) : spot(p[0], p[p.length - 1], 0, 26, seed); }
   road(n, q) { const l = n === 'giver' ? this.outside(q.g) : this.loc(n, q), r = route(l.x, l.z, l.x + 1, l.z + 1).pts[0]; return { x: r[0], z: r[1] }; }
   clear(q) { const d = q.d; if (!d) return; if (d.C && !d.C.won && this.walk.jobs?.chase.o?.j === d.C) this.walk.jobs.chase.end(); if (d.m) for (const a of d.m) { const [x, z] = spot(a.x, a.z, 16, 36, 9); a.go(walkway(a.x, a.z, x, z, 1), 1.4); this.leaving.push(a); } if (d.o && !d.o.won) this.walk.jobs?.noBattle?.(d.o); d.props?.forEach(p => { if (p.gone) return; if (p.go) (this.loose ||= []).push(p); else if (p.done) { (this.stay ||= []).push({ p, t: 1.5 }); } else p.off(); }); d.g?.forEach(g => g.off()); d.r?.off(); if (d.a) { const a = d.a; if (d.keepA) { } else { a.crumbs = []; const [x, z] = spot(a.x, a.z, 16, 36, 7); a.go(walkway(a.x, a.z, x, z, 1), 1.4); this.leaving.push(a); } } q.d = {}; }
 
