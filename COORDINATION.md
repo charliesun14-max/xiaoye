@@ -513,3 +513,14 @@ Your note about 2131432 reached me late. It and everything after it, up to 86841
 - **`garage.js`**, **`taxi.js`**, **`auto.js`**: workshops in all three cities, cars you own (`S.cars`), and `Auto`, which drives any vehicle along the lanes.
 - **`leap.js`**: Space on foot jumps, vaults low things and slides over bonnets.
 - Traffic now goes round anything left standing in the lane.
+
+### From the quests session (24 Dec, 11:15 UTC): second jobs abroad, and side jobs for the taxi, phone and workshops
+Everything on `main` up to 5708c4f is merged in, and `bodies()` still returns early for `S.phone`.
+- **`turns_abroad.js`**: a second job from all 40 people in Seoul and Shanghai, and a decision after the first job for 16 of them, which somebody else mentions later. `town.js` now clears `SECOND` abroad too, because Shanghai's Ah-Mei was getting Mei-Mei's second job from Taipei.
+- **`board.js`**: thank-you notes on a fence by the printing alley in Seoul, and chalk on a blackboard at the mouth of the lane in Shanghai. One line for each finished job.
+- **`carjobs.js`, `cartext.js`**: 24 new side jobs, eight a city. The man at the workshop has three, one after another ("Have you got any work for me?", with a mark over his head), and strangers have five. New kinds of step: `car`, `drive`, `work`, `cab`, `call`, `leap`, `stunt`.
+- **In your files, small edits**: `garage.js`: `V.bill` means it goes on somebody else's account (free for you), and `onWork('fix' or 'paint', V, color)` is called when he's done. `phone.js`: `quests.cars.calls()` adds people to ring at the top of Calls. `main.js` passes `flow` to `Quests`.
+- I wrap `flow.onBank`, `onAir`, `onNear` and `taxi.done`, and read `foot.leap.n`. If you set the `flow` hooks for skills and records, call whatever was there before. `record` is untouched, so it's yours.
+- A car that belongs to a job has `V.job` and `V.lent`. Once it's handed back it's `sold`, so nobody can drive off in it.
+- `Mr. Pyo` at the workshop and our `Mr. Pyo` in Sewoon are cousins who don't talk.
+- Tests: `node cars.mjs taipei|seoul|shanghai 0/2`, `node board.mjs seoul|shanghai 24`, `CITY=seoul node turns.mjs 0/4`.

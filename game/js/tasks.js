@@ -267,7 +267,7 @@ export const TOTAL = KINDS.flatMap(k => Array.from({ length: VAR[k] }, (_, i) =>
 const FRIENDS = ['temple', 'station', 'hospital', 'park', 'ximen', 'arcade'], up = s => s[0].toUpperCase() + s.slice(1);
 /** the errands of the city you're in, when it isn't Taipei: see town.js */
 export const ERR = { town: null };
-export function errand(code, seed, g) { if (ERR.town) { const i = +code.slice(1).split(':')[0], f = ERR.town[i % ERR.town.length]; return f((a, b, s) => spot(g.x, g.z, a, b, seed + s)); } const q = plain(code, seed, g); return twist(q, code.split(':')[0], seed, g); }
+export function errand(code, seed, g) { if (code[0] === 'W') return ERR.wheels[+code.slice(1).split(':')[0]]((a, b, s) => spot(g.x, g.z, a, b, seed + s)); if (ERR.town) { const i = +code.slice(1).split(':')[0], f = ERR.town[i % ERR.town.length]; return f((a, b, s) => spot(g.x, g.z, a, b, seed + s)); } const q = plain(code, seed, g); return twist(q, code.split(':')[0], seed, g); }
 function plain(code, seed, g) { // g: where the person asking is, { x, z }
   const [k, vi] = code.split(':'), v = +vi, r = rng(seed), near = (a, b, s) => spot(g.x, g.z, a, b, seed + s);
   switch (k) {
