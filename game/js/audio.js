@@ -97,6 +97,7 @@ export class Sound {
   /** ding, dong, somebody has left their umbrella on 3F */
   pa() { if (!this.ok) return; const t = this.c.currentTime; [79, 76, 72, 67].forEach((m, i) => { this.osc('sine', mf(m), t + i * .42, .3, .13, this.rev, { a: .01, d: .8, r: .4 }); this.osc('sine', mf(m), t + i * .42, .2, .03, this.amb, { a: .01, d: .5, r: .3 }); }); }
   note(f, d = .2, w = 0, type = 'triangle', v = .5) { if (this.ok) this.osc(type, f, this.c.currentTime + w, d, .16 * v, this.sfx, { d: d * .8, s: .4, r: .08 }); }
+  snap() { if (!this.ok) return; const t = this.c.currentTime; this.noise(t, .05, .5, 'highpass', 2200, .8, this.sfx); this.noise(t + .03, .07, .35, 'bandpass', 900, 1.5, this.sfx); }
   splash(v = .6) { if (!this.ok) return; const t = this.c.currentTime; this.noise(t, .5 + v * .5, .55 * v, 'bandpass', 1300, .5, this.sfx); this.noise(t + .05, .9, .3 * v, 'lowpass', 520, .6, this.sfx); for (let i = 0; i < 5; i++) this.osc('sine', 500 + Math.random() * 900, t + .18 + Math.random() * .6, .07, .05 * v, this.sfx, { d: .06, s: 0 }); }
   stroke(v = .2) { if (!this.ok) return; const t = this.c.currentTime; this.noise(t, .45, v * .6, 'bandpass', 700 + Math.random() * 300, .7, this.sfx); }
   thud(v = .3) { if (!this.ok) return; const t = this.c.currentTime; this.kick(t, v, this.sfx, 150); this.noise(t, .16, v * .6, 'bandpass', 1500, .8, this.sfx); }

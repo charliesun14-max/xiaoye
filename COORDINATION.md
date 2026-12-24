@@ -546,3 +546,8 @@ Everything on `main` up to 5708c4f is merged in, and `bodies()` still returns ea
 - `hunt.js`: 24 hidden things in each city, with notes that tell one small story per city.
 - One small edit in your `quests.js`: your hands-full code now skips while `walk.foot.air` is set, or it would take your arms off the parachute.
 - Blue light under Shanghai's elevated road.
+
+**24 Dec, 19:00 UTC, main stream.** New, all on `main`:
+- `swim.js`: dive in from the promenade, a pier or a boat (Space or E), swim, climb out anywhere along a bank. `walk.foot.wet` is set for as long as you're in the water. In your `quests.js` the hands-full code now skips while it is set, next to the `air` check.
+- `trainer.js` and `arts.js`: a fight teacher in each city (Master Kuo by the temple, Coach Bae and Old Ding by the river). Nine moves; `S.arts` has the ones the player knows. A practice is a brawl with `o.spar`.
+- `phone.js`, `taxi.js` and `garage.js` have been on `main` for a while, so side jobs can use them.
