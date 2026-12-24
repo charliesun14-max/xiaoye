@@ -43,7 +43,7 @@ export class Photo {
   }
   close() { if (!this.on) return; const S = this.S; this.strike(0); this.walk.ease(.6); S.mode = 'ride'; document.body.classList.remove('photo'); this.note.classList.add('off'); this.thumb.classList.remove('on'); document.activeElement?.blur?.(); if (S.foot) this.walk.foot.m.visible = true; for (const q of this.put) q.visible = true; this.grade(null); }
   /** the pose is held still, at its best moment */
-  strike(i) { const m = this.walk.foot.m; this.pose = i; const [, n, k] = POSES[i]; if (!this.S.foot || m.gun) return; base(m, n); if (n) snap(m, n, k ?? 0); }
+  strike(i) { const m = this.walk.foot.m; this.pose = i; const [, n, k] = POSES[i]; if (!this.S.foot || m.gun || this.walk.foot.air) return; base(m, n); if (n) snap(m, n, k ?? 0); }
   key(c, e) {
     const t = e?.target; if (document.getElementById('shBig')) return; if (t?.tagName === 'BUTTON' && (c === 'Enter' || c === 'Space') && t.closest('#shots,#shWant')) { if (c === 'Space') t.click(); return; } const step = (i, d) => this.grid.children[i].querySelectorAll('button')[d < 0 ? 0 : 1].click();
     if (c === 'KeyE' || c === 'Enter' || c === 'Space') this.take(); else if (c === 'KeyX') this.small(!this.box.classList.contains('min')); else if (c === 'KeyF') this.list(); else if (c === 'Comma' || c === 'Period') step(0, c === 'Comma' ? -1 : 1); else if (c.startsWith('Arrow') && this.S.foot) step(1, c === 'ArrowLeft' ? -1 : 1);
