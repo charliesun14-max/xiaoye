@@ -90,15 +90,15 @@ void main(){
     }
     float kn=0.;
     if(md>15.5){ // 16 gun up, legs walking by the fraction. 17 down on one knee by the fraction, gun up. 18 the same with the hands down
-      if(part>2.5)a=md>17.5?-.35:part<3.5?-1.5:-1.12;
-      else if(part>.5){ if(md<16.5)a=(part<1.5?1.:-1.)*sin(ph*1.25)*.6*kk; else { a=part<1.5?-1.45*kk:.12*kk; kn=part<1.5?1.45*kk:1.35*kk; } }
+      if(part>2.5)a=md>17.5&&md<18.5?-.35:part<3.5?-1.5:-1.12;
+      else if(part>.5){ float bw=md>18.5?-1.:1.; if(md<16.5||md>18.5){ a=(part<1.5?1.:-1.)*sin(ph*1.25)*.72*kk-.1; kn=kk*1.05*max(0.,(part<1.5?-bw:bw)*cos(ph*1.25))+.16; } else { a=part<1.5?-1.45*kk:.12*kk; kn=part<1.5?1.45*kk:1.35*kk; } }
     }
     #ifdef POSE
 ${POSE.glsl(POSE.PRE)}
     #endif
     float s=sin(a),c=cos(a);
     vec2 q=vec2(p.y-piv.x,p.z); if(kn>0.&&q.x<-.38){float s2=sin(kn),c2=cos(kn);vec2 r=vec2(q.x+.38,q.y);q=vec2(r.x*c2-r.y*s2-.38,r.x*s2+r.y*c2);} if(part>.5){p.y=piv.x+q.x*c-q.y*s; p.z=q.x*s+q.y*c; float ny=n.y;n.y=ny*c-n.z*s;n.z=ny*s+n.z*c;}
-    p.y+=abs(sin(ph))*.035*wk; if(md>16.5)p.y-=.38*kk;
+    p.y+=abs(sin(ph))*.035*wk; if(md>16.5&&md<18.5)p.y-=.38*kk; else if(md>15.5)p.y+=(1.-abs(sin(ph*1.25)))*.05*kk-.015;
     #ifdef POSE
 ${POSE.glsl(POSE.POST)}
     #endif
@@ -211,6 +211,7 @@ void main(){
       vec3 r=reflect(-v,n);
       float met=vX.y>.5&&vX.y<1.5?1.:0., mt=vX.y>1.5?0.:1., fr=mix(.05+.68*pow(1.-max(dot(n,v),0.),4.2),.62,met)*mt; // aX.y: 1 is chrome, 2 has no shine at all
       vec3 s=mix(uHor,uZen,smoothstep(0.,.7,r.y))+lamp(vW.xz+r.xz*5.)*uNight*(.2+.4*smoothstep(-.2,.3,r.y))+pano(r,vW,.6)*uNight*smoothstep(26.,6.,hg(vW));
+      { float m=max(c.r,max(c.g,c.b)); c*=m>.5?(.5+(m-.5)/(1.+(m-.5)*2.4))/m:1.; } // pale paint under a street lamp keeps its shape
       c=mix(c,c*.35,met)+s*fr*(vC.a>.01?0.:1.);
     #endif
   #endif

@@ -45,8 +45,8 @@ export const pod = (g, S, c, ax, em = 0, n = 10, e = .78) => { const pw = (v, k)
 /** a panel that follows a curve: rows of [y, z] from top to bottom, half width w(t), wrapped backwards by k at the edges */
 export const apron = (g, L, w, k, c, ax, back) => { const R = L.map(([y, z], i) => [-1, -.8, -.4, 0, .4, .8, 1].map(u => [u * w(i / (L.length - 1)), y, z - k * u * u])); skin(g, R, c, 0, ax, [0, .7, -.4]); if (back) skin(g, R.map(r => r.map(p => [p[0] * .97, p[1], p[2] - .012])), back, 0, [0, 2], [0, .7, 3]); };
 export const guard = (g, z, R, a0, a1, w, c, ax) => skin(g, Array.from({ length: 9 }, (_, i) => { const a = a0 + (a1 - a0) * i / 8, s = w * Math.sin((i + 1.4) / 10.8 * Math.PI) ** .35; return [-1, -.7, 0, .7, 1].map(u => [u * s, .25 + Math.sin(a) * (R - .035 * u * u), z + Math.cos(a) * (R - .035 * u * u)]); }), c, 0, ax, [0, .25, z]);
-/** scooter for parked rows and traffic; paint in slot 1 */
-export function parkedGeo() {
+/** scooter for parked rows and traffic; paint in slot 1. up: somebody's riding it, so the stand is folded away */
+export function parkedGeo(up) {
   const g = new GB(), P = [1, 0], w = [1, 1, 1], K = col('#141518'), C = col(CHR), MET = [0, 1], DULL = [0, 2]; g.bs = 1;
   for (const z of [-.62, .7]) { g.geo(new THREE.TorusGeometry(.185, .062, 6, 16), M(0, .245, z, 0, Math.PI / 2, 0, 1, 1, .9), K, 0, DULL); g.geo(new THREE.CylinderGeometry(.13, .13, .05, 12), M(0, .245, z, 0, 0, Math.PI / 2), col('#7f868e'), 0, MET); g.geo(new THREE.CylinderGeometry(.045, .045, .11, 8), M(0, .245, z, 0, 0, Math.PI / 2), K, 0, DULL); }
   pod(g, [[-1.02, .73, .02, .03], [-.98, .72, .07, .1], [-.86, .7, .13, .155], [-.6, .665, .165, .18], [-.34, .62, .18, .175], [-.16, .55, .19, .15], [-.05, .46, .16, .12], [-.0, .42, .02, .04]], w, P); pod(g, [[-.96, .85, .012, .06], [-.9, .85, .045, .125], [-.66, .845, .055, .145], [-.42, .81, .045, .14], [-.2, .8, .05, .12], [-.06, .77, .04, .08], [-.02, .76, .01, .03]], K, DULL, 0, 8, .7);
@@ -54,7 +54,7 @@ export function parkedGeo() {
   apron(g, [[1.03, .5], [.94, .535], [.8, .57], [.62, .59], [.46, .565], [.32, .47], [.29, .4]], t => .135 + .08 * Math.sin(Math.min(1, t * 1.5) * 1.5), .09, w, P, col('#1d1f24')); guard(g, .7, .325, .1, 2.5, .085, w, P); for (const s of [-1, 1]) g.limb([s * .06, .25, .7], [s * .05, .62, .56], .02, .024, C, 0, MET, 5);
   g.geo(new THREE.SphereGeometry(.15, 10, 7), M(0, 1.06, .46, .15, 0, 0, 1.05, .72, .82), w, 0, P); g.limb([-.32, 1.09, .37], [.32, 1.09, .37], .017, .017, K, 0, DULL, 5); g.geo(new THREE.SphereGeometry(.07, 8, 6), M(0, 1.06, .555, 0, 0, 0, 1.25, .8, .5), col('#dfe9ef'), .18); g.cube(0, 1.145, .4, .13, .02, .08, col('#10141a'), 0, MET);
   for (const s of [-1, 1]) { g.limb([s * .2, 1.1, .39], [s * .3, 1.3, .35], .007, .007, C, 0, MET, 3); g.geo(new THREE.SphereGeometry(.055, 7, 5), M(s * .31, 1.33, .35, 0, 0, 0, 1.15, .75, .4), K, 0, DULL); g.geo(new THREE.SphereGeometry(.028, 6, 4), M(s * .2, .93, .53, 0, 0, 0, 1.4, .7, .6), col('#ff9a1a'), .35); }
-  g.geo(new THREE.SphereGeometry(.06, 8, 5), M(0, .74, -.985, 0, 0, 0, 1.7, .62, .55), col('#c8281e'), .25); g.cube(0, .54, -.93, .2, .12, .01, col('#f0f0ec'), 0, DULL); g.limb([.15, .3, -.4], [.17, .33, -.9], .034, .045, col('#5a5f66'), 0, MET, 7); g.limb([.1, .3, -.2], [.16, .04, -.26], .013, .013, C, 0, MET, 4); g.cube(-.13, .3, -.48, .08, .15, .36, K, 0, DULL);
+  g.geo(new THREE.SphereGeometry(.06, 8, 5), M(0, .74, -.985, 0, 0, 0, 1.7, .62, .55), col('#c8281e'), .25); g.cube(0, .54, -.93, .2, .12, .01, col('#f0f0ec'), 0, DULL); g.limb([0, .66, -.8], [0, .53, -.922], .05, .02, K, 0, DULL, 4); g.limb([.15, .3, -.4], [.17, .33, -.9], .034, .045, col('#5a5f66'), 0, MET, 7); g.limb([.1, .3, -.2], up ? [.12, .25, -.46] : [.16, .04, -.26], .013, .013, C, 0, MET, 4); g.cube(-.13, .3, -.48, .08, .15, .36, K, 0, DULL);
   return g.build();
 }
 /** the same from further off: a tenth of the triangles */
@@ -66,7 +66,7 @@ export function parkedFar() {
 }
 /** scooter with a rider for traffic. slot 1 is paint */
 export function trafficScooterGeo(who) { const bx = who ? null : FLEET.box;
-  const g = new GB(), src = parkedGeo(); g.geo(src, M()); // copy, then restore its colours
+  const g = new GB(), src = parkedGeo(1); g.geo(src, M()); // copy, then restore its colours
   const n = src.attributes.position.count, c = src.attributes.aCol.array, x = src.attributes.aX.array; for (let i = 0; i < n * 4; i++) g.cl[i] = c[i]; for (let i = 0; i < n * 2; i++) g.x[i] = x[i];
   put(g, { shirt: bx ? bx[1] : '#3d4a5e', wear: 'jacket', lid: 'paint', ...who }, 0, .1, -.17, AT.bike);
   if (bx) { const b = col(bx[0]), k = col('#1d1f23'); g.cube(0, 1.12, -.86, .44, .42, .42, b, .06); g.cube(0, 1.335, -.86, .46, .03, .44, k); g.cube(0, 1.13, -1.074, .3, .1, .006, col('#f4f4ee'), .25); g.cube(0, .89, -.86, .3, .04, .36, k); for (const s of [-1, 1]) g.cube(s * .223, 1.13, -.86, .006, .1, .3, col('#f4f4ee'), .15); } g.cube(0, 1.05, .6, .13, .06, .02, col('#fff6dc'), 7); g.cube(0, .74, -1.02, .18, .04, .02, col('#ff2a1a'), 4);

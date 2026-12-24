@@ -13,7 +13,7 @@ export class Input {
     const k = this.k; let s = (k.KeyA || k.ArrowLeft ? 1 : 0) - (k.KeyD || k.ArrowRight ? 1 : 0), g = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), b = k.Space || k.ShiftLeft ? 1 : 0;
     const p = navigator.getGamepads?.().find?.(q => q && q.connected); if (p) { const ax = p.axes[0] || 0; if (Math.abs(ax) > .12) s = -ax; const rt = p.buttons[7]?.value || 0, lt = p.buttons[6]?.value || 0; if (rt > .05 || lt > .05) g = rt - lt; if (p.buttons[0]?.pressed || p.buttons[5]?.pressed) b = 1; for (const [i, c] of [[2, 'KeyE'], [3, 'KeyF'], [8, 'KeyB'], [9, 'Escape'], [4, 'KeyV']]) { const d = p.buttons[i]?.pressed; if (d && !(this.pb ||= {})[i]) this.on[c]?.(); (this.pb ||= {})[i] = d; } }
     if (this.touch) { s = this.tx; g = this.tg || (this.auto ? 1 : 0); b = this.tb; }
-    this.pad = p ? [...p.axes] : null; this.pads = p ? p.buttons.map(q => q.pressed ? 1 : 0) : null; this.steer = s; this.gas = g; this.brake = b; return this;
+    this.pad = p ? [...p.axes] : null; this.pads = p ? p.buttons.map(q => q.pressed ? 1 : 0) : null; this.trig = p?.buttons[7]?.value > .4; this.trigX = !!p?.buttons[2]?.pressed; this.steer = s; this.gas = g; this.brake = b; return this;
   }
 }
 

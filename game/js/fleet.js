@@ -8,7 +8,7 @@ const FLEETS = {
   taipei: {
     c: { taxi: ['#f5b81a'], sedan: ['#e6e8ea', '#17191d', '#8d959c', '#3a4d66', '#7a2226', '#c9ccd0'], van: ['#3f6f9f', '#e9ebea', '#5f7f6a'], bus: ['#eef0ee', '#c9dbe6'], scoot: ['#c8352c', '#e8e6df', '#2a2c33', '#5b7fa3', '#7fb2a0', '#e0a83a'], coupe: ['#c81e3a', '#23262e', '#e8ecf0', '#e0a83a', '#2a4ac8'], police: ['#c9ced6'] },
     p: { taxi: .27, sedan: .2, van: .1, bus: .05, scoot: .3, coupe: .05, police: .03 },
-    plate: { '*': ['#f4f4f0', '#17181c'] }, taxi: { lamp: '#fff3c4', sign: '#ff3a1a', line: '#23252a' }, bus: { band: '#2a8a5a', thin: '#ffd31c', sign: '#ff9a1a' }, police: { band: '#2456c8', thin: '#ffffff' }, box: null },
+    plate: { '*': ['#d4d6d2', '#17181c'] }, taxi: { lamp: '#fff3c4', sign: '#ff3a1a', line: '#23252a' }, bus: { band: '#2a8a5a', thin: '#ffd31c', sign: '#ff9a1a' }, police: { band: '#2456c8', thin: '#ffffff' }, box: null },
   // orange taxis and the silver ones they're replacing. Blue buses for the long roads, green for the hills. The one-ton truck is always blue or white
   seoul: {
     c: { taxi: ['#c96a24', '#c96a24', '#c96a24', '#b9bec2', '#e4e6e6', '#1d1f23'], sedan: ['#e8eaea', '#e8eaea', '#17191d', '#17191d', '#6d7479', '#9aa1a6', '#2f3c50'], van: ['#2c5596', '#2c5596', '#e6e8e6'], bus: ['#2a5cab', '#2a5cab', '#3c8a3c', '#3c8a3c', '#c0322c'], scoot: ['#24262b', '#24262b', '#e4e4de', '#a82c26', '#3a4a5c'], coupe: ['#23262e', '#e8ecf0', '#7d8388', '#8a1f28'], police: ['#e6e9ec'] },
