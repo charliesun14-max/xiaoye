@@ -63,6 +63,10 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 - A room is made in several parts, one a frame (`STAGES` in `interiors.js`), so nothing in `DESIGN` may depend on another room.
 - Geometry builders (`GB`, `Kit`) use fixed buffers: count with `k.v`, never `k.p.length`.
 
+## Cities
+
+One city is loaded at a time (`?city=seoul`), and going to another is a page load behind the airport bus. `maps.js` has the streets of each, `cities.js` and `land_*.js` what stands on them, `seoul.js` and `shanghai.js` the missions there with their coordinates (`SPOTS`), `people_*.js` who lives there. Abroad there are floors above and below the street (`plan.js`: `LEVELS`, `SINKS`, `DECKS`), so anything that asks for a height should say how high it is now.
+
 ## Tests
 
 They need Node and Playwright with Chromium.
@@ -85,6 +89,10 @@ They need Node and Playwright with Chromium.
 | `node tools/mem.cjs [game folder] [minutes]` | what a real browser uses on a phone-sized screen while you walk about. It should level off, not keep growing |
 | `bash tools/scenes.sh` | a picture of every family scene, on contact sheets: faces hidden, dark or out of the frame |
 | `bash tools/ride.sh` | lifts and escalators, and the biggest jump in any one frame |
+| `node tools/travel.cjs menu` (or `free:seoul` `free:shanghai` `free:taipei` `bus` `back` `again`) | the free roam choice, and going from city to city, with real page loads |
+| `CITY=seoul PART=0/3 node tools/zf.cjs out land` | the same check of surfaces abroad (`land` is their streets), one third of it. `flick.cjs`, `mem.cjs` and `s.sh` take `CITY` too |
+| `node town.mjs seoul 0/2`, `node talesab.mjs shanghai`, in `tools/quests` | side jobs and long stories in the other cities |
+| `tools/missions.js` | one mission at a time: `MS('truck')` |
 | `node tools/save.cjs` | Continue, Start again and free ride across real reloads |
 | `node venues.mjs` and others, in `tools/quests` | everybody else's jobs, without a browser |
 | `node acts.mjs`, `node body.mjs steps` or `rooms` | that every action moves somebody's body, smoothly |

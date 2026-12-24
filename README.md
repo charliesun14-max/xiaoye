@@ -1,6 +1,8 @@
 # 宵夜 Xiaoye
 
-One night of deliveries in a neon near-future Taipei. Ride a scooter, walk into every shop, take the lifts and escalators round a six-level mall, and talk to people.
+A crime story in a neon near-future Taipei, Seoul and Shanghai. You start as a delivery rider and end up in a family. Drive anything, walk into every shop, take the lifts and escalators round a six-level mall, talk to everybody, and fight your way out of most of it.
+
+Free roam on the title screen skips the story: pick a city and start beside a car.
 
 It is plain ES modules and a vendored copy of Three.js. There is no build step.
 
