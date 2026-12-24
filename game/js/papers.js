@@ -6,15 +6,20 @@ import { material } from './render.js';
 import { CITY } from './where.js';
 
 export const PAPERS = [];
-const W = 1024, H = 1024, C = 256, INK = '#1c1a1a', RED = '#b8231a';
+/** names over the shops in the electronics building in Seoul, and over the fish market: [name, small print, background, letters, face] */
+const BOARDS = { audio: [['은하전자', '스피커 수리', '#1f3f7a', '#fff', 'sans'], ['세운전자', '02-2255-0611', '#f1ece2', '#b8231a', 'sans'], ['신세기전자', '중고 매입', '#b8231a', '#ffe9a0', 'sans']], lights: [['동양조명', '전구 도매', '#f3c93a', '#1c1a1a', 'sans'], ['하나조명', '도매 소매', '#f4f4ee', '#0b62b0', 'sans'], ['세운전기조명', '3층', '#22553c', '#fff', 'sans']], parts: [['대성부품', '모터 전선', '#e8e4d8', '#1f4a7a', 'sans'], ['한일공구', '볼트 전선', '#1f4a7a', '#fff', 'sans'], ['동아모터', '수리', '#3a3d44', '#f3c93a', 'sans']], screens: [['미래통신', '핸드폰수리', '#0f5a6a', '#fff', 'sans'], ['대성전자', '중고 매입', '#f4f4ee', '#1c1a1a', 'sans'], ['삼일전자', '02-2255-0274', '#c8402a', '#fff', 'sans']] };
+const W = 1024, H = CITY === 'seoul' ? 1536 : 1024, C = 256, INK = '#1c1a1a', RED = '#b8231a';
 /** where each picture is on the sheet: [x, y, w, h] */
 const AT = { mark: [0, 0, C, C], notice: [C, 0, 192, C], missing: [512, 0, 192, C], buy: [768, 0, C, 192], angry: [0, C, 512, 160], sale: [512, C, C, 160], shut: [768, C, C, 160], audio: [0, 512, 512, C], lights: [512, 512, 512, C], parts: [0, 768, 512, C], screens: [512, 768, 512, C] };
+/** which picture is the board over shop number i, if it sells this */
+export const board = (kind, i) => `${kind}${i % 3}`;
+if (CITY === 'seoul') { Object.keys(BOARDS).flatMap(k => [0, 1, 2].map(i => k + i)).forEach((k, i) => AT[k] = [i % 2 * 512, 1024 + (i >> 1) * 64, 512, 64]); Object.assign(AT, { market: [0, 1408, 512, 128], prices: [512, 1408, 512, 128], dock: [0, 416, 256, 96], floor: [C, 416, 256, 96], wet: [512, 416, 256, 96], cars: [768, 416, 256, 96] }); }
 const TEXT = {
   seoul: { mark: '철거', notice: ['알림', '이 건물은 비어 있습니다.', '전기와 수도가 끊겼습니다.', '들어가지 마십시오.', '12월 10일'], seal: '확인', missing: ['사람을 찾습니다', '19세, 파란 외투', '02-2255-0417'], buy: ['중고 공구 삽니다', '바로 현금', '02-2255-0938'], angry: '우리는 여기 산다', sale: ['점포정리', '오늘까지'], shut: ['출입금지', '이주 완료'] },
   shanghai: { mark: '拆', notice: ['告示', '此房已空，', '水电已停。', '请勿入内。', '十二月十日'], seal: '已封', missing: ['寻人启事', '十九岁，蓝色外套', '021-6355-0417'], buy: ['收购旧家具', '现金 上门', '021-6355-0938'], angry: '还我血汗钱', sale: ['最后一天', '清仓'], shut: ['此房已封', '禁止入内'] },
 }[CITY];
 
-function sheet() {
+export function sheet() {
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), r = rng(417), box = (q, x, y, w, h) => { g.fillStyle = q; g.fillRect(x, y, w, h); }, T = TEXT;
   const on = (k, f) => { const [x, y, w, h] = AT[k]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); f(w, h); g.restore(); };
   /** a sheet of paper that's been rained on, with tape on its corners */
@@ -33,6 +38,12 @@ function sheet() {
   shop('lights', ['#fff3d4', '#d8b57a'], (y, i, w) => { for (let x = 24 + i * 9; x < w - 10; x += 44 + r() * 10) { const q = ['#ffd060', '#ff5a7a', '#4ad8ff', '#8aff9a', '#fff6e0', '#c88aff'][r() * 6 | 0]; if (r() < .55) { box('#8a8d92', x - 2, y - 26, 4, 26); box('#8a8d92', x - 9, y - 4, 18, 4); const a = g.createRadialGradient(x, y - 40, 3, x, y - 40, 24); a.addColorStop(0, '#fff'); a.addColorStop(.45, q); a.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = a; g.fillRect(x - 26, y - 66, 52, 52); } else { box('#2c2f35', x - 15, y - 58, 30, 58); for (let n = 0; n < 6; n++) dot(n % 2 ? q : '#fff6e0', x - 7 + n % 2 * 14, y - 50 + (n >> 1) * 19, 5); } } });
   shop('parts', ['#dfe8ee', '#93a4b0'], (y, i, w) => { for (let x = 6; x < w - 20; x += 31) for (let q = 0; q < 3; q++) { const v = y - 22 * (q + 1); box(['#3a6ea8', '#c8553a', '#d8b03a', '#4a8a5a', '#8d949a'][(r() * 5) | 0], x, v, 29, 20); box('#eef0ea', x + 6, v + 4, 17, 6); box('rgba(0,0,0,.35)', x + 9, v + 14, 11, 3); } });
   shop('screens', ['#cfd8e2', '#76838f'], (y, i, w) => { let x = 10; while (x < w - 60) { const b = 56 + r() * 34, h = 40 + r() * 14, t = r() * 4 | 0; box('#15171b', x, y - h - 8, b, h + 2); const a = g.createLinearGradient(x, 0, x + b, 0); a.addColorStop(0, ['#1a4a8a', '#7a1a4a', '#0f5a4a', '#8a5a1a'][t]); a.addColorStop(1, ['#4ac8ff', '#ff6ab0', '#6affb8', '#ffd060'][t]); g.fillStyle = a; g.fillRect(x + 3, y - h - 5, b - 6, h - 5); box('rgba(255,255,255,.7)', x + 9, y - h + 4, b * .4, 3); box('rgba(255,255,255,.4)', x + 9, y - h + 11, b * .6, 3); box('#15171b', x + b / 2 - 4, y - 7, 8, 5); box('#15171b', x + b / 2 - 14, y - 3, 28, 3); x += b + 10; } });
+  if (AT.market) {
+    for (const k in BOARDS) BOARDS[k].forEach(([a, b, bg, ink, face], i) => on(k + i, (w, h) => { box(bg, 0, 0, w, h); fit(g, a, 190, h / 2 + 3, 330, 50, face, ink); fit(g, b, 436, h / 2 + 2, 120, 24, 'sans', ink); const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, 'rgba(255,255,255,.16)'); q.addColorStop(.5, 'rgba(0,0,0,0)'); q.addColorStop(1, 'rgba(0,0,0,.28)'); g.fillStyle = q; g.fillRect(0, 0, w, h); for (let n = 0; n < 9; n++) { g.fillStyle = `rgba(30,24,16,${.08 + r() * .14})`; g.fillRect(r() * w, r() * 12, 1.5 + r() * 2, 14 + r() * 46); } }));
+    on('market', (w, h) => { box('#123a6a', 0, 0, w, h); fit(g, '노량진수산시장', w / 2, 52, w - 40, 74, 'sans', '#ffffff'); fit(g, 'NORYANGJIN FISH MARKET', w / 2, 106, w - 120, 22, 'sans', '#bfe0ff'); });
+    on('prices', (w, h) => { box('#0b0d10', 0, 0, w, h); fit(g, '오늘 경매', 86, 34, 150, 34, 'sans', '#ff5a3a'); fit(g, '03:00', 86, 86, 140, 52, 'sans', '#ff5a3a'); [['갈치', '18,500'], ['대구', '9,200'], ['새우', '24,000'], ['전복', '41,000']].forEach(([a, b], i) => { const x = 180 + (i >> 1) * 168, y = 36 + i % 2 * 56; fit(g, a, x + 32, y, 62, 28, 'sans', '#ffc24a'); fit(g, b, x + 112, y, 84, 28, 'sans', '#7dff9a'); }); });
+    for (const [k, t, bg, ink] of [['dock', '하역장', '#f3c93a', '#1c1a1a'], ['floor', '경매장', '#1f4a7a', '#ffffff'], ['wet', '금연', '#f4f4ee', '#c4161c'], ['cars', '차량 출입', '#f4f4ee', '#1f3f7a']]) on(k, (w, h) => { box(bg, 0, 0, w, h); g.strokeStyle = ink; g.lineWidth = 4; g.strokeRect(7, 7, w - 14, h - 14); fit(g, t, w / 2, h / 2 + 3, w - 44, 60, 'sans', ink); });
+  }
   return canvasTex(c);
 }
 
