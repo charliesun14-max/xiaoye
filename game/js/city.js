@@ -1,6 +1,8 @@
 // Builds the ordinary fabric of the city: ground, buildings, signs, lamps, trees and the baked light map.
 import { THREE, GB, M, rng, col, mul, sidesOf, UVW, clamp, lerp, TAU } from './core.js';
-import { VR, HR, LMRECT, MARKET, slabs, PROM, solid, solids, alleys, isMarket, heightAt, CROWNS } from './plan.js';
+import { VR, HR, LMRECT, MARKET, slabs, PROM, solid, solids, alleys, isMarket, heightAt, CROWNS, QUAY, W0, E0, N0, S0, SINKS, SHORE, stretches, exists, drivable } from './plan.js';
+import { MAP } from './maps.js';
+import { CITY } from './where.js';
 import { F, fuv, SHOPS } from './paint.js';
 import { PLACES, nearPlace } from './places.js';
 import { slotUV } from './kit.js';
@@ -61,11 +63,14 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   // ================= ground =================
   const g = new GB(), K = (k, d = 0) => [k, d];
   const asphalt = col('#34363b'), pave = { old: col('#8d8078'), ximen: col('#8b8a8c'), mid: col('#86888a'), xinyi: col('#9a9894'), res: col('#858783') };
-  g.flat(-336, -300, 330, 300, 0, UVW, asphalt, 0, K(0));
-  g.flat(-900, -700, PROM.x0, 700, -.02, UVW, col('#0d1a22'), 0, K(3));
-  g.flat(PROM.x0, -300, PROM.x1, 300, .14, UVW, col('#8f8a80'), 0, K(5));
-  g.quad([PROM.x1, 0, 300], [PROM.x1, 0, -300], [PROM.x1, .14, -300], [PROM.x1, .14, 300], UVW, col('#a8a59c'), 0, K(1));
-  g.quad([PROM.x0, -.5, -300], [PROM.x0, -.5, 300], [PROM.x0, .14, 300], [PROM.x0, .14, -300], UVW, col('#8a877f'), 0, K(1));
+  /** a flat piece of ground with the streams cut out of it. what goes over them is built with them, in water.js */
+  const cut = (x0, z0, x1, z1, f, l = SINKS) => { const s = l[0]; if (!s) return f(x0, z0, x1, z1); const a = Math.max(x0, s.x0), b = Math.min(x1, s.x1), c = Math.max(z0, s.z0), d = Math.min(z1, s.z1), n = l.slice(1); if (a >= b || c >= d) return cut(x0, z0, x1, z1, f, n); if (x0 < a) cut(x0, z0, a, z1, f, n); if (b < x1) cut(b, z0, x1, z1, f, n); if (z0 < c) cut(a, z0, b, c, f, n); if (d < z1) cut(a, d, b, z1, f, n); };
+  const Z0 = N0 - 40, Z1 = MAP.quayEnd ? MAP.quayEnd + 34 : S0 + 40; cut(PROM.x1, Z0, E0 + 40, Z1, (a, b, c, d) => g.flat(a, b, c, d, 0, UVW, asphalt, 0, K(0)));
+  cut(-900, -700, PROM.x0, 700, (a, b, c, d) => g.flat(a, b, c, d, -.02, UVW, col('#0d1a22'), 0, K(3)), SHORE ? [SHORE] : []);
+  if (SHORE) { const s = SHORE; g.flat(s.x0, s.z0, s.x1, s.z1, 0, UVW, asphalt, 0, K(0)); g.quad([s.x1, -.6, s.z1], [s.x1, -.6, s.z0], [s.x1, .14, s.z0], [s.x1, .14, s.z1], UVW, col('#8a877f'), 0, K(1)); }
+  cut(PROM.x0, Z0, PROM.x1, Z1, (x0, z0, x1, z1) => { g.flat(x0, z0, x1, z1, .14, UVW, col('#8f8a80'), 0, K(5));
+    if (x1 === PROM.x1) g.quad([PROM.x1, 0, z1], [PROM.x1, 0, z0], [PROM.x1, .14, z0], [PROM.x1, .14, z1], UVW, col('#a8a59c'), 0, K(1));
+    if (x0 === PROM.x0) g.quad([PROM.x0, -.5, z0], [PROM.x0, -.5, z1], [PROM.x0, .14, z1], [PROM.x0, .14, z0], UVW, col('#8a877f'), 0, K(1)); });
   for (const s of slabs) {
     const kind = s.sp === 'park' ? 1 : s.sp ? 5 : s.d === 'xinyi' ? 5 : 1, c = s.sp === 'temple' ? col('#a39a8a') : pave[s.d];
     g.flat(s.x0, s.z0, s.x1, s.z1, .14, UVW, c, 0, K(kind));
@@ -77,18 +82,19 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   const decal = (x, z, w, l, yaw, uv, co = white) => { const c = Math.cos(yaw), s = Math.sin(yaw), P = (u, v) => [x + u * c + v * s, Y + .003, z - u * s + v * c]; g.quad(P(-w / 2, l / 2), P(w / 2, l / 2), P(w / 2, -l / 2), P(-w / 2, -l / 2), uv, co, 0, K(6)); };
   const lights = [];
   const roads = (A, B, h) => A.forEach(R => {
-    for (let i = 0; i < B.length - 1; i++) {
-      const a = B[i].c + B[i].w / 2, b = B[i + 1].c - B[i + 1].w / 2, c = R.c, hw = R.w / 2;
-      const mk = !h && c === MARKET.x && a > 0 && b < 175;
+    for (const [from, to] of stretches(R, B)) {
+      const a = from.c + from.w / 2, b = to.c - to.w / 2, c = R.c, hw = R.w / 2, split = R.mid > 8 ? R.mid - 4.4 : 0; // a road with a stream down its middle is two, one way each
+      const mk = !drivable(R, (a + b) / 2), sea = h && from.far; // over the river it's the bridge's own road
+      if (sea) { for (const [e, q] of [[a, 1], [b, -1]]) lights.push({ h, c, road: R, cross: q > 0 ? from : to, e, dir: -q, side: -q }); continue; }
       for (const sd of [-1, 1]) strip(h, c, a, b, sd * (hw - .3), .12, mk ? white : r() < .6 ? red : yellow);
       if (mk) continue;
       const wide = R.w >= 20;
-      if (!(wide && R.c === 0 && !h)) { strip(h, c, a + 9.4, b - 9.4, .14, .11, yellow); strip(h, c, a + 9.4, b - 9.4, -.14, .11, yellow); }
-      if (wide) for (const sd of [-1, 1]) { const o = R.w >= 26 ? 6.6 : R.w * .27; for (let t = a + 10; t < b - 12; t += 7) strip(h, c, t, t + 3, sd * o, .13, white); }
+      if (split) for (const sd of [-1, 1]) strip(h, c, a, b, sd * split, .12, yellow); if (!R.mid) { strip(h, c, a + 9.4, b - 9.4, .14, .11, yellow); strip(h, c, a + 9.4, b - 9.4, -.14, .11, yellow); }
+      if (wide) for (const sd of [-1, 1]) { const o = split ? (split + hw) / 2 : R.w >= 26 ? 6.6 : R.w * .27; for (let t = a + 10; t < b - 12; t += 7) strip(h, c, t, t + 3, sd * o, .13, white); }
       for (const [e, q] of [[a, 1], [b, -1]]) {
-        for (let o = -hw + .8; o < hw - .4; o += .95) { const p = e + q * 1, p2 = e + q * 3.9; strip(h, c, Math.min(p, p2), Math.max(p, p2), o, .48, white); } // zebra
+        if ((q > 0 ? from : to).end) continue; for (let o = -hw + .8; o < hw - .4; o += .95) { if (split && Math.abs(o) < split) continue; const p = e + q * 1, p2 = e + q * 3.9; strip(h, c, Math.min(p, p2), Math.max(p, p2), o, .48, white); } // zebra
         // the approach side: right-hand traffic. on this end cars approaching travel along -q
-        const dir = -q, side = h ? dir : -dir, i0 = R.w === 26 ? 1.8 : .4;
+        const dir = -q, side = h ? dir : -dir, i0 = split ? split + .2 : R.w === 26 ? 1.8 : .4;
         const o0 = side * i0, o1 = side * (hw - .5), lo = Math.min(o0, o1), hi = Math.max(o0, o1), sp = e + q * 4.7, sq = e + q * 8.6;
         strip(h, c, Math.min(sp, sp + q * .4), Math.max(sp, sp + q * .4), (lo + hi) / 2, hi - lo, white);
         strip(h, c, Math.min(sq, sq + q * .16), Math.max(sq, sq + q * .16), (lo + hi) / 2, hi - lo, white);
@@ -97,13 +103,13 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
         for (let u = 0; u < n; u++) { const o = lerp(lo, hi, (u + .5) / n); h ? decal(m, c + o, 3, 3, yaw, dec.scooter) : decal(c + o, m, 3, 3, yaw, dec.scooter); }
         if (wide) { const o = lerp(lo, hi, .75), t = e + q * 14; h ? decal(t, c + o, 1.6, 4, yaw, dec.arrow) : decal(c + o, t, 1.6, 4, yaw, dec.arrow); }
         if (r() < .3) { const o = (lo + hi) / 2, t = e + q * 22; h ? decal(t, c + o, 2.4, 4, yaw, r() < .5 ? dec.slow : dec.yield) : decal(c + o, t, 2.4, 4, yaw, dec.slow); }
-        lights.push({ h, c, road: R, cross: B[q > 0 ? i : i + 1], e, dir, side });
+        lights.push({ h, c, road: R, cross: q > 0 ? from : to, e, dir, side });
       }
       if (r() < .8) { const t = lerp(a, b, .3 + r() * .4), o = (r() < .5 ? 1 : -1) * hw * .5; h ? decal(t, c + o, 1.1, 1.1, 0, dec.manhole) : decal(c + o, t, 1.1, 1.1, 0, dec.manhole); }
     }
   });
   roads(VR, HR, 0); roads(HR, VR, 1);
-  decal(-150, 19, 6, 4.6, Math.PI, dec.market); decal(-150, 158, 6, 4.6, 0, dec.market);
+  if (!MARKET.h && MARKET.x < 1e5) { decal(-150, 19, 6, 4.6, Math.PI, dec.market); decal(-150, 158, 6, 4.6, 0, dec.market); }
   for (const a of alleys) { const L = a.b - a.a; for (const [t, s] of [[a.a + 13, 1], [a.b - 13, -1]]) if (L > 30) a.h ? decal(t, a.c, 2, 3, s > 0 ? -Math.PI / 2 : Math.PI / 2, dec.slow) : decal(a.c, t, 2, 3, s > 0 ? Math.PI : 0, dec.slow); }
 
   // ================= buildings =================
@@ -189,7 +195,7 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
     const main = opt.kind ?? r.pick(MAIN[d]), t = .82 + r() * .3, tint = [t * (1 + r() * .06), t, t * (1 - r() * .05)], ratio = { old: .42, ximen: .5, mid: .44, res: .6, xinyi: .5 }[d];
     const top = GF + n * FH, sd = sidesOf(x0, z0, x1, z1), par = .9;
     solid(x0, z0, x1, z1, top);
-    const rec = {}; for (const k of ORDER) rec[k] = faces[k] === 'street' && d !== 'xinyi' ? 2.1 : 0;
+    const rec = {}; for (const k of ORDER) rec[k] = faces[k] === 'street' && d !== 'xinyi' && (!MAP.arcade || MAP.arcade(k, x0, z0, x1, z1)) ? 2.1 : 0; // where the pavement runs under the buildings
     const ins = k => ['street', 'alley'].includes(faces[k]) ? 0 : .06;
     const B = { i: blds.length, x0, z0, x1, z1, I: [x0 + rec.W + ins('W'), z0 + rec.N + ins('N'), x1 - rec.E - ins('E'), z1 - rec.S - ins('S')], faces, n, d, y0: GF, fh: FH, seed: 1 + (r() * 1e6 | 0), rooms: [], up: [x0, z0, x1, z1], pil: [] }; blds.push(B); const sv = solids[solids.length - 1]; sv.b = B;
     const units = layout(B, sd, rec), N = scheme(d, B.seed, main); B.neon = N;
@@ -269,7 +275,7 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   }
 
   // the rest of the city, seen across rooftops and the river
-  { const zones = [[-330, -440, 330, -312, 26], [-330, 312, 330, 440, 26], [-760, -330, -590, 330, 24], [-760, -420, -590, -330, 20], [-760, 330, -590, 440, 20], [340, -440, 560, -90, 26], [340, 270, 560, 440, 26], [-330, -560, 330, -450, 34]];
+  { const zones = MAP.beyond;
     for (const [ax, az, bx, bz, st] of zones) { const ch = chunk(); for (let x = ax; x < bx; x += st) for (let z = az; z < bz; z += st) { if (Math.abs(x + st / 2) < 22) continue; const w = st * (.6 + r() * .3), l = st * (.6 + r() * .3), n = r() < .12 ? r.int(14, 26) : r.int(4, 11), k = r.pick([F.beige, F.pink, F.ribbon, F.white, F.grid, F.fins, F.brown, F.glass]), t = .8 + r() * .3, sd = sidesOf(x, z, x + w, z + l), N = scheme('far', x * 31 + z * 17 | 0, k); for (const q in sd) face(ch.f, sd[q], 0, sd[q].L, 0, n, k, [t, t, t], .36, 0, FH, 0, N); ch.f.flat(x, z, x + w, z + l, n * FH, fuv(F.roof, 0, 0, 6, 6), [.8, .85, .8], 0, [0, 0]); tag(ch.f, { ...N, sc: NE.roof }, F.roof, 0, w, 0, l, w, l, l); if (r() < .2) { const f = sd[r.pick(ORDER)], v = r.pick(vs); ch.s.wall(f, 1, 3.4, n * FH - 11, n * FH - 1.4, .3, v.uv, [1, 1, 1], 1, [2, 0]); } } flush(ch); } }
 
   // ================= street furniture =================
@@ -281,23 +287,24 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   /** strings of small lights through a tree */
   const fairyG = (() => { const q = new GB(), R = rng(9), o = new THREE.OctahedronGeometry(.045, 0); for (let i = 0; i < 90; i++) { const t = i / 90, a = t * TAU * 5.3, d = 1.75 + Math.sin(i * 1.7) * .45 - t * .7; q.geo(o, M(Math.cos(a) * d, 2.7 + t * 2.4 + Math.sin(i * .9) * .2, Math.sin(a) * d), [1, 1, 1], 4.5 * (.5 + R() * .7), [1, 7]); } for (let i = 0; i < 26; i++) { const a = i * .62; q.geo(o, M(Math.cos(a) * .24, .3 + i * .085, Math.sin(a) * .24), [1, 1, 1], 4, [1, 0]); } return q.build(); })();
   const lamps = new Props(lampG, mats.c), trees = new Props(treeG, mats.c, 45, mkTree(6, 0)), wood = new Props(woodG, mats.c, 90), fairy = new Props(fairyG, mats.c); trees.crown = wood.crown = wood.dry = 1;
-  const crossing = (x, z, m) => { const nv = VR.some(v => Math.abs(x - v.c) < v.w / 2 + m), nh = HR.some(v => Math.abs(z - v.c) < v.w / 2 + m); return nv && nh; };
+  const crossing = (x, z, m) => { const nv = VR.some(v => Math.abs(x - v.c) < v.w / 2 + m && (v.all || exists(v, z, v.w / 2 + m))), nh = HR.some(v => Math.abs(z - v.c) < v.w / 2 + m && (v.all || exists(v, x, v.w / 2 + m))); return nv && nh; };
   const alleyMouth = (x, z) => alleys.some(a => a.h ? Math.abs(z - a.c) < a.w / 2 + 1.2 && x > a.a - 8 && x < a.b + 8 : Math.abs(x - a.c) < a.w / 2 + 1.2 && z > a.a - 8 && z < a.b + 8);
+  const byMarket = (x, z) => MARKET.h ? Math.abs(z - MARKET.c) < 10 && x > MARKET.a - 4 && x < MARKET.b + 5 : Math.abs(x - MARKET.x) < 9 && z > MARKET.z0 - 4 && z < MARKET.z1 + 5;
   const PAINT = ['#c8352c', '#e8e6df', '#2a2c33', '#5b7fa3', '#e0a83a', '#7fb2a0', '#8a8f96', '#304a6a', '#d88f9a', '#e8e6df', '#2a2c33'].map(col);
-  const along = (A, B, h) => A.forEach(R => { for (const sd of [-1, 1]) { const off = R.c + sd * (R.w / 2 + .9), ln = h ? [-330, 290] : [-260, 260]; if (!h && (R.c === -330 && sd < 0)) continue; let i = 0;
-    for (let t = ln[0] + 10; t < ln[1]; t += .8) { const x = h ? t : off, z = h ? off : t; if (isMarket(x, z) || Math.abs(x + 150) < 9 && z > 10 && z < 168) continue; if (crossing(x, z, 8.5) || alleyMouth(x, z) || nearPlace(x, z, 5)) { i = 0; continue; }
+  const along = (A, B, h) => A.forEach(R => { for (const sd of [-1, 1]) { const off = R.c + sd * (R.w / 2 + .9); if (!h && R === VR[QUAY] && sd < 0) continue; for (const [r0, r1] of R.on) { const ln = h ? [Math.max(r0, W0), Math.min(r1, E0)] : [r0, r1]; let i = 0;
+    for (let t = ln[0] + 10; t < ln[1]; t += .8) { const x = h ? t : off, z = h ? off : t; if (isMarket(x, z) || byMarket(x, z)) continue; if (crossing(x, z, 8.5) || alleyMouth(x, z) || nearPlace(x, z, 5)) { i = 0; continue; }
       const step = i++ % 34, yawIn = h ? (sd < 0 ? -Math.PI / 2 : Math.PI / 2) : (sd < 0 ? 0 : Math.PI);
       if (step === 2) { lamps.add(x, .14, z, yawIn); LAMPS.push([x + Math.cos(yawIn) * 1.9, 6.9, z - Math.sin(yawIn) * 1.9]); const lx = h ? x : R.c + sd * (R.w / 2 - 1.2), lz = h ? R.c + sd * (R.w / 2 - 1.2) : z; lm.spot(lx, lz, R.w >= 20 ? 17 : 14, R.w >= 14 ? '#fff0d8' : '#ffd09a', .62); solid(x - .12, z - .12, x + .12, z + .12, 1.5); }
-      const tree = (R.w >= 20 || R.c === 100 || R.c === 85 || R.c === 290);
+      const tree = (R.w >= 20 || R.trees);
       if (tree && (step === 12 || step === 24)) { trees.add(x, .14, z, r() * 6, .9 + r() * .4); solid(x - .2, z - .2, x + .2, z + .2, 1.5); }
     }
     // parked scooters, in runs, nose to the kerb
-    for (let t = ln[0] + 12; t < ln[1] - 10;) { const n = r.int(4, 13), row = []; for (let k = 0; k < n; k++) { const u = t + k * .82, x = h ? u : off, z = h ? off : u; if (crossing(x, z, 9) || alleyMouth(x, z) || nearPlace(x, z, 4.5) || Math.abs(x + 150) < 9 && z > 10 && z < 168) break; if (((u - ln[0] - 10) / .8) % 1 >= 0 && solidHit(x, z)) continue; row.push({ x, z, y: .14, yaw: (h ? (sd < 0 ? 0 : Math.PI) : (sd < 0 ? Math.PI / 2 : -Math.PI / 2)) + (r() - .5) * .16, c: r.pick(PAINT), ax: h ? 1 : 0, az: h ? 0 : 1, fall: 0, dir: 0 }); } if (row.length > 2) { row.forEach((p, i) => { p.row = row; p.i = i; parked.push(p); }); } t += n * .82 + r.range(4, 22); }
-  } });
+    for (let t = ln[0] + 12; t < ln[1] - 10;) { const n = r.int(4, 13), row = []; for (let k = 0; k < n; k++) { const u = t + k * .82, x = h ? u : off, z = h ? off : u; if (crossing(x, z, 9) || alleyMouth(x, z) || nearPlace(x, z, 4.5) || byMarket(x, z)) break; if (((u - ln[0] - 10) / .8) % 1 >= 0 && solidHit(x, z)) continue; row.push({ x, z, y: .14, yaw: (h ? (sd < 0 ? 0 : Math.PI) : (sd < 0 ? Math.PI / 2 : -Math.PI / 2)) + (r() - .5) * .16, c: r.pick(PAINT), ax: h ? 1 : 0, az: h ? 0 : 1, fall: 0, dir: 0 }); } if (row.length > 2) { row.forEach((p, i) => { p.row = row; p.i = i; parked.push(p); }); } t += n * .82 + r.range(4, 22) * (MAP.gaps || 1); }
+  } } });
   const solidHit = (x, z) => false;
   along(VR, HR, 0); along(HR, VR, 1);
   for (const a of alleys) for (let t = a.a + 16; t < a.b - 16; t += r.range(3, 11)) { const o = (r() < .5 ? -1 : 1) * (a.w / 2 - .45), x = a.h ? t : a.c + o, z = a.h ? a.c + o : t; const p = { x, z, y: 0, yaw: a.h ? Math.PI / 2 : 0, c: r.pick(PAINT), ax: 1, az: 0, fall: 0, dir: 0, i: 0, slim: 1 }; p.row = [p]; if (!nearPlace(x, z, 4)) parked.push(p); }
   // promenade
-  for (let z = -240; z < 245; z += 22) { lamps.add(PROM.x1 - 5, .14, z, Math.PI); LAMPS.push([PROM.x1 - 6.9, 6.9, z]); lm.spot(PROM.x1 - 8, z, 15, '#ffd9a8', .58); trees.add(PROM.x1 - 4, .14, z + 11, r() * 6, 1.2 + r() * .4); solid(PROM.x1 - 5.15, z - .15, PROM.x1 - 4.85, z + .15, 1.5); solid(PROM.x1 - 4.2, z + 10.8, PROM.x1 - 3.8, z + 11.2, 1.5); }
+  for (let z = -240; z < S0 - 15; z += 22) { if (SINKS.some(s => s.x0 < PROM.x1 - 4 && z > s.z0 - 4 && z < s.z1 + 4 || s.x0 < PROM.x1 - 4 && z + 11 > s.z0 - 4 && z + 11 < s.z1 + 4)) continue; lamps.add(PROM.x1 - 5, .14, z, Math.PI); LAMPS.push([PROM.x1 - 6.9, 6.9, z]); lm.spot(PROM.x1 - 8, z, 15, '#ffd9a8', .58); trees.add(PROM.x1 - 4, .14, z + 11, r() * 6, 1.2 + r() * .4); solid(PROM.x1 - 5.15, z - .15, PROM.x1 - 4.85, z + .15, 1.5); solid(PROM.x1 - 4.2, z + 10.8, PROM.x1 - 3.8, z + 11.2, 1.5); }
   return { rooms, blds, fr, ground: g, lamps, trees, wood, fairy, parked, lights, chunks, chunk, flush, roofs, face, vsign, building, r, alleyMouth, crossing };
 }

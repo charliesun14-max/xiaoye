@@ -2,7 +2,7 @@
 import { houses } from './safe.js';
 import { THREE, GB, M, rng, col, mul, sidesOf, UVW, lerp, clamp, TAU, smooth } from './core.js';
 import { harbour } from './harbour.js';
-import { VR, HR, HILL, hillGrid, hillPath, nearPath, heightAt, solid, solids, slabs, PROM, blocks, alleys } from './plan.js';
+import { VR, HR, HILL, W0, E0, drivable, hillGrid, hillPath, nearPath, heightAt, solid, solids, slabs, PROM, blocks, alleys } from './plan.js';
 import { Interiors } from './interiors.js';
 import { F, fuv, SHOPS, fit, vtext, canvasTex, lg } from './paint.js';
 import { U, material } from './render.js';
@@ -13,7 +13,7 @@ import { S as NE, scheme, tag } from './facades.js';
 const steel = col('#8f979c');
 
 /** a swallowtail roof: glazed tile ribs, lifted corners, forked ridge */
-function swallowRoof(g, cx, cz, w, d, y, h, tile = '#d8772a', dark = '#8f3f16') {
+export function swallowRoof(g, cx, cz, w, d, y, h, tile = '#d8772a', dark = '#8f3f16') {
   const N = Math.round(w * 2.2), J = 7, A = col(tile), B = col(dark), GRN = col('#1f7a5a'), RED = col('#b8281e'), GLD = col('#e8b53a'), BLU = col('#2a6fa8');
   const P = (i, j, sd) => { const s = i / N * 2 - 1, t = j / J, lift = Math.pow(Math.abs(s), 3.2) * (.95 + w * .035); return [cx + s * w / 2 * (1 + t * .03), y + h * (1 - Math.pow(t, .78)) + lift * (1 - t * .35) + Math.pow(t, 5) * .3, cz + sd * t * d / 2]; };
   for (const sd of [1, -1]) for (let i = 0; i < N; i++) for (let j = 0; j < J; j++) { const c = i % 2 ? A : B; const q = [P(i, j + 1, sd), P(i + 1, j + 1, sd), P(i + 1, j, sd), P(i, j, sd)]; sd > 0 ? g.quad(...q, UVW, c, .12) : g.quad(q[1], q[0], q[3], q[2], UVW, c, .12); }
@@ -28,9 +28,63 @@ function swallowRoof(g, cx, cz, w, d, y, h, tile = '#d8772a', dark = '#8f3f16') 
   g.ball(cx, y + h + 1.15, cz, .34, col('#ff5a2a'), 1.4);
 }
 /** the doctor's hut stands here (safe.js) */
-const byHut = (x, z, m = 1.2) => x > 418 - m && x < 426 + m && z > 91 - m && z < 99 + m;
-const lantern = (g, x, y, z, k = 1, c = '#e8281a') => { g.ball(x, y, z, .3 * k, col(c), 1.5, [2, 0], .82, 8); g.cyl(x, y + .22 * k, y + .3 * k, z, .12 * k, .12 * k, 6, col('#e8b53a'), .6, [2, 0]); g.cyl(x, y - .3 * k, y - .22 * k, z, .12 * k, .12 * k, 6, col('#e8b53a'), .6, [2, 0]); g.cube(x, y - .45 * k, z, .06 * k, .3 * k, .06 * k, col('#e8b53a'), .5, [2, 0]); };
-const wire = (g, a, b, sag, n, c = col('#22211f'), w = .012) => { let p = a; for (let i = 1; i <= n; i++) { const t = i / n, q = [lerp(a[0], b[0], t), lerp(a[1], b[1], t) - Math.sin(t * Math.PI) * sag, lerp(a[2], b[2], t)]; g.limb(p, q, w, w, c, 0, undefined, 3); p = q; } };
+const byHut = (x, z, m = 1.2) => !HILL.rect && x > 418 - m && x < 426 + m && z > 91 - m && z < 99 + m;
+export const lantern = (g, x, y, z, k = 1, c = '#e8281a') => { g.ball(x, y, z, .3 * k, col(c), 1.5, [2, 0], .82, 8); g.cyl(x, y + .22 * k, y + .3 * k, z, .12 * k, .12 * k, 6, col('#e8b53a'), .6, [2, 0]); g.cyl(x, y - .3 * k, y - .22 * k, z, .12 * k, .12 * k, 6, col('#e8b53a'), .6, [2, 0]); g.cube(x, y - .45 * k, z, .06 * k, .3 * k, .06 * k, col('#e8b53a'), .5, [2, 0]); };
+export const wire = (g, a, b, sag, n, c = col('#22211f'), w = .012) => { let p = a; for (let i = 1; i <= n; i++) { const t = i / n, q = [lerp(a[0], b[0], t), lerp(a[1], b[1], t) - Math.sin(t * Math.PI) * sag, lerp(a[2], b[2], t)]; g.limb(p, q, w, w, c, 0, undefined, 3); p = q; } };
+
+/** the hill: its grass, the road that winds up it, rail, lamps, the lookout and the woods */
+export function mountain(scene, mats, city, r, live, put, sign) {
+    const { G, x0, z0, n, m, h } = hillGrid, g = new GB(), grass = [4, 0];
+    for (let j = 0; j < m - 1; j++) for (let i = 0; i < n - 1; i++) { const k = j * n + i, a = h[k], b = h[k + 1], c = h[k + n], d = h[k + n + 1]; if (Math.max(a, b, c, d) <= .01) continue; const t = .75 + r() * .4, C = [.05 * t, .105 * t, .048 * t], X = x0 + i * G, Z = z0 + j * G; g.quad([X, c, Z + G], [X + G, d, Z + G], [X + G, b, Z], [X, a, Z], UVW, C, 0, grass); }
+    // winding road: its own ribbon, just above the ground
+    for (let i = 0; i < hillPath.length - 1; i++) { const a = hillPath[i], b = hillPath[i + 1], c = hillPath[Math.min(i + 2, hillPath.length - 1)], d = hillPath[Math.max(0, i - 1)]; const nr = (p, q) => { const x = q[0] - p[0], z = q[1] - p[1], l = Math.hypot(x, z) || 1; return [-z / l, x / l]; }, n1 = nr(d, b), n2 = nr(a, c), W = 4.2, P = (p, q, s, y = .1) => [p[0] + q[0] * s, heightAt(p[0], p[1]) + y, p[1] + q[1] * s]; g.quad(P(a, n1, -W), P(a, n1, W), P(b, n2, W), P(b, n2, -W), UVW, col('#4a4a4c'), 0, [0, 0]); for (const s of [-1, 1]) g.quad(P(a, n1, s * (W - .3) - .08, .12), P(a, n1, s * (W - .3) + .08, .12), P(b, n2, s * (W - .3) + .08, .12), P(b, n2, s * (W - .3) - .08, .12), UVW, col('#d9d9d2'), 0, [2, 0]); if (i % 2) g.quad(P(a, n1, -.07, .12), P(a, n1, .07, .12), P(b, n2, .07, .12), P(b, n2, -.07, .12), UVW, col('#e0a92a'), 0, [2, 0]); }
+    const hm = new THREE.Mesh(g.build(), mats.g0); scene.add(hm); live.hill = hm;
+    // rail, lamps, forest
+    const q = new GB(); let run = 0; for (let i = 1; i < hillPath.length - 6; i++) { const a = hillPath[i], b = hillPath[i + 1], out = p => { const l = Math.hypot(p[0] - HILL.x, p[1] - HILL.z); return [(p[0] - HILL.x) / l, (p[1] - HILL.z) / l]; }, u = out(a), v = out(b), W = 4.9; const A = [a[0] + u[0] * W, heightAt(...a) + .75, a[1] + u[1] * W], B = [b[0] + v[0] * W, heightAt(...b) + .75, b[1] + v[1] * W]; if (i > 5) { q.limb(A, B, .07, .07, col('#c9ced0'), 0, undefined, 4); q.limb([A[0], A[1] - .13, A[2]], [B[0], B[1] - .13, B[2]], .022, .022, col('#ffb46a'), 2.4, [2, 0], 4); q.cyl(A[0], A[1] - 1, A[1] + .05, A[2], .05, .05, 5, steel); } if (i % 7 === 2) { const e = [a[0] - u[0] * 4.8, heightAt(...a), a[1] - u[1] * 4.8]; q.cyl(e[0], e[1], e[1] + 3.6, e[2], .06, .05, 6, col('#3a4a42')); q.ball(e[0], e[1] + 3.7, e[2], .2, col('#ffe0a8'), 5); live.hillLamps = (live.hillLamps || []).concat([[e[0], e[1] + 3.6, e[2]]]); LAMPS.push([e[0], e[1] + 3.7, e[2]]); lm.spot(a[0], a[1], 17, '#ffd9a0', .8); } if (i % 7 === 5) stoneLamp(q, a[0] - u[0] * 5.1, a[1] - u[1] * 5.1); }
+    if (sign) trailhead(q, hillPath[6], hillPath[7], sign);
+    // lookout deck
+    const y = HILL.H; { const N = 28, R = 12; for (let i = 0; i < N; i++) { const a = i / N * TAU, c = (i + 1) / N * TAU, A = [HILL.x + Math.cos(a) * R, y + 1.05, HILL.z + Math.sin(a) * R], B = [HILL.x + Math.cos(c) * R, y + 1.05, HILL.z + Math.sin(c) * R]; const p = nearPath(A[0], A[2]);  if (p.d > 5.5 && !byHut(A[0], A[2]) && !byHut(B[0], B[2])) { q.limb(A, B, .06, .06, col('#6a4a30'), 0, undefined, 4); q.limb([A[0], y + .55, A[2]], [B[0], y + .55, B[2]], .04, .04, col('#6a4a30'), 0, undefined, 4); q.cyl(A[0], y, y + 1.1, A[2], .07, .07, 5, col('#5a3e28')); } } }
+    { // paving in rings, a compass in the middle, planting and lights round the edge
+      const ring = (r0, r1, n, f) => { for (let i = 0; i < n; i++) { const a = i / n * TAU, c = (i + 1) / n * TAU, m = a + (c - a) * .5, P = (r, t) => [HILL.x + Math.cos(t) * r, y + .1, HILL.z + Math.sin(t) * r]; q.quad(P(r0, c), P(r1, c), P(r1, a), P(r0, a), UVW, f(i)); if (r1 - r0 > 1.5 && n < 20) q.quad(P(r0, c), P(r1, m), P(r1, m), P(r0, a), UVW, f(i)); } }, st = ['#6f6a66', '#7a746e', '#655f5c', '#827a72'], h = (i, j) => (i * 7919 + j * 104729) % 97 / 97; let j = 0;
+      for (let rr = 2.4; rr < 11.9; rr += .95) { const n = 24 + j * 8, J = j; ring(rr, rr + .92, n, i => mul(col(st[h(i, J) * 4 | 0]), .86 + h(i + 5, J) * .24)); ring(rr + .92, rr + .95, 48, () => col('#2e2b2a')); j++; }
+      ring(0, 2.1, 32, i => col((i >> 1) % 2 ? '#3a3f48' : '#c9b48a')); ring(2.1, 2.4, 48, () => col('#b08a4a'));
+      const rim = (r, yy, em, c, w = .05) => { for (let i = 0; i < 56; i++) { const a = i / 56 * TAU, b = (i + 1) / 56 * TAU, A = [HILL.x + Math.cos(a) * r, yy, HILL.z + Math.sin(a) * r], B = [HILL.x + Math.cos(b) * r, yy, HILL.z + Math.sin(b) * r]; if (nearPath(A[0], A[2]).d > 5.5 && !byHut(A[0], A[2]) && !byHut(B[0], B[2])) q.limb(A, B, w, w, col(c), em, undefined, 5); } }; rim(11.86, y + .17, 2.2, '#ffb46a', .022);
+      for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + .1, x = HILL.x + Math.cos(a) * 12.9, z = HILL.z + Math.sin(a) * 12.9; if (nearPath(x, z).d < 6.4 || byHut(x, z)) continue; for (let k = 0; k < 4; k++) { const t = a * 9 + k * 1.7; q.ball(x + Math.cos(t) * .45, y + .25 + h(i, k) * .25, z + Math.sin(t) * .45, .34 + h(k, i) * .22, mul(col('#3f6a3a'), .7 + h(i, k + 9) * .5), 0, [0, 2], .8, 6); } }
+      for (const [dx, dz] of [[-3.4, 8.2], [8.6, .6]]) { q.cyl(HILL.x + dx, y + .1, y + 1.15, HILL.z + dz, .1, .07, 10, col('#3a4048')); q.limb([HILL.x + dx - .2, y + 1.32, HILL.z + dz], [HILL.x + dx + .24, y + 1.4, HILL.z + dz], .1, .13, col('#c9d0d4'), 0, [0, 1], 12); }
+    }
+    q.cube(HILL.x - 7, y + .5, HILL.z + 3, 2, .1, .6, col('#8a6a48')); q.cube(HILL.x - 7, y + .3, HILL.z + 3, 1.6, .4, .1, col('#5a5a5a')); q.cube(HILL.x - 7, y + .5, HILL.z - 2, 2, .1, .6, col('#8a6a48')); q.cube(HILL.x - 7, y + .3, HILL.z - 2, 1.6, .4, .1, col('#5a5a5a')); lm.spot(HILL.x, HILL.z, 14, '#ffd9a0', .5);
+    q.cyl(HILL.x + 6, y, y + 3.6, HILL.z + 6, .07, .06, 6, col('#3a4a42')); q.ball(HILL.x + 6, y + 3.7, HILL.z + 6, .22, col('#ffe0a8'), 5);
+    put(q);
+    for (let i = 0; i < 1500; i++) { const a = r() * TAU, d = Math.sqrt(r()) * (HILL.R - 2), x = HILL.x + Math.cos(a) * d, z = HILL.z + Math.sin(a) * d; if (d < 17 || (HILL.rect ? heightAt(x, z) < 1 : x < 300)) continue; const p = nearPath(x, z); if (p.d < 8.5) continue; if (d < 34 && x < HILL.x && r() < .85) continue; const a3 = r() * 6, s3 = 1 + r() * .9, k3 = .8 + r() * .5; if (!byHut(x, z, 3)) city.wood.add(x, heightAt(x, z) - .3, z, a3, s3, [.92, 1.08, 1.0], k3); if (p.d < 13 && !byHut(x, z, 5) && i % 3 === 0) city.fairy.add(x, heightAt(x, z) - .3, z, a3, s3 * .92, col(['#ffd9a0', '#ffd9a0', '#ff9ad0', '#8fe8ff', '#b8ff9a'][i % 5])); }
+}
+/** traffic lights at every corner. live.redraw paints them */
+export function signals(scene, city, live, put) {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const c = cv.getContext('2d'), tex = canvasTex(cv, { mip: false }); live.signal = { t: 0, ns: 'g' };
+    const drawMan = (x, on, cnt, f, run) => { c.fillStyle = '#0c0d0e'; c.fillRect(x, 0, 64, 128); c.save(); c.translate(x + 32, on ? 96 : 34); c.strokeStyle = c.fillStyle = on ? '#3dff8a' : '#ff3a2a'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.arc(on ? 3 : 0, -19, 6, 0, 7); c.fill(); c.beginPath(); if (on) { const s = Math.sin(f * (run ? 2.6 : 1.5)) * (run ? 13 : 9); c.moveTo(1, -9); c.lineTo(-1, 6); c.lineTo(s, 23); c.moveTo(-1, 6); c.lineTo(-s, 23); c.moveTo(1, -7); c.lineTo(-s * .8, 3); c.moveTo(1, -7); c.lineTo(s * .8 + 3, 3); } else { c.moveTo(0, -9); c.lineTo(0, 6); c.moveTo(-4, 6); c.lineTo(-4, 22); c.moveTo(4, 6); c.lineTo(4, 22); c.moveTo(-8, -7); c.lineTo(-8, 5); c.moveTo(8, -7); c.lineTo(8, 5); } c.stroke(); c.restore(); if (on) { c.fillStyle = '#ffb02a'; c.font = '700 40px NS'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(cnt, x + 32, 34); } };
+    const draw3 = (x, s) => { c.fillStyle = '#0c0d0e'; c.fillRect(x, 0, 128, 128); ['#ff2a1a', '#ffb01a', '#2aff8a'].forEach((q, i) => { const on = 'ryg'[i] === s; c.fillStyle = on ? q : '#1d1f20'; c.beginPath(); c.arc(x + 22 + i * 42, 64, 18, 0, 7); c.fill(); }); };
+    let fr = 0; live.redraw = (ns, ew, cn, ce) => { fr++; draw3(0, ns); draw3(128, ew); drawMan(256, ns === 'g', cn, fr, cn < 5); drawMan(320, ew === 'g', ce, fr, ce < 5); tex.needsUpdate = true; }; live.redraw('g', 'r', 9, 0);
+    const mm = material({ map: tex }), g = new GB(), p = new GB(), pole = col('#4d5a55'), UV = { ns: [.01, .15, .24, .85], ew: [.26, .15, .49, .85], pn: [.505, .02, .62, .98], pe: [.63, .02, .745, .98] };
+    for (const L of city.lights) { const cross = L.cross; if (L.road.w < 12 || cross.w < 12) continue; if (!drivable(L.road, L.e + L.dir * -6)) continue; // the far-side mast for this approach
+      const s = L.side, farEdge = cross.c + L.dir * (cross.w / 2 + .9), o = L.c + s * (L.road.w / 2 + .7), hx = L.h ? farEdge : o, hz = L.h ? o : farEdge, len = L.road.w * .42, ix = L.h ? 0 : -s, iz = L.h ? -s : 0;
+      if (hx > E0 + 50 || hx < W0 - 10) continue; p.cyl(hx, .1, 5.6, hz, .11, .08, 7, pole); p.limb([hx, 5.5, hz], [hx + ix * len, 5.8, hz + iz * len], .06, .05, pole); solid(hx - .15, hz - .15, hx + .15, hz + .15, 1);
+      // signal head faces the oncoming cars: normal = -travel direction
+      const nx = L.h ? -L.dir : 0, nz = L.h ? 0 : -L.dir, f = { x: hx + ix * len * .85, z: hz + iz * len * .85, tx: nz, tz: -nx, nx, nz }; p.box(f, -.75, .75, 5.35, 5.95, -.16, .12, UVW, col('#23292a')); g.wall(f, -.7, .7, 5.4, 5.9, .14, L.h ? UV.ew : UV.ns, [1, 1, 1], 3, [2, 0]);
+      const pf = { x: hx, z: hz, tx: nz, tz: -nx, nx, nz }; p.box(pf, -.27, .27, 2.4, 3.4, .1, .3, UVW, col('#23292a')); g.wall(pf, -.23, .23, 2.45, 3.35, .32, L.h ? UV.pe : UV.pn, [1, 1, 1], 2.6, [2, 0]); }
+    scene.add(new THREE.Mesh(g.build(), mm)); put(p);
+}
+/** dark hills all the way round. low: towards which angle they go down */
+export function ranges(put, low = Math.PI, H0 = 1) {
+    const g = new GB(), N = 120; for (const [R, H, k, off] of [[860, 95, .8, 0], [760, 52, 1, 40]]) { const hh = i => { const a = (i % N) / N * TAU; const m = .45 + .3 * Math.sin(a * 5 + off) + .18 * Math.sin(a * 13 + off * 2) + .1 * Math.sin(a * 29 + off); const w = 1 - .72 * smooth(.6, 1, Math.cos(a - low)); return Math.max(6, H * H0 * m * w); }; for (let i = 0; i < N; i++) { const a = i / N * TAU, b = (i + 1) / N * TAU, C = [.03 * k, .055 * k, .05 * k]; g.quad([Math.cos(b) * R, -5, Math.sin(b) * R], [Math.cos(a) * R, -5, Math.sin(a) * R], [Math.cos(a) * (R + 40), hh(i), Math.sin(a) * (R + 40)], [Math.cos(b) * (R + 40), hh(i + 1), Math.sin(b) * (R + 40)], UVW, C, 0); } } const m = put(g); m.frustumCulled = false;
+}
+export function airliner(scene, mats, r, live) {
+    const a = new GB(); a.limb([0, 0, -14], [0, 0, 13], 1.7, 1.9, col('#e8ecef'), .1); a.limb([0, 0, 13], [0, -.3, 17], 1.9, .5, col('#e8ecef'), .1); a.limb([0, .4, -14], [0, 1.2, -20], 1.7, .4, col('#e8ecef'), .1); for (const s of [-1, 1]) { a.quad(...(s > 0 ? [[1, -.6, -2], [1, -.6, 4], [15, .6, -4], [15, .6, -6.4]] : [[-1, -.6, 4], [-1, -.6, -2], [-15, .6, -6.4], [-15, .6, -4]]), UVW, col('#c8d0d4')); a.quad(...(s > 0 ? [[1, -.7, 4], [1, -.7, -2], [15, .5, -6.4], [15, .5, -4]] : [[-1, -.7, -2], [-1, -.7, 4], [-15, .5, -4], [-15, .5, -6.4]]), UVW, col('#aab2b6')); a.limb([s * 5.4, -1.6, -1], [s * 5.4, -1.6, 3], .9, 1, col('#8f979c')); a.ball(s * 15, .6, -5, .35, col(s > 0 ? '#ff2a1a' : '#2aff6a'), 6); a.ball(s * 1.6, -.8, 6, .5, col('#fff6e0'), 9); a.box({ x: s * 1.92, z: 0, tx: 0, tz: s > 0 ? -1 : 1, nx: s, nz: 0 }, -11, 11, .35, .75, 0, .02, UVW, col('#ffe9bd'), 1.2, 'F'); } a.cube(0, 4, -17.5, .3, 6, 4, col('#c8352c'), .2); a.cube(0, 1.2, -18, 9, .25, 2.6, col('#c8d0d4'));
+    const plane = new THREE.Mesh(a.build(), mats.s); scene.add(plane); live.plane = plane; let pt = -30; plane.visible = false; live.update.push(dt => { pt += dt; if (pt > 95) pt = -r() * 30; plane.visible = pt > 0 && pt < 26; if (plane.visible) { plane.position.set(560 - pt * 46, 148 - pt * 3.6, -190); plane.rotation.set(0, -Math.PI / 2, 0); } });
+}
+export function cats(scene, mats, live, list) {
+    const catG = c => { const g = new GB(), C = col(c), D = mul(C, .6); g.limb([0, .2, -.16], [0, .24, .1], .12, .1, C); g.ball(0, .4, .2, .1, C); for (const s of [-1, 1]) { g.geo(new THREE.ConeGeometry(.04, .09, 4), M(s * .055, .5, .19), D); g.cyl(s * .06, 0, .2, .12, .025, .03, 5, C); g.ball(s * .1, .1, -.16, .08, C); g.ball(s * .04, .42, .29, .017, col('#c8ff7a'), 2.5); } g.limb([0, .1, -.26], [.16, .07, -.42], .035, .03, D); g.limb([.16, .07, -.42], [.3, .09, -.36], .03, .025, D); return g.build(); };
+    list.forEach(([c, x, z, a]) => { const m = new THREE.Mesh(catG(c), mats.s); m.position.set(x, heightAt(x, z) + (Math.abs(x + 40) < 20 ? 0 : .14), z); m.rotation.y = a; scene.add(m); live.cats.push(m); });
+    live.update.push((dt, t) => live.cats.forEach((c, i) => { c.scale.y = 1 + Math.sin(t * 1.6 + i) * .025; }));
+}
 
 export function buildLandmarks(scene, mats, city, sheets) {
   const r = rng(99), live = { update: [], cats: [], stalls: {} };
@@ -176,31 +230,7 @@ export function buildLandmarks(scene, mats, city, sheets) {
     put(g);
   }
 
-  // ================= Elephant Mountain =================
-  {
-    const { G, x0, z0, n, h } = hillGrid, g = new GB(), grass = [4, 0], near = new Float32Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) near[j * n + i] = Math.min(nearPath(x0 + i * G, z0 + j * G).d, Math.max(0, Math.hypot(x0 + i * G - HILL.x, z0 + j * G - HILL.z) - 13));
-    for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const k = j * n + i, a = h[k], b = h[k + 1], c = h[k + n], d = h[k + n + 1]; if (Math.max(a, b, c, d) <= .01) continue; const t = .75 + r() * .4, C = [.05 * t, .105 * t, .048 * t], X = x0 + i * G, Z = z0 + j * G; g.quad([X, c, Z + G], [X + G, d, Z + G], [X + G, b, Z], [X, a, Z], UVW, C, 0, grass); }
-    // winding road: its own ribbon, just above the ground
-    for (let i = 0; i < hillPath.length - 1; i++) { const a = hillPath[i], b = hillPath[i + 1], c = hillPath[Math.min(i + 2, hillPath.length - 1)], d = hillPath[Math.max(0, i - 1)]; const nr = (p, q) => { const x = q[0] - p[0], z = q[1] - p[1], l = Math.hypot(x, z) || 1; return [-z / l, x / l]; }, n1 = nr(d, b), n2 = nr(a, c), W = 4.2, P = (p, q, s, y = .1) => [p[0] + q[0] * s, heightAt(p[0], p[1]) + y, p[1] + q[1] * s]; g.quad(P(a, n1, -W), P(a, n1, W), P(b, n2, W), P(b, n2, -W), UVW, col('#4a4a4c'), 0, [0, 0]); for (const s of [-1, 1]) g.quad(P(a, n1, s * (W - .3) - .08, .12), P(a, n1, s * (W - .3) + .08, .12), P(b, n2, s * (W - .3) + .08, .12), P(b, n2, s * (W - .3) - .08, .12), UVW, col('#d9d9d2'), 0, [2, 0]); if (i % 2) g.quad(P(a, n1, -.07, .12), P(a, n1, .07, .12), P(b, n2, .07, .12), P(b, n2, -.07, .12), UVW, col('#e0a92a'), 0, [2, 0]); }
-    const hm = new THREE.Mesh(g.build(), mats.g0); scene.add(hm); live.hill = hm;
-    // rail, lamps, forest
-    const q = new GB(); let run = 0; for (let i = 1; i < hillPath.length - 6; i++) { const a = hillPath[i], b = hillPath[i + 1], out = p => { const l = Math.hypot(p[0] - HILL.x, p[1] - HILL.z); return [(p[0] - HILL.x) / l, (p[1] - HILL.z) / l]; }, u = out(a), v = out(b), W = 4.9; const A = [a[0] + u[0] * W, heightAt(...a) + .75, a[1] + u[1] * W], B = [b[0] + v[0] * W, heightAt(...b) + .75, b[1] + v[1] * W]; if (i > 5) { q.limb(A, B, .07, .07, col('#c9ced0'), 0, undefined, 4); q.limb([A[0], A[1] - .13, A[2]], [B[0], B[1] - .13, B[2]], .022, .022, col('#ffb46a'), 2.4, [2, 0], 4); q.cyl(A[0], A[1] - 1, A[1] + .05, A[2], .05, .05, 5, steel); } if (i % 7 === 2) { const e = [a[0] - u[0] * 4.8, heightAt(...a), a[1] - u[1] * 4.8]; q.cyl(e[0], e[1], e[1] + 3.6, e[2], .06, .05, 6, col('#3a4a42')); q.ball(e[0], e[1] + 3.7, e[2], .2, col('#ffe0a8'), 5); live.hillLamps = (live.hillLamps || []).concat([[e[0], e[1] + 3.6, e[2]]]); LAMPS.push([e[0], e[1] + 3.7, e[2]]); lm.spot(a[0], a[1], 17, '#ffd9a0', .8); } if (i % 7 === 5) stoneLamp(q, a[0] - u[0] * 5.1, a[1] - u[1] * 5.1); }
-    trailhead(q, hillPath[6], hillPath[7], sheets.hill);
-    // lookout deck
-    const y = HILL.H; { const N = 28, R = 12; for (let i = 0; i < N; i++) { const a = i / N * TAU, c = (i + 1) / N * TAU, A = [HILL.x + Math.cos(a) * R, y + 1.05, HILL.z + Math.sin(a) * R], B = [HILL.x + Math.cos(c) * R, y + 1.05, HILL.z + Math.sin(c) * R]; const p = nearPath(A[0], A[2]);  if (p.d > 5.5 && !byHut(A[0], A[2]) && !byHut(B[0], B[2])) { q.limb(A, B, .06, .06, col('#6a4a30'), 0, undefined, 4); q.limb([A[0], y + .55, A[2]], [B[0], y + .55, B[2]], .04, .04, col('#6a4a30'), 0, undefined, 4); q.cyl(A[0], y, y + 1.1, A[2], .07, .07, 5, col('#5a3e28')); } } }
-    { // paving in rings, a compass in the middle, planting and lights round the edge
-      const ring = (r0, r1, n, f) => { for (let i = 0; i < n; i++) { const a = i / n * TAU, c = (i + 1) / n * TAU, m = a + (c - a) * .5, P = (r, t) => [HILL.x + Math.cos(t) * r, y + .1, HILL.z + Math.sin(t) * r]; q.quad(P(r0, c), P(r1, c), P(r1, a), P(r0, a), UVW, f(i)); if (r1 - r0 > 1.5 && n < 20) q.quad(P(r0, c), P(r1, m), P(r1, m), P(r0, a), UVW, f(i)); } }, st = ['#6f6a66', '#7a746e', '#655f5c', '#827a72'], h = (i, j) => (i * 7919 + j * 104729) % 97 / 97; let j = 0;
-      for (let rr = 2.4; rr < 11.9; rr += .95) { const n = 24 + j * 8, J = j; ring(rr, rr + .92, n, i => mul(col(st[h(i, J) * 4 | 0]), .86 + h(i + 5, J) * .24)); ring(rr + .92, rr + .95, 48, () => col('#2e2b2a')); j++; }
-      ring(0, 2.1, 32, i => col((i >> 1) % 2 ? '#3a3f48' : '#c9b48a')); ring(2.1, 2.4, 48, () => col('#b08a4a'));
-      const rim = (r, yy, em, c, w = .05) => { for (let i = 0; i < 56; i++) { const a = i / 56 * TAU, b = (i + 1) / 56 * TAU, A = [HILL.x + Math.cos(a) * r, yy, HILL.z + Math.sin(a) * r], B = [HILL.x + Math.cos(b) * r, yy, HILL.z + Math.sin(b) * r]; if (nearPath(A[0], A[2]).d > 5.5 && !byHut(A[0], A[2]) && !byHut(B[0], B[2])) q.limb(A, B, w, w, col(c), em, undefined, 5); } }; rim(11.86, y + .17, 2.2, '#ffb46a', .022);
-      for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + .1, x = HILL.x + Math.cos(a) * 12.9, z = HILL.z + Math.sin(a) * 12.9; if (nearPath(x, z).d < 6.4 || byHut(x, z)) continue; for (let k = 0; k < 4; k++) { const t = a * 9 + k * 1.7; q.ball(x + Math.cos(t) * .45, y + .25 + h(i, k) * .25, z + Math.sin(t) * .45, .34 + h(k, i) * .22, mul(col('#3f6a3a'), .7 + h(i, k + 9) * .5), 0, [0, 2], .8, 6); } }
-      for (const [dx, dz] of [[-3.4, 8.2], [8.6, .6]]) { q.cyl(HILL.x + dx, y + .1, y + 1.15, HILL.z + dz, .1, .07, 10, col('#3a4048')); q.limb([HILL.x + dx - .2, y + 1.32, HILL.z + dz], [HILL.x + dx + .24, y + 1.4, HILL.z + dz], .1, .13, col('#c9d0d4'), 0, [0, 1], 12); }
-    }
-    q.cube(HILL.x - 7, y + .5, HILL.z + 3, 2, .1, .6, col('#8a6a48')); q.cube(HILL.x - 7, y + .3, HILL.z + 3, 1.6, .4, .1, col('#5a5a5a')); q.cube(HILL.x - 7, y + .5, HILL.z - 2, 2, .1, .6, col('#8a6a48')); q.cube(HILL.x - 7, y + .3, HILL.z - 2, 1.6, .4, .1, col('#5a5a5a')); lm.spot(HILL.x, HILL.z, 14, '#ffd9a0', .5);
-    q.cyl(HILL.x + 6, y, y + 3.6, HILL.z + 6, .07, .06, 6, col('#3a4a42')); q.ball(HILL.x + 6, y + 3.7, HILL.z + 6, .22, col('#ffe0a8'), 5);
-    put(q);
-    for (let i = 0; i < 1500; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 140, x = HILL.x + Math.cos(a) * d, z = HILL.z + Math.sin(a) * d; if (d < 17 || x < 300) continue; const p = nearPath(x, z); if (p.d < 8.5) continue; if (d < 34 && x < HILL.x && r() < .85) continue; const a3 = r() * 6, s3 = 1 + r() * .9, k3 = .8 + r() * .5; if (!byHut(x, z, 3)) city.wood.add(x, heightAt(x, z) - .3, z, a3, s3, [.92, 1.08, 1.0], k3); if (p.d < 13 && !byHut(x, z, 5) && i % 3 === 0) city.fairy.add(x, heightAt(x, z) - .3, z, a3, s3 * .92, col(['#ffd9a0', '#ffd9a0', '#ff9ad0', '#8fe8ff', '#b8ff9a'][i % 5])); }
-  }
+  mountain(scene, mats, city, r, live, put, sheets.hill);
 
   // ================= Ximending screens, hospital, signals =================
   {
@@ -218,37 +248,17 @@ export function buildLandmarks(scene, mats, city, sheets) {
     const hf = { x: 41, z: -179.8, tx: 1, tz: 0, nx: 0, nz: 1 }; fr.box(hf, 0, 18, 8.4, 10.9, 0, .5, sheets.hospital, [1, 1, 1], 1.2, 'F', [2, 0]); fr.box(hf, 0, 18, 8.4, 10.9, 0, .5, UVW, col('#ddd'), .1, 'LRTU'); lm.spot(50, -174, 14, '#cfeaff', .6);
     put(fr);
   }
-  // traffic lights, with the little green man who walks and then runs
-  {
-    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const c = cv.getContext('2d'), tex = canvasTex(cv, { mip: false }); live.signal = { t: 0, ns: 'g' };
-    const drawMan = (x, on, cnt, f, run) => { c.fillStyle = '#0c0d0e'; c.fillRect(x, 0, 64, 128); c.save(); c.translate(x + 32, on ? 96 : 34); c.strokeStyle = c.fillStyle = on ? '#3dff8a' : '#ff3a2a'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.arc(on ? 3 : 0, -19, 6, 0, 7); c.fill(); c.beginPath(); if (on) { const s = Math.sin(f * (run ? 2.6 : 1.5)) * (run ? 13 : 9); c.moveTo(1, -9); c.lineTo(-1, 6); c.lineTo(s, 23); c.moveTo(-1, 6); c.lineTo(-s, 23); c.moveTo(1, -7); c.lineTo(-s * .8, 3); c.moveTo(1, -7); c.lineTo(s * .8 + 3, 3); } else { c.moveTo(0, -9); c.lineTo(0, 6); c.moveTo(-4, 6); c.lineTo(-4, 22); c.moveTo(4, 6); c.lineTo(4, 22); c.moveTo(-8, -7); c.lineTo(-8, 5); c.moveTo(8, -7); c.lineTo(8, 5); } c.stroke(); c.restore(); if (on) { c.fillStyle = '#ffb02a'; c.font = '700 40px NS'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(cnt, x + 32, 34); } };
-    const draw3 = (x, s) => { c.fillStyle = '#0c0d0e'; c.fillRect(x, 0, 128, 128); ['#ff2a1a', '#ffb01a', '#2aff8a'].forEach((q, i) => { const on = 'ryg'[i] === s; c.fillStyle = on ? q : '#1d1f20'; c.beginPath(); c.arc(x + 22 + i * 42, 64, 18, 0, 7); c.fill(); }); };
-    let fr = 0; live.redraw = (ns, ew, cn, ce) => { fr++; draw3(0, ns); draw3(128, ew); drawMan(256, ns === 'g', cn, fr, cn < 5); drawMan(320, ew === 'g', ce, fr, ce < 5); tex.needsUpdate = true; }; live.redraw('g', 'r', 9, 0);
-    const mm = material({ map: tex }), g = new GB(), p = new GB(), pole = col('#4d5a55'), UV = { ns: [.01, .15, .24, .85], ew: [.26, .15, .49, .85], pn: [.505, .02, .62, .98], pe: [.63, .02, .745, .98] };
-    for (const L of city.lights) { const cross = L.cross; if (L.road.w < 12 || cross.w < 12) continue; if (!L.h && L.c === -150 && L.e > 0) continue; // the far-side mast for this approach
-      const s = L.side, farEdge = cross.c + L.dir * (cross.w / 2 + .9), o = L.c + s * (L.road.w / 2 + .7), hx = L.h ? farEdge : o, hz = L.h ? o : farEdge, len = L.road.w * .42, ix = L.h ? 0 : -s, iz = L.h ? -s : 0;
-      if (Math.abs(hx) > 340) continue; p.cyl(hx, .1, 5.6, hz, .11, .08, 7, pole); p.limb([hx, 5.5, hz], [hx + ix * len, 5.8, hz + iz * len], .06, .05, pole); solid(hx - .15, hz - .15, hx + .15, hz + .15, 1);
-      // signal head faces the oncoming cars: normal = -travel direction
-      const nx = L.h ? -L.dir : 0, nz = L.h ? 0 : -L.dir, f = { x: hx + ix * len * .85, z: hz + iz * len * .85, tx: nz, tz: -nx, nx, nz }; p.box(f, -.75, .75, 5.35, 5.95, -.16, .12, UVW, col('#23292a')); g.wall(f, -.7, .7, 5.4, 5.9, .14, L.h ? UV.ew : UV.ns, [1, 1, 1], 3, [2, 0]);
-      const pf = { x: hx, z: hz, tx: nz, tz: -nx, nx, nz }; p.box(pf, -.27, .27, 2.4, 3.4, .1, .3, UVW, col('#23292a')); g.wall(pf, -.23, .23, 2.45, 3.35, .32, L.h ? UV.pe : UV.pn, [1, 1, 1], 2.6, [2, 0]); }
-    scene.add(new THREE.Mesh(g.build(), mm)); put(p);
-  }
+  signals(scene, city, live, put);
 
   // ================= far things: mountains, ferris wheel, aeroplane =================
   {
-    const g = new GB(), N = 120; for (const [R, H, k, off] of [[860, 95, .8, 0], [760, 52, 1, 40]]) { const hh = i => { const a = (i % N) / N * TAU; const m = .45 + .3 * Math.sin(a * 5 + off) + .18 * Math.sin(a * 13 + off * 2) + .1 * Math.sin(a * 29 + off); const w = 1 - .72 * smooth(.6, 1, Math.cos(a - Math.PI)); return Math.max(6, H * m * w); }; for (let i = 0; i < N; i++) { const a = i / N * TAU, b = (i + 1) / N * TAU, C = [.03 * k, .055 * k, .05 * k]; g.quad([Math.cos(b) * R, -5, Math.sin(b) * R], [Math.cos(a) * R, -5, Math.sin(a) * R], [Math.cos(a) * (R + 40), hh(i), Math.sin(a) * (R + 40)], [Math.cos(b) * (R + 40), hh(i + 1), Math.sin(b) * (R + 40)], UVW, C, 0); } } const m = put(g); m.frustumCulled = false;
+    ranges(put);
     const w = new GB(), R = 27; for (let i = 0; i < 48; i++) { const a = i / 48 * TAU, b = (i + 1) / 48 * TAU, c = new THREE.Color().setHSL(i / 48, .85, .55).toArray(); for (const z of [-1.4, 1.4]) w.limb([Math.cos(a) * R, Math.sin(a) * R, z], [Math.cos(b) * R, Math.sin(b) * R, z], .28, .28, c, 2.4, [2, 0], 4); if (i % 3 === 0) { w.limb([0, 0, 0], [Math.cos(a) * R, Math.sin(a) * R, 0], .12, .12, c, .9, [2, 0], 3); w.ball(Math.cos(a) * (R + .6), Math.sin(a) * (R + .6), 0, 1.3, c, .8, [2, 0], 1, 6); } } w.ball(0, 0, 0, 2, col('#fff'), 2.5, [2, 0]);
     const wheel = new THREE.Mesh(w.build(), mats.s); wheel.position.set(150, 58, -372); scene.add(wheel); const st = new GB(); for (const s of [-1, 1]) for (const z of [-3, 3]) st.limb([150 + s * 13, 20, -372 + z], [150, 58, -372 + z * .6], .6, .4, col('#dfe4e6'), .2); put(st); { const ch = city.chunk(), N = { ...scheme('far', 372, F.dark), sc: NE.fins }, q = sidesOf(128, -385, 172, -359); for (const k in q) city.face(ch.f, q[k], 0, q[k].L, 0, 8, F.dark, [1, 1, 1], .4, 0, 3.5, 0, N); ch.f.flat(128, -385, 172, -359, 28, fuv(F.roof, 0, 0, 6, 6), [.8, .8, .8], 0, [0, 0]); tag(ch.f, { ...N, sc: NE.roof }, F.roof, 0, 44, 0, 26, 44, 26, 26); city.flush(ch); } live.update.push(dt => { wheel.rotation.z += dt * .045; });
-    const a = new GB(); a.limb([0, 0, -14], [0, 0, 13], 1.7, 1.9, col('#e8ecef'), .1); a.limb([0, 0, 13], [0, -.3, 17], 1.9, .5, col('#e8ecef'), .1); a.limb([0, .4, -14], [0, 1.2, -20], 1.7, .4, col('#e8ecef'), .1); for (const s of [-1, 1]) { a.quad(...(s > 0 ? [[1, -.6, -2], [1, -.6, 4], [15, .6, -4], [15, .6, -6.4]] : [[-1, -.6, 4], [-1, -.6, -2], [-15, .6, -6.4], [-15, .6, -4]]), UVW, col('#c8d0d4')); a.quad(...(s > 0 ? [[1, -.7, 4], [1, -.7, -2], [15, .5, -6.4], [15, .5, -4]] : [[-1, -.7, -2], [-1, -.7, 4], [-15, .5, -4], [-15, .5, -6.4]]), UVW, col('#aab2b6')); a.limb([s * 5.4, -1.6, -1], [s * 5.4, -1.6, 3], .9, 1, col('#8f979c')); a.ball(s * 15, .6, -5, .35, col(s > 0 ? '#ff2a1a' : '#2aff6a'), 6); a.ball(s * 1.6, -.8, 6, .5, col('#fff6e0'), 9); a.box({ x: s * 1.92, z: 0, tx: 0, tz: s > 0 ? -1 : 1, nx: s, nz: 0 }, -11, 11, .35, .75, 0, .02, UVW, col('#ffe9bd'), 1.2, 'F'); } a.cube(0, 4, -17.5, .3, 6, 4, col('#c8352c'), .2); a.cube(0, 1.2, -18, 9, .25, 2.6, col('#c8d0d4'));
-    const plane = new THREE.Mesh(a.build(), mats.s); scene.add(plane); live.plane = plane; let pt = -30; plane.visible = false; live.update.push(dt => { pt += dt; if (pt > 95) pt = -r() * 30; plane.visible = pt > 0 && pt < 26; if (plane.visible) { plane.position.set(560 - pt * 46, 148 - pt * 3.6, -190); plane.rotation.set(0, -Math.PI / 2, 0); } });
+    airliner(scene, mats, r, live);
   }
 
-  // cats
-  {
-    const catG = c => { const g = new GB(), C = col(c), D = mul(C, .6); g.limb([0, .2, -.16], [0, .24, .1], .12, .1, C); g.ball(0, .4, .2, .1, C); for (const s of [-1, 1]) { g.geo(new THREE.ConeGeometry(.04, .09, 4), M(s * .055, .5, .19), D); g.cyl(s * .06, 0, .2, .12, .025, .03, 5, C); g.ball(s * .1, .1, -.16, .08, C); g.ball(s * .04, .42, .29, .017, col('#c8ff7a'), 2.5); } g.limb([0, .1, -.26], [.16, .07, -.42], .035, .03, D); g.limb([.16, .07, -.42], [.3, .09, -.36], .03, .025, D); return g.build(); };
-    [['#d8893a', -36, 213.9, 0], ['#3a3a3e', -40, 217.3, Math.PI], ['#e8e2d6', -46.5, 213.8, .4], ['#8a7a68', -31, 217.2, 2.6], ['#d8893a', -50, 217.3, 3.4], ['#4a4a50', -226.8, -118, -1.4], ['#e8e2d6', 45, 118, 1], ['#8a7a68', -366, 6, 1.6]].forEach(([c, x, z, a]) => { const m = new THREE.Mesh(catG(c), mats.s); m.position.set(x, heightAt(x, z) + (Math.abs(x + 40) < 20 ? 0 : .14), z); m.rotation.y = a; scene.add(m); live.cats.push(m); });
-    live.update.push((dt, t) => live.cats.forEach((c, i) => { c.scale.y = 1 + Math.sin(t * 1.6 + i) * .025; }));
-  }
+  cats(scene, mats, live, [['#d8893a', -36, 213.9, 0], ['#3a3a3e', -40, 217.3, Math.PI], ['#e8e2d6', -46.5, 213.8, .4], ['#8a7a68', -31, 217.2, 2.6], ['#d8893a', -50, 217.3, 3.4], ['#4a4a50', -226.8, -118, -1.4], ['#e8e2d6', 45, 118, 1], ['#8a7a68', -366, 6, 1.6]]);
   return live;
 }
 

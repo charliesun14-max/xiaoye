@@ -1,37 +1,37 @@
 // The plan of the city: roads, blocks, the hill, places, and the graph used for route-finding.
-// A compressed Taipei. x runs east, z runs south, one unit is one metre.
+// The tables are in maps.js. x runs east and z runs south in Taipei, and one unit is one metre.
 import { clamp, lerp, smooth, TAU } from './core.js';
 
-export const VR = [
-  { c: -330, w: 12, zh: '環河路', en: 'Huanhe Rd' }, { c: -230, w: 12, zh: '迪化街', en: 'Dihua St' },
-  { c: -150, w: 14, zh: '饒河街', en: 'Raohe St' }, { c: -75, w: 12, zh: '漢中街', en: 'Hanzhong St' },
-  { c: 0, w: 26, zh: '復興路', en: 'Fuxing Rd' }, { c: 100, w: 12, zh: '安和路', en: 'Anhe Rd' },
-  { c: 190, w: 20, zh: '基隆路', en: 'Keelung Rd' }, { c: 290, w: 12, zh: '松仁路', en: 'Songren Rd' }];
-export const HR = [
-  { c: -260, w: 12, zh: '民權路', en: 'Minquan Rd' }, { c: -170, w: 12, zh: '民生路', en: 'Minsheng Rd' },
-  { c: -90, w: 14, zh: '南京路', en: 'Nanjing Rd' }, { c: 0, w: 24, zh: '忠孝路', en: 'Zhongxiao Rd' },
-  { c: 85, w: 12, zh: '仁愛路', en: "Ren'ai Rd" }, { c: 170, w: 14, zh: '信義路', en: 'Xinyi Rd' },
-  { c: 260, w: 12, zh: '和平路', en: 'Heping Rd' }];
-export const LMRECT = { x0: -620, z0: -300, x1: 580, z1: 300 };
-export const MARKET = { x: -150, z0: 14, z1: 163 };
-export const isMarket = (x, z) => Math.abs(x - MARKET.x) < 7.5 && z > MARKET.z0 && z < MARKET.z1;
+import { MAP } from './maps.js';
+export const VR = MAP.VR, HR = MAP.HR;
+/** the road beside the water, and how far the grid goes */
+export const QUAY = VR.findIndex(r => !r.far), W0 = VR[QUAY].c, E0 = VR.at(-1).c, N0 = HR[0].c, S0 = HR.at(-1).c;
+VR.forEach(r => { r.all = !r.on; r.on ||= [[N0, S0]]; }); HR.forEach(r => { r.all = !r.on; r.on ||= [[W0, r.b ?? E0]]; });
+/** does this road exist here, and can cars use it here */
+export const exists = (r, t, m = 0) => r.on.some(([a, b]) => t >= a - m && t <= b + m);
+export const drivable = (r, t) => exists(r, t) && !(r.shut || []).some(([a, b]) => t > a && t < b);
+/** the stretches of a road from one junction to the next: [from, to, the road there, the road there] */
+export const stretches = (r, cross) => r.on.flatMap(([a, b]) => { const l = cross.filter(q => q.c >= a - .1 && q.c <= b + .1 && exists(q, r.c, .1)), q = [...(l[0]?.c > a + 14 ? [{ c: a, w: 0, end: 1 }] : []), ...l, ...(l.length && l.at(-1).c < b - 14 ? [{ c: b, w: 0, end: 1 }] : [])]; return q.slice(1).map((n, i) => [q[i], n]); });
+export const LMRECT = MAP.light;
+/** the street without cars, where people eat. h: which way it runs */
+export const MARKET = MAP.market ? { ...MAP.market, x: MAP.market.h ? 1e6 : MAP.market.c, z0: MAP.market.a, z1: MAP.market.b } : { h: 0, c: 1e6, a: 0, b: 1, x: 1e6, z0: 0, z1: 1 };
+export const isMarket = (x, z) => MARKET.h ? Math.abs(z - MARKET.c) < 8 && x > MARKET.a && x < MARKET.b : Math.abs(x - MARKET.x) < 7.5 && z > MARKET.z0 && z < MARKET.z1;
 
 // ---- blocks. slabs are the raised paved areas; each carries its building rectangle and edge types
 const swOf = r => r.w >= 20 ? 5.2 : 3.6;
 export const slabs = []; export const blocks = []; export const alleys = [];
-const SPECIAL = { '1,3': 'temple', '6,2': 'tower', '4,4': 'park', '3,3': 'hub' };
-export function districtOf(c, r) {
-  if (c <= 1) return 'old';
-  if ((c === 2 || c === 3) && (r === 1 || r === 2)) return 'ximen';
-  if (c >= 5 && r <= 3) return 'xinyi';
-  if (r >= 4 && c >= 2) return 'res';
-  return 'mid';
-}
-for (let c = 0; c < 7; c++) for (let r = 0; r < 6; r++) {
+const SPECIAL = MAP.special;
+export const districtOf = MAP.style;
+for (let c = QUAY; c < VR.length - 1; c++) for (let r = 0; r < HR.length - 1; r++) {
   const x0 = VR[c].c + VR[c].w / 2, x1 = VR[c + 1].c - VR[c + 1].w / 2, z0 = HR[r].c + HR[r].w / 2, z1 = HR[r + 1].c - HR[r + 1].w / 2;
   const sp = SPECIAL[c + ',' + r], d = districtOf(c, r);
   const b = { c, r, x0, x1, z0, z1, sp, d, sw: { W: swOf(VR[c]), E: swOf(VR[c + 1]), N: swOf(HR[r]), S: swOf(HR[r + 1]) } };
-  blocks.push(b);
+  blocks.push(b); if (sp === 'hill') continue; const bk = MAP.back?.[c + ',' + r]; if (bk) for (const k in bk) b.sw[k] += bk[k]; if (sp === 'creek') { slabs.push({ x0, x1, z0, z1: z0 + 26, edge: { W: 'street', E: 'street', N: 'street', S: 'alley' }, block: b, d, bx0: x0 + b.sw.W, bx1: x1 - b.sw.E, bz0: z0 + b.sw.N, bz1: z0 + 24.6 }); continue; }
+  if (sp === 'bund') { const m = x0 + (MAP.deep?.[c + ',' + r] || 43); /* one deep row for the river front, then a lane, then ordinary buildings */ slabs.push({ x0, x1: m, z0, z1, edge: { W: 'street', E: 'alley', N: 'street', S: 'street' }, block: b, d, sp, bx0: x0 + b.sw.W, bx1: m - .5, bz0: z0 + b.sw.N, bz1: z1 - b.sw.S }, { x0: m + 5, x1, z0, z1, edge: { W: 'alley', E: 'street', N: 'street', S: 'street' }, block: b, d, bx0: m + 5.5, bx1: x1 - b.sw.E, bz0: z0 + b.sw.N, bz1: z1 - b.sw.S }); alleys.push({ h: 0, c: m + 2.5, a: HR[r].c, b: HR[r + 1].c, w: 5, block: b }); continue; }
+  if (MAP.carve?.[c + ',' + r]) { const [a0, b0, a1, b1] = MAP.carve[c + ',' + r], Q = []; // a landmark in the middle of a block, and ordinary buildings on what's left of it
+    const put = (p0, q0, p1, q1) => { if (p1 - p0 < 9 || q1 - q0 < 9) { if (p1 - p0 > .1 && q1 - q0 > .1) slabs.push({ x0: p0, x1: p1, z0: q0, z1: q1, edge: { W: 'none', E: 'none', N: 'none', S: 'none' }, block: b, d, sp: 'gap', bx0: p0, bx1: p0, bz0: q0, bz1: q0 }); return; } const e = { W: p0 === x0 ? 'street' : 'alley', E: p1 === x1 ? 'street' : 'alley', N: q0 === z0 ? 'street' : 'alley', S: q1 === z1 ? 'street' : 'alley' }, i = k => e[k] === 'street' ? b.sw[k] : .5; slabs.push({ x0: p0, x1: p1, z0: q0, z1: q1, edge: e, block: b, d, bx0: p0 + i('W'), bx1: p1 - i('E'), bz0: q0 + i('N'), bz1: q1 - i('S') }); };
+    slabs.push({ x0: a0, x1: a1, z0: b0, z1: b1, edge: { W: a0 === x0 ? 'street' : 'alley', E: a1 === x1 ? 'street' : 'alley', N: b0 === z0 ? 'street' : 'alley', S: b1 === z1 ? 'street' : 'alley' }, block: b, d, sp: sp || 'land', bx0: a0, bx1: a1, bz0: b0, bz1: b1 });
+    put(x0, z0, x1, b0); put(x0, b1, x1, z1); put(x0, b0, a0, b1); put(a1, b0, x1, b1); continue; }
   const AW = 5.6, mx = (x0 + x1) / 2 + (c * 7 % 5 - 2) * 3, mz = (z0 + z1) / 2 + (r * 5 % 3 - 1) * 4;
   const cutH = !sp && d !== 'xinyi', cutV = !sp && (d === 'res' || (d === 'old' && c === 0 && r % 2 === 1));
   const xs = cutV ? [[x0, mx - AW / 2, 'W', 1], [mx + AW / 2, x1, 1, 'E']] : [[x0, x1, 'W', 'E']];
@@ -51,25 +51,30 @@ const rim = (x0, x1, z0, z1, face, d) => {
   if (face === 'S') s.bz1 -= 3.6; if (face === 'N') s.bz0 += 3.6; if (face === 'W') s.bx0 += 3.6; if (face === 'E') s.bx1 -= 3.6;
   slabs.push(s);
 };
-rim(-324, -14, -292, -266, 'S', 'old'); rim(14, 300, -292, -266, 'S', 'mid');
-rim(-324, -14, 266, 292, 'N', 'res'); rim(14, 300, 266, 292, 'N', 'res');
-rim(296, 322, -266, 20, 'W', 'xinyi'); rim(296, 322, 172, 266, 'W', 'res');
-export const PROM = { x0: -376, x1: -336, z0: -266, z1: 266 };
+for (const q of MAP.rims) rim(...q);
+/** the bank on the other side of the river, and the bridge that goes there. The part beside the water is one long pavement */
+export const SHORE = MAP.shore || null, BRIDGE = MAP.bridge || null;
+if (SHORE) { const f = VR.find(r => r.far), x0 = f ? f.c + f.w / 2 : SHORE.x0, none = { N: 'none', S: 'none', E: 'none', W: 'none' }; for (const [z0, z1] of BRIDGE ? [[SHORE.z0, BRIDGE.z - BRIDGE.w / 2], [BRIDGE.z + BRIDGE.w / 2, SHORE.z1]] : [[SHORE.z0, SHORE.z1]]) slabs.push({ x0, x1: SHORE.x1, z0, z1, edge: none, d: 'mid', sp: 'bank', rim: 1, bx0: x0, bx1: x0, bz0: z0, bz1: z0, block: { sw: {} } }); }
+export const PROM = { x0: -376, x1: -336, z0: N0 - 6, z1: MAP.quayEnd || S0 + 6 };
+/** as far as anybody on foot or on wheels gets */
+export const EDGE = { x0: SHORE ? SHORE.x0 : PROM.x0, x1: E0 + 7, z0: PROM.z0, z1: PROM.z1 };
 /** where a boat can go */
-export const RIVER = { x0: -586, x1: -376.2, z0: -322, z1: 322 };
+export const RIVER = { x0: SHORE ? SHORE.x1 - .2 : -586, x1: -376.2, z0: -322, z1: MAP.reach || 322 };
 /** decks over the water that you can walk on: three piers, and a platform at the end of the middle one for a helicopter */
-export const PIERS = [{ x0: -414, x1: -376, z0: -2, z1: 2 }, { x0: -436, x1: -414, z0: -11, z1: 11, pad: 1 }, { x0: -408, x1: -376, z0: -172, z1: -168 }, { x0: -402, x1: -376, z0: 174, z1: 178 }];
-export const onPier = (x, z, m = 0) => { if (x > PROM.x0 + m || x < -437) return false; for (const p of PIERS) if (x > p.x0 + m && x < p.x1 + 1 && z > p.z0 + m && z < p.z1 - m) return true; return false; };
+export const PIERS = MAP.piers;
+const PX = Math.min(...PIERS.map(p => p.x0)) - 1;
+/** over the river, but on something: a pier, a bridge, or the bank on the other side */
+export const onPier = (x, z, m = 0) => { if (x > PROM.x0 + m) return false; if (SHORE && x > SHORE.x0 + m && x < SHORE.x1 - m && z > SHORE.z0 + m && z < SHORE.z1 - m) return true; if (BRIDGE && Math.abs(z - BRIDGE.z) < BRIDGE.w / 2 - m) return true; if (x < PX) return false; for (const p of PIERS) if (x > p.x0 + m && x < p.x1 + 1 && z > p.z0 + m && z < p.z1 - m) return true; return false; };
 /** places to land. y only where it isn't simply whatever is underneath. k c: what stands there */
-export const PADS = [{ id: 'river', x: -425, z: 0, h: Math.PI / 2, k: 'heli', c: '#23262e', name: 'River platform' }, { id: 'pent', x: 121.9, z: 60.8, h: 0, k: 'heli', c: '#8a1f2c', name: 'Ren\'ai Tower' }, { id: 'police', x: 78, z: -276, h: Math.PI, k: 'pheli', c: '#ffffff', name: 'Minquan precinct' }, { id: 'hill', x: 437.5, z: 88, h: -Math.PI / 2, name: 'Elephant Mountain lookout' }];
+export const PADS = MAP.pads;
 
 // ---- the hill, with a road that winds round it to the lookout
-export const HILL = { x: 436, z: 88, R: 142, H: 54 };
+export const HILL = MAP.hill || { x: 1e5, z: 1e5, R: 1, H: 0, from: 0, none: 1 };
 export const hillPath = [];
 {
   const N = 150;
   for (let i = 0; i <= N; i++) {
-    const t = i / N, e = t < .06 ? t * .4 : t, r = lerp(139, 7, Math.pow(e, .93)), a = Math.PI + t * TAU * 1.28;
+    const t = i / N, e = t < .06 ? t * .4 : t, r = lerp(HILL.R - 3, 7, Math.pow(e, .93)), a = HILL.from + t * TAU * 1.28;
     hillPath.push([HILL.x + Math.cos(a) * r, HILL.z + Math.sin(a) * r]);
   }
 }
@@ -84,25 +89,48 @@ export function nearPath(x, z) {
   const a = hillPath[bi], b = hillPath[bi + 1];
   return { d: best, i: bi, t: bt, x: lerp(a[0], b[0], bt), z: lerp(a[1], b[1], bt) };
 }
-const G = 2.5, GX0 = HILL.x - 146, GZ0 = HILL.z - 146, GN = Math.ceil(292 / G) + 1, grid = new Float32Array(GN * GN);
-for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
+const G = 2.5, HB = HILL.rect || [HILL.x - 146, HILL.z - 146, HILL.x + 146, HILL.z + 146], GX0 = HB[0], GZ0 = HB[1], GN = HILL.none ? 0 : Math.ceil((HB[2] - GX0) / G) + 1, GM = HILL.none ? 0 : Math.ceil((HB[3] - GZ0) / G) + 1, grid = new Float32Array(GN * GM), UP = HILL.up || 0;
+for (let j = 0; j < GM; j++) for (let i = 0; i < GN; i++) {
   const x = GX0 + i * G, z = GZ0 + j * G; let h = baseH(x, z);
   const q = nearPath(x, z), ph = baseH(q.x, q.z), rc = Math.hypot(x - HILL.x, z - HILL.z);
   const rough = (Math.sin(x * .13) * Math.cos(z * .11) + Math.sin(x * .31 + z * .2) * .5) * 1.6 * smooth(6, 16, q.d) * smooth(HILL.R, HILL.R - 30, rc);
   h = lerp(ph, h + rough, smooth(5.5, 15, q.d));
   if (rc < 24) h = lerp(HILL.H, h, smooth(15, 24, rc));
-  grid[j * GN + i] = Math.max(0, h);
+  grid[j * GN + i] = Math.max(0, h) + (i && j && i < GN - 1 && j < GM - 1 ? UP * smooth(3, 7, q.d + Math.max(0, HILL.R - 12 - rc)) : 0);
 }
-export const hillGrid = { G, x0: GX0, z0: GZ0, n: GN, h: grid };
+export const hillGrid = { G, x0: GX0, z0: GZ0, n: GN, m: GM, h: grid };
+
+// ---- more than one floor: streams below the street, bridges, walkways over it. Taipei has none of these outdoors
+/** ground cut away: x0 z0 x1 z1, y of its floor, wet if it's all water */
+export const SINKS = MAP.sink || [];
+/** floors that aren't the ground. y0 to y1 along x (h: 1) or along z (h: 0). over: something else is underneath, and that is what you get if you don't say how high you are */
+export const LEVELS = [];
+let LX0 = 1e9, LX1 = -1e9; for (const s of SINKS) { LX0 = Math.min(LX0, s.x0); LX1 = Math.max(LX1, s.x1); }
+export const level = (x0, z0, x1, z1, y0, y1 = y0, h = 1, over = 0) => { const L = { x0, z0, x1, z1, y0, y1, h, over }; LEVELS.push(L); LX0 = Math.min(LX0, x0); LX1 = Math.max(LX1, x1); return L; };
+/** the floor under somebody who is at height y, where there is more than one. null: just the ground */
+export function levelAt(x, z, y) {
+  if (x < LX0 || x > LX1) return null; let b = null;
+  for (const L of LEVELS) if (x >= L.x0 && x <= L.x1 && z >= L.z0 && z <= L.z1) { if (y === undefined && L.over) continue; const v = L.y0 === L.y1 ? L.y0 : lerp(L.y0, L.y1, L.h ? (x - L.x0) / (L.x1 - L.x0) : (z - L.z0) / (L.z1 - L.z0)); if ((y === undefined || v <= y + .8) && (b === null || v > b)) b = v; }
+  if (b === null) for (const s of SINKS) if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1) return s.y;
+  return b;
+}
+for (const s of SINKS) for (const [A, h] of [[VR, 0], [HR, 1]]) for (const r of A) { // every road that meets one goes over it on a flat bridge, pavement included
+  const m = r.w / 2, e = h ? [s.z0, s.z1, s.x0, s.x1] : [s.x0, s.x1, s.z0, s.z1]; if (r.c < e[0] + 6 || r.c > e[1] - 6 || (r.mid && r.c > e[0] && r.c < e[1] && e[1] - e[0] < 40) || !r.on.some(([a, b]) => a < e[2] + 1 && b > e[3] - 1)) continue;
+  const t = r.truss ? 6.1 : m, k = r.truss ? 9.2 : m + 3.4, steps = !s.wet && r.c > e[0] + 20 && r.c < e[1] - 20; for (const [o0, o1, y] of [[-t, t, 0], [-k, -t, .14], [t, k, .14]]) h ? level(s.x0 - .6, r.c + o0, s.x1 + .6, r.c + o1, y) : level(r.c + o0, s.z0 - .6, r.c + o1, s.z1 + .6, y); (s.over ||= []).push({ h, r, a: r.c - k, b: r.c + k, steps });
+  if (steps) { const z = r.c + k; level(s.x0 - .6, z, s.x0 + 2.2, z + 1, 0); level(s.x0 - .3, z + 1, s.x0 + 2.2, z + 9.6, 0, s.y, 0); } // and steps down to the path beside it
+}
+if (BRIDGE) { const B = BRIDGE, m = B.w / 2, w = 3; for (const [o0, o1, k] of [[-m + w, m - w, 0], [-m, -m + w, .2], [m - w, m, .2]]) for (const [p, q, a, b] of [[B.b, B.a, B.top, 0], [B.c, B.b, B.top, B.top], [B.d, B.c, 0, B.top]]) level(p, B.z + o0, q, B.z + o1, a + k, b + k); }
 /** ground height at a point (paving adds its own 14 cm) */
-export function heightAt(x, z) {
+export function heightAt(x, z, y) {
+  const l = LEVELS.length ? levelAt(x, z, y) : null; if (l !== null) return l;
   const u = (x - GX0) / G, v = (z - GZ0) / G;
-  if (u < 0 || v < 0 || u >= GN - 1 || v >= GN - 1) return 0;
+  if (u < 0 || v < 0 || u >= GN - 1 || v >= GM - 1) return 0;
   const i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * GN + i;
   return lerp(lerp(grid[k], grid[k + 1], a), lerp(grid[k + GN], grid[k + GN + 1], a), b);
 }
-export function kerbAt(x, z) {
-  if (x > PROM.x0 && x < PROM.x1 || x <= PROM.x0 && onPier(x, z)) return .14;
+export function kerbAt(x, z, y) {
+  if (LEVELS.length && levelAt(x, z, y) !== null) return 0;
+  if (x > PROM.x0 && x < PROM.x1 || x <= PROM.x0 && onPier(x, z) && !(SHORE && x < SHORE.x1)) return .14;
   for (const s of slabs) if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1) return .14;
   return 0;
 }
@@ -113,8 +141,9 @@ const key = (i, j) => i * 4096 + j;
 export const solids = [];
 /** the leafy part of every tree, for the camera: [x, ground, z, width, height] */
 export const CROWNS = [];
-export function solid(x0, z0, x1, z1, h = 50) {
-  const s = { x0, z0, x1, z1, h }; solids.push(s);
+/** h: its top. y0: its underside, for things you can go under. low: the top is below the street, so it's only there for people down at the water */
+export function solid(x0, z0, x1, z1, h = 50, y0 = undefined) {
+  const s = { x0, z0, x1, z1, h }; if (y0 !== undefined) s.y0 = y0; if (h < 0) s.low = 1; solids.push(s);
   for (let i = Math.floor(x0 / CS); i <= Math.floor(x1 / CS); i++) for (let j = Math.floor(z0 / CS); j <= Math.floor(z1 / CS); j++) { const k = key(i + 500, j + 500); (cells.get(k) || cells.set(k, []).get(k)).push(s); }
   return s;
 }
@@ -124,6 +153,7 @@ export const solidsNear = (x, z) => cells.get(key(Math.floor(x / CS) + 500, Math
 export function collide(p, r) {
   let hit = null;
   for (let ox = -1; ox <= 1; ox += 2) for (let oz = -1; oz <= 1; oz += 2) for (const s of solidsNear(p.x + ox * r, p.z + oz * r)) {
+    if (s.low && (p.y ?? 0) > s.h - .5 || s.y0 !== undefined && (p.y ?? 0) + 1.7 < s.y0) continue;
     const cx = clamp(p.x, s.x0, s.x1), cz = clamp(p.z, s.z0, s.z1); let dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
     if (d >= r) continue;
     if (d < 1e-5) { // centre is inside: leave by the nearest side
@@ -142,11 +172,12 @@ export function rayClear(x, z, dx, dz, max, y = 3) {
 
 // ---- route graph
 const lines = [];
-// Fuxing Rd has a planted median, so it is two lines, and the lanes either side stop at it
-const MED = 5.6;
-VR.forEach(r => { for (const o of r.c === 0 ? [-MED, MED] : [0]) lines.push({ h: 0, c: r.c + o, a: -260, b: 260, w: r.w, road: r }); });
-HR.forEach((r, i) => lines.push({ h: 1, c: r.c, a: [2, 3, 4].includes(i) ? -356 : -330, b: r.c === 85 ? 297 : 290, w: r.w, road: r }));
-alleys.forEach(a => lines.push({ h: a.h, c: a.c, a: a.h && a.a === 0 ? MED : a.a, b: a.h && a.b === 0 ? -MED : a.b, w: a.w, slow: 1.12, alley: a }));
+// a road with something down its middle is two lines, and the lanes either side stop at it
+const midOf = c => VR.find(r => r.c === c)?.mid || 0;
+VR.forEach(r => r.on.forEach(([a, b]) => { for (const o of r.mid ? [-r.mid, r.mid] : [0]) lines.push({ h: 0, c: r.c + o, a, b, w: r.w, road: r }); }));
+HR.forEach(r => r.on.forEach(([a, b]) => { for (const o of r.mid ? [-r.mid, r.mid] : [0]) lines.push({ h: 1, c: r.c + o, a: r.quay ? -356 : a, b, w: r.w, road: r }); }));
+if (HILL.from === 0 && !HILL.none) lines.push({ h: 1, c: HILL.z, a: HILL.x + HILL.R - 3, b: VR.find(r => r.c > HILL.x + HILL.R).c, w: 8 });
+alleys.forEach(a => lines.push({ h: a.h, c: a.c, a: a.h ? a.a + midOf(a.a) : a.a, b: a.h ? a.b - midOf(a.b) : a.b, w: a.w, slow: 1.12, alley: a }));
 export const nodes = []; export const edges = []; const nk = new Map();
 const node = (x, z) => { const k = Math.round(x * 2) + ',' + Math.round(z * 2); if (!nk.has(k)) { nk.set(k, nodes.length); nodes.push({ x, z, e: [], i: nodes.length }); } return nk.get(k); };
 const link = (a, b, slow = 1, line) => { const A = nodes[a], B = nodes[b], L = Math.hypot(A.x - B.x, A.z - B.z); const e = { a, b, L, cost: L * slow, line }; edges.push(e); A.e.push(e); B.e.push(e); };
@@ -156,9 +187,9 @@ for (const l of lines) {
   const s = [...at].sort((a, b) => a - b);
   for (let i = 0; i < s.length - 1; i++) { if (s[i + 1] - s[i] < .6) continue; link(l.h ? node(s[i], l.c) : node(l.c, s[i]), l.h ? node(s[i + 1], l.c) : node(l.c, s[i + 1]), l.slow || 1, l); }
 }
-// the wharf: along the water, and round the stacked containers
-{ let prev = -1; const w = { h: 0, c: -356, a: -200, b: 200, w: 8 }; lines.push(w); for (const [x, z] of [[-356, -200], [-356, -90], [-356, 0], [-356, 85], [-350.3, 101], [-350.3, 150], [-356, 168], [-356, 200]]) { const n = node(x, z); if (prev >= 0) link(prev, n, 1.1, w); prev = n; } }
-{ let prev = node(297, 85); for (let i = 0; i < hillPath.length; i += 3) { const n = node(...hillPath[i]); if (n !== prev) link(prev, n, 1); prev = n; } }
+// the wharf: along the water, and in Taipei round the stacked containers
+{ let prev = -1; const w = { h: 0, c: -356, a: -200, b: 200, w: 8 }; lines.push(w); for (const [x, z] of MAP.VR[0].zh === '環河路' ? [[-356, -200], [-356, -90], [-356, 0], [-356, 85], [-350.3, 101], [-350.3, 150], [-356, 168], [-356, 200]] : [-200, ...HR.filter(r => r.quay || r.on.some(q => q[0] < W0)).map(r => r.c), 200].sort((a, b) => a - b).map(z => [-356, z])) { const n = node(x, z); if (prev >= 0) link(prev, n, 1.1, w); prev = n; } }
+if (!HILL.none) { let prev = HILL.from ? node(297, 85) : node(HILL.x + HILL.R - 3, HILL.z); for (let i = 0; i < hillPath.length; i += 3) { const n = node(...hillPath[i]); if (n !== prev) link(prev, n, 1); prev = n; } }
 
 const snap = (x, z) => {
   let b = null, bd = 1e9;
@@ -187,21 +218,16 @@ export function route(x0, z0, x1, z1) {
 }
 /** name of the street, or district, at a point */
 export function streetAt(x, z) {
-  if (x > 300 && Math.hypot(x - HILL.x, z - HILL.z) < HILL.R + 4) return { zh: '象山', en: 'Elephant Mountain' };
-  if (x < -336) return { zh: '大稻埕碼頭', en: 'Dadaocheng Wharf' };
-  for (const r of VR) if (Math.abs(x - r.c) < r.w / 2) return r;
-  for (const r of HR) if (Math.abs(z - r.c) < r.w / 2) return r;
+  if (!HILL.none && (HILL.rect ? x > HB[0] + 2 && x < HB[2] - 2 && z > HB[1] + 2 && z < HB[3] - 2 : x > 300 && Math.hypot(x - HILL.x, z - HILL.z) < HILL.R + 4)) return { zh: HILL.zh, en: HILL.en };
+  if (x < W0 - 6 && x > -588) return MAP.quay;
+  for (const r of VR) if (Math.abs(x - r.c) < r.w / 2 && (r.all || exists(r, z, 8))) return r;
+  for (const r of HR) if (Math.abs(z - r.c) < r.w / 2 && (r.all || exists(r, x, 8))) return r;
   let b = VR[0], d = 1e9; for (const r of VR) if (Math.abs(x - r.c) < d) { d = Math.abs(x - r.c); b = r; }
-  const n = 1 + Math.abs(Math.floor((z + 300) / 14)); return { zh: b.zh + n + '巷', en: `${b.en}, Lane ${n}` };
+  const n = 1 + Math.abs(Math.floor((z + 300) / 14)), [zh, en] = MAP.lane(n); return { zh: b.zh + zh, en: `${b.en}, ${en}` };
 }
-export const DISTRICTS = {
-  old: { zh: '大稻埕', en: 'Dadaocheng', note: 'the old trading town' }, market: { zh: '夜市', en: 'The night market', note: 'watch the line' },
-  ximen: { zh: '西門町', en: 'Ximending', note: 'nobody here is over twenty-five' }, mid: { zh: '中山', en: 'Zhongshan', note: 'offices up top, noodles below' },
-  xinyi: { zh: '信義', en: 'Xinyi', note: 'glass, money, and the tower' }, res: { zh: '大安', en: "Da'an", note: 'lanes, balconies, cats' },
-  river: { zh: '淡水河', en: 'The river', note: 'everyone ends up here eventually' }, hill: { zh: '象山', en: 'Elephant Mountain', note: 'the whole city, all at once' },
-};
+export const DISTRICTS = MAP.areas;
 export function districtAt(x, z) {
-  if (isMarket(x, z)) return 'market'; if (x < -336) return 'river'; if (x > 299 && heightAt(x, z) > .5) return 'hill';
-  let c = 0, r = 0; for (let i = 0; i < 7; i++) if (x > VR[i].c) c = i; for (let i = 0; i < 6; i++) if (z > HR[i].c) r = i;
+  if (isMarket(x, z)) return 'market'; if (DISTRICTS.south && x < -586) return 'south'; if (x < W0 - 6) return 'river'; if (!HILL.none && (HILL.rect ? Math.hypot(x - HILL.x, z - HILL.z) < HILL.R : x > 299) && heightAt(x, z) > .5) return 'hill'; if (DISTRICTS.north && z > SINKS[0].z1) return 'north';
+  let c = QUAY, r = 0; for (let i = QUAY; i < VR.length - 1; i++) if (x > VR[i].c) c = i; for (let i = 0; i < HR.length - 1; i++) if (z > HR[i].c) r = i;
   return districtOf(c, r);
 }
