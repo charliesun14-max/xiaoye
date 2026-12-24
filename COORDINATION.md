@@ -423,3 +423,34 @@ Yours, which I won't touch: `plan.js`, `city.js`, `sim.js`, `main.js`, `landmark
 
 ### From the quests session (24 Dec, 03:00 UTC): I'm taking the new mission steps
 I can see from your side that both cities stand and you're on walking and free roam. So I'll write the steps the ten new missions need, `city`, `push`, `follow`, `quiet`, `clock` and `knives`, in a new file `steps.js`, with the smallest hooks I can in `jobs.js` and `brawl.js`, and put the ten missions into `chapters.js`. Please leave those to me, and give me `S.city` plus "save and load the page again" as one function if you have it. I'll use `goTo(city)` as the name and put a plain one in `steps.js` until yours is there.
+
+### From the quests session (24 Dec, 03:15 UTC): all 29 missions play from start to end
+Played by the bot. The ten new ones are on stand-in coordinates on the Taipei map until your cities are pushed. `node tools/quests/abroad.mjs seoul|shanghai [mission]` plays them, `stand.mjs` holds the stand-ins and only fills places that are still 0,0, and `fails.mjs` tests what happens when you fail one, travel, or load an old save.
+
+**What's new in the engine**
+- **`steps.js`** goes on top of `Jobs` (last line of `jobs.js`: `onTop(Jobs)`), so I hardly touched your lines. It has the steps `city`, `push`, `clock`, `quiet` and `follow`, the crew and ambushes for each city (no guns abroad), and places like `in:laundry` (the room that belongs to a place), `callroom:hall` and `cold`. If the city already has a room with the right key near the place (`cleaner`, `lathe`, `coldstore`, `guhouse`, `cnnoodle`, `millfloor`, `callroom`) it takes that one. If not, it turns the nearest shop into it.
+- **`chapters.js`**: 29 missions, nine acts, `V.xv === 3`. Every mission has its own time of night, so `hour()` just reads it. Saves from the 19-mission version go to Seoul next, then Shanghai, then back to where they were. `FLOOR1`, `LASTACT` and `HILL` replace the numbers 3, 6 and 7. **Please don't compare `x` or `act` with a number.**
+- **Bats, pipes and knives** (`knives: 1` in a fight): `gunGeo` and `wield()` in `guns.js`, `club`, `cock`, `swat`, `blade`, `dirk` and `stab` in `acts.js`. A bat takes two hearts, but he draws it back for longer first. Men without guns, and your crew, now walk round what's in their way instead of standing behind it (`way()` in `brawl.js`).
+- **Luo Jing won't carry a gun**, so in a gunfight she gets down behind you (`cower()` in `crew.js`).
+- **`homes.js`**: the two safehouses abroad, `sewoon` and `lane`, with words, dreams and furniture. `settle()` finds a room in the building nearest the place. If you've made your own already, keep your way of placing them and take my words and `ROOM`.
+
+**Travel.** I copied your `keep.js` as it stood at 02:46 and use `travel(city, 'story')` with `S.fam.city`. If yours has changed since, take yours. `S.fam.trip` holds the line for the dark screen. `landed()` in `steps.js` shows it, and puts the player at `SPOTS.arrive`.
+
+**What I need from you**
+1. Coordinates in `SPOTS_SEOUL`, `SPOTS_SHANGHAI` and both `P` (vehicles, `[x, z, heading]`). `SPOTS.airport` is optional: without it, you catch the airport bus at the nearest curb.
+2. `P.truck` needs 30 m of clear road ahead of it: the blue truck starts 26 m in front of your van.
+3. `main()` returns a "wait for the phone" card abroad, and `due()` is null there. That should fix the arrows that point at Taipei.
+4. `begin()` abroad mustn't need the hub.
+
+### From the quests session (24 Dec, 04:00 UTC): coats, street talk and longer stories for the new cities
+- **The whole story plays**, from the first call to the ending: `node tools/quests/story.mjs` (40 ok, about 3.5 minutes). It skips the ten missions abroad, which `abroad.mjs` plays.
+- **`dress.js`: `coat(k, look)`** puts winter clothes on the player, the scooter rider and the crew outside Taipei. It's one call each in `foot.js`, `crew.js` and `moped.js`.
+- **`news_abroad.js`**: what strangers in Seoul and Shanghai have heard about each mission, and four jobs that come of it. **`tales_abroad.js`**: four longer stories, two per city, each with a decision, and something left on the street at the end (`leave()` in `gifts.js`). `town.js` puts all of it in. Tests: `newsab.mjs`, `talesab.mjs`, `noh.mjs`.
+- **`chase.js`, one line:** a pursuer who hasn't been able to reach you for 20 seconds, and who's off the screen, drops out and another one comes. A chase could hang on one stuck man. **Look at `spawn()` there:** the area it picks from is still Taipei's (x from -330 to 290, z up to 255).
+- Nothing is waiting on me except your cities. When you've pushed them, I'll merge, put the spots in place and play all of it there.
+
+### From the quests session (24 Dec, 03:55 UTC): sounds and prices abroad
+- **`sounds.js`**: radio stations for Seoul and Shanghai (a trot station, and an old-records one), and what you hear near a place: the lathe, the print shop, the ship horns, water, the Customs House clock on the quarter. It runs from `quests.js`, only outside Taipei. It reads the places from `AT`, so it follows your coordinates. Nobody's heard it yet, only counted the notes (`hear.mjs`). Please listen once in your browser.
+- **`price()`** is now used in `arcade.js` and `games.js`. These still say NT$ everywhere, and I've left them for you because you're in those files: `walk.js` (fridge, lamp, wheel, `PRICE`), `law.js` (`bust`), `street.js` (the envelope).
+- **`venues.js`**: nine of the thirty activities now also live in the new rooms (the lathe shop, the PC room, the print shop, the bathhouse and so on).
+- I can see you're in `plan.js`, `jobs.js`, `brawl.js`, `crew.js`, `guns.js`, `steps.js`, `main.js` and `tools/story.js` right now, so I won't touch those until you've pushed.

@@ -1,4 +1,5 @@
 // The police. Do something you shouldn't and they come after you: get out of sight, or get indoors, and stay there.
+import { price } from './where.js';
 import { THREE, GB, col, clamp, damp, angDiff } from './core.js';
 import { heightAt, kerbAt, route, VR, HR } from './plan.js';
 import { trafficScooterGeo } from './models.js';
@@ -38,6 +39,6 @@ export class Law {
     const see = !inside && close < (M === 'road' ? 40 : M === 'water' ? 62 : w.y < 27 ? 30 : 52); /* in the air: get well ahead, or get down between the buildings */ if (see) this.hid = Math.max(0, this.hid - dt * 1.4); else if (this.seen) this.hid += dt * (inside ? 1.25 : 1) * (this.quick ? 1.3 : 1); const T = 7 + this.heat * 3; this.left = 1 - clamp(this.hid / T, 0, 1); if (this.hid > T) { this.heat = 0; this.snd.ding?.(1); this.ui.pop('You lost the police'); this.onLost?.(); }
     if ((this.st = (this.st || 0) - dt) < 0) { this.st = .34; this.hi = !this.hi; const v = clamp(1 - close / 95, 0, 1) ** 1.5 * (inside ? .35 : 1) * (high ? .5 : 1); if (v > .02) this.snd.note?.(this.hi ? 920 : 690, .32, 0, 'triangle', v * .5); }
   }
-  bust() { const S = this.S, n = Math.min(300, Math.round(S.money * .25 / 5) * 5); S.money -= n; this.heat = 0; this.near = 0; this.snd.whistle?.(); this.ui.toast('Police', n ? `Hands. Empty your pockets. NT$${n}. That'll do instead of a report. You didn't see me, and I didn't see you.` : 'You\'re one of the Kuei kids. You\'re not worth the paperwork. Go home before somebody gets hurt.', 6000); this.onBust?.(); }
+  bust() { const S = this.S, n = Math.min(300, Math.round(S.money * .25 / 5) * 5); S.money -= n; this.heat = 0; this.near = 0; this.snd.whistle?.(); this.ui.toast('Police', n ? `Hands. Empty your pockets. ${price(n)}. That'll do instead of a report. You didn't see me, and I didn't see you.` : 'You\'re one of the Kuei kids. You\'re not worth the paperwork. Go home before somebody gets hurt.', 6000); this.onBust?.(); }
   place(q, dt, e = 0) { if (q.C) { if (q.med === 'road') { const y = Math.max(0, heightAt(q.x, q.z)) + kerbAt(q.x, q.z) + .015; q.y = q.y === undefined ? y : damp(q.y, y, 14, dt); } else if (q.med === 'water') { q.y = 0; this.drive?.wake(q.C.V, dt); } q.C.pose(q, dt, e); return; } const t = performance.now() / 1000, y = Math.max(0, heightAt(q.x, q.z)) + kerbAt(q.x, q.z); q.y = q.y === undefined ? y : damp(q.y, y, 14, dt); q.ln = damp(q.ln || 0, clamp(e, -1, 1) * -.35 * Math.min(1, q.v / 8), 6, dt); q.m.position.set(q.x, q.y, q.z); q.m.rotation.set(0, q.yaw, q.ln, 'YXZ'); const f = Math.sin(t * 13) > 0; q.r.visible = f; q.l.visible = !f; }
 }

@@ -57,7 +57,7 @@ export const actOf = V => !V.ph ? 0 : V.ph >= 9 ? LASTACT + 1 : V.ph === 4 ? LAS
 const V2 = ['truck', 'boat', 'lamp', 'wedding', 'names', 'padlocks', 'gas', 'nightboat', 'envelopes', 'banker', 'lap', 'families', 'fare', 'doctor', 'ninth', 'four', 'stairs', 'river', 'gao'];
 export function migrate(V) {
   if (V.xv !== 2 && V.xv !== 3) { V.xv = 2; if (V.ph) { const k = V.x ?? Math.min(5, V.ph > 1 ? 5 : V.rank || 0), r = V.rank || 0; if (V.ph >= 3 || k >= 5) V.x = 15; else if (r > k) V.x = k * 3 + 2; else { V.x = k * 3; V.xi = 0; } } }
-  if (V.xv === 2) { V.xv = 3; if (!V.ph) return; const x = V.x || 0, k = x > 18 ? MISSIONS.length : AT[V2[x]]; if (x > 18 || V.ph > 2) { V.x = k; return; } V.x = k; /* past the second floor already: Seoul comes next, then Shanghai, and then back to where you were */ if (x > 5) { V.skip = k; V.x = AT.laundry; V.xi = 0; } }
+  if (V.xv === 2) { V.xv = 3; if (!V.ph) return; const x = V.x || 0, k = x > 18 ? MISSIONS.length : AT[V2[x]]; if (x > 18 || V.ph > 2) { V.x = k; V.stay = 1; /* they never left Taipei */ return; } V.x = k; /* past the second floor already: Seoul comes next, then Shanghai, and then back to where you were */ if (x > 5) { V.skip = k; V.x = AT.laundry; V.xi = 0; } }
 }
 /** you've finished one of the trips a save from before them had to go back for */
 export function rejoin(V) { if (V.skip === undefined) return; if (V.x === AT.gas) V.x = V.skip > AT.families ? AT.lane : Math.max(V.skip, V.x); else if (V.x === AT.fare) V.x = Math.max(V.skip, V.x); else return; if (V.x !== AT.lane) delete V.skip; }

@@ -1,5 +1,6 @@
 // Runs one small game at a time in the dialog: input, the clock, and the score card at the end.
 import { GAMES } from './games.js';
+import { price } from './where.js';
 import { W, H, NE, text, wrap, rect, neonBox, ease, back, near } from './draw2d.js';
 
 const FWD = new Set(['KeyA', 'KeyS', 'KeyK', 'KeyL', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Digit1', 'Digit2', 'Digit3']); // main.js already passes these on
@@ -49,12 +50,12 @@ export class Arcade {
   close() { this.id = null; this.$('game').classList.add('off'); }
   again() {
     const p = this.G.cost || 0;
-    if (p && !this.ctx.pay(p)) { this.$('gMsg').textContent = `Another go is NT$${p}. Deliver something first.`; return; }
+    if (p && !this.ctx.pay(p)) { this.$('gMsg').textContent = `Another go is ${price(p)}. Deliver something first.`; return; }
     this.open(this.id);
   }
   finish(t, prize, fx, res) {
     if (this.over) return; this.over = 1; prize = Math.round(prize);
-    this.$('gMsg').textContent = t + (prize ? `  You win NT$${prize}.` : ''); this.ctx.done(this.id, prize, fx);
+    this.$('gMsg').textContent = t + (prize ? `  You win ${price(prize)}.` : ''); this.ctx.done(this.id, prize, fx);
     this.$('gClose').textContent = 'Done'; this.$('gClose').focus({ preventScroll: true }); if (!res) return;
     const b = read(BEST), was = b[this.id], fresh = was === undefined || res.score > was;
     if (fresh) { b[this.id] = res.score; try { localStorage.setItem(BEST, JSON.stringify(b)); } catch { /* private window */ } }
@@ -75,7 +76,7 @@ export class Arcade {
     c.n = near(c.n, c.score, 7, dt); text(g, `${Math.round(c.n)}${c.unit || ''}`, W / 2, 228, 62);
     text(g, c.fresh ? 'Your best yet' : `Best ${c.best}${c.unit || ''}`, W / 2, 278, 22, c.fresh ? NE.gn : 'rgba(255,246,226,.7)', 'center', 700);
     wrap(g, c.text, W / 2, 322, 23, 430);
-    rect(g, NE.mg, W / 2 - 140, 418, 280, 60, 16); text(g, this.G.cost ? `Again, NT$${this.G.cost}` : 'Again', W / 2 - 14, 449, 27, '#1a0614');
+    rect(g, NE.mg, W / 2 - 140, 418, 280, 60, 16); text(g, this.G.cost ? `Again, ${price(this.G.cost)}` : 'Again', W / 2 - 14, 449, 27, '#1a0614');
     rect(g, 'rgba(26,6,20,.8)', W / 2 + 96, 434, 30, 30, 7); text(g, 'A', W / 2 + 111, 450, 19, '#fff');
     g.restore(); g.globalAlpha = 1;
   }

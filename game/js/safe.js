@@ -82,7 +82,7 @@ const stove = (k, x, z) => { k.c(x, .12, z, .3, .62, '#22252a', 0, 18, .3, SHINY
 const rug = (k, x, z, w, d, c, e) => { k.b(x, .006, z, w, .012, d, c); k.b(x, .008, z, w - .14, .013, d - .14, e); k.b(x, .01, z, w - .24, .014, d - .24, c); };
 const kitchen = (k, u, w, top = '#cfd6d8') => { k.counter(u, .32, w, .58, .88, '#e8e4da', top, SHINY); k.b(u + w * .22, .885, .32, .46, .012, .36, '#7a8286', 0, SHINY); k.c(u + w * .22, .89, .1, .016, .26, STEEL, 0, 8, .016, SHINY); k.b(u + w * .22, 1.14, .17, .02, .02, .16, STEEL, 0, SHINY); k.pot(u - w * .24, .88, .32, .14, .17, '#e8e4da'); k.b(u, 1.5, .18, w, .5, .32, '#d8cfc0', 0, SHINY); k.b(u, 1.485, .2, w - .1, .014, .03, k.P.a, 4); for (let i = 0; i < 4; i++) k.cup(u - .06 + i * .1, .88, .16 + (i % 2) * .07, ['#c4281c', '#f0ece2', '#3a6a8a', '#e8a21c'][i], .035, .09); };
 
-const ROOM = {
+export const ROOM = {
   lan(k) { // the bedroom you grew up in for one month: lace, a rice cooker, and your mother's chair
     const { w, D, r } = k; k.shell({ floor: '#b8926a', pat: 3, wall: '#e8dcc4' }); k.lamps(Math.round(w / 3), Math.round(D / 3), 1.9, '#ffdcae', '#a08c70', 'paper'); k.front('flat', { door: .5, hw: .55, panel: '#8a2a22' });
     rug(k, w / 2, -D * .52, Math.min(2.6, w - 2.6), 1.7, '#7a2a2c', '#c8a060'); k.along('L', L => { bed(k, Math.min(L - .95, L * .7), 1.25, '#7a4a30', '#b8433a', -1); lamp(k, Math.min(L - .95, L * .7) + .85 > L - .2 ? L - .22 : Math.min(L - .95, L * .7) + .85, .24, .5); k.pic('fu', .5, 1.4, .03, .46, .3); }, 1);
@@ -93,19 +93,6 @@ const ROOM = {
     const { w, D } = k; k.shell({ floor: '#5a5e58', pat: 5, wall: '#4f7a62', ceil: '#6a7a70' }); k.lamps(2, 2, 2.1, '#ffcf96', '#8a9a90', 'bulb'); k.front('flat', { door: .5, hw: .6, panel: '#2c4a3a', wallC: '#3f6a52' }); for (const s of ['L', 'R', 'B']) k.along(s, L => { for (let x = .14; x < L; x += .27) k.b(x, .12, .02, .12, k.H - .3, .035, '#466e58'); });
     k.along('B', L => { board(k, L / 2 + .15, 1.7); crate(k, L / 2 - 1.05, .35, .5); lamp(k, L / 2 - 1.05, .35, .4); }); k.along('L', L => { bed(k, 1.0, .95, '#3a4a44', '#5a6a4a', 1); k.b(L - .7, 0, .35, 1.0, .75, .55, '#6a5a3a', 0, WOOD); k.b(L - .8, .75, .35, .42, .22, .16, '#1a1d22', 0, SHINY); k.c(L - .9, .78, .44, .07, .012, '#3a3f46', 0, 14); k.b(L - .7, .8, .435, .1, .08, .01, k.P.a, 3); k.sol(L - .7, .35, .5, .28, .75); });
     k.along('R', L => { closet(k, .85, 1.1, '#4a5248'); locker(k, L - .8, 1.05); }); k.at(w * .3, 0, -1.05, 0, () => { crate(k, 0, 0, .62); k.bottle(.12, .5, .05, '#2f8a4a'); k.cup(-.12, .5, 0, '#e8e4da'); k.stool(.62, .1, '#c8352c', .45); }); k.c(w - .35, 0, -D / 2, .24, .82, '#2a5a7a', 0, 16, .24, SHINY); k.c(w - .35, .4, -D / 2, .245, .03, k.P.b, 2.4, 16); k.sol(w - .35, -D / 2, .24, .24, .9);
-  },
-  sewoon(k) { // a radio repair room with a bed put in it: a bench, a bar heater, and shelves of dead transistors
-    const { w, D, r } = k; k.shell({ floor: '#8f8a74', pat: 5, wall: '#c9c6b2', low: '#6f8a86', ceil: '#a8a594' }); k.lamps(2, 1, 1.5, '#ffe0b0', '#6a665a', 'bulb'); k.front('flat', { door: .5, hw: .55, panel: '#2f4a5a', wallC: '#77746c' });
-    k.along('L', L => { bed(k, L - 1.0, 1.05, '#5a4a3c', '#4a5a72', -1); closet(k, L - 3.3 > .7 ? L - 3.4 : .75, 1.1, '#5a5248'); }); k.along('R', L => { board(k, 1.3, 1.6); locker(k, L - .8, 1.05); });
-    k.along('B', L => { const u = L * .56; k.b(u, 0, .36, 2.5, .76, .62, '#6a6458', 0, WOOD); k.b(u, .76, .36, 2.56, .04, .68, '#4f6a58', 0, SHINY); k.sol(u, .36, 1.25, .34, .85); for (let y = 0; y < 2; y++) { k.b(u, 1.35 + y * .42, .16, 2.5, .03, .28, '#5a5248', 0, WOOD); for (let i = 0; i < 9; i++) { const c = ['#3a3f46', '#8a2f24', '#c9c2ae', '#2f5a6a', '#6a5a3a'][r() * 5 | 0], x = u - 1.1 + i * .27; k.b(x, 1.38 + y * .42, .17, .2, .14 + r() * .12, .16, c, 0, SHINY); k.b(x + .05, 1.42 + y * .42, .253, .06, .05, .006, y && i % 3 === 0 ? '#ffb04a' : '#d8d2c0', y && i % 3 === 0 ? 2 : 0); } } k.b(u - .5, .8, .34, .42, .16, .3, '#23262b', 0, SHINY); for (let i = 0; i < 3; i++) k.c(u - .62 + i * .12, .965, .34, .03, .02, '#c9ced0', 0, 12); k.b(u + .5, .8, .42, .5, .012, .34, '#d8d2b8'); k.limb([u + .95, .8, .2], [u + .75, 1.22, .34], .014, .014, col(STEEL), 0, SHINY, 6); k.c(u + .72, 1.16, .36, .1, .1, '#2f7a62', 0, 16, .05); k.c(u + .72, 1.15, .36, .07, .01, '#ffe6b8', 4, 14); k.stool(u, .98, '#7a2a2c', .5); });
-    k.at(w * .5, 0, -D * .45, 0, () => { k.b(0, 0, 0, .66, .34, .22, '#d8d4c8', 0, SHINY); for (let i = 0; i < 3; i++) k.b(0, .08 + i * .09, .115, .54, .014, .014, '#ff6a2a', 3); k.sol(0, 0, .34, .13, .4); }); rug(k, w * .42, -D * .52, 1.5, 1.1, '#3a4a5a', '#a89a78');
-  },
-  lane(k) { // the son's room over the noodle shop: his model ships, his exam papers, and the smell of broth coming up through the boards
-    const { w, D, r } = k; k.shell({ floor: '#7a5238', pat: 3, wall: '#d9d2ba', low: '#5f7d6c', ceil: '#cfc9b6' }); k.lamps(Math.max(1, Math.round(w / 3.4)), Math.max(1, Math.round(D / 3.4)), 1.7, '#ffdca6', '#8a8270', 'bulb'); k.front('flat', { door: .5, hw: .55, panel: '#6a3a24' });
-    k.along('L', L => { bed(k, Math.max(1.1, L * .5), 1.05, '#6a4028', '#3f6a8a', -1); }); k.along('R', L => { closet(k, .95, 1.1, '#6a4430'); if (L > 3.9) board(k, L - 1.3, 1.5); });
-    k.at(w, 0, 0, PI, () => locker(k, .75, .95)); k.along('B', L => { const u = L * .5, n = L > 3 ? 1.5 : 1.1; k.b(u, .72, .34, n, .05, .6, '#7a5238', 0, WOOD); for (const x of [-n / 2 + .05, n / 2 - .05]) k.b(u + x, 0, .34, .05, .72, .56, '#6a4430', 0, WOOD); k.sol(u, .34, n / 2, .3, .8); k.chair(u, .92, PI, '#5a3a24', '#5f7d6c'); k.b(u - n * .28, .77, .32, .34, .018, .24, '#efe8d4'); k.b(u - n * .28 + .03, .788, .33, .32, .012, .22, '#e2dcc6'); k.c(u + n * .3, .77, .24, .07, .02, '#2a2e34', 0, 14); k.limb([u + n * .3, .78, .24], [u + n * .18, 1.12, .3], .01, .01, col(STEEL), 0, SHINY, 6); k.c(u + n * .16, 1.06, .32, .08, .09, '#a8352a', 0, 14, .04); k.c(u + n * .16, 1.05, .32, .06, .01, '#ffe2ae', 4, 12);
-      k.b(u, 1.5, .13, n, .03, .22, '#6a4430', 0, WOOD); for (let i = 0; i < 3; i++) { const x = u - n * .34 + i * n * .34, c = ['#a8352a', '#2f5a7a', '#d8d2c0'][i]; k.b(x, 1.53, .13, .3, .06, .07, c); k.b(x, 1.59, .13, .16, .05, .05, '#efe8d4'); k.c(x + .03, 1.64, .13, .014, .08, '#3a3f46', 0, 8); k.b(x - .06, 1.64, .13, .006, .14, .006, '#8f979a'); } });
-    rug(k, w * .52, -D * .5, Math.min(1.5, w - 2.4), 1.1, '#5a2a24', '#c8a060');
   },
   temple(k) { // whitewash, a hard bed, and incense through the wall
     const { w, D } = k; k.shell({ floor: '#8a5a44', pat: 1, wall: '#e8d8bc', low: '#8a2a1e' }); k.lamps(2, 2, 1.9, '#ffc284', '#9a8070', 'lantern'); k.front('flat', { door: .5, hw: .58, panel: '#7a1c14', wallC: '#a85a44' });
@@ -128,6 +115,7 @@ const ROOM = {
     k.at(w * .5, 0, -D * .5, 0, () => rug(k, 0, 0, 1.5, 1.2, '#7a3a2a', '#c8a070')); k.at(1.25, 0, -1.0, 0, () => { k.table(0, 0, .95, .55, '#7a5a3a', '#5a4028', .72); lamp(k, -.3, 0, .72); k.b(.15, .72, 0, .28, .03, .2, '#f0ece0'); k.b(.32, .72, .05, .2, .12, .14, '#c8352c', 0, SHINY); k.b(.32, .77, .125, .09, .025, .004, '#fff'); k.b(.32, .74, .125, .025, .09, .004, '#fff'); k.sol(0, 0, .46, .27, .74); });
   },
 };
+export { bed, closet, locker, board };
 DESIGN.safe = k => (ROOM[k.R.safe] || ROOM.lan)(k);
 
 // ================= what they do =================

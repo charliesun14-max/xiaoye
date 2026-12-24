@@ -108,6 +108,17 @@ export const GIVEN_SEOUL = ['Ji-woo', 'Min-jun', 'Seo-yeon', 'Hyun-woo', 'Eun-ji
 export const TITLES_SEOUL = ['Mr.', 'Mrs.', 'Ms.'];
 /** the same rooms, with what you'd get here: [what you do, what happens] */
 export const SERVE_SEOUL = {
+  conv: ["Buy a triangle kimbap and a hot coffee", "You pull the plastic off in the wrong order, and the seaweed tears. The clerk shows you how, without looking up."],
+  lan: ["Have a bowl of bean sprout soup", "It's too hot to eat, and you eat it anyway. She cracks an egg into it when you're not looking."],
+  fruit: ["Buy a bag of tangerines", "There are ten in the bag, and she puts in an eleventh. You eat two of them before you've reached the corner."],
+  bar: ["Order a beer and dried pollack", "You tear it into strips, like everybody else. It takes about as long as the beer does."],
+  icecream: ["Have two scoops", "Black sesame, and something green. It's four degrees outside. There's a line."],
+  bakery: ["Buy a warm red bean bun", "It's still warm. You hold it for a minute before you eat it."],
+  sky: ["Order a hot citron tea", "It's sweet, and it burns your tongue. From up here the whole city looks calm."],
+  xcart: ["Buy a roasted sweet potato, wrapped in newspaper", "It warms your hands through your gloves. The date on the newspaper is from last spring."],
+  radio: ["Dedicate a song", "He asks who it's for. You say a name, and he doesn't write it down. He just turns it up."],
+  photo: ["Have your portrait taken", "The flash goes off. He asks if you want them to fix your eyes. You say to leave them."],
+  shutter2: ["Read the notice", "\"Cleared for Redevelopment, District 3.\" Somebody's written under it in marker: \"1974 to now. Thank you, everybody.\""],
   noodle: ["Have a bowl of kalguksu", "Knife-cut noodles in a broth that's nearly white. You burn your tongue, and you don't mind."],
   breakfast: ["Have the ox-blood soup", "It comes boiling, with rice on the side. The man next to you has fallen asleep holding his spoon."],
   tea: ["Order a barley tea", "It's free with the food, and it's hot. You hold it in both hands."],

@@ -2,12 +2,18 @@
 import { THREE, GB, col, clamp, rng } from './core.js';
 import { geoOf, clearAt, ground } from './actors.js';
 import { AT } from './tasks.js';
+import { TALES } from './tales.js';
 
 const TAU = Math.PI * 2, ease = t => t * t * (3 - 2 * t);
 export class Gifts {
   constructor(c) { Object.assign(this, c); this.on = {}; this.k = {}; }
   /** now = false lets it grow in; true for a game picked up again */
-  give(k, now) { if (this.on[k]) return; this.on[k] = 1; this.k[k] = now ? 1 : 0; this[k]?.(); }
+  give(k, now) { if (this.on[k]) return; this.on[k] = 1; this.k[k] = now ? 1 : 0; this[k] ? this[k]() : this.leave(TALES[k]?.left); }
+  /** abroad: a few plain things around a place */
+  leave(l) {
+    if (!l) return; const [what, at, n, rad] = l, [cx, cz] = AT[at], r = rng(n * 77 + at.length), P = []; for (let i = 0; i < 160 && P.length < n; i++) { const a = r() * TAU, d = 2 + r() * rad, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (clearAt(x, z, .4) && P.every(p => Math.hypot(p[0] - x, p[1] - z) > 1.1)) P.push([x, z, r() * TAU]); }
+    const m = new THREE.InstancedMesh(geoOf(what), this.mat, Math.max(1, P.length)), o = new THREE.Object3D(); m.count = P.length; P.forEach(([x, z, a], i) => { o.position.set(x, ground(x, z) + .004, z); o.rotation.y = a; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.frustumCulled = false; this.scene.add(m); (this.kept ||= []).push(m);
+  }
   // lamps left out along cat lane, so that nobody walks it in the dark
   lane() { const [, cz] = AT.cats, l = []; for (let i = 0; i < 18; i++) { const x = -66 + i * 3.15, z = cz + (i % 2 ? 3.35 : -2.45); if (clearAt(x, z, .16)) l.push([x, z]); } this.ll = l; this.lamps = new THREE.InstancedMesh(geoOf('lamp'), this.mat, l.length); this.lamps.frustumCulled = false; this.scene.add(this.lamps); this.light(this.k.lane); }
   light(k) { const m = new THREE.Matrix4(); this.ll.forEach(([x, z], i) => { const e = Math.max(.001, ease(clamp(k * 2 - i / this.ll.length, 0, 1))); m.makeScale(e * 1.8, e * 1.8, e * 1.8); m.setPosition(x, ground(x, z) + .004, z); this.lamps.setMatrixAt(i, m); }); this.lamps.instanceMatrix.needsUpdate = true; }
