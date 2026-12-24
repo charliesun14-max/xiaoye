@@ -43,7 +43,10 @@ export function walkway(x0, z0, x1, z1, side = 1) {
     const a = N[i], b = N[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 14) continue; const tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L, w = wide((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.abs(tx) > .5), ka = i || !a0 ? Math.min(6.5, L * .3) : 0, kb = i < N.length - 2 || !a1 ? Math.min(6.5, L * .3) : 0;
     let best = null, bs = 1e9; for (const s of [side, -side]) for (const e of [0, -.8, .9, -2.2, 2.8, 4.6]) { const ox = -tz * (w + e) * s, oz = tx * (w + e) * s, q = [[a[0] + tx * ka + ox, a[1] + tz * ka + oz], [b[0] - tx * kb + ox, b[1] - tz * kb + oz]], c = stuck(...q[0], ...q[1]) * 3 + stuck(...P.at(-1), ...q[0]) * 3 + (s === side ? 0 : 2) + Math.abs(e) * .6; if (c < bs) { bs = c; best = q; } if (c < .1) break; } P.push(...best);
   }
-  P.push([x1, z1]); return P;
+  P.push([x1, z1]);
+  // any stretch that still goes through something steps out to one side and back: planters down the middle of the river walk, say
+  for (let i = 1; i < P.length; i++) { const [ax, az] = P[i - 1], [bx, bz] = P[i], L = Math.hypot(bx - ax, bz - az); let bs = stuck(ax, az, bx, bz), best = null; if (!bs || L < 6) continue; const tx = (bx - ax) / L, tz = (bz - az) / L; for (const o of [2.4, -2.4, 3.6, -3.6, 5, -5, 7, -7]) for (const k of [1.5, 4]) { const q = [[ax + tx * k - tz * o, az + tz * k + tx * o], [bx - tx * k - tz * o, bz - tz * k + tx * o]], c = stuck(ax, az, ...q[0]) + stuck(...q[0], ...q[1]) + stuck(...q[1], bx, bz) + Math.abs(o) * .05; if (c < bs) { bs = c; best = q; } } if (best) { P.splice(i, 0, ...best); i += 2; } }
+  return P;
 }
 export const lengthOf = P => { let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return L; };
 /** point at distance s along a line */

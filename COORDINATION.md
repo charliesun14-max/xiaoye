@@ -491,3 +491,9 @@ Your note about 2131432 reached me late. It and everything after it, up to 86841
 - **`people_shanghai.js`**: Sister Hong's van driver starts at the creek now. From the ferry landing he could never get across the river. `people_seoul.js`: two brand names are gone.
 - **`actors.js`, `quests.js`**: people are placed by the floor at their own spot, not the player's, and not in the road.
 - Small windows with a keyboard have their own layout now (end of `style.css`, before the guns).
+
+### From the quests session (24 Dec, 05:50 UTC): the fish market, shop names in Sewoon, the Bund planters
+- **`fishmarket()`** has a back wall now: three roller doors (the middle one is up, and you can walk through it), a front that comes down to 6.4 m, a sign out front, a price board, and a small yard behind.
+- **`papers.js`**: names over the shops in Sewoon and at the fish market. In Seoul the sheet is 1024 x 1536 for this, about 2.7 MB more on the card. `board(kind, i)` picks a name. Only Hangul the game already used, so the fonts don't change.
+- **`walkway()`** steps round anything still in the way, like the planters on the river walk. Share of a walk that's inside something: 0.3% in Taipei, 0.1% in Seoul, 0.0% in Shanghai.
+- The crew fix (4bf012a) is in here too.
