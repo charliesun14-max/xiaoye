@@ -103,7 +103,7 @@ async function boot() {
   traffic.honk = o => { const d = Math.hypot(o.x - rider.x, o.z - rider.z); if (d < 30) snd.horn(false, d); };
   const sv = load(); if (sv.opt) Object.assign(opt, sv.opt); if (CARE > 1) { opt.auto = true; opt.q = Math.min(opt.q, 3 - CARE); } applyOpt(); if (sv.stamps) S.stamps = new Set(sv.stamps); if (sv.rooms) S.rooms = new Set(sv.rooms); if (sv.did) S.did = new Set(sv.did); S.runs = sv.runs || {}; S.last = sv.last || null; if (sv.look) { S.look = sv.look; } walk.wear(); titleButtons();
   for (let i = 0; i < 60; i++) traffic.spawn(rider.x, rider.z, 14, null);
-  quests = new Quests({ S, ui, snd, inp, world, env, walk, rider, inner, hub, live, npcs, crowd, scene, cam, mats, help, me, book, tgt, nameOf, zhOf, saveGame: save }); jobs.join(quests); atlas = new Atlas({ S, ui, snd, me, jobs, quests, safe, runs, drive, inner, npcs, live, rider, city, tgt, path: () => jobs.track === 'order' && tgt() ? path : jpath || S.qpath });
+  quests = new Quests({ flow, S, ui, snd, inp, world, env, walk, rider, inner, hub, live, npcs, crowd, scene, cam, mats, help, me, book, tgt, nameOf, zhOf, saveGame: save }); jobs.join(quests); atlas = new Atlas({ S, ui, snd, me, jobs, quests, safe, runs, drive, inner, npcs, live, rider, city, tgt, path: () => jobs.track === 'order' && tgt() ? path : jpath || S.qpath });
   sky2 = new Weather({ S, scene, cam, snd, opt, fighting: () => jobs.fighting });
   record = new Record({ S, ui, snd, walk, rider, drive, law, brawl, leap, flow, jobs, quests, garage, taxi, happen, weather: sky2, turf: () => turf });
   turf = walk.turf = new Turf({ S, ui, snd, scene, cam, mats, walk, rider, jobs, brawl, law, happen, atlas, inner, runs, save, money, record: () => record }); atlas.turf = turf;
