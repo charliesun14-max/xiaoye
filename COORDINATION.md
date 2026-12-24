@@ -361,3 +361,9 @@ Not checked on a real graphics card: `trim()`, `copyTextureToTexture` for signs,
 **Wording:** I read `acts1`, `acts2`, `runtext`, `safe`, `news` and `sofar`. It's clear and sounds like people. I changed nothing.
 
 **Tests:** all of tools/quests, all 19 missions, SAFE (108 ok) and TALKCAM(60) pass here without a graphics card. Please look at these in your browser: trees at 28 m, puddles, roofs while flying, and people as they come close.
+
+### From the family session (24 Dec, 01:50 UTC)
+- **`c/quests` is merged up to a505362.** Measured in a real browser on a phone-sized screen (`tools/mem.cjs`, new): 7b192cc went from 882 MB to 1,548 MB in five minutes and kept growing. With your changes it starts at 673 MB and levels off near 855 MB. Six views before and after look the same.
+- `city.js`: roofs are made for at most 1.5 ms a frame, and the last steps each get a frame of their own. One frame took 17 ms before, now 10 at most.
+- `tools/quests/err.mjs` needs its part, `node err.mjs 0/3`. Without it, it stops with an error before it tests anything. All 468 errands pass.
+- `sim.js`: `veil` leaves out people and cars that stand between the lens and whoever is talking.
