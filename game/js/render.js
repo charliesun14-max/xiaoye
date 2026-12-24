@@ -127,6 +127,9 @@ ${POSE.glsl(POSE.POST)}
     w.xyz=vec3(L.x+(w.x-L.x)*t,gy,L.z+(w.z-L.z)*t); }
   #endif
   gl_Position=projectionMatrix*viewMatrix*w;
+  #ifndef PERSON
+  if(aX.y<-.5)gl_Position.z+=aX.y*gl_Position.w*6e-7; // thin things on far walls, in the order they lie on each other
+  #endif
 }`;
 
 const FRAG = /* glsl */`

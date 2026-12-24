@@ -4,6 +4,8 @@
 import { GB, col, rng, sidesOf, UVW, lerp, clamp, TAU } from './core.js';
 
 export { GB, col, rng, sidesOf, UVW, lerp, clamp, TAU };
+/** something thin on a wall: the vertex shader (render.js) brings it a hair nearer, so that it holds from across a river. flat(1) lies on the wall, flat(2) on that, and so on */
+export const flat = (n, x = 0) => [x, -n], FLAT = -2;
 export const ON = [2, 0], C = h => typeof h === 'string' ? col(h) : h;
 const WARM = ['#ffc98a', '#ffdcae', '#ffe9cc', '#ffb870', '#e8f0ff'].map(col), DARK = col('#0d1218');
 /** a face that always looks away from the point c, whichever way round it's given */
@@ -11,8 +13,8 @@ export const face = (g, p, q, r, s, c, co, em = 0, ax, uv) => { const nx = (r[1]
 export const block = (g, x0, z0, x1, z1, y0, y1, co, em = 0, ax, faces = 'FBLRT') => g.box({ x: x0, z: z0, tx: 1, tz: 0, nx: 0, nz: 1 }, 0, x1 - x0, y0, y1, 0, z1 - z0, UVW, C(co), em, faces, ax, UVW, em);
 /** rows of windows on one side of a building. lit: how many are on. Each closes at its own hour */
 export function panes(g, f, s0, s1, y0, y1, nx, ny, { lit = .35, w = .55, h = .62, seed = 1, sill = null, o = .04, arch = 0, always = 0, em = .85, dark = DARK } = {}) {
-  const r = rng(seed), dw = (s1 - s0) / nx, dh = (y1 - y0) / ny; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = s0 + (i + .5 - w / 2) * dw, b = a + dw * w, c = y0 + (j + .5 - h / 2) * dh, d = c + dh * h, on = r() < lit, t = r(); g.wall(f, a, b, c, d, o, UVW, on ? WARM[r() * 5 | 0] : dark, on ? em * (.6 + r() * .6) : .02, always ? ON : [on ? .1 + t * .9 : 0, 0]);
-    if (arch) { const P = (s, y) => [f.x + f.tx * s + f.nx * o, y, f.z + f.tz * s + f.nz * o], m = (a + b) / 2, R = (b - a) / 2; let q = P(b, d); for (let k = 1; k <= 5; k++) { const v = P(m + Math.cos(k / 5 * Math.PI) * R, d + Math.sin(k / 5 * Math.PI) * R); g.quad(P(m, d), q, v, v, UVW, on ? WARM[1] : dark, on ? em * .8 : .02, always ? ON : [on ? .1 + t * .9 : 0, 0]); q = v; } }
+  const r = rng(seed), dw = (s1 - s0) / nx, dh = (y1 - y0) / ny; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = s0 + (i + .5 - w / 2) * dw, b = a + dw * w, c = y0 + (j + .5 - h / 2) * dh, d = c + dh * h, on = r() < lit, t = r(); g.wall(f, a, b, c, d, o, UVW, on ? WARM[r() * 5 | 0] : dark, on ? em * (.6 + r() * .6) : .02, [always ? ON[0] : on ? .1 + t * .9 : 0, FLAT]);
+    if (arch) { const P = (s, y) => [f.x + f.tx * s + f.nx * o, y, f.z + f.tz * s + f.nz * o], m = (a + b) / 2, R = (b - a) / 2; let q = P(b, d); for (let k = 1; k <= 5; k++) { const v = P(m + Math.cos(k / 5 * Math.PI) * R, d + Math.sin(k / 5 * Math.PI) * R); g.quad(P(m, d), q, v, v, UVW, on ? WARM[1] : dark, on ? em * .8 : .02, [always ? ON[0] : on ? .1 + t * .9 : 0, FLAT]); q = v; } }
     if (sill) g.box(f, a - .12, b + .12, c - .16, c, 0, .16, UVW, sill, 0, 'FTLR'); }
 }
 /** the same wall frame, moved out by o */
@@ -26,7 +28,7 @@ export const pyramid = (g, x0, z0, x1, z1, y0, y1, t, co, em = 0, ax) => { const
 export function loft(g, ring, y0, y1, n, co, { em = 0, ax, lit = 0, seed = 1, rows = 1, cols = 1, top = 1, glow = null } = {}) {
   const r = rng(seed); let A = ring(0); const K = A.length; for (let j = 1; j <= n; j++) { const B = ring(j / n), a = lerp(y0, y1, (j - 1) / n), b = lerp(y0, y1, j / n), c = [A.reduce((q, p) => q + p[0], 0) / K, (a + b) / 2, A.reduce((q, p) => q + p[1], 0) / K];
     for (let i = 0; i < K; i++) { const k = (i + 1) % K, P = (u, v) => { const p = [lerp(A[i][0], A[k][0], u), lerp(A[i][1], A[k][1], u)], q = [lerp(B[i][0], B[k][0], u), lerp(B[i][1], B[k][1], u)]; return [lerp(p[0], q[0], v), lerp(a, b, v), lerp(p[1], q[1], v)]; }; face(g, P(0, 0), P(1, 0), P(1, 1), P(0, 1), c, typeof co === 'function' ? co(i, j / n) : co, em, ax);
-      if (lit) for (let u = 0; u < cols; u++) for (let v = 0; v < rows; v++) if (r() < lit) { const e = .02, w = [P((u + .1) / cols, (v + .25) / rows), P((u + .9) / cols, (v + .25) / rows), P((u + .9) / cols, (v + .8) / rows), P((u + .1) / cols, (v + .8) / rows)].map(p => [p[0] + (p[0] - c[0]) * e, p[1], p[2] + (p[2] - c[2]) * e]); face(g, ...w, c, glow || WARM[r() * 5 | 0], .5 + r() * .5, [.15 + r() * .85, 0]); } }
+      if (lit) for (let u = 0; u < cols; u++) for (let v = 0; v < rows; v++) if (r() < lit) { const e = .02, w = [P((u + .1) / cols, (v + .25) / rows), P((u + .9) / cols, (v + .25) / rows), P((u + .9) / cols, (v + .8) / rows), P((u + .1) / cols, (v + .8) / rows)].map(p => [p[0] + (p[0] - c[0]) * e, p[1], p[2] + (p[2] - c[2]) * e]); face(g, ...w, c, glow || WARM[r() * 5 | 0], .5 + r() * .5, [.15 + r() * .85, FLAT]); } }
     A = B; } if (top) { const c = [A.reduce((q, p) => q + p[0], 0) / K, y0, A.reduce((q, p) => q + p[1], 0) / K]; for (let i = 0; i < K; i++) { const k = (i + 1) % K, m = [c[0], y1, c[2]]; face(g, m, [A[i][0], y1, A[i][1]], [A[k][0], y1, A[k][1]], [A[k][0], y1, A[k][1]], c, typeof co === 'function' ? co(i, 1) : co, em, ax); } }
 }
 export const square = (w, d = w, rot = 0, cx = 0, cz = 0) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const x = a * w / 2, z = b * d / 2, c = Math.cos(rot), s = Math.sin(rot); return [cx + x * c - z * s, cz + x * s + z * c]; });
