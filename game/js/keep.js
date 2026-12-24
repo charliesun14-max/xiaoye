@@ -5,7 +5,7 @@ const named = () => { try { const n = globalThis.name || ''; return n.startsWith
 let bare = false, mem = null;
 export const load = () => { if (bare) return mem; try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { bare = true; return mem = named(); } };
 export const store = o => { const v = { ...load(), ...o }; if (!bare) try { localStorage.setItem(KEY, JSON.stringify(v)); return; } catch { bare = true; } mem = v; try { globalThis.name = TAG + JSON.stringify(v); } catch { /* it lasts as long as the page does */ } };
-/** which city was asked for */
-export const wanted = () => load().city;
+/** which city was asked for. Nobody asking means the one the story has got to, so carrying on needs no second wait */
+export const wanted = () => { const v = load(), f = v.fam; return v.go || !(f && (f.ph > 0 || f.op)) ? v.city : f.city || 'taipei'; };
 /** go: 'free' to drive about there, 'story' to carry on from the save, 'new' to start again from the beginning */
 export function travel(city, go) { store({ city, go }); try { const u = new URL(location.href); if (u.searchParams.has('city')) { u.searchParams.set('city', city); location.replace(u); return; } } catch { /* then the page as it is */ } location.reload(); }

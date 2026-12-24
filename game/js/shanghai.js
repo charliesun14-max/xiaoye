@@ -83,7 +83,7 @@ export const payroll = {
     ['shoot', 'place:lane', { now: 1, n: 4, guns: 4, waves: [3], heavy: 1 }, 'Tao\'s man', 'We just want the notebooks! The old man fell, all right? He fell! Nobody touched him!'],
     ['scene', 'here', [['Hai', 'That\'s it. That\'s the nine minutes started. Leave the guns. In the drain. LEAVE them.'], ['Luo Jing', 'My van\'s on the corner. If we\'re over the creek before they close the bridges, we\'re just three people in a van.']]],
     ['take', 'van', P.creek, 'Get in Luo Jing\'s van', { c: '#8a8d92', heat: 3 }],
-    ['ride', 'place:creek', 'Get across Suzhou Creek before they close the bridges', { sec: 110, late: 'They\'ve closed Waibaidu Bridge. They\'ve closed all of them. Try again, and don\'t stop for the lights.' }],
+    ['ride', 'place:creek', 'Get across Suzhou Creek before they close the bridges', { sec: 125, late: 'They\'ve closed Waibaidu Bridge. They\'ve closed all of them. Try again, and don\'t stop for the lights.' }],
     ['lose'],
     ['scene', 'here', [['Hai', 'I left my jacket on him. My name\'s in the collar. ...It\'s fine. It\'s not the kind of name that\'s written down anywhere.'], ['Luo Jing', 'The noodle lady\'s going to sit with him. She texted. She says she\'s put the light on.']]],
   ],
