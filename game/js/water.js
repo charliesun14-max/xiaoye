@@ -6,6 +6,7 @@ import { block, bricks, rail, steps, ON } from './land.js';
 import { LAND_SEOUL } from './land_seoul.js';
 import { LAND_SHANGHAI } from './land_shanghai.js';
 import { lm, LAMPS } from './city.js';
+import { PAPERS } from './papers.js';
 
 const STONE = '#8f8a80', DARKER = '#7d786f', COPE = '#a8a398';
 /** put a landmark down: x, z, which way it faces (0 is +z), and how big. Its walls, lamps and named spots turn with it */
@@ -13,6 +14,7 @@ export function set(scene, mats, L, x, z, a = 0, o = {}) {
   const k = o.k || 1, m = new THREE.Mesh(L.g.build(), mats.s), c = Math.round(Math.cos(a)), s = Math.round(Math.sin(a)), P = (u, v) => [x + (u * c + v * s) * k, z + (-u * s + v * c) * k]; m.position.set(x, o.y || 0, z); m.rotation.y = a; m.scale.setScalar(k); scene.add(m);
   if (!o.ghost) for (const [x0, z0, x1, z1, h] of L.solids) { const p = P(x0, z0), q = P(x1, z1); solid(Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1]), h * k + (o.y || 0), o.y > 1 ? o.y - .5 : undefined); }
   for (const [u, v, r, h, e] of L.lamps) lm.spot(...P(u, v), r * k, h, e);
+  for (const [u, y, v, nx, nz, ...q] of L.papers || []) { const p = P(u, v); PAPERS.push([p[0], y * k + (o.y || 0), p[1], nx * c + nz * s, -nx * s + nz * c, ...q]); }
   const p = P(L.box[0], L.box[1]), q = P(L.box[2], L.box[3]); return { m, P, at: Object.fromEntries(Object.entries(L.at || {}).map(([n, v]) => [n, v.length > 1 ? P(v[0], v[1]) : v])), box: [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1])] };
 }
 export function water(scene, mats, city) {

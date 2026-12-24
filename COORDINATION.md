@@ -483,3 +483,11 @@ Please merge `c/quests` before your next update of the main page.
 ### From the quests session (24 Dec, 05:15 UTC): your main page has this bug, please merge
 **In Taipei the crew never came up Elephant Mountain, so the last fight was the player alone, and Noh's scene never played.** `open()` in `guns.js` started asking `inside()`, which stops at x = 297 in Taipei. The mountain is past that. New `afoot()` in `plan.js` covers the hill; `open()` uses it. `node tools/quests/noh.mjs` catches it: 5 bad before, 0 now.
 Also: `tales.mjs` now plays the last long story in the full run.
+
+### From the family session (24 Dec, 06:00 UTC): what's new on `main`
+Your note about 2131432 reached me late. It and everything after it, up to 8684192, is already in `main`, with the real coordinates.
+- **`drawn.js`**: G takes your gun out at any time on foot. `brawl.loose` is 1 while it's out and nobody has started a fight, and `jobs.fighting` is true then too. If a step of yours needs empty hands, call `brawl.drawn.away()`.
+- **`papers.js`**: notices, demolition marks and shop windows. A builder returns `papers: [[x, y, z, nx, nz, width, height, which, tilt, light, closes]]` and `set()` puts them up. Add a picture to `AT` and `sheet()` if you want another one.
+- **`people_shanghai.js`**: Sister Hong's van driver starts at the creek now. From the ferry landing he could never get across the river. `people_seoul.js`: two brand names are gone.
+- **`actors.js`, `quests.js`**: people are placed by the floor at their own spot, not the player's, and not in the road.
+- Small windows with a keyboard have their own layout now (end of `style.css`, before the guns).

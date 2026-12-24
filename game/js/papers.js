@@ -1,0 +1,44 @@
+// Paper on walls and shutters in Seoul and Shanghai: notices, missing people, the mark that says a house is coming down. And what's in the windows of the electronics shops in Seoul.
+// A builder in land_seoul.js or land_shanghai.js lists its own as `papers`: [x, y, z, nx, nz, width, height, which, tilt, light, closes]. set() in water.js puts them where the building stands, and this draws them all as one mesh.
+import { THREE, GB, rng } from './core.js';
+import { canvasTex, fit } from './paint.js';
+import { material } from './render.js';
+import { CITY } from './where.js';
+
+export const PAPERS = [];
+const W = 1024, H = 1024, C = 256, INK = '#1c1a1a', RED = '#b8231a';
+/** where each picture is on the sheet: [x, y, w, h] */
+const AT = { mark: [0, 0, C, C], notice: [C, 0, 192, C], missing: [512, 0, 192, C], buy: [768, 0, C, 192], angry: [0, C, 512, 160], sale: [512, C, C, 160], shut: [768, C, C, 160], audio: [0, 512, 512, C], lights: [512, 512, 512, C], parts: [0, 768, 512, C], screens: [512, 768, 512, C] };
+const TEXT = {
+  seoul: { mark: '철거', notice: ['알림', '이 건물은 비어 있습니다.', '전기와 수도가 끊겼습니다.', '들어가지 마십시오.', '12월 10일'], seal: '확인', missing: ['사람을 찾습니다', '19세, 파란 외투', '02-2255-0417'], buy: ['중고 공구 삽니다', '바로 현금', '02-2255-0938'], angry: '우리는 여기 산다', sale: ['점포정리', '오늘까지'], shut: ['출입금지', '이주 완료'] },
+  shanghai: { mark: '拆', notice: ['告示', '此房已空，', '水电已停。', '请勿入内。', '十二月十日'], seal: '已封', missing: ['寻人启事', '十九岁，蓝色外套', '021-6355-0417'], buy: ['收购旧家具', '现金 上门', '021-6355-0938'], angry: '还我血汗钱', sale: ['最后一天', '清仓'], shut: ['此房已封', '禁止入内'] },
+}[CITY];
+
+function sheet() {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), r = rng(417), box = (q, x, y, w, h) => { g.fillStyle = q; g.fillRect(x, y, w, h); }, T = TEXT;
+  const on = (k, f) => { const [x, y, w, h] = AT[k]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); f(w, h); g.restore(); };
+  /** a sheet of paper that's been rained on, with tape on its corners */
+  const paper = (q, w, h) => { box(q, 5, 5, w - 10, h - 10); for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(90,70,40,${.02 + r() * .05})`; g.beginPath(); g.ellipse(r() * w, r() * h, 10 + r() * 40, 6 + r() * 22, r() * 3, 0, 7); g.fill(); } g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1.5; for (const v of [.34, .67]) { g.beginPath(); g.moveTo(5, h * v); g.lineTo(w - 5, h * v + r() * 3); g.stroke(); } for (const [x, y] of [[0, 0], [w, 0], [0, h], [w, h]]) { g.save(); g.translate(x, y); g.rotate(x === y || x && y ? -.78 : .78); box('rgba(214,200,150,.95)', -24, -7, 48, 14); g.restore(); } };
+  on('mark', (w, h) => { g.lineCap = 'round'; g.strokeStyle = RED; g.lineWidth = 13; g.beginPath(); g.arc(w / 2, h / 2, 104, -1.35, 4.75); g.stroke(); fit(g, T.mark, w / 2, h / 2 + 4, 168, CITY === 'seoul' ? 92 : 158, 'kai', RED, RED, 5); for (const [x, l] of [[88, 42], [141, 66], [176, 30]]) { g.lineWidth = 4; g.beginPath(); g.moveTo(x, 196); g.lineTo(x, 196 + l); g.stroke(); } });
+  on('notice', (w, h) => { paper('#eceae0', w, h); fit(g, T.notice[0], w / 2, 42, w - 40, 38, 'serif', INK); T.notice.slice(1, 4).forEach((t, i) => fit(g, t, w / 2, 88 + i * 32, w - 30, 21, 'sans', INK)); fit(g, T.notice[4], w - 66, 218, 90, 17, 'sans', INK); g.strokeStyle = 'rgba(196,40,28,.85)'; g.lineWidth = 4; g.beginPath(); g.arc(54, 208, 29, 0, 7); g.stroke(); fit(g, T.seal, 54, 209, 44, 21, 'serif', 'rgba(196,40,28,.9)'); });
+  on('missing', (w, h) => { paper('#f1efe8', w, h); fit(g, T.missing[0], w / 2, 34, w - 30, 30, 'sans', RED); box('#a9b2ba', 44, 56, w - 88, 118); g.fillStyle = '#3a3f48'; g.beginPath(); g.ellipse(w / 2, 104, 25, 31, 0, 0, 7); g.fill(); g.fillStyle = '#d8b79a'; g.beginPath(); g.ellipse(w / 2, 109, 18, 23, 0, 0, 7); g.fill(); g.fillStyle = '#35568a'; g.beginPath(); g.ellipse(w / 2, 176, 42, 36, 0, Math.PI, 0); g.fill(); fit(g, T.missing[1], w / 2, 194, w - 30, 20, 'sans', INK); fit(g, T.missing[2], w / 2, 224, w - 34, 21, 'sans', INK); });
+  on('buy', (w, h) => { paper('#e9b7c0', w, h); fit(g, T.buy[0], w / 2, 48, w - 34, 38, 'sans', INK); fit(g, T.buy[1], w / 2, 92, w - 60, 26, 'sans', RED); fit(g, T.buy[2], w / 2, 126, w - 40, 26, 'sans', INK); g.fillStyle = 'rgba(0,0,0,.4)'; for (let i = 0; i < 9; i++) { g.fillRect(12 + i * 26, 146, 1.5, 40); if (i % 4 === 1) g.clearRect(13 + i * 26, 146, 25, 44); } });
+  on('angry', (w, h) => { box('#e6e2d6', 4, 8, w - 8, h - 16); fit(g, T.angry, w / 2, h / 2 + 3, w - 50, 92, 'kai', RED, RED, 2); for (const x of [16, w - 16]) for (const y of [20, h - 20]) { g.fillStyle = INK; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); } });
+  on('sale', (w, h) => { paper('#f2d03a', w, h); fit(g, T.sale[0], w / 2, 60, w - 34, 56, 'sans', RED); fit(g, T.sale[1], w / 2, 118, w - 80, 32, 'sans', INK); });
+  on('shut', (w, h) => { box('#e3c02a', 3, 3, w - 6, h - 6); g.fillStyle = INK; for (let i = -2; i < 16; i++) for (const y of [3, h - 27]) { g.beginPath(); g.moveTo(i * 24, y + 24); g.lineTo(i * 24 + 12, y + 24); g.lineTo(i * 24 + 26, y); g.lineTo(i * 24 + 14, y); g.fill(); } fit(g, T.shut[0], w / 2, 66, w - 40, 44, 'sans', INK); fit(g, T.shut[1], w / 2, 110, w - 80, 28, 'sans', INK); });
+  // ---- shop windows: three shelves, with the light of the room behind them
+  const shop = (k, back, fill) => on(k, (w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, back[0]); q.addColorStop(1, back[1]); g.fillStyle = q; g.fillRect(0, 0, w, h); for (let i = 0; i < 3; i++) box('#fdfcf4', 50 + i * 160, 6, 96, 6); for (const [i, y] of [92, 170, 250].entries()) { fill(y, i, w); box('#4a4238', 0, y, w, 7); box('rgba(0,0,0,.28)', 0, y + 7, w, 8); } });
+  const dot = (q, x, y, a) => { g.fillStyle = q; g.beginPath(); g.arc(x, y, a, 0, 7); g.fill(); };
+  shop('audio', ['#e9c795', '#a9743e'], (y, i, w) => { let x = 8 + i * 6; while (x < w - 30) { const t = r(), h = 44 + r() * 24; if (t < .5) { const b = 34 + r() * 14; box(['#2a211c', '#5a3a24', '#1b1d21'][r() * 3 | 0], x, y - h, b, h); dot('#0c0c0e', x + b / 2, y - b * .42, b * .36); dot('#5a5d62', x + b / 2, y - b * .42, b * .15); dot('#0c0c0e', x + b / 2, y - h + 13, b * .17); x += b + 3; } else { const b = 66 + r() * 24; for (let q = 0; q < 2 + (r() < .5); q++) { const v = y - 21 * (q + 1); box(q % 2 ? '#b9bcc0' : '#26282d', x, v, b, 19); box('#ffb23a', x + 6, v + 5, b * .34, 8); for (let n = 0; n < 3; n++) dot(q % 2 ? '#3a3d42' : '#c9ccd0', x + b * .55 + n * 11, v + 10, 4); } x += b + 6; } } });
+  shop('lights', ['#fff3d4', '#d8b57a'], (y, i, w) => { for (let x = 24 + i * 9; x < w - 10; x += 44 + r() * 10) { const q = ['#ffd060', '#ff5a7a', '#4ad8ff', '#8aff9a', '#fff6e0', '#c88aff'][r() * 6 | 0]; if (r() < .55) { box('#8a8d92', x - 2, y - 26, 4, 26); box('#8a8d92', x - 9, y - 4, 18, 4); const a = g.createRadialGradient(x, y - 40, 3, x, y - 40, 24); a.addColorStop(0, '#fff'); a.addColorStop(.45, q); a.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = a; g.fillRect(x - 26, y - 66, 52, 52); } else { box('#2c2f35', x - 15, y - 58, 30, 58); for (let n = 0; n < 6; n++) dot(n % 2 ? q : '#fff6e0', x - 7 + n % 2 * 14, y - 50 + (n >> 1) * 19, 5); } } });
+  shop('parts', ['#dfe8ee', '#93a4b0'], (y, i, w) => { for (let x = 6; x < w - 20; x += 31) for (let q = 0; q < 3; q++) { const v = y - 22 * (q + 1); box(['#3a6ea8', '#c8553a', '#d8b03a', '#4a8a5a', '#8d949a'][(r() * 5) | 0], x, v, 29, 20); box('#eef0ea', x + 6, v + 4, 17, 6); box('rgba(0,0,0,.35)', x + 9, v + 14, 11, 3); } });
+  shop('screens', ['#cfd8e2', '#76838f'], (y, i, w) => { let x = 10; while (x < w - 60) { const b = 56 + r() * 34, h = 40 + r() * 14, t = r() * 4 | 0; box('#15171b', x, y - h - 8, b, h + 2); const a = g.createLinearGradient(x, 0, x + b, 0); a.addColorStop(0, ['#1a4a8a', '#7a1a4a', '#0f5a4a', '#8a5a1a'][t]); a.addColorStop(1, ['#4ac8ff', '#ff6ab0', '#6affb8', '#ffd060'][t]); g.fillStyle = a; g.fillRect(x + 3, y - h - 5, b - 6, h - 5); box('rgba(255,255,255,.7)', x + 9, y - h + 4, b * .4, 3); box('rgba(255,255,255,.4)', x + 9, y - h + 11, b * .6, 3); box('#15171b', x + b / 2 - 4, y - 7, 8, 5); box('#15171b', x + b / 2 - 14, y - 3, 28, 3); x += b + 10; } });
+  return canvasTex(c);
+}
+
+/** everything on the list, as one mesh */
+export function papers(scene) {
+  if (!TEXT || !PAPERS.length) return null; const g = new GB(), n = 1.5 / W;
+  for (const [x, y, z, nx, nz, w, h, k, tilt = 0, em = .02, shut = 0] of PAPERS) { const [a, b, c, d] = AT[k], uv = [a / W + n, 1 - (b + d) / H + n, (a + c) / W - n, 1 - b / H - n], cs = Math.cos(tilt), sn = Math.sin(tilt), P = (u, v) => [x + nz * (u * cs - v * sn), y + u * sn + v * cs, z - nx * (u * cs - v * sn)]; g.quad(P(-w / 2, -h / 2), P(w / 2, -h / 2), P(w / 2, h / 2), P(-w / 2, h / 2), uv, [1, 1, 1], em, [shut, -3]); }
+  const m = new THREE.Mesh(g.build(), material({ map: sheet() })); scene.add(m); return m;
+}
