@@ -1,7 +1,7 @@
 // Seoul and Shanghai: everything in them that isn't an ordinary building. The models are Claude Duet's (land_seoul.js, land_shanghai.js). This puts them on the map,
 // makes the walkways, gates and landings something you can stand on, and adds what lies between them: a palace, a garden, a silver hall, market stalls, tables in an alley.
 import { THREE, GB, M, col, mul, UVW, TAU, lerp, clamp, rng, sidesOf } from './core.js';
-import { slabs, solid, solids, level, HILL, PROM, SHORE, VR, HR, MARKET, heightAt } from './plan.js';
+import { slabs, solid, solids, level, DECKS, FLOATS, HILL, PROM, SHORE, VR, HR, MARKET, heightAt } from './plan.js';
 import { block, band, bricks, rail, dome, loft, columns, ON } from './land.js';
 import { LAND_SEOUL } from './land_seoul.js';
 import { LAND_SHANGHAI } from './land_shanghai.js';
@@ -46,6 +46,7 @@ function seoul({ scene, mats, city, r, live, put, at }) {
   // the long concrete building, on both sides of the stream, and the walkways that join it up
   { const L = 41, W = 5.6, h = 7.2, A = LAND_SEOUL.sewoon(L), a = at(A, 161, 127.5, H2), b = at(LAND_SEOUL.sewoon(L, [6.2, 13.4]), 83, 127.5, -H2), x0 = 62.5, x1 = 181.5; AT.sewoon = a; AT.sewoon2 = b; pave(city, 51, 108.5, 104, 146.5, '#7f7b72', 5); pave(city, 140, 108.5, 193, 146.5, '#7f7b72', 5);
     for (const s of [-1, 1]) { const z0 = 127.5 + s * 10, z1 = z0 + s * W, lo = Math.min(z0, z1), hi = Math.max(z0, z1), m = (lo + hi) / 2; level(x0, lo, x1, hi, h, h, 1, 1); level(51, m - 1.4, x0, m + 1.4, 0, h, 1); level(x1, m - 1.4, 193, m + 1.4, h, 0, 1);
+      DECKS.push({ x0, z0: lo, x1, z1: hi, y: h, ways: [[[50, m], [x0 + 1, m]], [[194, m], [x1 - 1, m]]], doors: [65, 79, 87, 95, 101, 143, 151, 159, 167, 175].map(x => [x, z0 + s * .8]) });
       // over the road and the stream
       block(g, 103.5, lo, 140.5, hi, h - .45, h - .004, '#807d74', 0, undefined, 'FBLRTU'); for (const z of [lo + .1, hi - .1]) { rail(g, [103.5, z], [140.5, z], h, 1.15, 15, '#3f464c'); g.cube(122, h - .2, z + (z === m ? 0 : z > m ? .13 : -.13), 37, .08, .06, col('#5ad0ff'), 2, ON); } for (const x of [112.6, 131.4]) { block(g, x - .7, m - 1.6, x + .7, m + 1.6, 0, h - .45, '#807d74'); solid(x - .7, m - 1.6, x + .7, m + 1.6, h - .5); } for (let x = 106; x < 140; x += 5.6) g.cube(x, h - .47, m, .16, .05, 1.8, col('#eef4ff'), 2.2, ON);
       const R = (a0, b0, a1, b1) => solid(a0, b0, a1, b1, h + 1.2, h - .5); R(x0, z1 - .15, x1, z1 + .15); R(103.5, z0 - .15, 140.5, z0 + .15); for (const [x, o] of [[x0, -.15], [x1, .15]]) { R(Math.min(x, x + o), lo, Math.max(x, x + o), m - 1.4); R(Math.min(x, x + o), m + 1.4, Math.max(x, x + o), hi); }
@@ -109,7 +110,7 @@ function shanghai({ scene, mats, city, r, live, put, at }) {
   cats(scene, mats, live, [['#d8893a', 143.2, -196, 0], ['#3a3a3e', 146.8, -221, 2], ['#e8e2d6', -344, 300 - 14, .4], ['#8a7a68', -334, 382, 2.6]]); put(g);
 }
 /** a landing goes down to a pontoon: something to walk on */
-function landing(E, s) { const p = E.P, a = p(9, -2.4), b = p(22, 2.4), c = p(22, -13), d = p(30, 13), x = v => [Math.min(...v), Math.max(...v)], [ax, bx] = x([a[0], b[0]]), [az, bz] = x([a[1], b[1]]), [cx, dx] = x([c[0], d[0]]), [cz, dz] = x([c[1], d[1]]); level(ax, az, bx, bz, s > 0 ? .1 : -.7, s > 0 ? -.7 : .1, 1); level(cx, cz, dx, dz, -.7); for (const z of [cz, dz]) solid(cx, z - .2, dx, z + .2, .5); const e = s > 0 ? cx : dx; solid(e - .15, cz, e + .15, az, .5); solid(e - .15, bz, e + .15, dz, .5); }
+function landing(E, s) { const p = E.P, a = p(9, -2.4), b = p(22, 2.4), c = p(22, -13), d = p(30, 13), x = v => [Math.min(...v), Math.max(...v)], [ax, bx] = x([a[0], b[0]]), [az, bz] = x([a[1], b[1]]), [cx, dx] = x([c[0], d[0]]), [cz, dz] = x([c[1], d[1]]); level(ax, az, bx, bz, s > 0 ? .1 : -.7, s > 0 ? -.7 : .1, 1); level(cx, cz, dx, dz, -.7); FLOATS.push([ax - .1, az, bx + .1, bz], [cx, cz, dx, dz]); for (const z of [cz, dz]) solid(cx, z - .2, dx, z + .2, .5); const e = s > 0 ? cx : dx; solid(e - .15, cz, e + .15, az, .5); solid(e - .15, bz, e + .15, dz, .5); }
 /** the elevated road over Yan'an Road, and where it comes down */
 function elevatedRoad(g, at, S) {
   const X = VR.map(q => q.c), Y = 9; for (let i = 1; i < X.length; i++) { const a = X[i - 1], b = X[i], D = b - a; if (i === 1) continue; if (i === 2) { // the ramp

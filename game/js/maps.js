@@ -61,6 +61,8 @@ const seoul = {
   style(c, r) { if (r === 0 && c >= 3) return 'xinyi'; if (c === 3 && r <= 2 || c === 4 && r === 1) return 'ximen'; if (c <= 2) return 'res'; if (c === 7 || r <= 2) return 'mid'; return 'old'; },
   rims: [[-324, -216, -300, -274, 'S', 'res'], [-216, 283, -300, -274, 'S', 'xinyi'], [-324, 283, 270, 296, 'N', 'old'], [297, 323, -150, 270, 'W', 'mid'], [-676, -648, -250, 6, 'E', 'mid'], [-676, -648, 110, 250, 'E', 'old']],
   back: { '7,3': { W: 8.4 } },
+  // the fish market and the ironworks stand in yards of their own, off the road on the south bank
+  yards: [[30, 104]], fence: [[-712.3, 29.7, -648.3, 29.7], [-712.3, 29.7, -712.3, 84.6], [-712.3, 84.6, -693.4, 84.6], [-693.8, 84.6, -693.8, 103.8]],
   sink: [{ x0: STREAM - 8, x1: STREAM + 8, z0: -238, z1: 244, y: -DROP }],
   decks: [], ramps: [],
   hill: { x: -222, z: -41, R: 108, H: 46, from: 0, rect: [-323.5, -159.5, -120.5, 77.5], up: .14, zh: '남산', en: 'Namsan' },

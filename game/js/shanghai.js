@@ -4,7 +4,7 @@
 // P: where vehicles wait. SPOTS_SHANGHAI: [x, z, name]. The numbers belong to whoever builds the city.
 // A fourth number, 1, means it has to be exactly there. The fifth is how high it is, if it isn't at street level.
 // route: the way the blue truck goes from the ferry, along the creek, over it, back along Beijing Road and over the old steel bridge to the warehouse
-export const P = { arrive: [62, -251.4, 1.5708], truck: [-300, 373.4, 1.5708], creek: [157, -174.8, -1.5708], dock: [-345, 404, 0], ferry: [-401, 404, 1.5708], route: [[-286, 372], [-75, 372], [-72, 364], [-72, 264], [-78, 257], [-320, 257], [-325, 264], [-325, 360], [-322, 372]] };
+export const P = { arrive: [62, -251.4, 1.5708], truck: [-300, 373.4, 1.5708], creek: [157, -174.8, -1.5708], dock: [-345, 404, 0], ferry: [-399.2, 404, 3.1416], route: [[-75, 372], [-72, 364], [-72, 264], [-78, 257], [-320, 257], [-325, 264], [-325, 360], [-322, 372]] };
 export const SPOTS_SHANGHAI = {
   arrive: [62, -247.6, 'The parking lot'], lane: [145.6, -244.4, 'The last house on the lane'], laneEnd: [145, -175, 'The mouth of the lane'], noodle: [162.2, -177.6, 'The noodle shop'], ferryW: [-354.4, 404, 'The Qinhuangdao Road ferry'], ferryE: [-590, 130, 'The Qichangzhan ferry'],
   creek: [-100, 377.6, 'The warehouses on Suzhou Creek'], whouse: [-312, 380, 'The warehouse on Yangshupu Road'], dock: [-338, 414, 'The loading dock'], bund: [-352, 110, 'The river walk on the Bund'], customs: [-322.4, 82, 'The Customs House'], shiliupu: [-352, -236, 'The old docks at Shiliupu'], office: [-222.6, -62.2, 'The freight company on Sichuan Road'],
@@ -54,7 +54,7 @@ export const ferry = {
     ['quiet', 1],
     ['take', 'van', P.truck, 'Get in Luo Jing\'s van', { c: '#8a8d92' }],
     ['radio', [['Luo Jing', 'Hang back. He stops at every yellow. He\'s careful. You would be, wouldn\'t you, with that in the back.'], ['Luo Jing', 'He signed a contract. My brother. Six months, on a fish farm. He sent a photo of the dormitory. It was a picture off the internet. I found it. It\'s a hotel in Dalian.'], ['Hai', 'How long ago?'], ['Luo Jing', 'Two years in March. I still pay his phone bill.']]],
-    ['follow', 'truck', P.truck, 'place:whouse', 'Stay behind the blue truck'],
+    ['follow', 'truck', P.truck, 'place:whouse', 'Stay behind the blue truck', P.route],
     ['scene', 'place:whouse', [['Luo Jing', 'That\'s it. It used to be a cotton mill. My grandmother worked there. She lost two fingers in it.'], ['Hai', 'Four on the gate. Cameras on the corners. There\'s washing hanging inside, on the second floor. Forty, fifty shirts.'], ['Hai', 'Nobody hangs up fifty shirts for one night. They\'re living in there.']]],
     ['go', 'here', 'Look through the gap in the gate', 'A yard, two trucks, and a whiteboard with a roster on it. Names down the side, days across the top. Somebody\'s drawn a smiley face beside one of them, for a birthday.'],
     ['scene', 'here', [['Luo Jing', 'I can\'t see his name from here. Can you? It\'d be near the bottom. It\'s "Luo." It\'s the one with the net on top.'], ['Hai', 'It\'s too far, miss. Come on. Come away from the gate.'], ['Luo Jing', 'I know it\'s too far. I just wanted somebody else to look.']]],

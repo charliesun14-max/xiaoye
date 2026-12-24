@@ -1,7 +1,7 @@
 // Fights. Fists: they wind up, you step in or step out. Guns: they take aim, a red line shows where, and you move, or get down behind something.
 // Your friends (crew.js) fight in here too. A fight is described by one object, see set().
 import { THREE, clamp, damp, angDiff } from './core.js';
-import { route } from './plan.js';
+import { route, deckAt } from './plan.js';
 import { act, base, struck, fall, rise, doing, strides } from './acts.js';
 import { person } from './models.js';
 import { GUNS, give, hold, wield, clearTo, cover, push, open, floorAt, Fx } from './guns.js';
@@ -45,6 +45,7 @@ export class Brawl {
   /** where the next lot come from: out of your sight, never out of thin air */
   arrive(i) {
     const o = this.o, f = this.foot, R = o.R; if (R) { const d = R.built.doors?.[0], b = R.built.acts?.find(a => a.id === 'lift'), k = R.rect, from = b || d; for (let q = 0; q < 80; q++) { const x = from ? from.x + rnd(-1.6, 1.6) * (1 + q * .03) : rnd(k[0], k[2]), z = from ? from.z + rnd(-1.6, 1.6) * (1 + q * .03) : rnd(k[1], k[3]); if (open(x, z, .4, R) && hyp(x - f.x, z - f.z) > 3) return { x, z }; } return this.stand(i, 1, 1); }
+    const K = deckAt(f.x, f.z, f.y); if (K) { const l = K.doors.map(([x, z]) => { const d = hyp(x - f.x, z - f.z), a = Math.abs(angDiff(f.yaw, Math.atan2(x - f.x, z - f.z))); return [x, z, (d < 13 ? 60 : 0) + (a < 1 ? 14 : 0) + d * .4 + (o.to ? Math.abs(angDiff(Math.atan2(o.to.x - f.x, o.to.z - f.z), Math.atan2(x - f.x, z - f.z))) * 9 : 0) + (this.e.some(p => hyp(p.x - x, p.z - z) < 1.6) ? 30 : 0) + Math.random() * 6]; }).sort((p, q) => p[2] - q[2])[0]; if (l) return { x: l[0] + rnd(-.5, .5), z: l[1] }; }
     let b = null, bs = 1e9; for (let q = 0; q < 70; q++) { const a = Math.random() * 6.28, r = rnd(24, 40), x = f.x + Math.cos(a) * r, z = f.z + Math.sin(a) * r; if (!open(x, z, .5)) continue; const seen = Math.abs(angDiff(f.yaw, a)) < 1 && clearTo(f.x, f.z, x, z) === 1, s = (seen ? 50 : 0) + r * .3 + hyp(x - o.x, z - o.z) * .2 + (o.to ? Math.abs(angDiff(Math.atan2(o.to.x - f.x, o.to.z - f.z), a)) * 9 : 0) + Math.abs(floorAt(x, z) - f.y) * 4 + Math.random() * 6; if (s < bs) { bs = s; b = { x, z }; } } return b || { x: o.x, z: o.z };
   }
   /** could you see somebody standing here? */
@@ -161,7 +162,7 @@ export class Brawl {
       else if (q.st === 'down') { this.topple(q, dt); w = .05; if (!q.dead && q.t < 0) { rise(q.m); q.st = 'run'; q.t = 6; q.ra = a + PI + (Math.random() - .5); } }
       else if (q.st === 'run' || q.st === 'flee') { q.tilt = damp(q.tilt, 0, 6, dt); if (q.tilt < .2) { q.yaw += angDiff(q.yaw, q.ra) * Math.min(1, dt * 8); const sp = q.st === 'flee' ? 6.4 : 5; q.gx = Math.sin(q.yaw) * sp; q.gz = Math.cos(q.yaw) * sp; w = 1.35; } if (q.t < 0 || q.st === 'flee' && d > 45) q.m.visible = false; }
       q.dk = damp(q.dk, q.st === 'duck' ? 1 : 0, 9, dt); q.kick = Math.max(0, (q.kick || 0) - dt * 6); q.vx *= Math.exp(-7 * dt); q.vz *= Math.exp(-7 * dt); q.x += (q.gx + q.vx) * dt; q.z += (q.gz + q.vz) * dt; for (const p of this.e) if (p !== q && p.hp > 0 && q.hp > 0) { const ex = q.x - p.x, ez = q.z - p.z, l = hyp(ex, ez); if (l < .8 && l > .01) { q.x += ex / l * (.8 - l) * .3; q.z += ez / l * (.8 - l) * .3; } } if (q.hp > 0 && d < .62) { q.x -= dx / d * (.62 - d); q.z -= dz / d * (.62 - d); }
-      if (!['run', 'flee'].includes(q.st) || q.t > 4.5) push(q, .28, R); if (!R || R.open) this.foot.keep?.(q, dt, R); const y = floorAt(q.x, q.z, R); q.y = q.y === undefined ? y : damp(q.y, y, 14, dt); if (R && q.st !== 'run') q.m.visible = !this.inner || this.inner.live.has(R); q.m.position.set(q.x, q.y + Math.sin(q.tilt) * .14, q.z); q.m.rotation.set(-q.tilt * (q.fd || 1), q.yaw, 0, 'YXZ'); q.m.walk(w >= 16 && w < 17 && q.hp > 0 && dt > 0 ? strides(q, 5, dt) : w); if (q.gun) hold(q.m, q.hp > 0 && (live || q.st === 'idle') && w >= 16 && w < 18, w >= 17 ? q.dk : 0, q.kick); else if (q.arm) wield(q.m, q.hp > 0);
+      if (!['run', 'flee'].includes(q.st) || q.t > 4.5) push(q, .28, R); if (!R || R.open) this.foot.keep?.(q, dt, R); const y = floorAt(q.x, q.z, R, q.y); q.y = q.y === undefined ? y : damp(q.y, y, 14, dt); if (R && q.st !== 'run') q.m.visible = !this.inner || this.inner.live.has(R); q.m.position.set(q.x, q.y + Math.sin(q.tilt) * .14, q.z); q.m.rotation.set(-q.tilt * (q.fd || 1), q.yaw, 0, 'YXZ'); q.m.walk(w >= 16 && w < 17 && q.hp > 0 && dt > 0 ? strides(q, 5, dt) : w); if (q.gun) hold(q.m, q.hp > 0 && (live || q.st === 'idle') && w >= 16 && w < 18, w >= 17 ? q.dk : 0, q.kick); else if (q.arm) wield(q.m, q.hp > 0);
       if (q.g > 0 && q.tg) { const T = q.tg, h = Math.atan2(T.x - q.x, T.z - q.z); lines.push([[q.x + Math.sin(h) * .85, q.y + 1.42, q.z + Math.cos(h) * .85], [T.x, T.y + (T.duck > .5 ? .8 : 1.2), T.z], T.me ? q.g : q.g * .4, T.me]); }
     }
     this.air.lines(live ? lines : []); this.sides(live ? lines.filter(l => l[3]) : []);

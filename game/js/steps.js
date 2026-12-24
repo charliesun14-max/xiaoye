@@ -3,7 +3,7 @@
 //   ['push', where, { n, guns, waves }, who, say]  fight your way there. They come from ahead of you, and they don't stop until you arrive or there's nobody left
 //   ['clock', seconds, late] … ['clock', 0]        one clock over several steps. Too slow, and it all starts again from the first of them
 //   ['quiet', 1] … ['quiet', 0]                    fire a gun or bring the police in between, and it starts again
-//   ['follow', kind, [x, z, h], where, what to do] a truck drives from here to there. Stay behind it
+//   ['follow', kind, [x, z, h], where, what to do, [[x, z] …]] a truck drives from here to there, by way of those corners if there are any. Stay behind it
 // Places: in:laundry is the room that belongs to that place (ROOM below), callroom:door, callroom:hall and callroom:room are a floor in an office block, and cold is the cold store.
 import { angDiff, clamp, damp } from './core.js';
 import { CITY } from './where.js';
@@ -55,7 +55,7 @@ const NEW = {
     const k = s[0], S = this.S, B = this.brawl;
     if (k === 'city') { if (this.fighting || this.law.heat || this.walk.busy || S.foot && this.walk.foot.room?.lift) return false; const T = st.T; if (T && !(hyp(T.x - w.x, T.z - w.z) < 6 && Math.abs(w.v) < 3)) return false; if (!T && (st.w -= dt) > 0) return false; this.depart(j, s); return true; }
     if (k === 'push') {
-      const o = s[2], T = st.to, mine = B.o?.j === j, d = hyp(T.x - w.x, T.z - w.z), here = S.foot && (!this.walk.foot.room || this.walk.foot.room.street);
+      const o = s[2], T = st.to, mine = B.o?.j === j, d = hyp(T.x - w.x, T.z - w.z) + (this.level(T, w) ? 0 : 99), here = S.foot && (!this.walk.foot.room || this.walk.foot.room.street);
       if (st.sc) { if (B.o?.j === j) return false; this.next(j); return true; } if (here && d < 5 && (st.gone || mine)) { if (mine) { st.sc = 1; B.scatter(); B.o.done = () => { if (j.st === st) this.next(j); }; return false; } this.next(j); return true; } if (mine) { for (const q of [B.o, B.src]) { q.x = w.x; q.z = w.z; } return false; }
       if (st.gone || B.on || this.chase.on || !here || B.o && !B.o.j && B.up.length) return false; B.set({ ...o, now: 1, far: 1, to: T, j, x: w.x, z: w.z, who: s[3], say: s[4], done: () => { st.gone = 1; } }); return true;
     }
@@ -84,7 +84,7 @@ const NEW = {
   // ================= the truck =================
   lorry(j, s, T) {
     this.lorryOff(j); const [, , [x0, z0, h]] = s, sn = Math.sin(h), cs = Math.cos(h), x = x0 + sn * 26, z = z0 + cs * 26, C = new Crewed(this.scene, 'van', '#2c4f86', [{ hair: '#1a1718', shirt: '#4a5058', sleeve: 1, cap: '#2a2e34' }], this.mats); C.V.root.scale.setScalar(1.32);
-    const P = route(x, z, T.x, T.z).pts.map(p => [p[0], p[1]]), dx = T.x - (P.at(-1)?.[0] ?? x), dz = T.z - (P.at(-1)?.[1] ?? z), L = hyp(dx, dz); if (L > 16) P.push([T.x - dx / L * 14, T.z - dz / L * 14]); const q = j.truck = { C, x, z, yaw: h, v: 0, y: undefined, P, i: 0, go: 0, end: P.length ? 0 : 1, hold: 0 }; this.haul(q, 0); return q;
+    const P = (s[5] || route(x, z, T.x, T.z).pts).map(p => [p[0], p[1]]), dx = T.x - (P.at(-1)?.[0] ?? x), dz = T.z - (P.at(-1)?.[1] ?? z), L = hyp(dx, dz); if (L > 16) P.push([T.x - dx / L * 14, T.z - dz / L * 14]); const q = j.truck = { C, x, z, yaw: h, v: 0, y: undefined, P, i: 0, go: 0, end: P.length ? 0 : 1, hold: 0 }; this.haul(q, 0); return q;
   },
   haul(q, dt) {
     let e = 0; if (q.go && !q.end) {

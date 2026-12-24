@@ -64,8 +64,10 @@ export const RIVER = { x0: SHORE ? SHORE.x1 - .2 : -586, x1: -376.2, z0: -322, z
 /** decks over the water that you can walk on: three piers, and a platform at the end of the middle one for a helicopter */
 export const PIERS = MAP.piers;
 const PX = Math.min(...PIERS.map(p => p.x0)) - 1;
+/** pontoons and the gangways to them: [x0, z0, x1, z1] */
+export const FLOATS = [];
 /** over the river, but on something: a pier, a bridge, or the bank on the other side */
-export const onPier = (x, z, m = 0) => { if (x > PROM.x0 + m) return false; if (SHORE && x > SHORE.x0 + m && x < SHORE.x1 - m && z > SHORE.z0 + m && z < SHORE.z1 - m) return true; if (BRIDGE && Math.abs(z - BRIDGE.z) < BRIDGE.w / 2 - m) return true; if (x < PX) return false; for (const p of PIERS) if (x > p.x0 + m && x < p.x1 + 1 && z > p.z0 + m && z < p.z1 - m) return true; return false; };
+export const onPier = (x, z, m = 0) => { if (x > PROM.x0 + m) return false; if (SHORE && x > SHORE.x0 + m && x < SHORE.x1 - m && z > SHORE.z0 + m && z < SHORE.z1 - m) return true; if (BRIDGE && Math.abs(z - BRIDGE.z) < BRIDGE.w / 2 - m) return true; for (const p of FLOATS) if (x > p[0] + m && x < p[2] - m && z > p[1] + m && z < p[3] - m) return true; if (x < PX) return false; for (const p of PIERS) if (x > p.x0 + m && x < p.x1 + 1 && z > p.z0 + m && z < p.z1 - m) return true; return false; };
 /** places to land. y only where it isn't simply whatever is underneath. k c: what stands there */
 export const PADS = MAP.pads;
 
@@ -110,6 +112,16 @@ export const SINKS = MAP.sink || [];
 export const LEVELS = [];
 let LX0 = 1e9, LX1 = -1e9; for (const s of SINKS) { LX0 = Math.min(LX0, s.x0); LX1 = Math.max(LX1, s.x1); }
 export const level = (x0, z0, x1, z1, y0, y1 = y0, h = 1, over = 0) => { const L = { x0, z0, x1, z1, y0, y1, h, over }; LEVELS.push(L); LX0 = Math.min(LX0, x0); LX1 = Math.max(LX1, x1); return L; };
+/** places above or below the street that you walk to by stairs: x0 z0 x1 z1 and y, ways: [[x, z] at the street end, [x, z] at this end], doors: where somebody could step out of */
+export const DECKS = [];
+export const deckAt = (x, z, y = 0) => DECKS.find(d => Math.abs(y - d.y) < 1.2 && x > d.x0 - .4 && x < d.x1 + .4 && z > d.z0 - .4 && z < d.z1 + .4) || null;
+/** which way to walk first when where you're going is on another level: { x, z, on: 1 on the stairs or up there already }, or null if it's only streets */
+export function climb(w, x, z, y) {
+  if (!DECKS.length) return null; const A = deckAt(w.x, w.z, w.y), B = deckAt(x, z, y), H = Math.hypot; if (A && A === B) return { x, z, on: 1 };
+  const g = w.y || 0; if (!A) for (const d of DECKS) for (const [o, i] of d.ways) { const L = H(i[0] - o[0], i[1] - o[1]), t = ((w.x - o[0]) * (i[0] - o[0]) + (w.z - o[1]) * (i[1] - o[1])) / L, s = Math.abs((w.x - o[0]) * (i[1] - o[1]) - (w.z - o[1]) * (i[0] - o[0])) / L; if (Math.abs(g) < .5 ? d === B && s < 1.2 && t > -1.6 && t < 4 : s < 1.7 && t > -.5 && t < L + .5 && Math.sign(d.y) === Math.sign(g)) { const e = d === B ? i : o; return { x: e[0], z: e[1], on: 1 }; } }
+  const D = A || B; if (!D) return null; const b = D.ways.map(([o, i]) => [A ? H(i[0] - w.x, i[1] - w.z) + H(o[0] - x, o[1] - z) : H(o[0] - w.x, o[1] - w.z) + H(i[0] - x, i[1] - z), o, i]).sort((p, q) => p[0] - q[0])[0]; if (!b) return null; const [, o, i] = b;
+  if (A) return H(i[0] - w.x, i[1] - w.z) < 1.4 ? { x: o[0], z: o[1], on: 1 } : { x: i[0], z: i[1], on: 1 }; return H(o[0] - w.x, o[1] - w.z) < 1.4 ? { x: i[0], z: i[1], on: 1 } : { x: o[0], z: o[1] };
+}
 /** the floor under somebody who is at height y, where there is more than one. null: just the ground */
 export function levelAt(x, z, y) {
   if (x < LX0 || x > LX1) return null; let b = null;
@@ -124,6 +136,7 @@ for (const s of SINKS) for (const [A, h] of [[VR, 0], [HR, 1]]) for (const r of 
 }
 if (BRIDGE) { const B = BRIDGE, m = B.w / 2, w = 3; for (const [o0, o1, k] of [[-m + w, m - w, 0], [-m, -m + w, .2], [m - w, m, .2]]) for (const [p, q, a, b] of [[B.b, B.a, B.top, 0], [B.c, B.b, B.top, B.top], [B.d, B.c, 0, B.top]]) level(p, B.z + o0, q, B.z + o1, a + k, b + k); }
 /** the floor you're on, when it isn't the street: a walkway, a bridge, the path by a stream. 0 the rest of the time */
+for (const s of SINKS) if (!s.wet && s.over?.length) { const O = s.over.filter(o => o.h), x = s.x0 + 1.4; DECKS.push({ x0: s.x0, z0: s.z0, x1: s.x1, z1: s.z1, y: s.y, ways: O.filter(o => o.steps).map(o => [[x - .4, o.b + .5], [x - .4, o.b + 10.2]]), doors: O.map(o => [x, (o.a + o.b) / 2]) }); }
 export const FLOOR = { y: 0 };
 export const onFloor = (x, z, y) => { const l = LEVELS.length ? levelAt(x, z, y) : null; FLOOR.y = l === null || Math.abs(l) < 1 ? 0 : l; };
 /** does something solid get in the way of somebody whose feet are at y? */

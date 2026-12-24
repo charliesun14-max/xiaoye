@@ -62,7 +62,8 @@ export function corner(q, x, z, R = null) {
     for (const X of [b.x0 - .42, b.x1 + .42]) for (const Z of [b.z0 - .42, b.z1 + .42]) { const d = Math.hypot(X - q.x, Z - q.z), over = (X < b.x0) !== (q.x < cx + 1e-3) && (Z < b.z0) !== (q.z < cz + 1e-3), c = d + Math.hypot(x - X, z - Z) + (over ? 5 : 0); if (d > .3 && c < low1 && open(X, Z, .24, R)) { low1 = c; best = [X, Z]; } } } return best;
 }
 export const open = (x, z, m, R = null) => { if (R) { const k = R.rect; if (x < k[0] + m || x > k[2] - m || z < k[1] + m || z > k[3] - m) return false; } else if (x < PROM.x0 + 1 && !onPier(x, z, m) || !(SHORE && x < PROM.x0) && !inside(x, z, 266)) return false; for (const s of boxesOf(R, x, z)) { if (low(s) > (R ? 1.5 : 3) || top(s) < .13) continue; const b = rect(s); if (x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m) return false; } return true; };
-export const floorAt = (x, z, R) => R ? R.fy : heightAt(x, z, FLOOR.y + .3) + kerbAt(x, z, FLOOR.y + .3);
+/** y: how high they are now, if they're anywhere yet */
+export const floorAt = (x, z, R, y = FLOOR.y) => R ? R.fy : heightAt(x, z, y + .3) + kerbAt(x, z, y + .3);
 
 // ================= light in the air =================
 const glow = c => { const m = new THREE.MeshBasicMaterial({ color: c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }); return m; };
