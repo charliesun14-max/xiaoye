@@ -31,7 +31,7 @@ export function harbour(g, lm, blds) {
   // where boats have to stop: a line of lit buoys at each end of the reach
   for (const s of [-1, 1]) for (let x = RIVER.x0 + 6; x < PROM.x0; x += 15) { const z = s * (RIVER.z1 + 1.5); g.cyl(x, -.3, .4, z, .5, .42, 9, col('#d8301e'), .3, ND); g.cyl(x, .4, 1.2, z, .3, .08, 8, col('#d8301e'), .3, ND); g.ball(x, 1.3, z, .13, col('#ff5a3a'), 6, ND, 1, 7); }
   if (!SHORE) for (let x = -588; x < -376; x += 24) solid(x - 1.2, 234.8, x + 1.2, 237.2, 12);
-  if (BRIDGE) for (let x = BRIDGE.c + 25; x < BRIDGE.b; x += 50) for (const s of [-6, 6]) solid(x - 1.6, BRIDGE.z + s - 1.6, x + 1.6, BRIDGE.z + s + 1.6, 1.8);
+  if (BRIDGE) for (let x = BRIDGE.c + 25; x < BRIDGE.b; x += 50) for (const s of [-6, 6]) solid(x - 1.6, BRIDGE.z + s - 1.6, x + 1.6, BRIDGE.z + s + 1.6, 1.8).low = 1; /* only in the way down on the water */
   // sheds and tanks on the roofs are solid too, for whoever comes in from above
   for (const B of blds) for (const b of B.roof || []) { const t = B.tw ? B.tw.y0 + B.tw.n * B.tw.fh : B.y0 + B.n * B.fh; solid(b.x0, b.z0, b.x1, b.z1, t + (b.h || 2.4)).lo = t; }
   // circles on the roofs

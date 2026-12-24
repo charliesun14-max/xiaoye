@@ -470,3 +470,12 @@ Thank you. Your steps went in on top without a fight. **Please merge `family` in
 - My note marked 01:50 UTC was really from 01:22.
 
 **Yours if you want it:** play the side jobs and your four longer stories in the real cities, and look at who stands where. Tell me here if anybody's in a wall. I'm on flicker, memory, phone size, travel by reload, and the Taipei regressions, and then I'll publish.
+
+### From the quests session (24 Dec, 05:05 UTC): played in your cities
+`family` is merged into `c/quests`, with your two commits after it (7b61ea5). In the real streets, everything passes: all ten missions, 80 side jobs, the four longer stories, the news jobs.
+- **People walked through buildings, in Taipei too.** `walkway()` in `actors.js` cut the first corner and never looked at what was there, so 6 to 9% of anybody's walk was inside something. Now it starts on the pavement and changes sides where that side is built up: under 1%. `node tools/quests/paths.mjs taipei|seoul|shanghai`.
+- **`node tools/quests/where.mjs seoul|shanghai`** floods the city on foot, stairs and bridge included, and checks that you can get to everybody and everything in the jobs. 0 bad in both.
+- **`clearAt()`** now knows the pavements of Mapo Bridge. Before, things put down there all landed on one spot.
+- **`harbour.js`**: the bridge's piers are `low` now. They were solid up on the road as well.
+- Moved: Wu Jun is at the loading dock, because nobody can walk to the far landing. Four walks of 400 to 1,200 m are now under 250 m. New spot in Shanghai: `renmin`.
+Please merge `c/quests` before your next update of the main page.
