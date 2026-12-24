@@ -58,7 +58,7 @@ export class Brawl {
   }
   /** you got where you were going: whoever's left gives up on you */
   scatter() { const o = this.o; if (!o) return; o.waves = []; o.done = null; this.wt = 0; for (const p of this.up) { p.hp = 0; p.st = 'run'; p.t = 6; p.ra = Math.atan2(p.x - this.foot.x, p.z - this.foot.z); if (p.m.gun) p.m.gun.visible = false; } this.won = .5; }
-  max() { return 6 + (this.bonus || 0) + (this.S.fam.vest ? 2 : 0) + (this.S.fam.rest ? 1 : 0) + (this.o?.guns ? 2 : 0); }
+  max() { return 6 + (this.bonus || 0) + (this.S.fam.vest ? 2 : 0) + (this.S.fam.rest ? 1 : 0) + (this.o?.guns ? 2 : 0) + (this.gunfight ? 0 : this.tough1 || 0); }
   clean(q) { this.scene.remove(q.m); q.m.geometry.dispose(); }
   end() { for (const q of this.e) q.dead ? this.old.push(q) : this.clean(q); this.e = []; this.on = false; this.o = null; this.rest(); }
   /** put the guns away */
@@ -107,7 +107,7 @@ export class Brawl {
     this.later = { q: b, big, a, t: A ? .17 : .1, r: A ? A.r : 1.75 }; return true;
   }
   /** bare: with the hands, whatever is in them */
-  land(q, big, a, bare) { if (q.hp <= 0 || Melee.off(q)) return; const early = q.st === 'wind' || q.st === 'aim'; if (!bare && !this.gunfight && this.melee.blocks(q, big)) return; const n = this.gunfight || bare ? 0 : this.melee.used(q, big); q.hp -= n || (big ? 2 : 1) * (this.gunfight ? 1.5 : 1); q.st = 'hurt'; struck(q.m); q.t = big ? .7 : early ? .8 : .42; const p = big ? 7 : 3; q.vx = Math.sin(a) * p; q.vz = Math.cos(a) * p; this.stop = big ? .09 : .045; this.snd.thud?.(big ? 1.3 : .8); this.snd.note?.(big ? 82 : 130, .14, 0, 'sine', .9); this.word(q, early ? '!' : pick(OW), big); if (q.hp <= 0) this.drop(q); }
+  land(q, big, a, bare) { if (q.hp <= 0 || Melee.off(q)) return; const early = q.st === 'wind' || q.st === 'aim'; if (!bare && !this.gunfight && this.melee.blocks(q, big)) return; if (!this.gunfight) this.melee.n.hits++; const n = this.gunfight || bare ? 0 : this.melee.used(q, big); q.hp -= n || (big ? 2 : 1) * (this.gunfight ? 1.5 : 1); q.st = 'hurt'; struck(q.m); q.t = big ? .7 : early ? .8 : .42; const p = big ? 7 : 3; q.vx = Math.sin(a) * p; q.vz = Math.cos(a) * p; this.stop = big ? .09 : .045; this.snd.thud?.(big ? 1.3 : .8); this.snd.note?.(big ? 82 : 130, .14, 0, 'sine', .9); this.word(q, early ? '!' : pick(OW), big); if (q.hp <= 0) this.drop(q); }
   word(q, s, big) { const p = document.createElement('b'); p.textContent = s; p.className = big ? 'big' : ''; this.box.append(p); this.words.push({ p, x: q.x, y: q.m.position.y + 1.75, z: q.z, t: .6, r: (Math.random() - .5) * 24 }); }
   hit(n = 1) {
     this.hp -= n; this.calm = 0; const f = this.foot; if (!this.armed) f.act = { k: 14, t: 0, T: .3 }; if (!this.re) struck(f.m); this.snd.hit?.(3); this.box.classList.remove('on'); void this.box.offsetWidth; this.box.classList.add('on'); if (this.hp > 0) return;

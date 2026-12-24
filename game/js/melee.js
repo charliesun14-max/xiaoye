@@ -12,7 +12,7 @@ const ARM = { bat: { n: 9, d: 2, r: 2.5, w: 'a bat' }, pipe: { n: 12, d: 2, r: 2
 const CATCH = .36; // how long before the blow lands you can still catch it, in seconds
 
 export class Melee {
-  constructor(b) { this.b = b; this.items = []; this.w = null; this.gt = 0; this.dg = 0; this.gc = 0; this.tc = 0; this.hold = null; this.cues = null; this.n = { counter: 0, thrown: 0, dodge: 0, armed: 0 }; }
+  constructor(b) { this.b = b; this.items = []; this.w = null; this.gt = 0; this.dg = 0; this.gc = 0; this.tc = 0; this.hold = null; this.cues = null; this.n = { hits: 0, counter: 0, thrown: 0, dodge: 0, armed: 0 }; }
   /** a fist fight, and you're in it */
   get on() { const b = this.b; return b.on && !b.gunfight && !b.loose && b.S.foot && b.S.mode === 'ride'; }
   get S() { return this.b.S; }

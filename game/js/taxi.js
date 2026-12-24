@@ -61,7 +61,7 @@ export class Taxi {
   refuse() { this.say(POLICE); this.fare = 0; this.pull(); }
   /** he's stopped, so pay him and get out */
   done() {
-    const V = this.V, S = this.S, n = this.fare ?? this.cost(), p = Math.min(n, Math.max(0, S.money)); if (n) { S.money -= p; this.snd.cash?.(); this.ui.pop(`−${this.money(p)}`); this.say(p < n ? SHORT : this.end === 2 ? pick(THERE) : 'Here? All right.', 3400); this.record?.('taxi', this.dist || 0); } this.drive.leave(true); this.bye();
+    const V = this.V, S = this.S, n = this.fare ?? this.cost(), p = Math.min(n, Math.max(0, S.money)); if (n) { S.money -= p; this.snd.cash?.(); this.ui.pop(`−${this.money(p)}`); this.say(p < n ? SHORT : this.end === 2 ? pick(THERE) : 'Here? All right.', 3400); this.record?.('taxi'); } this.drive.leave(true); this.bye();
   }
   /** and he's off to find somebody else */
   bye() { const V = this.V; if (V) { V.guest = 0; V.hail = 0; if (V.auto) V.auto.stop = 1; this.away.push({ V, t: 0 }); } this.V = null; this.dist = undefined; this.fare = undefined; this.end = 0; this.fast = 0; this.tour = 0; this.dest = null; }
