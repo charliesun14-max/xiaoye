@@ -5,6 +5,7 @@ import { THREE, GB, M, col, mul, UVW, TAU, rng, clamp, lerp, shape } from './cor
 import { posture, looks, model, add, headOf, handOf } from './patrons.js';
 import { U, SEAM } from './render.js';
 import { palette, grade, holo, drone, mural } from './neon.js';
+import { CITY } from './where.js';
 
 export const H = 3.3, TOP = 3.62, MAXB = 26;
 // what a vertex is made of (aX.x)
@@ -97,10 +98,12 @@ let gmat; const glassMat = () => gmat ||= new THREE.ShaderMaterial({
 const PI = Math.PI, SKIN = ['#e2ae86', '#e8b890', '#d29a70', '#cf9468', '#f0c8a0'], HAIR = ['#17141a', '#17141a', '#2a1c18', '#1a1618', '#6a3a28', '#8d8784', '#c8a25a'], TOPS = ['#e8e4da', '#33435c', '#b8433a', '#d8a13a', '#5f7f6a', '#1f2126', '#8fb0c8', '#c88a9a', '#6a5a7a', '#3f6f7f', '#a8553a', '#f0c8d4'], LEGS = ['#2a2d38', '#4a5468', '#1a1b1f', '#8a7d68', '#5a5f66'];
 export const STEEL = '#b9c2c6', DARK = '#2a2b30';
 
+/** in Seoul and Shanghai only these are lit like Taipei. Everywhere else a lamp is a lamp, and a wall is the color it was painted */
+const GLOW = new Set('mall sky ktv claw arcade bar lounge netcafe dance bowling cinema planet aquarium studio radio server watchroom boutique record tarot stair platform'.split(' '));
 export class Kit extends GB {
   constructor(R, sheet) {
     super(); Object.assign(this, { R, w: R.w, D: R.D, H: R.H || H, r: rng(R.seed), S: sheet, glass: new GB(), boxes: [], acts: [], doors: [], steam: [], keep: null, light: { nx: 2, nz: 2, k: 1.5, f: .25, c: '#fff' }, am: '#4a4640', wc: '#888', cats: [], people: [], bays: [] });
-    this.neo = !(R.street || R.open) || !!R.neon; this.P = palette(R); this.skip = []; this.open = {}; for (const f of R.fronts) this.open[f.side] = 1;
+    this.neo = !(R.street || R.open) || !!R.neon; this.P = palette(R); if (this.neo && CITY !== 'taipei' && !GLOW.has(R.key) && !R.b?.hub) { this.neo = false; this.dull = 1; this.P = { ...this.P, a: '#2b2a28', b: '#34312c' }; } this.skip = []; this.open = {}; for (const f of R.fronts) this.open[f.side] = 1;
   }
   // ---- placing things
   at(x, y, z, yaw, fn) {
@@ -140,8 +143,8 @@ export class Kit extends GB {
   shell({ floor = '#b9b4aa', pat = 1, wall = '#e8e4da', low = null, ceil = '#dcdad4', lowH = 1.15 }) {
     const { w, D, H, P } = this, F = [FLOOR, pat]; this.flat(0, -D, w, 0, 0, UVW, col(floor), 0, F); this.quad([0, H, -D], [w, H, -D], [w, H, 0], [0, H, 0], UVW, mul(col(ceil), .55), 0, [0, 0]); this.wc = wall; this.shelled = 1; this.lowL = low ? 1 : 0;
     for (const s of ['L', 'B', 'R']) this.along(s, L => { const f = { x: 0, z: 0, tx: 1, tz: 0, nx: 0, nz: 1 }; const win = this.R.win?.includes(s); if (win) this.window(L, col(wall)); else { this.wall(f, 0, L, 0, H, 0, UVW, col(wall), 0, [6, 0]); if (low) { this.b(L / 2, .12, .012, L, lowH - .12, .024, low, 0, SHINY); this.b(L / 2, lowH, .02, L, .028, .03, P.a, 2.6); } }
-      this.b(L / 2, 0, .02, L, .1, .04, '#14161f'); this.b(L / 2, .1, .022, L, .022, .03, P.a, 3.4); this.b(L / 2, H - .16, .05, L, .16, .1, '#14161f'); this.b(L / 2, H - .185, .06, L, .022, .05, P.b, 3.4); for (const x of [.03, L - .03]) { if (s !== 'B' && !this.open.B && (x > 1) === (s === 'L')) continue; this.b(x, .1, .03, .024, H - .28, .024, x < 1 ? P.a : P.b, 2.2); } // one tube to a corner, not two in the same place
-      if (!win && s !== 'B' && L > 2.4 && H > 3 && !this.R.bare) mural(this, L, 2.42, P, s); });
+      const tr = this.plain || this.dull ? mul(col(low || wall), .62) : '#14161f'; this.b(L / 2, 0, .02, L, .1, .04, tr); this.b(L / 2, .1, .022, L, .022, .03, P.a, 3.4); if (this.plain || this.dull && !this.R.up) { this.b(L / 2, H - .05, .02, L, .05, .04, mul(col(wall), .8)); return; } this.b(L / 2, H - .16, .05, L, .16, .1, '#14161f'); this.b(L / 2, H - .185, .06, L, .022, .05, P.b, 3.4); for (const x of [.03, L - .03]) { if (s !== 'B' && !this.open.B && (x > 1) === (s === 'L')) continue; this.b(x, .1, .03, .024, H - .28, .024, x < 1 ? P.a : P.b, 2.2); } // one tube to a corner, not two in the same place
+      if (!win && s !== 'B' && L > 2.4 && H > 3 && !this.R.bare && !this.dull) mural(this, L, 2.42, P, s); });
   }
   /** an outside wall with a run of windows in it: you look straight out at the city */
   window(L, wc, y0 = .85, y1 = Math.min(2.45, this.H - .3)) {
@@ -155,6 +158,12 @@ export class Kit extends GB {
     if (this.neo) { c = mix3(cc, A, .22); k *= .66; const a = col(am), m = (a[0] + a[1] + a[2]) / 3; this.am = [m * .36 + .01, m * .38 + .012, m * .62 + .03]; } this.light = { nx, nz, k, c, f };
     const TG = r => new THREE.TorusGeometry(r, .018, 4, 26), on = (x, y, z, r, q, e) => this.geo(TG(r), M(x, y, z, PI / 2), q, e);
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = w * (i + .5) / nx, z = -D * (j + .5) / nz, alt = (i + j) % 2 ? P.a : P.b;
+      if (this.dull && style !== 'none') { const e = '#8f8c82';
+        if (style === 'tube' || style === 'panel') { const p = style === 'panel'; this.b(x, H - .06, z, 1.28, .06, p ? .6 : .16, p ? '#b9b7ae' : e); this.b(x, H - .07, z, 1.2, .014, p ? .52 : .05, c, p ? 2 : 4.5); }
+        else if (style === 'spot') for (const o of [-.3, .3]) { this.c(x + o, H - .1, z, .07, .1, '#26272a', 0, 12); this.c(x + o, H - .105, z, .055, .01, c, 5, 12); }
+        else if (style === 'lantern') { this.c(x, H - .4, z, .008, .4, '#222', 0, 4); this.s(x, H - .62, z, .19, '#c42a1a', 1.1, .85, 12); for (const y of [-.47, -.79]) this.c(x, H + y, z, .08, .03, '#7a5a24', 0, 12); this.b(x, H - .98, z, .03, .18, .03, '#b8862a'); }
+        else { const pp = style === 'paper'; this.c(x, H - .5, z, .006, .5, '#222', 0, 4); if (pp) this.s(x, H - .62, z, .24, '#f4ead2', 1.5, .85, 14); else { this.c(x, H - .62, z, .17, .1, '#4f6258', 0, 16, .04, SHINY); this.s(x, H - .64, z, .045, c, 6, 1.1, 8); } }
+        continue; }
       if (style === 'tube') { this.b(x, H - .06, z, 1.3, .06, .2, '#1a1d28'); for (const s of [-1, 1]) this.b(x, H - .08, z + s * .06, 1.24, .022, .028, c, 4); this.b(x, H - .075, z, 1.3, .012, .012, alt, 3); } else if (style === 'panel') { this.b(x, H - .05, z, 1.24, .05, .64, '#1a1d28'); this.b(x, H - .062, z, 1.0, .014, .42, c, 2.2); for (const s of [-1, 1]) { this.b(x, H - .064, z + s * .28, 1.2, .014, .02, alt, 3.4); this.b(x + s * .58, H - .064, z, .02, .014, .56, alt, 3.4); } }
       else if (style === 'bulb') { this.c(x, H - .55, z, .006, .55, '#222', 0, 4); on(x, H - .62, z, .24, cc, 3.4); on(x, H - .72, z, .15, col(alt), 3.6); this.s(x, H - .66, z, .05, c, 6); } else if (style === 'lantern') { this.c(x, H - .4, z, .01, .4, '#222', 0, 4); this.s(x, H - .62, z, .2, '#ff2a1a', 1.5, .85, 12); for (const [r, y] of [[.16, -.46], [.26, -.62], [.16, -.78]]) on(x, H + y, z, r, col(P.b), 3.2); this.b(x, H - 1.08, z, .04, .24, .04, P.b, 2.4); }
       else if (style === 'spot') { for (const o of [-.3, .3]) { this.c(x + o, H - .07, z, .1, .07, '#1a1d28', 0, 14); this.c(x + o, H - .075, z, .05, .01, c, 6, 10); on(x + o, H - .072, z, .085, col(alt), 3); } } else if (style === 'paper') { this.c(x, H - .4, z, .006, .4, '#222', 0, 4); on(x, H - .5, z, .42, cc, 3.2); on(x, H - .62, z, .29, col(P.a), 3.4); on(x, H - .72, z, .16, col(P.b), 3.4); } } }

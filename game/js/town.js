@@ -40,7 +40,7 @@ if (TOWN) {
   fill(MURMUR, [[], [], [], [], []]);
   for (const k in STREET) fill(STREET[k], T.TOWN.street);
   fill(KIN, NAMED.slice(0, 16));
-  let i = 0; for (const k in LIFE) { const L = LIFE[k]; if (!L.hi.length) continue; const l = T.KEEP[FOOD.has(k) ? 'f' : 's'], a = i++; const q = { ...L, hi: [l[a % l.length], l[(a * 3 + 1) % l.length]].filter((v, j, m) => m.indexOf(v) === j) }; if (T.SERVE[k]) { q.do = T.SERVE[k][0]; q.say = [T.SERVE[k][1]]; } if (/^(Mr|Mrs|Ms|Miss|Dr|Doctor|Master|Old|Uncle|Auntie|Grandpa|Grandma|Ah-|Hsiao|Teacher|Teller|Doorman)|^[A-Z][a-z]+$/.test(L.n || '')) q.n = NAMED[h(k) % NAMED.length]; LIFE[k] = q; }
+  let i = 0; for (const k in LIFE) { const L = LIFE[k]; if (!L.hi.length || L.own) continue; const l = T.KEEP[FOOD.has(k) ? 'f' : 's'], a = i++; const q = { ...L, hi: [l[a % l.length], l[(a * 3 + 1) % l.length]].filter((v, j, m) => m.indexOf(v) === j) }; if (T.SERVE[k]) { q.do = T.SERVE[k][0]; q.say = [T.SERVE[k][1]]; } if (/^(Mr|Mrs|Ms|Miss|Dr|Doctor|Master|Old|Uncle|Auntie|Grandpa|Grandma|Ah-|Hsiao|Teacher|Teller|Doorman)|^[A-Z][a-z]+$/.test(L.n || '')) q.n = NAMED[h(k) % NAMED.length]; LIFE[k] = q; }
 }
 /** once the ground is there: everybody a few steps from their spot and from each other, looking at the road */
 export function settle(npcs) {
