@@ -20,6 +20,7 @@ import { VENUES, gamesIn } from './venues.js';
 import './beats.js';
 import { seen } from './guns.js';
 import { ECHO, FOLLOW, Trace } from './trace.js';
+import { Board } from './board.js';
 import { act, base, idle, tick, setup, say, gesture, work, rest, CALM, TENSE, OLD, SAD } from './acts.js';
 import { MATES } from './company.js';
 import { knowRooms, roomName } from './names.js';
@@ -75,7 +76,7 @@ export class Quests {
     const on = this.inp.on; on.KeyJ = () => { if (S.mode === 'ride') { this.want = 1; this.book(true); } else if (S.mode === 'book') this.book(false); }; 
     // what the long stories leave behind, and what people say about you
     setup(geoOf, this.mat); this.ui.onLine = (n, s) => { const m = this.named(n); if (m) { base(m, null); say(m, s); } }; this.ui.onPick = t => { const later = /^(Maybe later|Goodbye)/.test(t || ''); this.body(later ? 'bow' : gesture(t || 'Yes')); act(this.spk?.m, t === 'Maybe later' ? 'down' : later ? 'bow' : 'yes'); };
-    this.trace = new Trace({ scene: this.scene, mat: this.mat, sv: () => this.sv });
+    this.trace = new Trace({ scene: this.scene, mat: this.mat, sv: () => this.sv }); if (TOWN) this.board = new Board({ scene: this.scene, mat: this.mat, sv: () => this.sv, npcs: Object.values(this.npcs).map(m => m.position) });
     this.gifts = new Gifts({ scene: this.scene, mat: this.mat, rider: this.rider, walk: w, S }); const wear = w.wear.bind(w); w.wear = () => { wear(); if (this.gifts.on.coat && !S.look?.jacket) { w.foot.dress({ shirt: '#1b1b20', sleeve: 1, pants: '#23252c' }); this.rider.m.recolor?.({ jacket: '#1b1b20' }); } else if (w.foot.look.sleeve) w.foot.dress({ sleeve: 0, pants: '#2b3040' }); };
     for (const k in TALES) if (this.met('tale:' + k)) this.gifts.give(k, true); this.murmur();
     const lift = ui.lift.bind(ui); ui.lift = (t, l, ...a) => { const g = this.track && this.goal; lift(t, g?.no ? l.map(f => f.no === g.no ? { ...f, what: `${f.what ? f.what + ', ' : ''}your job` } : f) : l, ...a); };
@@ -101,7 +102,7 @@ export class Quests {
   /** what a small job sets going: talk, and sometimes another job */
   ripple(q) { const k = q.code?.split(':')[0], V = this.sv; if (k === 'F') { V.sec[q.code] = 1; return; } if (!ECHO[k]) return; V.echo.push({ k, n: V.n + 1 }); if (V.echo.length > 12) V.echo.shift(); if (FOLLOW[k] && !V.sec['F:' + k] && !V.fol.some(f => f.k === k)) V.fol.push({ k, n: V.n + 1 }); }
   /** what a stranger says, if there's anything of yours going round */
-  heardOf(o) { const V = this.sv; if (o.c === undefined && !o.folk) return ''; if (!TOWN && V.n > 2 && !V.heard.lamps && Math.random() < .5) { V.heard.lamps = 1; return 'Have you been down Dihua Street lately? Somebody keeps putting lamps out along the curb. There\'s a new one every time somebody in this neighborhood gets helped. Nobody knows who\'s doing it.'; } const e = V.echo.find(e => e.n <= V.n); if (!e || Math.random() > .4) return ''; V.echo.splice(V.echo.indexOf(e), 1); const l = ECHO[e.k], u = V.heard['e:' + e.k] || 0; V.heard['e:' + e.k] = u + 1; return l[u % l.length]; }
+  heardOf(o) { const V = this.sv; if (o.c === undefined && !o.folk) return ''; if (!TOWN && V.n > 2 && !V.heard.lamps && Math.random() < .5) { V.heard.lamps = 1; return 'Have you been down Dihua Street lately? Somebody keeps putting lamps out along the curb. There\'s a new one every time somebody in this neighborhood gets helped. Nobody knows who\'s doing it.'; } if (TOWN && V.n > 2 && !V.heard.board && Math.random() < .5) { V.heard.board = 1; return CITY === 'seoul' ? 'Have you walked past the fence by the printing alley? People keep sticking notes on it. They all say thank you, and none of them say who to.' : 'Go and read the blackboard at the mouth of the lane. It used to be all notices about the trash. Now it\'s people saying thank you. Nobody can work out who to.'; } const e = V.echo.find(e => e.n <= V.n); if (!e || Math.random() > .4) return ''; V.echo.splice(V.echo.indexOf(e), 1); const l = ECHO[e.k], u = V.heard['e:' + e.k] || 0; V.heard['e:' + e.k] = u + 1; return l[u % l.length]; }
   /** a job that's only here because of how the night is going */
   night(id) { for (const k in NIGHT) { const n = NIGHT[k]; if (n.who === id && this.news?.includes(n.when) && !this.sv.sec['N:' + k] && !this.off(id)) return 'N:' + k; } return null; }
   /** something for you from this person: how a thing you decided turned out, or what they've heard about the family */
@@ -345,7 +346,7 @@ export class Quests {
   }
   step(dt, playing) {
     this.bodies(dt);
-    this.t += dt; const S = this.S, m = this.me(), foot = S.foot; this.gifts.step(dt, m); this.trace.step(dt, this.cam.position); if (CITY !== 'taipei') { const v = this.cam.getWorldDirection(this.lv ||= new THREE.Vector3()); (this.around ||= new Around(this.snd, S)).step(dt, m, Math.atan2(v.x, v.z), foot && m.room && !m.room.street, this.env?.hour); } const live = S.mode === 'ride', my = m.y ?? 0, out = !(foot && m.room); if (!playing || S.mode === 'end') { this.signs.begin(); this.signs.end(); this.signs.hide(); this.arrows(null); this.ui.show('quest', false); return; }
+    this.t += dt; const S = this.S, m = this.me(), foot = S.foot; this.gifts.step(dt, m); this.trace.step(dt, this.cam.position); this.board?.step(this.cam.position); if (CITY !== 'taipei') { const v = this.cam.getWorldDirection(this.lv ||= new THREE.Vector3()); (this.around ||= new Around(this.snd, S)).step(dt, m, Math.atan2(v.x, v.z), foot && m.room && !m.room.street, this.env?.hour); } const live = S.mode === 'ride', my = m.y ?? 0, out = !(foot && m.room); if (!playing || S.mode === 'end') { this.signs.begin(); this.signs.end(); this.signs.hide(); this.arrows(null); this.ui.show('quest', false); return; }
     this.detail(dt, foot && m.room, live); this.hears(dt);
     this.rider.zip += this.rank() * .5; const cam = this.cam.position, to = { x: m.x, y: my, z: m.z };
     for (const a of this.actors) { const d = hyp(a.x - cam.x, a.z - cam.z); a.m.visible = d < 75; if (a.waiting && live && d < 9 && !a.hi) { a.hi = 1; act(a.m, 'wave'); } else if (d > 26) a.hi = 0; if (a.waiting && live && d < 7) a.face = Math.atan2(m.x - a.x, m.z - a.z); if (d < 80) a.step(dt); }

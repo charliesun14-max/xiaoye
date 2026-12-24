@@ -14,7 +14,8 @@ import * as KR from './people_seoul.js';
 import * as CN from './people_shanghai.js';
 import * as HEARD from './news_abroad.js';
 import { TALES_SEOUL, TALES_SHANGHAI, TURN_ABROAD } from './tales_abroad.js';
-import { TURN } from './turns.js';
+import { TURN, SECOND } from './turns.js';
+import * as MORE from './turns_abroad.js';
 import { SPOTS_SEOUL } from './seoul.js';
 import { SPOTS_SHANGHAI } from './shanghai.js';
 import { rng } from './core.js';
@@ -37,7 +38,7 @@ const FOOD = new Set('noodle tea breakfast betel hotpot cafe fruit lan bar cooke
 if (TOWN) {
   const T = TOWN; for (const [k, [x, z]] of Object.entries(T.SPOTS)) { AT[k] = [x, z]; AT[k + '^'] = [x, 14, z]; }
   for (const o of [SIG, TALES, NEWS, NIGHT, ECHO, FOLLOW]) wipe(o);
-  Object.assign(SIG, T.SIG); Object.assign(TALES, CITY === 'seoul' ? TALES_SEOUL : TALES_SHANGHAI); wipe(TURN); Object.assign(TURN, TURN_ABROAD); Object.assign(NEWS, HEARD['NEWS_' + CITY.toUpperCase()]); Object.assign(NIGHT, HEARD['NIGHT_' + CITY.toUpperCase()]); Object.assign(PEOPLE, T.PEOPLE);
+  Object.assign(SIG, T.SIG); Object.assign(TALES, CITY === 'seoul' ? TALES_SEOUL : TALES_SHANGHAI); wipe(TURN); Object.assign(TURN, TURN_ABROAD, MORE['TURN_' + CITY.toUpperCase()]); wipe(SECOND); Object.assign(SECOND, MORE['SECOND_' + CITY.toUpperCase()]); Object.assign(NEWS, HEARD['NEWS_' + CITY.toUpperCase()]); Object.assign(NIGHT, HEARD['NIGHT_' + CITY.toUpperCase()]); Object.assign(PEOPLE, T.PEOPLE);
   for (const k in T.PEOPLE) { const s = T.PEOPLE[k].at, [x, z, en] = T.SPOTS[s]; PLACES['t:' + k] = { id: 't:' + k, zh: '', en, ring: [x, z], npc: [x, z], face: 0, spot: s }; PEOPLE[k] = { ...T.PEOPLE[k], look: winter(T.PEOPLE[k].look), at: 't:' + k }; }
   fill(TOTAL, T.ERRANDS.map((_, i) => `C${i}:0`)); ERR.town = T.ERRANDS;
   fill(HELLO, T.TOWN.hello); fill(AGAIN, T.TOWN.again); fill(WAITING, T.TOWN.waiting); fill(ROLE, T.ROLES); fill(RESPECT, [[], [], [], [], []].map(() => T.TOWN.again));
