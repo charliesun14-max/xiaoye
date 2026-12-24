@@ -10,6 +10,7 @@ import { act, base, snap, rest, rise, struck, inCar, strides } from './acts.js';
 import { under } from './drive.js';
 import { onPier, PROM } from './plan.js';
 import { CITY } from './where.js';
+import { past } from './chapters.js';
 import { CREW, BANTER, WON, DOWN, UP, TALK } from './crewtext.js';
 
 const hyp = Math.hypot, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], PI = Math.PI;
@@ -18,7 +19,12 @@ export const paint = (g, c) => { const k = col(c), q = g.attributes.aCol.array, 
 class Mate {
   constructor(C, k) {
     const q = CREW[k]; Object.assign(this, { C, k, ...q, st: 'foot', x: 0, z: 0, y: 0, yaw: 0, v: 0, R: null, path: [], hp: 5, top: 5, t: 0, dk: 0, act: 'move', kick: 0, sc: null, tilt: 0, shown: false });
-    const look = coat(q.k, q.look); this.m = person(look); give(this.m, q.gun, C.mats); this.ind = person.indoor(); this.out = this.m.material; this.sit = person({ ...look, cap: undefined, beanie: undefined, lid: q.helmet }); AT.bike.forEach((v, i) => { this.sit.joints[i >> 2].array[i & 3] = v; }); this.bike = new THREE.Group(); const b = new THREE.Mesh(paint(parkedGeo(1), q.paint), C.mats.v || C.mats.c); this.bike.add(b, this.sit); this.sit.position.set(0, .1, -.17); for (const o of [this.m, this.bike]) { o.visible = false; C.scene.add(o); }
+    this.dress(0);
+  }
+  /** tie: a bandage round the hand that got shot */
+  dress(tie) {
+    const q = this, C = this.C; this.tie = tie; if (this.m) { for (const o of [this.m, this.bike]) C.scene.remove(o); this.m.geometry.dispose(); this.sit.geometry.dispose(); this.bike.children[0].geometry.dispose(); }
+    const look = { ...coat(q.k, q.look), tie }; this.m = person(look); give(this.m, q.gun, C.mats); this.ind = person.indoor(); this.out = this.m.material; this.sit = person({ ...look, cap: undefined, beanie: undefined, lid: q.helmet }); AT.bike.forEach((v, i) => { this.sit.joints[i >> 2].array[i & 3] = v; }); this.bike = new THREE.Group(); const b = new THREE.Mesh(paint(parkedGeo(1), q.paint), C.mats.v || C.mats.c); this.bike.add(b, this.sit); this.sit.position.set(0, .1, -.17); for (const o of [this.m, this.bike]) { o.visible = false; C.scene.add(o); }
   }
   put(x, z, R, y) { this.x = x; this.z = z; this.R = R || null; this.y = y ?? floorAt(x, z, this.R); this.path.length = 0; this.v = 0; this.st = 'foot'; this.shown = true; this.wait = false; }
   get name1() { return this.name; }
@@ -37,6 +43,7 @@ export class Crew {
   }
   /** exactly who should be with you now, as keys */
   want(l) {
+    { const q = this.all.kun, t = past(this.V, 'padlocks') ? 1 : 0; if (q && q.tie !== t && !q.shown) q.dress(t); }
     for (const q of [...this.on]) if (!l.includes(q.k)) { q.leave = true; this.on.splice(this.on.indexOf(q), 1); } for (const k of l) if (!this.has(k)) { const q = this.all[k]; q.leave = false; this.on.push(q); if (!q.shown) this.join(q); }
   }
   /** they come walking up from somewhere you are not looking */

@@ -55,8 +55,8 @@ export const MOORED = {
   shanghai: [['speed', '#c8352c', -386, 3.6, E], ['speed', '#e8ecf0', -396, 3.6, E], ['fish', '#2a7f8a', -391, -4.1, W], ['speed', '#2a2f8a', -391, 125.5, E], ['patrol', '#ffffff', -389, 114.4, W], ['speed', '#e0a83a', -389, -208, W], ['fish', '#4a5a6a', -390, -198.4, E]],
 }[CITY];
 export const PARKED = {
-  seoul: [['taxi', '#e8752a', 34, -20, 0], ['sedan', '#cdd1d6', -640 + 6.4, 20, PI], ['van', '#e8ecf0', -646, 36, 0], ['coupe', '#c81e3a', -324.6, 40, 0]],
-  shanghai: [['taxi', '#2f8a7a', -321.6, 20, PI], ['sedan', '#17191d', -321.6, 146, PI], ['van', '#8a8d92', -345, 384, E], ['coupe', '#c8b23a', 284, -30, PI]],
+  seoul: [['taxi', '#c96a24', 34, -20, 0], ['sedan', '#e8eaea', -640 + 6.4, 20, PI], ['van', '#2c5596', -646, 36, 0], ['coupe', '#8a1f28', -324.6, 40, 0]],
+  shanghai: [['taxi', '#4fb4bc', -321.6, 20, PI], ['sedan', '#17191d', -321.6, 146, PI], ['van', '#8a8d92', -345, 384, E], ['coupe', '#b03030', 284, -30, PI]],
 }[CITY];
 /** out on the pavement: [what, x, z, which way, width, depth, more] */
 export const STALLS = {
