@@ -5,7 +5,7 @@
 export const P = { arrive: [0, 0, 0], truck: [0, 0, 0], creek: [0, 0, 0], dock: [0, 0, 0], ferry: [0, 0, 0] };
 export const SPOTS_SHANGHAI = {
   arrive: [0, 0, 'The parking lot'], lane: [0, 0, 'The last house on the lane'], laneEnd: [0, 0, 'The mouth of the lane'], noodle: [0, 0, 'The noodle shop'], ferryW: [0, 0, 'The Qinhuangdao Road ferry'], ferryE: [0, 0, 'The Qichangzhan ferry'],
-  creek: [0, 0, 'The warehouses on Suzhou Creek'], whouse: [0, 0, 'The warehouse on Yangshupu Road'], dock: [0, 0, 'The loading dock'], bund: [0, 0, 'The river walk on the Bund'], customs: [0, 0, 'The Customs House'], shiliupu: [0, 0, 'The old docks at Shiliupu'],
+  creek: [0, 0, 'The warehouses on Suzhou Creek'], whouse: [0, 0, 'The warehouse on Yangshupu Road'], dock: [0, 0, 'The loading dock'], bund: [0, 0, 'The river walk on the Bund'], customs: [0, 0, 'The Customs House'], shiliupu: [0, 0, 'The old docks at Shiliupu'], office: [0, 0, 'The freight company on Sichuan Road'],
 };
 export const FOLK_SHANGHAI = {
   'Mr. Gu': { hair: '#d4d0c8', shirt: '#4f5a55', sleeve: 1, pants: '#33363a', vest: '#6a5f50', glasses: 1, h: .94 },

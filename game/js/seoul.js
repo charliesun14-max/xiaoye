@@ -8,7 +8,7 @@
 export const P = { arrive: [0, 0, 0], call: [0, 0, 0], cold: [0, 0, 0], mapo: [0, 0, 0] };
 export const SPOTS_SEOUL = {
   arrive: [0, 0, 'The parking lot'], laundry: [0, 0, 'Noh\'s dry cleaner\'s'], sewoon: [0, 0, 'Sewoon Sangga'], callout: [0, 0, 'The office block in Yeongdeungpo'], lathe: [0, 0, 'Master Yang\'s workshop'],
-  walk: [0, 0, 'The Sewoon walkway'], fishmkt: [0, 0, 'Noryangjin fish market'], pocha: [0, 0, 'The tents on Jongno 3-ga'], mapo: [0, 0, 'The middle of Mapo Bridge'], bank: [0, 0, 'The riverbank under the bridge'], stream: [0, 0, 'The path by the stream'],
+  walk: [0, 0, 'The Sewoon walkway'], fishmkt: [0, 0, 'Noryangjin fish market'], pocha: [0, 0, 'The tents on Jongno 3-ga'], mapo: [0, 0, 'The middle of Mapo Bridge'], bank: [0, 0, 'The riverbank under the bridge'], stream: [0, 0, 'The path by the stream'], nogari: [0, 0, 'Nogari Alley'], print: [0, 0, 'The printing alley'], mullae: [0, 0, 'The ironworks in Mullae'],
 };
 export const FOLK_SEOUL = {
   'Noh Mi-kyung': { hair: '#4a4543', bun: 1, shirt: '#3b4149', sleeve: 1, pants: '#24262b', vest: '#5d5a52', h: .95, glasses: 1, grim: 1 },

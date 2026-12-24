@@ -115,6 +115,20 @@ Crew: in Seoul Swallow and Noh. In Shanghai Hai and Luo Jing. Ah-Kun stays home 
 - `ph`, `rank`, the endings and `S.last` stay as they are.
 - **Free roam**: strangers and side jobs in each city work without the story. `quests.js` will read `S.city` (default `'taipei'`) and use the right people.
 
+- **`['push', where, { n, guns, waves }, who, taunt]`** (`lathe`, `minutes`): like `shoot`, but they hold a street or a corridor and you have to move forward through them. If that's too much, treat it as `shoot`.
+- **`['quiet', 1]`** and **`['quiet', 0]`** switch that rule on and off.
+- **`['follow', kind, [x, z, h], where, what]`** (`ferry`): stay behind a truck without being seen, until it stops.
+- `P` in `seoul.js` and `shanghai.js` is where vehicles wait, and `SPOTS_*` is every place. **All of them are 0, 0 until you fill them in.** `node tools/quests/script.mjs` lists what's missing, and checks every mission's steps, places and people.
+- `HILLTOP.noh` in `missions.js`: Noh comes up the mountain in the last wave, is hit, and dies after the Ferryman and before Uncle Nine.
+- Ah-Kun is shot through the hand in `padlocks`. If you can, let him hold his gun in the left one from then on.
+
+### Ready to use
+- **`where.js`**: `CITY` is read once, from `S.city` in the saved game (or `?city=seoul` while testing). Nothing else decides which city it is. `price(n)` turns NT$ into won or yuan, and `money()` already uses it.
+- **`town.js`**: outside Taipei it takes the Taipei people, jobs, news and small talk out of the shared tables and puts that city's in, before `main.js` builds anything. 20 named people with a job each, 20 jobs from strangers, shopkeepers' lines, names and dishes, in both cities. Side jobs are saved for each city separately. People are put a few steps from their `SPOTS_*` place, so they only need those coordinates.
+- **`signs.js`**: shop names, upright signs, road paint, notices on walls, station names and street names, in Korean and simplified Chinese. `paint.js` uses the first three already. `letters('seoul')` gives you the characters for `fonts.sh`.
+- **`node tools/quests/town.mjs seoul 0/3`** plays every one of those jobs. Until there are coordinates it plays them on the Taipei map.
+- Nobody in the Shanghai side jobs has a gun, and in Seoul nobody does either: knives, bats and fists. Guns are only in the missions.
+
 ## Who writes what
 Quests session: this file, `seoul.js`, `shanghai.js` (missions, spots, folk, crew talk), `people_*.js` (named people, side jobs, strangers, small talk), `signs.js` (shop and street signs in Korean and simplified Chinese), and a rewrite of the Taipei text: `missions acts1 acts2 family crewtext story sofar news law`. **Words only in your files**, no change of steps unless I list it here.
 Main session: the two cities, travel, free roam and its start menu, shooting while moving, the new steps, staging, the act cards (words above, colors yours).

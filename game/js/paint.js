@@ -1,5 +1,6 @@
 // Everything drawn on a 2D canvas: façades, shopfronts, signs, road decals, advertising screens.
 import { THREE, rng, col } from './core.js';
+import { HERE, shopNames } from './signs.js';
 
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: false })]; };
 export function canvasTex(c, { srgb = true, repeat = false, aniso = 8, mip = true, flip = true } = {}) {
@@ -117,7 +118,8 @@ export const SHOPS = {
 };
 
 // lightbox signs that hang over the street: [characters, ground, ink, face, small line]
-const VSIGN = [['牙醫', '#ffffff', '#0b62b0', 'sans', '診所'], ['當舖', '#f7d417', '#c4161c', 'sans', '汽機車借款'], ['火鍋', '#c4161c', '#fff', 'serif', '吃到飽'], ['網咖', '#101a3c', '#4be3ff', 'sans', '24H'], ['旅社', '#7d1220', '#ffd76a', 'serif', '休息 住宿'], ['補習班', '#fff', '#c4161c', 'sans', '數學 理化'], ['檳榔', '#0b7d3e', '#fff04a', 'sans', '冷飲'], ['麵', '#ffcf1c', '#c4161c', 'serif', ''], ['藥', '#fff', '#0d8a56', 'sans', ''], ['豆漿', '#f7f0dc', '#a8201c', 'kai', '燒餅油條'], ['卡拉OK', '#4a1470', '#ff8fd8', 'round', '歡唱'], ['熱炒100', '#d8261c', '#fff24a', 'sans', '生啤酒'], ['當歸鴨', '#a8201c', '#ffe9b0', 'serif', '四神湯'], ['眼鏡', '#1f3f9a', '#fff', 'round', ''], ['推拿', '#f6efe0', '#7a2a1c', 'kai', '腳底按摩'], ['按摩', '#0f5c4a', '#fff4c4', 'round', '養生館'], ['鐘錶', '#1a1a1c', '#f2c65a', 'serif', ''], ['影印', '#ffe03a', '#1b3f8f', 'sans', '彩色輸出'], ['鎖', '#e8261c', '#fff', 'sans', '24H開鎖'], ['印章', '#fff', '#c4161c', 'serif', '刻印'], ['羊肉爐', '#8f1a14', '#fff', 'kai', '岡山'], ['居酒屋', '#141012', '#ff7a4a', 'kai', '營業中'], ['剪髮', '#fff', '#d62e78', 'round', '100元'], ['咖啡', '#3a2418', '#f2dcb4', 'serif', ''], ['書店', '#f2ead4', '#1f4a34', 'kai', '二樓'], ['小兒科', '#ffe9f0', '#c2286a', 'round', '診所'], ['滷味', '#f28a18', '#fff', 'sans', '加熱'], ['鵝肉', '#ffd21c', '#8f1a14', 'serif', '下水湯'], ['海產', '#0a4f8f', '#fff', 'sans', '現撈'], ['電玩', '#0d0d22', '#ff4fd0', 'lub', '遊戲場'], ['素食', '#0f7a3c', '#fff', 'kai', '自助餐'], ['香腸', '#c4161c', '#ffe14d', 'round', '大腸包小腸'], ['算命', '#5a1a5e', '#ffd76a', 'serif', '擇日 命名'], ['鮮魚湯', '#0e6a7a', '#fff', 'sans', ''], ['水餃', '#f6f2e4', '#b81c22', 'kai', '手工'], ['美語', '#1747b5', '#ffe14d', 'round', '兒童'], ['中醫', '#f4efe2', '#0d6a44', 'serif', '針灸'], ['停車', '#1550c8', '#fff', 'sans', 'P'], ['壽司', '#17120f', '#fff', 'serif', '迴轉'], ['青草茶', '#1d6b34', '#fdf6c8', 'kai', '老店'], ['冰', '#dff4ff', '#0b62b0', 'round', '剉冰'], ['酒', '#10110f', '#ffb84a', 'lub', 'BAR']];
+for (const k in SHOPS) SHOPS[k].zh = shopNames(k, SHOPS[k].zh);
+const VSIGN = HERE?.tall || [['牙醫', '#ffffff', '#0b62b0', 'sans', '診所'], ['當舖', '#f7d417', '#c4161c', 'sans', '汽機車借款'], ['火鍋', '#c4161c', '#fff', 'serif', '吃到飽'], ['網咖', '#101a3c', '#4be3ff', 'sans', '24H'], ['旅社', '#7d1220', '#ffd76a', 'serif', '休息 住宿'], ['補習班', '#fff', '#c4161c', 'sans', '數學 理化'], ['檳榔', '#0b7d3e', '#fff04a', 'sans', '冷飲'], ['麵', '#ffcf1c', '#c4161c', 'serif', ''], ['藥', '#fff', '#0d8a56', 'sans', ''], ['豆漿', '#f7f0dc', '#a8201c', 'kai', '燒餅油條'], ['卡拉OK', '#4a1470', '#ff8fd8', 'round', '歡唱'], ['熱炒100', '#d8261c', '#fff24a', 'sans', '生啤酒'], ['當歸鴨', '#a8201c', '#ffe9b0', 'serif', '四神湯'], ['眼鏡', '#1f3f9a', '#fff', 'round', ''], ['推拿', '#f6efe0', '#7a2a1c', 'kai', '腳底按摩'], ['按摩', '#0f5c4a', '#fff4c4', 'round', '養生館'], ['鐘錶', '#1a1a1c', '#f2c65a', 'serif', ''], ['影印', '#ffe03a', '#1b3f8f', 'sans', '彩色輸出'], ['鎖', '#e8261c', '#fff', 'sans', '24H開鎖'], ['印章', '#fff', '#c4161c', 'serif', '刻印'], ['羊肉爐', '#8f1a14', '#fff', 'kai', '岡山'], ['居酒屋', '#141012', '#ff7a4a', 'kai', '營業中'], ['剪髮', '#fff', '#d62e78', 'round', '100元'], ['咖啡', '#3a2418', '#f2dcb4', 'serif', ''], ['書店', '#f2ead4', '#1f4a34', 'kai', '二樓'], ['小兒科', '#ffe9f0', '#c2286a', 'round', '診所'], ['滷味', '#f28a18', '#fff', 'sans', '加熱'], ['鵝肉', '#ffd21c', '#8f1a14', 'serif', '下水湯'], ['海產', '#0a4f8f', '#fff', 'sans', '現撈'], ['電玩', '#0d0d22', '#ff4fd0', 'lub', '遊戲場'], ['素食', '#0f7a3c', '#fff', 'kai', '自助餐'], ['香腸', '#c4161c', '#ffe14d', 'round', '大腸包小腸'], ['算命', '#5a1a5e', '#ffd76a', 'serif', '擇日 命名'], ['鮮魚湯', '#0e6a7a', '#fff', 'sans', ''], ['水餃', '#f6f2e4', '#b81c22', 'kai', '手工'], ['美語', '#1747b5', '#ffe14d', 'round', '兒童'], ['中醫', '#f4efe2', '#0d6a44', 'serif', '針灸'], ['停車', '#1550c8', '#fff', 'sans', 'P'], ['壽司', '#17120f', '#fff', 'serif', '迴轉'], ['青草茶', '#1d6b34', '#fdf6c8', 'kai', '老店'], ['冰', '#dff4ff', '#0b62b0', 'round', '剉冰'], ['酒', '#10110f', '#ffb84a', 'lub', 'BAR']];
 
 /** Shopfronts on the left half, signs on the right half, one 4096x2048 sheet. */
 export function shopSheet(seed = 11) {
@@ -133,7 +135,7 @@ export function shopSheet(seed = 11) {
     if (s.key === 'claw') for (let i = 0; i < 26; i++) { g.fillStyle = i % 2 ? '#ffe14d' : '#fff'; g.beginPath(); g.arc(x + 12 + i * 19.5, y + 8, 3.4, 0, 7); g.arc(x + 12 + i * 19.5, y + 72, 3.4, 0, 7); g.fill(); }
     const sm = r() < .55 && t.length < 7;
     fit(g, t, x + (sm ? 206 : 256), y + 42, sm ? 370 : 470, 58, f, ink);
-    if (sm) { g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 15px NS'; g.fillText('02-2555-' + String(100 + r.int(0, 99)).padStart(4, '0'), x + 446, y + 54); g.font = '900 20px NS'; g.fillText(r.pick(['老店', '外送', '營業中', '歡迎', '三十年', '便宜']), x + 446, y + 28); }
+    if (sm) { g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 15px NS'; g.fillText((HERE ? HERE.tel : '02-2555-') + String(100 + r.int(0, 99)).padStart(4, '0'), x + 446, y + 54); g.font = '900 20px NS'; g.fillText(r.pick(HERE?.small || ['老店', '外送', '營業中', '歡迎', '三十年', '便宜']), x + 446, y + 28); }
     g.restore(); s.fascia.push(uv(X0, Y0, 408, 64));
   }
   X = 2048; Y += 64;
@@ -155,9 +157,9 @@ export function decalSheet() {
   g.strokeStyle = w; g.fillStyle = w; g.lineWidth = 13; g.lineCap = 'round'; g.lineJoin = 'round'; g.save(); g.translate(18, 22);
   for (const x of [48, 176]) { g.beginPath(); g.arc(x, 168, 27, 0, 7); g.stroke(); }
   g.beginPath(); g.moveTo(48, 168); g.lineTo(98, 168); g.lineTo(120, 128); g.lineTo(38, 116); g.moveTo(120, 160); g.lineTo(140, 160); g.lineTo(166, 60); g.lineTo(140, 54); g.moveTo(168, 80); g.lineTo(178, 140); g.stroke(); g.restore();
-  fit(g, '慢', 384, 128, 240, 236, 'sans', w); fit(g, '停', 640, 128, 240, 236, 'sans', w);
+  fit(g, HERE?.road.slow || '慢', 384, 128, 240, 236, 'sans', w); fit(g, HERE?.road.stop || '停', 640, 128, 240, 236, 'sans', w);
   g.lineWidth = 26; g.beginPath(); g.moveTo(896, 236); g.lineTo(896, 70); g.stroke(); g.beginPath(); g.moveTo(896, 14); g.lineTo(846, 100); g.lineTo(946, 100); g.fill(); // arrow
-  fit(g, '公車', 128, 384, 240, 200, 'sans', '#f2c21a'); fit(g, '夜市', 384, 384, 240, 200, 'round', w); fit(g, '禮讓行人', 640, 384, 250, 120, 'sans', w);
+  fit(g, HERE?.road.bus || '公車', 128, 384, 240, 200, 'sans', '#f2c21a'); fit(g, HERE?.road.school || '夜市', 384, 384, 240, 200, 'round', w); fit(g, HERE?.road.people || '禮讓行人', 640, 384, 250, 120, 'sans', w);
   g.beginPath(); g.lineWidth = 12; g.strokeStyle = '#8a8a86'; g.arc(896, 384, 96, 0, 7); g.stroke(); g.fillStyle = '#6a6a68'; g.beginPath(); g.arc(896, 384, 88, 0, 7); g.fill(); g.fillStyle = '#4a4a4a'; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) g.fillRect(836 + i * 27, 324 + j * 27, 14, 14); // manhole
   const t = canvasTex(c); const U = (i, j) => [i * .25 + .004, (1 - j) * .5 + .008, i * .25 + .246, (1 - j) * .5 + .492];
   return { tex: t, scooter: U(0, 0), slow: U(1, 0), stop: U(2, 0), arrow: U(3, 0), bus: U(0, 1), market: U(1, 1), yield: U(2, 1), manhole: U(3, 1) };

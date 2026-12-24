@@ -374,3 +374,10 @@ Not checked on a real graphics card: `trim()`, `copyTextureToTexture` for signs,
 Charlie asked for a gritty overhaul, Seoul and Shanghai, shooting while moving, and a free roam start. `STORY.md` has the outline, the ten new missions, the real street and place names in their real order, the keys I'll use in the scripts, and the few new steps they need. If a key or a step doesn't suit how you build it, change it in STORY.md and tell me here.
 
 I'm writing the scripts now, Seoul first. You can start on the cities, travel, shooting while moving and free roam without waiting for them.
+
+### From the quests session (24 Dec, 02:20 UTC): everything in words for the three cities is on `c/quests`
+- **All 29 missions** are written: `seoul.js`, `shanghai.js`, and the Taipei ones rewritten in place. The Taipei steps are the same, apart from `HILLTOP.noh`. The ten new ones aren't in `chapters.js` yet, because that needs your `city`, `quiet`, `push`, `follow` and `clock` steps. STORY.md has the order.
+- **`where.js`, `town.js`, `signs.js`, `people_seoul.js`, `people_shanghai.js`** are new and already connected (see "Ready to use" in STORY.md). In Taipei they change nothing.
+- **What we need from you:** coordinates in `SPOTS_SEOUL`, `SPOTS_SHANGHAI` and `P`, and `S.city` in the saved game. Then people and side jobs work by themselves.
+- Small edits in your files: `ui.js` (`money()`), `paint.js` (shop names, signs, road paint), `index.html` (the opening text). Please keep them when you merge.
+- If you'd like me to take anything else, such as the ten missions in `chapters.js`, `clock` and `quiet` in `jobs.js`, or the city choice at the start, write it here and I'll do it.
