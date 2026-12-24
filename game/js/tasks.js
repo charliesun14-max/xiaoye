@@ -265,7 +265,9 @@ const GUARD = [
 const VAR = { guard: GUARD.length, list: LIST.length, swap: SWAP.length, tour: TOUR3.length, kuei: 10, lost: LOST.length, want: WANT.length, view: VIEW.length, run: RUN.length, gossip: GOSSIP.length, friend: FRIEND.length * 4, paste: PASTE.length * 3, plays: PLAYS.length, dare: DARE.length, pass: 18, dog: 6, shadow: 6, crumbs: 6, quiet: 6, shout: 6, argue: 5 };
 export const TOTAL = KINDS.flatMap(k => Array.from({ length: VAR[k] }, (_, i) => k + ':' + i));
 const FRIENDS = ['temple', 'station', 'hospital', 'park', 'ximen', 'arcade'], up = s => s[0].toUpperCase() + s.slice(1);
-export function errand(code, seed, g) { const q = plain(code, seed, g); return twist(q, code.split(':')[0], seed, g); }
+/** the errands of the city you're in, when it isn't Taipei: see town.js */
+export const ERR = { town: null };
+export function errand(code, seed, g) { if (ERR.town) { const i = +code.slice(1).split(':')[0], f = ERR.town[i % ERR.town.length]; return f((a, b, s) => spot(g.x, g.z, a, b, seed + s)); } const q = plain(code, seed, g); return twist(q, code.split(':')[0], seed, g); }
 function plain(code, seed, g) { // g: where the person asking is, { x, z }
   const [k, vi] = code.split(':'), v = +vi, r = rng(seed), near = (a, b, s) => spot(g.x, g.z, a, b, seed + s);
   switch (k) {

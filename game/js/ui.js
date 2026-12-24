@@ -1,4 +1,5 @@
 // The interface: phone slip, road signs, map, dialogue, stamp book, receipt.
+import { price } from './where.js';
 import { soFar } from './sofar.js';
 import { clamp, TAU } from './core.js';
 import { VR, HR, alleys, slabs, hillPath, PROM, HILL, LMRECT, MARKET, streetAt } from './plan.js';
@@ -49,7 +50,7 @@ export function drawMap(cv, p, yaw, route, tgt, stamps, zoom = .62, marks = []) 
 }
 
 export const clock = h => { const m = Math.floor((h % 24) * 60 / 5) * 5, H = Math.floor(m / 60) % 24; return `${H % 12 || 12}:${String(m % 60).padStart(2, '0')} ${H < 12 ? 'am' : 'pm'}`; };
-export const money = n => 'NT$' + Math.round(n).toLocaleString('en-US');
+export const money = n => price(n);
 
 export class UI {
   constructor() { this.toasts = []; this.typing = null; this.last = {}; }

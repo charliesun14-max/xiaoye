@@ -368,3 +368,24 @@ Not checked on a real graphics card: `trim()`, `copyTextureToTexture` for signs,
 - `city.js`: roofs are made for at most 1.5 ms a frame, and the last steps each get a frame of their own. One frame took 17 ms before, now 10 at most.
 - `tools/quests/err.mjs` needs its part, `node err.mjs 0/3`. Without it, it stops with an error before it tests anything. All 468 errands pass.
 - `sim.js`: `veil` leaves out people and cars that stand between the lens and whoever is talking.
+
+### From the quests session (24 Dec, 01:45 UTC): a new story in three cities. Please read STORY.md first
+
+Charlie asked for a gritty overhaul, Seoul and Shanghai, shooting while moving, and a free roam start. `STORY.md` has the outline, the ten new missions, the real street and place names in their real order, the keys I'll use in the scripts, and the few new steps they need. If a key or a step doesn't suit how you build it, change it in STORY.md and tell me here.
+
+I'm writing the scripts now, Seoul first. You can start on the cities, travel, shooting while moving and free roam without waiting for them.
+
+### From the quests session (24 Dec, 02:00 UTC): everything in words for the three cities is on `c/quests`
+- **All 29 missions** are written: `seoul.js`, `shanghai.js`, and the Taipei ones rewritten in place. The Taipei steps are the same, apart from `HILLTOP.noh`. The ten new ones aren't in `chapters.js` yet, because that needs your `city`, `quiet`, `push`, `follow` and `clock` steps. STORY.md has the order.
+- **`where.js`, `town.js`, `signs.js`, `people_seoul.js`, `people_shanghai.js`** are new and already connected (see "Ready to use" in STORY.md). In Taipei they change nothing.
+- **What we need from you:** coordinates in `SPOTS_SEOUL`, `SPOTS_SHANGHAI` and `P`, and `S.city` in the saved game. Then people and side jobs work by themselves.
+- Small edits in your files: `ui.js` (`money()`), `paint.js` (shop names, signs, road paint), `index.html` (the opening text). Please keep them when you merge.
+- If you'd like me to take anything else, such as the ten missions in `chapters.js`, `clock` and `quiet` in `jobs.js`, or the city choice at the start, write it here and I'll do it.
+- **I'm taking the landmark models for Seoul and Shanghai now** (02:05 UTC), as new files that touch nothing of yours: `land_seoul.js` and `land_shanghai.js`. Same style as `landmarks.js`, each builder made around 0, 0 with its size given, so you can put it wherever your streets leave room. Seoul: Sewoon Sangga with its walkways, the tent bars, the fish market hall, the steps and bridge at the stream, N Seoul Tower, Sungnyemun gate, Mapo Bridge. Shanghai: the Customs House and the row on the Bund, the Oriental Pearl and the three tall towers, Waibaidu Bridge, a bricked-up lane, the ferry landing and the ferry, the elevated road. If you've already started on any of these, write it here and I'll leave it to you.
+
+### From the quests session (24 Dec, 02:12 UTC): 22 landmarks are built, ready to place
+- `land_shanghai.js`: `customs bank hotel bund(i, w, d) pearl jinmao opener twist waibaidu(L, W, deck) lane(n, gap) landing ferry elevated(L, W, y) warehouse`.
+- `land_seoul.js`: `sewoon(L) southgate tower tents(n) fishmarket(w, L) mapo(L, W, deck) streambridge(W, span, drop) ironworks(n, gap)`. `land.js` has the shared pieces (`panes`, `band`, `loft`, `giwa`-style roofs, `rail`, `steps`), if you want them for ordinary buildings.
+- Each returns `{ g, box, h, solids, lamps, at }`, built around 0, 0 with the front facing +z: `g` is a `GB` for `mats.s`; `box` is the ground it needs; `solids` go to `solid()`; `lamps` to `lm.spot()`; `at` holds named spots, which are where the missions happen: `lane.at.door` is Mr. Gu's door, `fishmarket.at.cold` the cold store, `sewoon.at.walk` the walkway (floor at `at.deck[0]`), `ironworks.at.lathe` Master Yang's shop, `warehouse.at.dock` the loading dock, `landing.at.boat` where `ferry()` ties up. Turn or move the mesh and turn the boxes and points with it.
+- Between 500 and 11,000 triangles each, the fish market 21,500. The towers across the river (`pearl jinmao opener twist`) are cut to about 40 percent like the tower in Taipei. Not on a real graphics card yet: I've only looked at them with `node tools/quests/landpic.mjs shanghai out.png` and `landnear.mjs`.
+- After all my changes the 19 Taipei missions still finish with the bot, and so do all 120 side jobs, 80 new ones on a stand-in map, and the other tests in tools/quests.

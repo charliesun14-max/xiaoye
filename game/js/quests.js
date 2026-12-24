@@ -25,8 +25,10 @@ import { MATES } from './company.js';
 import { knowRooms, roomName } from './names.js';
 import { GAMES } from './games.js';
 import { $, money } from './ui.js';
+import { CITY } from './where.js';
+import { NAMED, settle, TOWN } from './town.js';
 
-const PI = Math.PI, KEY = 'xiaoye-quests', pick = a => a[Math.random() * a.length | 0], hyp = Math.hypot, MAX = 6;
+const PI = Math.PI, KEY = 'xiaoye-quests' + (CITY === 'taipei' ? '' : '-' + CITY), pick = a => a[Math.random() * a.length | 0], hyp = Math.hypot, MAX = 6;
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -37,10 +39,10 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 // ---- names
 const SUR = ['Chen', 'Lin', 'Huang', 'Wu', 'Tsai', 'Yang', 'Hsu', 'Cheng', 'Hsieh', 'Kuo', 'Hung', 'Chiu', 'Tseng', 'Liao', 'Lai', 'Su', 'Chuang', 'Lu', 'Peng', 'Yu', 'Pan', 'Tu', 'Fang', 'Shih', 'Kao', 'Tang', 'Chien', 'Yeh', 'Ko', 'Wen'], TI = ['Mr', 'Mrs', 'Miss', 'Uncle', 'Auntie', 'Old', 'Little', 'Teacher', 'Doctor', 'Cousin'];
 const GIV = ['Ah-Ming', 'Yi-Ting', 'Wei-Wei', 'Hsin-Yi', 'Chia-Hao', 'Mei-Ling', 'Ah-Lun', 'Pei-Shan', 'Tzu-Han', 'Kai-Kai', 'Yu-Chen', 'Ah-Hsiang', 'Ting-Ting', 'Jun-Jie', 'Hsiao-Man', 'Bo-Wen', 'Shu-Fen', 'Ah-Hung', 'Ching-Ching', 'Zi-Xuan', 'Ya-Wen', 'Ah-Tu', 'Chun-Hua', 'Li-Li', 'Ping-Ping', 'Hao-Hao', 'Ru-Yi', 'Ah-Fa', 'Yun-Yun', 'Shan-Shan'];
-const NAMES = []; { let i = 0; for (const t of TI) for (const s of SUR) { NAMES.push(`${t} ${s}`); if (i % 5 === 0) NAMES.push(`${GIV[(i / 5 | 0) % 30]} ${SUR[(i * 7 / 5 | 0) % 30]}`); i++; } } const NN = NAMES.length; { const r = rng(42); for (let i = NN - 1; i > 0; i--) { const j = r.int(0, i); [NAMES[i], NAMES[j]] = [NAMES[j], NAMES[i]]; } }
+const NAMES = []; { let i = 0; for (const t of TI) for (const s of SUR) { NAMES.push(`${t} ${s}`); if (i % 5 === 0) NAMES.push(`${GIV[(i / 5 | 0) % 30]} ${SUR[(i * 7 / 5 | 0) % 30]}`); i++; } } if (NAMED) { NAMES.length = 0; NAMES.push(...NAMED); } const NN = NAMES.length; { const r = rng(42); for (let i = NN - 1; i > 0; i--) { const j = r.int(0, i); [NAMES[i], NAMES[j]] = [NAMES[j], NAMES[i]]; } }
 const ROLE = { conv: 'Night clerk', xcart: 'Cart boss', xblanket: 'Street seller', xfish: 'Angler', xdine: 'Table of regulars', xbus: 'Bus stop regular', xphoto: 'Tourists', xbusker: 'Busker', claw: 'Arcade attendant', roof: 'Neighbour' }, WORD = /^(Boss|Auntie|Pharmacist|Stylist|Mechanic|Uncle|Master|Doctor|Manager|Teller|Doorman|Miss|Barista|Optician|Old|Bartender|Teacher|Painter|Mr|Mrs|Producer|Photographer|Host|Coach|Baker|Clerk|Night porter|Shift manager|DJ)\b/;
 /** the second noodle boss is not Boss Tsai */
-const another = (key, L, id) => { const h = hash(id), s = SUR[h % 30], r = ROLE[key]; if (r) return `${r} ${GIV[(h >>> 5) % 30]}`; const m = L.n?.match(WORD); return m ? `${m[1]} ${s}` : `${GIV[(h >>> 5) % 30]} ${s}`; };
+const another = (key, L, id) => { const h = hash(id), G = TOWN?.GIVEN || GIV, s = (TOWN?.SURNAMES || SUR)[h % 30], r = ROLE[key]; if (TOWN) return r ? `${r} ${G[(h >>> 5) % 30]}` : `${s} ${G[(h >>> 5) % 30]}`; if (r) return `${r} ${GIV[(h >>> 5) % 30]}`; const m = L.n?.match(WORD); return m ? `${m[1]} ${s}` : `${GIV[(h >>> 5) % 30]} ${s}`; };
 
 const HOME = ['door', 'family', 'flat', 'granny', 'student'], RANK = [[0, 'A stranger'], [3, 'Seen before'], [10, 'Trusted'], [25, 'Spoken for'], [50, 'Sat up for'], [104, 'Remembered']];
 const NAT = { sing: 1, beat: 1, shrimp: 12, hoops: 6, bowl: 3, quiz: 30 }; // what the older games pay per point, to turn prize money back into a score
@@ -55,7 +57,7 @@ export class Quests {
 
   // ================= listening in =================
   start() {
-    const { walk: w, ui, S, snd, crowd } = this, self = this; this.signs = new Signs(this.scene); this.mat = this.mats.c;
+    settle(this.npcs); const { walk: w, ui, S, snd, crowd } = this, self = this; this.signs = new Signs(this.scene); this.mat = this.mats.c;
     // which shop each well-known person belongs to: the one in Yeguang City if there is one, or else the nearest
     const H = this.homes = {}, L = this.inner.list; for (const R of L) { const k = w.who(R); if (!SIG['k:' + k] || HOME.includes(k)) continue; const d = R.b?.hub ? -1 : hyp(R.cx + 42, R.cz - 46); if (!H[k] || d < H[k].d) H[k] = { R, d }; } if (this.live.deck) H.deck = { R: this.live.deck, d: 0 }; const lan = L.find(R => R.key === 'lan' && !R.b?.hub); if (lan) H.lan = { R: lan, d: 0 };
     const nameAt = w.nameAt.bind(w); w.nameAt = R => { const k = w.who(R), l = LIFE[k]; if (!l) return ''; if (HOME.includes(R.key)) return NAMES[(R.seed || 0) % NN]; if (k === 'roof') return R.built?.keep ? NAMES[(R.seed * 3 || 0) % NN] : ''; if (!l.n) return nameAt(R); return this.isHome(R, k) ? l.n : another(k, l, this.rid(R)); };
@@ -96,7 +98,7 @@ export class Quests {
   /** what a small job sets going: talk, and sometimes another job */
   ripple(q) { const k = q.code?.split(':')[0], V = this.sv; if (k === 'F') { V.sec[q.code] = 1; return; } if (!ECHO[k]) return; V.echo.push({ k, n: V.n + 1 }); if (V.echo.length > 12) V.echo.shift(); if (FOLLOW[k] && !V.sec['F:' + k] && !V.fol.some(f => f.k === k)) V.fol.push({ k, n: V.n + 1 }); }
   /** what a stranger says, if there's anything of yours going round */
-  heardOf(o) { const V = this.sv; if (o.c === undefined && !o.folk) return ''; if (V.n > 2 && !V.heard.lamps && Math.random() < .5) { V.heard.lamps = 1; return 'Have you been down Dihua Street lately? Somebody keeps putting lamps out along the curb. There\'s a new one every time somebody in this neighborhood gets helped. Nobody knows who\'s doing it.'; } const e = V.echo.find(e => e.n <= V.n); if (!e || Math.random() > .4) return ''; V.echo.splice(V.echo.indexOf(e), 1); const l = ECHO[e.k], u = V.heard['e:' + e.k] || 0; V.heard['e:' + e.k] = u + 1; return l[u % l.length]; }
+  heardOf(o) { const V = this.sv; if (o.c === undefined && !o.folk) return ''; if (!TOWN && V.n > 2 && !V.heard.lamps && Math.random() < .5) { V.heard.lamps = 1; return 'Have you been down Dihua Street lately? Somebody keeps putting lamps out along the curb. There\'s a new one every time somebody in this neighborhood gets helped. Nobody knows who\'s doing it.'; } const e = V.echo.find(e => e.n <= V.n); if (!e || Math.random() > .4) return ''; V.echo.splice(V.echo.indexOf(e), 1); const l = ECHO[e.k], u = V.heard['e:' + e.k] || 0; V.heard['e:' + e.k] = u + 1; return l[u % l.length]; }
   /** a job that's only here because of how the night is going */
   night(id) { for (const k in NIGHT) { const n = NIGHT[k]; if (n.who === id && this.news?.includes(n.when) && !this.sv.sec['N:' + k] && !this.off(id)) return 'N:' + k; } return null; }
   /** something for you from this person: how a thing you decided turned out, or what they've heard about the family */
@@ -164,7 +166,7 @@ export class Quests {
   lines(o, l, then) { this.open(o); this.ui.talk(o.n, o.zh, l, () => { if (then) then(); else this.close(o); }, () => this.snd.tick()); }
   ask(o, t, opts, f) { this.open(o); this.ui.choose(o.n, o.zh, t, opts, f); }
   /** somebody without a shop to run: hello, and whatever they need */
-  chat(o) { if (!o) return; const l = this.options(o), q = l.find(a => a.hot), hi = q?.hi || (o.cat ? '(It looks at you, and then behind you.)' : this.heardOf(o) || (o.R && LIFE[this.walk.who(o.R)]?.hi?.length ? pick(LIFE[this.walk.who(o.R)].hi) : this.sv.done[o.id] ? pick(AGAIN) : (o.c !== undefined || o.folk) && this.news?.length && Math.random() < .4 ? pick(NEWS[Math.random() < .6 ? this.news.at(-1) : pick(this.news)].hear) : (o.c !== undefined || o.folk) && this.renown() && Math.random() < .35 ? pick(RESPECT[Math.min(5, this.renown()) - 1]) : (o.c !== undefined || o.folk) && Math.random() < .7 ? WHO[hash(o.id) % WHO.length] : pick(HELLO))); l.sort((a, b) => (b.hot || 0) - (a.hot || 0)); this.ask(o, hi, [...l.map(a => a.t), 'Goodbye'], i => { this.close(l[i] ? { ...o, actor: null } : o); if (l[i]) l[i].f(); }); }
+  chat(o) { if (!o) return; const l = this.options(o), q = l.find(a => a.hot), hi = q?.hi || (o.cat ? '(It looks at you, and then behind you.)' : this.heardOf(o) || (o.R && LIFE[this.walk.who(o.R)]?.hi?.length ? pick(LIFE[this.walk.who(o.R)].hi) : PEOPLE[o.story]?.hi && (!this.sv.done[o.id] || Math.random() < .4) ? pick(PEOPLE[o.story].hi) : this.sv.done[o.id] ? pick(AGAIN) : (o.c !== undefined || o.folk) && this.news?.length && Math.random() < .4 ? pick(NEWS[Math.random() < .6 ? this.news.at(-1) : pick(this.news)].hear) : (o.c !== undefined || o.folk) && this.renown() && Math.random() < .35 ? pick(RESPECT[Math.min(5, this.renown()) - 1]) : (o.c !== undefined || o.folk) && Math.random() < .7 ? WHO[hash(o.id) % WHO.length] : pick(HELLO))); l.sort((a, b) => (b.hot || 0) - (a.hot || 0)); this.ask(o, hi, [...l.map(a => a.t), 'Goodbye'], i => { this.close(l[i] ? { ...o, actor: null } : o); if (l[i]) l[i].f(); }); }
   /** a passer-by stops, turns round and becomes a person */
   stop(i) {
     const p = this.crowd.p[i], o = this.whoCrowd(i), a = new Actor(this.scene, lookOf(p), p.x, p.z, p.yaw).tint(p.sh, p.pa), on = p.on; const f = this.walk.foot; p.on = 9; a.face = Math.atan2(f.x - p.x, f.z - p.z); this.actors.push(a); a.p = p; a.release = () => { a.release = null; p.on = on; p.yaw = a.yaw; p.vis = 1; a.off(); this.actors.splice(this.actors.indexOf(a), 1); }; o.actor = a; o.on = on; this.chat(o);
@@ -255,7 +257,7 @@ export class Quests {
   turnUgly(q, s) { const c = q.keep.at, armed = this.S.fam?.guns?.length; q.d.o = { x: c[0], z: c[1], n: s.men, guns: armed ? s.guns || 0 : 0, waves: [], shirt: s.shirt, who: s.n, say: s.bad }; }
   /** whoever has come along for a job stays until it's handed in */
   company() { const J = this.walk.jobs; if (!J?.bring) return; const want = new Set(this.act.filter(q => q.def.mate && q.def.steps[q.i]).map(q => q.def.mate)), on = this.mates ||= new Set(); for (const k of want) if (!on.has(k)) { on.add(k); J.bring(MATES[k]); } for (const k of [...on]) if (!want.has(k)) { on.delete(k); J.bye(k); } }
-  standing(n, seed) { const p = AT[n]; return ['park', 'pier', 'wharf', 'temple', 'cats', 'plaza'].includes(n) ? openSpot(p[0], p[p.length - 1], 12, seed) : spot(p[0], p[p.length - 1], 0, 26, seed); }
+  standing(n, seed) { if (Array.isArray(n)) return openSpot(n[0], n[1], 5, seed); const p = AT[n]; return TOWN || ['park', 'pier', 'wharf', 'temple', 'cats', 'plaza'].includes(n) ? openSpot(p[0], p[p.length - 1], 12, seed) : spot(p[0], p[p.length - 1], 0, 26, seed); }
   road(n, q) { const l = n === 'giver' ? this.outside(q.g) : this.loc(n, q), r = route(l.x, l.z, l.x + 1, l.z + 1).pts[0]; return { x: r[0], z: r[1] }; }
   clear(q) { const d = q.d; if (!d) return; if (d.C && !d.C.won && this.walk.jobs?.chase.o?.j === d.C) this.walk.jobs.chase.end(); if (d.m) for (const a of d.m) { const [x, z] = spot(a.x, a.z, 16, 36, 9); a.go(walkway(a.x, a.z, x, z, 1), 1.4); this.leaving.push(a); } if (d.o && !d.o.won) this.walk.jobs?.noBattle?.(d.o); d.props?.forEach(p => { if (p.gone) return; if (p.go) (this.loose ||= []).push(p); else if (p.done) { (this.stay ||= []).push({ p, t: 1.5 }); } else p.off(); }); d.g?.forEach(g => g.off()); d.r?.off(); if (d.a) { const a = d.a; if (d.keepA) { } else { a.crumbs = []; const [x, z] = spot(a.x, a.z, 16, 36, 7); a.go(walkway(a.x, a.z, x, z, 1), 1.4); this.leaving.push(a); } } q.d = {}; }
 

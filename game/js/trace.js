@@ -1,6 +1,7 @@
 // What small jobs leave behind. Lamps along Dihua Street, one for each job you've finished; whatever you were asked to put down, still there; what people say about it later; and strangers who've heard, and need something themselves.
 import { THREE, clamp } from './core.js';
 import { geoOf, clearAt, ground } from './actors.js';
+import { CITY } from './where.js';
 import { Q, to, put, snap, stay, lead, face, pick, GRAN } from './tasks.js';
 
 const ease = t => t * t * (3 - 2 * t), OLDMAN = { hair: '#dcdad6', shirt: '#6a6f72', pants: '#3a3a42', h: .93, cap: '#4a4a52' }, HEAVY = { hair: '#17141a', shirt: '#23262e', pants: '#1c222c', sleeve: 1, vest: '#1a1c22' };
@@ -79,11 +80,11 @@ export const FOLLOW = {
 export class Trace {
   constructor(c) { Object.assign(this, c); this.m = new THREE.Matrix4(); this.k = 0; this.L = null; this.put = new Map(); }
   /** both kerbs of Dihua Street, from the middle outwards, so the light spreads */
-  spots() { const l = []; for (let i = 0; i < 110; i++) for (const s of i ? [1, -1] : [1]) for (const x of [-237.35, -222.65]) { const z = -124 + s * i * 2.05; if (z < -250 || z > 60 || !clearAt(x, z, .16) || Math.abs(ground(x, z - .3) - ground(x, z + .3)) > .02 || ground(x, z) < .1) continue; l.push([x, ground(x, z) + .004, z]); } return l.sort((a, b) => Math.abs(a[2] + 124) - Math.abs(b[2] + 124)); }
+  spots() { const l = []; if (CITY !== 'taipei') return l; for (let i = 0; i < 110; i++) for (const s of i ? [1, -1] : [1]) for (const x of [-237.35, -222.65]) { const z = -124 + s * i * 2.05; if (z < -250 || z > 60 || !clearAt(x, z, .16) || Math.abs(ground(x, z - .3) - ground(x, z + .3)) > .02 || ground(x, z) < .1) continue; l.push([x, ground(x, z) + .004, z]); } return l.sort((a, b) => Math.abs(a[2] + 124) - Math.abs(b[2] + 124)); }
   lamp(i, e) { const [x, y, z] = this.L[i]; e = Math.max(.001, ease(clamp(e, 0, 1)) * 1.7); this.m.makeScale(e, e, e); this.m.setPosition(x, y, z); this.lamps.setMatrixAt(i, this.m); }
   /** n: how many jobs have been finished. The new ones grow in, one after another */
   step(dt, cam) {
-    if (!this.L) { this.L = this.spots(); this.lamps = new THREE.InstancedMesh(geoOf('lamp'), this.mat, this.L.length); this.lamps.frustumCulled = false; this.scene.add(this.lamps); this.k = Math.min(this.sv().n, this.L.length); for (let i = 0; i < this.k; i++) this.lamp(i, 1); this.lamps.count = this.k; this.lamps.instanceMatrix.needsUpdate = true; }
+    if (!this.L) { this.L = this.spots(); this.lamps = new THREE.InstancedMesh(geoOf('lamp'), this.mat, Math.max(1, this.L.length)); this.lamps.frustumCulled = false; this.scene.add(this.lamps); this.k = Math.min(this.sv().n, this.L.length); for (let i = 0; i < this.k; i++) this.lamp(i, 1); this.lamps.count = this.k; this.lamps.instanceMatrix.needsUpdate = true; }
     const want = Math.min(this.sv().n, this.L.length); if (this.k > want) { this.k = want; this.lamps.count = want; } if (this.k < want) { const i = Math.floor(this.k); this.k = Math.min(want, this.k + dt * 1.2); this.lamp(i, this.k >= i + 1 ? 1 : this.k - i); this.lamps.count = i + 1; this.lamps.instanceMatrix.needsUpdate = true; } this.lamps.visible = this.k > 0 && Math.hypot(cam.x + 230, cam.z + 124) < 260;
     if ((this.t = (this.t || 0) - dt) > 0) return; this.t = .5; const S = new Set(); for (const o of this.sv().left) { const id = o.join(); S.add(id); const d = Math.hypot(o[1] - cam.x, o[2] - cam.z), m = this.put.get(id); if (d < 70 && !m) { const q = new THREE.Mesh(geoOf(o[0]), this.mat); q.position.set(o[1], ground(o[1], o[2]), o[2]); q.rotation.y = o[3]; this.scene.add(q); this.put.set(id, q); } else if (d > 80 && m) { this.scene.remove(m); this.put.delete(id); } }
     for (const [id, m] of this.put) if (!S.has(id)) { this.scene.remove(m); this.put.delete(id); }
