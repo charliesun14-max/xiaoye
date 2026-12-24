@@ -1,6 +1,6 @@
 // The parts of a mission that need more than somewhere to stand: getting into something and bringing it somewhere, voices on the way, a new safehouse, and the card at the start of an act.
 // Mixed into Jobs (jobs.js). The steps are described at the top of acts1.js.
-import { ACTS, FOLK, MISSIONS, SEVEN, actOf, past } from './chapters.js';
+import { ACTS, FOLK, HILL, LASTACT, MISSIONS, SEVEN, actOf, past } from './chapters.js';
 import { SPEC, the } from './wheels.js';
 import { under } from './drive.js';
 import { heightAt, kerbAt } from './plan.js';
@@ -90,7 +90,7 @@ export const SAGA = {
   // ================= what comes next =================
   /** is the next mission ready to ring? */
   ready() {
-    const V = this.fam, M = MISSIONS[V.x || 0]; if (!M || this.runs?.on || this.job('x') || this.due() || this.fighting || this.law.heat) return false; if (M.act === 7) return V.ph === 4; if (V.ph < 1 || V.ph > 2) return false; const [r, n] = M.need; return V.rank > r || V.rank === r && this.done(r) >= n && (!n || !this.list.length);
+    const V = this.fam, M = MISSIONS[V.x || 0]; if (!M || this.runs?.on || this.job('x') || this.due() || this.fighting || this.law.heat) return false; if (M.act === LASTACT) return V.ph === 4; if (V.ph < 1 || V.ph > 2) return false; const [r, n] = M.need; return V.rank > r || V.rank === r && this.done(r) >= n && (!n || !this.list.length);
   },
   past(id) { return past(this.fam, id); },
   /** the end of it: under the lamp, with the ledger, and the light coming */
@@ -101,7 +101,7 @@ export const SAGA = {
   actCard(n) {
     const A = ACTS[n], e = document.getElementById('actc'); if (!A || !e) return; clearTimeout(this.actT); e.style.setProperty('--c', A.c); e.querySelector('b').textContent = A.zh; e.querySelector('i').textContent = A.en; e.querySelector('strong').textContent = A.t; e.querySelector('p').textContent = A.l; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); document.body.classList.add('acting'); this.snd.act?.(); this.actT = setTimeout(() => { e.classList.remove('go'); document.body.classList.remove('acting'); }, 6200);
   },
-  actStep(dt, live) { const n = actOf(this.fam); if (!live || n === this.act0 || n > 7 || !n && !this.job('op') || this.fighting || this.world.frozen || this.brawl.on || this.chase.on || this.S.free) return; if ((this.act1 = (this.act1 || 0) + dt) < (n === 1 || n === 7 ? .5 : 2.5)) return; this.act1 = 0; const V = this.fam; this.act0 = n; this.actCard(n); if (n === 1 && !V.g0) { V.g0 = 1; this.walk.wait(() => { this.snd.msg?.(); this.ui.toast('Unknown number', F.GAO0, 9000); }, 9000); this.walk.wait(() => { this.snd.msg?.(); this.ui.toast('Auntie Lan', HOMES.lan.hi, 9000); }, 40000); } },
+  actStep(dt, live) { const n = actOf(this.fam); if (!live || n === this.act0 || n > LASTACT || !n && !this.job('op') || this.fighting || this.world.frozen || this.brawl.on || this.chase.on || this.S.free) return; if ((this.act1 = (this.act1 || 0) + dt) < (n === 1 || n === LASTACT ? .5 : 2.5)) return; this.act1 = 0; const V = this.fam; this.act0 = n; this.actCard(n); if (n === 1 && !V.g0) { V.g0 = 1; this.walk.wait(() => { this.snd.msg?.(); this.ui.toast('Unknown number', F.GAO0, 9000); }, 9000); this.walk.wait(() => { this.snd.msg?.(); this.ui.toast('Auntie Lan', HOMES.lan.hi, 9000); }, 40000); } },
   /** for the book: every act, and what you did in it */
-  acts() { const V = this.fam, now = actOf(V); return ACTS.map((A, i) => ({ ...A, s: i < now ? 2 : i === now ? 1 : 0, l2: MISSIONS.map((m, x) => [m, x]).filter(([m]) => m.act === i).map(([m, x]) => ({ t: m.t, zh: m.zh, s: x < (V.x || 0) ? 2 : this.job('x')?.x === x ? 1 : 0 })), x: i === 0 ? (V.op ? 2 : 1) : i === 6 ? (V.ph > 3 ? 2 : V.ph === 3 ? 1 : 0) : 0 })); },
+  acts() { const V = this.fam, now = actOf(V); return ACTS.map((A, i) => ({ ...A, s: i < now ? 2 : i === now ? 1 : 0, l2: MISSIONS.map((m, x) => [m, x]).filter(([m]) => m.act === i).map(([m, x]) => ({ t: m.t, zh: m.zh, s: x < (V.x || 0) ? 2 : this.job('x')?.x === x ? 1 : 0 })), x: i === 0 ? (V.op ? 2 : 1) : i === HILL ? (V.ph > 3 ? 2 : V.ph === 3 ? 1 : 0) : 0 })); },
 };

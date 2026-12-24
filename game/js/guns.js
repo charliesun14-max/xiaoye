@@ -14,6 +14,9 @@ const geo = {};
 export function gunGeo(k) {
   if (geo[k]) return geo[k]; const g = new GB(), m = col('#23252c'), s = col('#8f98a6'), w = col('#5a3420');
   if (k === 'shotgun') { g.cube(0, 0, .16, .035, .045, .62, m, .12); g.cube(0, -.03, .2, .045, .035, .2, w, .1); g.cube(0, -.05, -.2, .04, .1, .2, w, .1); g.cube(0, .026, .46, .01, .012, .012, col('#ffb347'), 2); }
+  else if (k === 'bat') { g.cyl(0, -.1, .2, 0, .017, .015, 8, w, .05); g.cyl(0, .2, .74, 0, .034, .017, 9, col('#a87a4a'), .1); g.cyl(0, -.12, -.1, 0, .024, .024, 8, w, .05); g.cyl(0, -.08, .1, 0, .0185, .0185, 8, col('#1b1c20')); }
+  else if (k === 'pipe') { g.cyl(0, -.12, .66, 0, .017, .017, 8, s, .2); g.cyl(0, .6, .69, 0, .025, .025, 8, s, .2); g.cyl(0, -.1, .06, 0, .0195, .0195, 8, col('#23242a')); }
+  else if (k === 'knife') { g.cube(0, -.01, 0, .02, .12, .03, col('#17181c'), .05); g.cube(0, .125, .004, .005, .16, .032, s, .3); g.cube(0, .22, .009, .004, .05, .02, s, .3); }
   else if (k === 'auto') { g.cube(0, 0, .06, .045, .075, .3, m, .12); g.cube(0, -.12, .04, .035, .18, .05, m, .1); g.cube(0, -.08, -.05, .036, .12, .05, m, .1); g.cube(0, 0, .25, .02, .02, .1, s, .2); g.cube(.024, .015, .05, .004, .012, .12, col('#46e0ff'), 1.6); }
   else { g.cube(0, 0, .06, .034, .05, .2, s, .16); g.cube(0, -.065, -.015, .032, .1, .05, w, .1); g.cube(0, -.01, .165, .014, .014, .012, col('#15161a')); g.cube(0, .029, .15, .006, .008, .008, col('#ffb347'), 2); }
   return geo[k] = g.build();
@@ -27,6 +30,9 @@ export function hold(m, on, d = 0, r = 0) {
   if (w > .02) { const h = hand(V, 0, 1), p = two && !m.A.n ? 0 : V[0] + V[1] + 1.5 - V[3]; x += (h[0] + (two ? .035 : 0) - x) * w; y += (h[1] - .38 * d + .03 - y) * w; z += (h[2] + .06 - z) * w; t += p * w; } // the hand is doing something else: the gun goes with it
   const u = m.A?.hip || 0; if (u) { const c = Math.cos(u), s = Math.sin(u), n = x * c - z * s; z = z * c + x * s; x = n; } q.position.set(x, y, z); q.rotation.set(t, -u, 0, 'YXZ');
 }
+
+/** a bat, a pipe or a knife: in the right fist, and pointing up out of it */
+export function wield(m, on) { const q = m.gun; if (!q) return; q.visible = on; const V = m.A?.V; if (!V || !on) return; const h = hand(V, 0, V[15]), u = m.A?.hip || 0; let x = h[0], z = h[2] + .02; if (u) { const c = Math.cos(u), s = Math.sin(u), n = x * c - z * s; z = z * c + x * s; x = n; } q.position.set(x, h[1] - .01, z); q.rotation.set(clamp((V[0] + V[1]) * V[15] + 2.35, -.5, 2.3), -u, 0, 'YXZ'); }
 
 // ================= what stops a bullet =================
 const boxesOf = (R, x, z) => R ? R.built?.boxes || [] : solidsNear(x, z);
