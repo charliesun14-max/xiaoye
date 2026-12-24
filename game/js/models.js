@@ -27,6 +27,8 @@ const over = (L, from) => { const geo = L.g, g = new THREE.InstancedBufferGeomet
 const back = g => { const L = g?.L; if (!L) return; L.n--; g.L = null; if (!g.own) for (const k of ['iA', 'iB', 'iP', 'iQ', 'iR', 'iS']) g.deleteAttribute(k); if (g.seen && !L.last) L.last = g; else { for (const k of SHARED) g.deleteAttribute(k); g.index = null; g.free(); } tidy(); };
 /** people further than a few steps away are drawn with fewer triangles, and the full body is only made when you come close */
 export function nearer(cam) { const c = cam.position, z = 40 / cam.fov, w = new THREE.Vector3(); let make = 2; for (const m of all) { if (!m.parent) continue; let v = 1, p = m; for (;;) { if (!p.visible) { v = 0; break; } if (!p.parent) break; p = p.parent; } if (!v || !p.isScene) continue; w.setFromMatrixPosition(m.matrixWorld); const d = w.distanceTo(c) * z, far = d > (m.far ? 7 : 8.5); if (far !== !!m.far) { if (!far && !m.fine) { if (make-- <= 0) continue; m.fine = over(geoOf(m.look, m.look.detail ?? 1), m.rough); m.fine.dispose = m.rough.dispose; } m.far = far; m.geometry = far ? m.rough : m.fine; if (m.cast) m.cast.geometry = m.geometry; } if (far && m.fine && d > 30) { back(m.fine); m.fine = null; } } }
+/** for the reflection on wet ground, where nobody can see the difference */
+export const plain = on => { for (const m of all) if (m.fine && !m.far) m.geometry = on ? m.rough : m.fine; };
 export function person(o = {}) {
   const g = over(geoOf(o, 0));
   const a = new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1, Math.random() * 6]), 4), b = new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1, .06]), 4); g.setAttribute('iA', a); g.setAttribute('iB', b); joints(g, 1); g.instanceCount = 1;

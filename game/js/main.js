@@ -6,7 +6,7 @@ import { facadeSheets, shopSheet, decalSheet, adSheet, canvasTex } from './paint
 import { buildCity, lm, Props, LAMPS } from './city.js';
 import { buildLandmarks, landmarkSigns } from './landmarks.js';
 import { PLACES, STAMPS } from './places.js';
-import { person, nearer } from './models.js';
+import { person, nearer, plain } from './models.js';
 import { playerScooter } from './moped.js';
 import { Near } from './patrons.js';
 import { Traffic, Crowd, Parked, Shadows, signalAt } from './sim.js';
@@ -16,7 +16,7 @@ import { Interiors } from './interiors.js';
 import { Walk, nameOf, zhOf } from './walk.js';
 import { buildHub, HUB } from './hub.js';
 import { Street } from './street.js';
-import { CARE, SHEET, letGo, settle, pack, live as watch } from './lean.js';
+import { CARE, SHEET, letGo, settle, cut, pack, live as watch } from './lean.js';
 import { UI, $, drawMap, clock, money, foodSvg } from './ui.js';
 import { PEOPLE, ORDERS, CHAT } from './story.js';
 import { Jobs } from './jobs.js';
@@ -47,7 +47,7 @@ const tick = () => new Promise(r => setTimeout(r, 16));
 async function boot() {
   const step = (t, p) => { $('loadT').textContent = t; $('loadB').style.width = p + '%'; return tick(); };
   await step('Lighting the signs', 6);
-  try { stage = new Stage($('gl')); } catch { $('loadT').textContent = 'This game needs WebGL 2, which this browser has turned off or doesn\'t support.'; return; }
+  try { stage = new Stage($('gl')); stage.plain = plain; } catch { $('loadT').textContent = 'This game needs WebGL 2, which this browser has turned off or doesn\'t support.'; return; }
   await Promise.all([['900 40px NS', '宵'], ['500 40px NS', '宵'], ['900 40px SF', '宵'], ['800 40px GR', '宵'], ['700 40px WK', '宵'], ['400 40px LB', '台']].map(([f, t]) => document.fonts.load(f, t).catch(() => 0)));
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .12, 1500); cam.rotation.order = 'YXZ'; stage.r.getMaxAnisotropy?.();
   await step('Tiling the apartment blocks', 18); const fac = facadeSheets(); letGo(stage.r, fac.map, fac.emap);
@@ -56,7 +56,7 @@ async function boot() {
   mats = { f: material({ FACADE: 1, map: fac.map, emap: fac.emap }), s: material({ map: shop.tex }), c: material({ COLONLY: 1 }), v: material({ COLONLY: 1, SHINE: 1 }), g0: groundMaterial(decal.tex) };
   await step('Laying out the streets', 50); city = buildCity(scene, mats, { shop, decal });
   await step('Hanging the lanterns', 68); live = buildLandmarks(scene, mats, city, { ...marks, ads }); upstairs(city); live.hubSign = marks.hub; live.posters = ads; hub = buildHub(scene, mats, city, live);
-  ends(); ground = new THREE.Mesh(city.ground.build(), mats.g0); scene.add(ground); city.lamps.build(scene); city.trees.build(scene); city.wood.build(scene); city.fairy.build(scene); settle(scene);
+  ends(); ground = new THREE.Mesh(city.ground.build(), mats.g0); scene.add(ground); city.lamps.build(scene); city.trees.build(scene); city.wood.build(scene); city.fairy.build(scene); cut(scene); settle(scene);
   U.uLM.value = canvasTex(lm.c, { srgb: false, flip: false }); U.uLMR.value.set(LMRECT.x0, LMRECT.z0, 1 / (LMRECT.x1 - LMRECT.x0), 1 / (LMRECT.z1 - LMRECT.z0));
   Sound.prep();
   await step('Furnishing the rooms', 76); inner = new Interiors(scene, city); stage.r.info.autoReset = false; { const t = inner.bake(stage.r, opt.q ? SHEET : 2048), f = new THREE.Mesh(pack(city.fr.build()), material({ map: t })); f.frustumCulled = false; f.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage); scene.add(f); inner.setFronts(f); } for (const R of inner.list) if (R.key === 'sky' || R.key === 'mall') inner.build(R);
