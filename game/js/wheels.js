@@ -30,7 +30,7 @@ export const ROAD = Object.keys(SPEC).filter(k => SPEC[k].med === 'road'), WATER
 export const the = k => SPEC[k].n.replace(/^an? /, 'the ');
 
 /** head, shoulders and arms on the wheel, for somebody seen through a window. s is a seat */
-const bust = (g, s, o = {}) => put(g, { h: undefined, idle: undefined, two: undefined, ...(({ idle, two, h, ...l }) => l)(o) }, ...s, o.idle ? AT.seat : AT.wheel);
+const bust = (g, s, o = {}) => put(g, { h: undefined, idle: undefined, two: undefined, ...(({ idle, two, h, ...l }) => l)(o) }, ...s, (o.idle ? AT.seat : AT.wheel).map((v, i) => s[1] < -.5 ? i === 8 || i === 10 ? -1.54 : i === 9 || i === 11 ? .04 : v : v)); // legs out straight in a low car, or the feet come through the floor
 const wheelAt = (g, x, y, z, R, w) => wheel(g, x, y, z, R, w, 1, R > .4);
 const rims = (g, k) => { const q = SPEC[k], r = q.R; for (const z of q.ax) for (const s of [-1, 1]) wheelAt(g, s * (q.w / 2 - r * .34), r, z, r, r * .66); };
 const BLK = '#0c0e12', MET = [0, 1], DULL = [0, 2];
@@ -82,7 +82,7 @@ const bar = g => { g.cube(0, 1.53, -.4, 1.0, .09, .24, col('#d8dce4'), .1); };
 const BODY = {
   sedan: FOUR('sedan', SALOON, (g, l, S) => ends(g, S)),
   taxi: FOUR('taxi', SALOON, (g, l, S) => { ends(g, S); g.cube(0, 1.545, -.35, .5, .05, .2, col('#22242a')); g.cube(0, 1.635, -.35, .62, .15, .18, col('#fff3c4'), 3.2); for (const s of [-1, 1]) S.side(g, s, -1.0, .72, .66, .72, .006, col('#23252a')); g.cube(-.3, 1.18, .74, .26, .1, .03, col('#ff3a1a'), 3); }),
-  police: (g, live, who, G) => { FOUR('police', { ...SALOON, roof: col('#e8ecf0') }, (g, l, S) => { ends(g, S); bar(g); for (const s of [-1, 1]) { S.side(g, s, -1.95, 1.9, .6, .74, .005, col('#2456c8'), .25, [0, 0], 14); S.side(g, s, -1.95, 1.9, .755, .775, .005, col('#ffffff'), .4, [0, 0], 14); } })(g, live, who, G); },
+  police: (g, live, who, G) => { FOUR('police', { ...SALOON, roof: col('#e8ecf0') }, (g, l, S) => { ends(g, S); bar(g); for (const s of [-1, 1]) { { const [a, b, n] = [-.94, .97, 12]; S.side(g, s, a, b, .6, .74, .006, col('#2456c8'), .25, [0, 0], n); S.side(g, s, a, b, .755, .775, .006, col('#ffffff'), .4, [0, 0], n); } } })(g, live, who, G); },
   coupe: FOUR('coupe', { belt: .815, za: .86, zb: .06, zc: -.8, zd: -1.6, top: 1.2, cp: .46 }, (g, l, S) => {
     S.face(g, 1, -.66, .66, .24, .36, .012, col('#0b0c0f'), 0, DULL); plates(g, S, .25, .44); lights(g, S, [.385, .43], [.655, .695], .3); S.face(g, -1, -.68, .68, .24, .38, .012, col('#0e1013'), 0, DULL); skin(g, [-1, -.9, -.5, 0, .5, .9, 1].map(u => [[-2.12, 0], [-2.02, .025], [-1.86, .012], [-1.84, 0], [-2.0, -.008], [-2.12, 0]].map(([z, y]) => [u * .84, 1.03 - .05 * u ** 4 + y, z + .06 * u * u])), W1, 0, P, [0, 1.02]);
     for (const s of [-1, 1]) { g.cube(s * .56, .955, -1.94, .035, .13, .12, col(DRK), 0, DULL); g.cube(s * .84, .2, 0, .03, .025, 1.7, col('#ff1f9e'), 2.6, DULL); g.geo(new THREE.CylinderGeometry(.055, .055, .12, 12), M(s * .44, .31, -2.12, Math.PI / 2), col(CHR), 0, MET); g.geo(new THREE.CylinderGeometry(.043, .043, .125, 12), M(s * .44, .31, -2.12, Math.PI / 2), col('#070809'), 0, DULL); S.side(g, s, -.74, -.98, .5, .66, .008, col('#0b0c0f'), 0, DULL, 3); }

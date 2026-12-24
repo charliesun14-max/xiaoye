@@ -1,6 +1,6 @@
 // Furniture and tableware for the rooms, in place of the plain blocks in kit.js. Imported once by interiors.js.
 // Every block gets softened edges at no cost in corners: the same 24 points as a box, pulled in a little, with the gaps filled.
-import { col } from './core.js'; import { Kit, SHINY, SCREEN, FLOOR, STEEL } from './kit.js'; import { CARE } from './lean.js';
+import { col, THREE } from './core.js'; import { Kit, SHINY, SCREEN, FLOOR, STEEL } from './kit.js'; import { CARE } from './lean.js';
 
 const K = Kit.prototype, TAU = Math.PI * 2, PI = Math.PI, C = c => typeof c === 'string' ? col(c) : c, mul = (c, f) => [c[0] * f, c[1] * f, c[2] * f], plain = K.b, SEG = CARE > 1 ? .7 : 1, n_ = n => Math.max(6, Math.round(n * SEG));
 
@@ -101,6 +101,27 @@ K.register = function (x, y, z, yaw = 0) { // a till: cash drawer, tilted screen
 };
 
 /** somebody sitting down with their phone. kit.js would stand them up in the middle of the bench */
+/** a flat board cut to an outline of [z, y] points, thick along x */
+function board(k, x, th, out, c, edge = c, em = 0) {
+  c = C(c); edge = C(edge); const n = out.length, P = out.map(p => new THREE.Vector2(p[0], p[1])), T = THREE.ShapeUtils.triangulateShape(P, []), up = THREE.ShapeUtils.area(P) > 0 ? 1 : -1;
+  for (const s of [-1, 1]) { const v = k.v; for (const p of out) k.vx(x + s * th / 2, p[1], p[0], s, 0, 0, c, 0, k.ax); for (const t of T) { const [a, b, d] = t, w = (P[b].x - P[a].x) * (P[d].y - P[a].y) - (P[b].y - P[a].y) * (P[d].x - P[a].x) > 0; w === s < 0 ? k.tri(v + a, v + b, v + d) : k.tri(v + a, v + d, v + b); } }
+  for (let i = 0; i < n; i++) { const a = out[i], b = out[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nz = (b[1] - a[1]) / L * up, ny = -(b[0] - a[0]) / L * up, lit = a[2] ? em : 0, v = k.v; for (const p of [a, b]) for (const s of [-1, 1]) k.vx(x + s * th / 2, p[1], p[0], 0, ny, nz, edge, lit, k.ax); up > 0 ? (k.tri(v, v + 1, v + 2), k.tri(v + 1, v + 3, v + 2)) : (k.tri(v, v + 2, v + 1), k.tri(v + 1, v + 2, v + 3)); }
+}
+/** an arcade machine facing +z: shaped sides with a lit edge, sloping controls, coin door. The screen itself is hung by whoever calls, at z .155 */
+K.cabinet = function (c, glow) {
+  const D = '#15161b', side = [[-.36, .02], [.3, .02], [.3, .1], [.36, .14, 1], [.36, .86, 1], [.42, .94, 1], [.41, 1.0, 1], [.2, 1.07, 1], [.17, 1.14, 1], [.19, 1.66, 1], [.3, 1.73, 1], [.3, 1.96, 1], [-.12, 1.96], [-.36, 1.72]];
+  for (const s of [-1, 1]) board(this, s * .36, .035, side, c, glow, 1.1);
+  this.b(0, .02, -.03, .69, .1, .6, D); this.b(0, .12, 0, .69, .74, .68, D); this.b(0, .86, -.1, .69, .8, .46, D); this.b(0, 1.66, -.06, .69, .28, .58, D); // the body between them
+  const q = (z0, y0, z1, y1, w0, w1, co, em = 0) => { const v = this.v, L = Math.hypot(z1 - z0, y1 - y0), ny = -(z1 - z0) / L, nz = (y1 - y0) / L; co = C(co); for (const [w, y, z] of [[w0, y0, z0], [w1, y1, z1]]) for (const s of [-1, 1]) this.vx(s * w, y, z, 0, ny, nz, co, em, this.ax); this.tri(v, v + 1, v + 3); this.tri(v, v + 3, v + 2); };
+  q(.34, .86, .4, .94, .342, .342, D); q(.4, .94, .395, .985, .342, .342, glow, .9); { const v = this.v, co = C('#23252d'); for (const [y, z] of [[.985, .395], [1.06, .19]]) for (const s of [-1, 1]) this.vx(s * .342, y, z, 0, .94, .34, co, 0, this.ax); this.tri(v, v + 1, v + 3); this.tri(v, v + 3, v + 2); }
+  const top = z => .985 + (.395 - z) * .366, but = (x, z, co, r = .017) => this.c(x, top(z) - .004, z, r, .016, co, 1.1, 10);
+  for (const [x, a, b] of [[-.2, '#ff3a4a', '#ffe14d'], [.13, '#46b8ff', '#3ee07a']]) { this.c(x - .05, top(.29) - .002, .29, .032, .006, '#0b0c10', 0, 12); this.limb([x - .05, top(.29), .29], [x - .05, top(.29) + .07, .285], .006, .006, C('#b8bcc4'), 0, [0, 0], 6); this.s(x - .05, top(.29) + .08, .285, .021, a, .35); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) but(x + .03 + i * .045, .31 - j * .05 + (i === 1 ? -.008 : 0), j ? a : b); }
+  for (const x of [-.02, .02]) but(x, .215, '#ffffff', .009);
+  this.b(-.315, 1.09, .13, .06, .6, .035, '#0a0a10'); this.b(.315, 1.09, .13, .06, .6, .035, '#0a0a10'); this.b(0, 1.655, .14, .69, .05, .06, '#0a0a10'); this.b(0, 1.08, .125, .6, .59, .02, '#0a0a10');
+  q(.2, 1.67, .285, 1.735, .342, .342, '#23252d'); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) this.c(s * .2 + (i - 1) * .05, 1.683 + .0, .235, .016, .012, '#07080a', 0, 8);
+  this.b(0, 1.735, .22, .685, .2, .075, glow, 1.6); this.b(0, 1.725, .245, .69, .014, .065, D); this.b(0, 1.931, .245, .69, .014, .065, D);
+  this.b(0, .3, .336, .4, .4, .014, '#3a3e46'); for (const s of [-1, 1]) { this.b(s * .095, .33, .345, .17, .33, .012, '#22252b'); this.b(s * .095, .56, .353, .05, .07, .01, '#ff3a2a', 1.3); this.b(s * .095, .58, .36, .006, .034, .006, '#0b0c10'); this.b(s * .095, .38, .353, .06, .05, .008, '#0b0c10'); }
+};
 const folk = K.folk; K.folk = function (x, z, yaw, pose = 'stand', o = {}) {
   if (pose !== 'phone' || !(o.seat > .2 && o.seat < .8) || this.R.empty) return folk.call(this, x, z, yaw, pose, o);
   const k = .97, y = o.seat + .06 + .5 * k - .19, v = this.v; folk.call(this, x, z, yaw, 'eat', { ...o, k }); this.at(x, 0, z, yaw, () => { plain.call(this, .06, y, .4, .075, .14, .01, '#111'); plain.call(this, .06, y + .008, .393, .065, .12, .004, '#8fd0ff', 1.4); }); this.skip.push([v, this.v]);
