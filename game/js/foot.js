@@ -3,6 +3,7 @@ import { swap, stride } from './acts.js';
 import { THREE, clamp, lerp, damp, angDiff } from './core.js';
 import { heightAt, kerbAt, solidsNear, CROWNS } from './plan.js';
 import { person } from './models.js';
+import { coat } from './dress.js';
 import { Lens } from './lens.js';
 
 const PI = Math.PI, r0 = .24; export const BELT = .85; // how fast an escalator goes, m/s along the ground
@@ -10,7 +11,7 @@ export class Foot {
   constructor(scene, inner, cam) {
     this.inner = inner; this.cam = cam; this.scene = scene; this.look = { hair: '#1d1719', shirt: '#4f79a8', pants: '#2b3040', pack: '#d8362a', shoe: '#f2efe8' }; this.dress(); this.on = false; this.x = this.z = this.y = this.h = this.v = 0; this.va = 0; this.room = null; this.w = .5; this.l = .5; this.yaw = 0; this.pitch = .16; this.d = 3; this.fp = false; this.odo = 0; this.stepT = 0; this.near = []; this.on2 = null; this.auto = null; this.fk = 0; this.er = [0, 0, 0]; this.lo = null; this.lt = 0; this.lifts = null; this.fov = 62; this.lock = null; this.armed = 0; this.duck = 0; this.dk = 0;
   }
-  dress(o = {}) { Object.assign(this.look, o); const vis = this.m?.visible; if (this.m) { this.scene.remove(this.m); this.m.geometry.dispose(); } const was = this.m; this.m = person(this.look); swap(was, this.m); this.out = this.m.material; this.ind ||= person.indoor(); this.m.visible = !!vis; this.scene.add(this.m); }
+  dress(o = {}) { Object.assign(this.look, o); const vis = this.m?.visible; if (this.m) { this.scene.remove(this.m); this.m.geometry.dispose(); } const was = this.m; this.m = person(coat('you', this.look)); swap(was, this.m); this.out = this.m.material; this.ind ||= person.indoor(); this.m.visible = !!vis; this.scene.add(this.m); }
   place(x, z, h, room = null, y) { Object.assign(this, { x, z, h, room, v: 0, yaw: h, on2: null, auto: null, lo: null, er: [0, 0, 0] }); this.y = room ? room.fy : y ?? heightAt(x, z) + kerbAt(x, z); this.d = 2; }
   get lean() { return 0; }
   doorsNear() { const o = this.near; o.length = 0; if (this.lifts) for (const c of this.lifts.cars) if (c.door.hw && c.bay && Math.abs(c.y - this.y) < 1.2 && Math.abs(c.door.x - this.x) < 3 && Math.abs(c.door.z - this.z) < 3) o.push(c.door); for (const R of this.inner.live) { if (Math.abs(R.fy - this.y) > 1.2 || !R.built) continue; for (const d of R.built.doors) if (d.hw && Math.abs(d.x - this.x) < d.hw + 2 && Math.abs(d.z - this.z) < d.hw + 2) o.push(d); } return o; }

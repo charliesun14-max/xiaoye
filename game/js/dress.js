@@ -22,3 +22,11 @@ export const DRESS = CROWD[CITY];
 const h = s => { let v = 7; for (const c of s) v = v * 31 + c.charCodeAt(0) >>> 0; return v; }, dim = c => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * .62 + 14).toString(16).padStart(2, '0')).join('');
 /** somebody who's going to be out all night, in this city. Their hair and their colors stay theirs */
 export const winter = o => { if (CITY === 'taipei' || !o || o.wear || o.apron || o.vest || o.dress || o.lid) return o; const n = h(JSON.stringify(o)), k = n % 5, old = /^#[89a-f]/i.test(o.hair || ''); return { ...o, sleeve: 1, shorts: undefined, shirt: o.shirt && dim(o.shirt), wear: o.grim ? ['wool', 'jacket', 'puffer'][n % 3] : k < 3 ? 'puffer' : k === 3 ? 'wool' : 'jacket', ...(CITY === 'seoul' && k < 2 && !old ? { knee: 1 } : {}), ...(n % 7 < 2 && !o.scarf ? { scarf: ['#7a3a3a', '#8a8f98', '#c4b8a0', '#3f5248'][n % 4] } : {}) }; };
+/** you and your crew came from a mild city with nothing warm. What each of them bought at the airport, or borrowed. Their colors stay theirs */
+const COAT = {
+  you: { seoul: { wear: 'puffer', sleeve: 1, scarf: '#3a3f48' }, shanghai: { wear: 'jacket', sleeve: 1, scarf: '#3a3f48' } },
+  kun: { seoul: { wear: 'puffer', beanie: '#2a2f38' }, shanghai: { wear: 'puffer' } },
+  swallow: { seoul: { wear: 'puffer', vest: undefined, shirt: '#1b1e24', scarf: '#39485a', shoe: '#2a2c33' }, shanghai: { wear: 'jacket', vest: undefined, scarf: '#39485a' } },
+  hai: { seoul: { wear: 'wool', vest: undefined, shirt: '#24211f', scarf: '#4a4644', shoe: '#1c1d21' }, shanghai: { wear: 'wool', vest: undefined, shirt: '#24211f', shoe: '#1c1d21' } },
+};
+export const coat = (k, look) => CITY === 'taipei' || !COAT[k] ? look : { ...look, ...COAT[k][CITY] };

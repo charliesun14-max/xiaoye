@@ -2,6 +2,7 @@
 // fight next to you, go down, get up, and say what they think. What they say is in crewtext.js.
 import { AT } from './patrons.js';
 import { THREE, clamp, damp, angDiff, col } from './core.js';
+import { coat } from './dress.js';
 import { person, parkedGeo } from './models.js';
 import { material } from './render.js';
 import { GUNS, give, hold, clearTo, push, open, floorAt, corner } from './guns.js';
@@ -17,7 +18,7 @@ export const paint = (g, c) => { const k = col(c), q = g.attributes.aCol.array, 
 class Mate {
   constructor(C, k) {
     const q = CREW[k]; Object.assign(this, { C, k, ...q, st: 'foot', x: 0, z: 0, y: 0, yaw: 0, v: 0, R: null, path: [], hp: 5, top: 5, t: 0, dk: 0, act: 'move', kick: 0, sc: null, tilt: 0, shown: false });
-    this.m = person(q.look); give(this.m, q.gun, C.mats); this.ind = person.indoor(); this.out = this.m.material; this.sit = person({ ...q.look, cap: undefined, lid: q.helmet }); AT.bike.forEach((v, i) => { this.sit.joints[i >> 2].array[i & 3] = v; }); this.bike = new THREE.Group(); const b = new THREE.Mesh(paint(parkedGeo(1), q.paint), C.mats.v || C.mats.c); this.bike.add(b, this.sit); this.sit.position.set(0, .1, -.17); for (const o of [this.m, this.bike]) { o.visible = false; C.scene.add(o); }
+    const look = coat(q.k, q.look); this.m = person(look); give(this.m, q.gun, C.mats); this.ind = person.indoor(); this.out = this.m.material; this.sit = person({ ...look, cap: undefined, beanie: undefined, lid: q.helmet }); AT.bike.forEach((v, i) => { this.sit.joints[i >> 2].array[i & 3] = v; }); this.bike = new THREE.Group(); const b = new THREE.Mesh(paint(parkedGeo(1), q.paint), C.mats.v || C.mats.c); this.bike.add(b, this.sit); this.sit.position.set(0, .1, -.17); for (const o of [this.m, this.bike]) { o.visible = false; C.scene.add(o); }
   }
   put(x, z, R, y) { this.x = x; this.z = z; this.R = R || null; this.y = y ?? floorAt(x, z, this.R); this.path.length = 0; this.v = 0; this.st = 'foot'; this.shown = true; this.wait = false; }
   get name1() { return this.name; }

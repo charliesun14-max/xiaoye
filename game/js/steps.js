@@ -130,7 +130,7 @@ const NEW = {
 
   // ================= the woman who came over for this =================
   /** Noh Mi-kyung, on the mountain. She was hired first, and she wants to see the man who said yes */
-  nohComes() { const V = this.fam; if (V.nohw || !past(V, 'bridge')) return; V.nohw = 1; const q = KR.CREW_SEOUL.noh, H = HILLTOP.noh; this.bring({ ...q, k: 'noh', talk: [], chat: [], won: ['That isn\'t all of them. Stay down.'], down: KR.DOWN_SEOUL.noh, up: KR.UP_SEOUL.noh }); this.walk.wait(() => this.ui.toast(...H.road, 7500), 21500); },
+  nohComes(again) { const V = this.fam; if (V.nohw && !again || V.stay || !past(V, 'bridge')) return; V.nohw = 1; const q = KR.CREW_SEOUL.noh, H = HILLTOP.noh; this.bring({ ...q, k: 'noh', talk: [], chat: [], won: ['That isn\'t all of them. Stay down.'], down: KR.DOWN_SEOUL.noh, up: KR.UP_SEOUL.noh }); if (!again) this.walk.wait(() => this.ui.toast(...H.road, 7500), 21500); },
   /** he's down, and she's sitting against a tree */
   nohGoes(then) {
     const q = this.crew.all.noh, H = HILLTOP.noh, V = this.fam; if (!q || !this.crew.has('noh') || !q.shown || V.nohe) return then(); V.nohe = 1; q.act = 'down'; q.t = 1e9; q.hp = 0;
