@@ -5,6 +5,7 @@ import { CITY } from './where.js';
 import { CREW } from './crewtext.js';
 import { PEOPLE, LV, GIFT, HERE, HOME, CLOSER, OH, SAVE, WALL, TAKE, FOCUS, STAY, FREE } from './possetext.js';
 import { act, base, rest } from './acts.js';
+import { LIKES } from './dishes.js';
 import { clearTo, corner, blocked } from './guns.js';
 import { load, store } from './keep.js';
 import { money, $ } from './ui.js';
@@ -107,7 +108,7 @@ export class Posse {
     b.append(el('p', 'no', mine ? 'Call somebody, and they\'ll come and find you. The more you do together, the better they get.' : 'For now it depends on the job who comes. The more you do together, the better they get.'));
     for (const k of l) {
       const q = this.crew.all[k], r = this.rec[k], n = this.level(k), on = this.crew.has(k), way = this.due[k] !== undefined, busy = this.brawl.on; const row = ph.row(b, q.name, `${q.what}. ${LV[n - 1]}`, way ? 'Coming' : on ? mine ? 'Send home' : '' : 'Call', () => { if (mine) on ? this.send(k) : this.call(k); else { S.fam.mate = k; this.jobs.pt0 = 0; this.jobs.keepSave(); this.ui.pop(`${q.name} is on the way`); } ph.open('crew'); }, way || busy); if (on) row.classList.add('on');
-      const bar = el('i', 'cb'); bar.style.setProperty('--h', `${Math.round((n - 1 + this.part(k)) / (n > 4 ? n : 5) * 100)}%`); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', `${n} of 5`); row.firstElementChild.append(bar); const G = GIFT[k]; if (G) row.firstElementChild.append(el('span', n > 1 ? 'gift' : 'gift no1', n > 1 ? `${G.n}. ${G.t}` : `${G.n}: when they're used to you.`));
+      const bar = el('i', 'cb'); bar.style.setProperty('--h', `${Math.round((n - 1 + this.part(k)) / (n > 4 ? n : 5) * 100)}%`); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', `${n} of 5`); row.firstElementChild.append(bar); const G = GIFT[k]; if (G) row.firstElementChild.append(el('span', n > 1 ? 'gift' : 'gift no1', n > 1 ? `${G.n}. ${G.t}` : `${G.n}: when they're used to you.`)); if (LIKES[k]?.[CITY]) row.firstElementChild.append(el('span', '', r.liked?.length ? `Likes: ${r.liked.join(', ').toLowerCase()}` : 'You don\'t know what they like to eat yet.'));
       const buy = (t, s, c, f) => ph.row(b, t, s, money(c), () => { if (S.money < c) { this.ui.pop(`That's ${money(c)}. You can't afford it yet`); this.snd.ding?.(0); return; } S.money -= c; f(); this.gain(k, 15); this.fit(q); this.keep(); this.snd.tick?.(); this.ui.pop('-' + money(c)); ph.open('crew'); }, busy).classList.add('sub');
       if (!r.vest) buy(`A vest for ${q.name}`, 'Takes three more hits', VEST, () => { r.vest = 1; }); if (CREW[k].gun === 'pistol' && !r.gun) buy(`A better gun for ${q.name}`, 'Shoots a lot faster', GUN, () => { r.gun = 1; });
     }

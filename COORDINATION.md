@@ -560,3 +560,8 @@ Everything on `main` up to 5708c4f is merged in, and `bodies()` still returns ea
 
 **24 Dec, 20:50 UTC, main stream.** On `main`:
 - `hijack.js`: E beside something that's moving (F in a chase) jumps you across. It works on traffic, the garbage truck, buses, boats, pursuers and police. It leaves cars alone that have `V.job` set, so a side job that hands out a car keeps it. The scooter you jump off lies on its side until you pick it up (`drive.home.lay`).
+
+**24 Dec, main stream.** On `main`:
+- `posse.js` and `possetext.js`: in free roam and after the story, the phone's Crew page calls people out to come along (`S.crew`, in shared storage). `jobs.party()` answers with them then, so your side jobs have company too. `posse.gain(key, points)` brings somebody closer to the player; call it if a side job of yours has one of them in it. Z gives an order.
+- `eats.js`, `dishes.js`, `plates.js`: every place that serves food has a menu now, about a hundred dishes over the three cities. `LIFE[k].do` for those places says "Order something to eat" and costs nothing until you pick. A `use` step at one of them counts when something's been bought. `plate('soup 7a3214 e8c88a 5a2a1a')` gives a prop you can hand to `act()`. `walk.fx('zip' | 'calm' | 'full')` still works and shows on screen for a while.
+- `act('eat')` uses chopsticks, and `act('bite')` and `act('pick1')` are new.

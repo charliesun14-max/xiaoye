@@ -33,7 +33,7 @@ export class Sneak {
   /** how fast somebody at q is working out that you're there, for each second. Nothing if he can't see or hear you */
   rate(q) {
     const f = this.f, dx = f.x - q.x, dz = f.z - q.z, d = hyp(dx, dz); if (d > 24 || abs((q.y ?? f.y) - f.y) > 2.4 || (q.R || null) !== (f.room && !f.room.street ? f.room : null)) return 0; const low = f.low, R = (low ? 8.2 : 14.5) * (1 + .4 * this.lit()) * (this.weather?.thick?.() || 1), a = abs(angDiff(q.yaw, atan2(dx, dz))); let r = 0;
-    if (d < R && a < (d < 2.6 ? 1.35 : .92) && !blocked(q.x, q.z, 1.62, f.x, f.z, low ? .95 : 1.6, q.R || null)) r = .3 + (1 - d / R) * (low ? 1.9 : 3.4); q.sees = r > 0; const n = this.noise(); if (d < n) r = max(r, .25 + .55 * (1 - d / n)); return r;
+    if (d < R && a < (d < 2.6 ? 1.35 : .92) && !blocked(q.x, q.z, 1.62, f.x, f.z, low ? .95 : 1.6, q.R || null)) r = .3 + (1 - d / R) * (low ? 1.9 : 3.4); q.sees = r > 0; const n = this.noise(); if (d < n) r = max(r, .25 + .55 * (1 - d / n)); return this.eats?.has('c') ? r * .75 : r;
   }
   // ================= taking somebody from behind =================
   /** who's near enough, with his back to you, and hasn't seen you */

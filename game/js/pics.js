@@ -2,6 +2,8 @@
 import { THREE, rng } from './core.js';
 import { fit as fit0, canvasTex } from './paint.js';
 import { print, cost } from './print.js';
+import { MENU } from './dishes.js';
+import { CITY } from './where.js';
 
 const N = 2048, NH = 4096, R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 const px = (g, s, x, y, size, c, al = 'left', fam = '700 {}px NS') => { g.font = fam.replace('{}', size); g.fillStyle = c; g.textAlign = al; g.textBaseline = 'middle'; g.fillText(print(s), x, y); };
@@ -13,6 +15,13 @@ const menu = (bg, ink, head, items, cols = 2, headBg = null) => (g, w, h) => {
   R(g, bg, 0, 0, w, h); g.strokeStyle = ink; g.lineWidth = 3; g.strokeRect(6, 6, w - 12, h - 12); const hh = h * .24; if (headBg) R(g, headBg, 6, 6, w - 12, hh); fit(g, head, w / 2, 8 + hh / 2, w * .8, hh * .74, 'sans', headBg ? bg : ink);
   const rows = Math.ceil(items.length / cols), cw = (w - 30) / cols, rh = (h - hh - 18) / rows; items.forEach(([n, p], i) => { const x = 15 + (i / rows | 0) * cw, y = hh + 10 + (i % rows + .5) * rh; px(g, n, x + 6, y, rh * .66, ink); px(g, cost(p), x + cw - 12, y, rh * .66, ink, 'right'); });
 };
+/** what they really serve here (dishes.js): the name in the city's own words, the same in English under it, and the price. Any left over from the old list go at the bottom, small */
+const board = (key, bg, ink, head, items, cols, headBg = null) => { const l = MENU[CITY]?.[key]; return !l ? menu(bg, ink, head, items, cols, headBg) : (g, w, h) => {
+  R(g, bg, 0, 0, w, h); g.strokeStyle = ink; g.lineWidth = 3; g.strokeRect(6, 6, w - 12, h - 12); const hh = h * .22; if (headBg) R(g, headBg, 6, 6, w - 12, hh); fit(g, head, w / 2, 8 + hh / 2, w * .8, hh * .74, 'sans', headBg ? bg : ink); const rh = (h - hh - 14) / l.length, nw = w * .66;
+  l.forEach((d, i) => { const y = hh + 8 + i * rh, sz = Math.min(rh * .5, 34); g.font = `900 ${sz}px NS`; const k = Math.min(1, nw / g.measureText(d[1]).width); px(g, d[1], 20, y + rh * .34, sz * k, ink, 'left', '900 {}px NS'); g.globalAlpha = .78; g.font = `600 ${rh * .25}px NS`; const q = Math.min(1, nw / g.measureText(d[0]).width); px(g, d[0], 20, y + rh * .78, rh * .25 * q, ink, 'left', '600 {}px NS'); g.globalAlpha = 1; px(g, cost(d[2]), w - 20, y + rh * .5, Math.min(rh * .42, w * .075), ink, 'right', '900 {}px NS'); if (i) { g.globalAlpha = .3; R(g, ink, 18, y, w - 36, 2); g.globalAlpha = 1; } });
+}; };
+/** strips of paper on a wall, written from the top down, and one crossed out */
+const strips = (l, ink, out) => (g, w, h, r) => { const n = l.length, sw = w / n; l.forEach((t, i) => { const x = i * sw + sw * .1, W = sw * .8; R(g, i % 4 === 2 ? '#dccb92' : '#ece2c6', x, 0, W, h); g.fillStyle = 'rgba(120,80,30,.16)'; for (let q = 0; q < 5; q++) g.fillRect(x + r() * W * .7, r() * h, W * .3, 2 + r() * 5); const c = [...t], s = Math.min(W * .8, h * .9 / c.length); c.forEach((ch, j) => px(g, ch, x + W / 2, h * .06 + s * (j + .5) * 1.04, s * .92, ink, 'center', '700 {}px WK')); if (i === out) R(g, '#a8241c', x + W * .44, h * .05, W * .1, s * c.length); }); };
 const poster = (bg, fn) => (g, w, h) => { R(g, bg, 0, 0, w, h); fn(g, w, h); };
 /** a run of goods standing on a shelf, cut out so the shelf behind shows through */
 const goods = fn => (g, w, h, r) => { let x = 3; while (x < w - 8) x += fn(g, x, h, r) + 2; };
@@ -34,16 +43,17 @@ const PICS = {
   // ---- drawers and doors
   drawers: [512, 256, (g, w, h, r) => { R(g, '#4a2413', 0, 0, w, h); const t = ['當歸', '黃耆', '枸杞', '川芎', '甘草', '陳皮', '紅棗', '人參', '茯苓', '桂枝', '白芍', '熟地', '菊花', '薄荷', '杜仲', '黨參'].map(print); for (let j = 0; j < 5; j++) for (let i = 0; i < 8; i++) { const x = i * 64 + 2, y = j * 51 + 2; R(g, r() < .5 ? '#7a4020' : '#824622', x, y, 60, 47); R(g, 'rgba(255,220,160,.18)', x, y, 60, 2); R(g, 'rgba(0,0,0,.35)', x, y + 45, 60, 2); px(g, t[(i * 3 + j * 5) % 16][0], x + 15, y + 17, 17, '#f2cf7c', 'center', '700 {}px WK'); px(g, t[(i * 3 + j * 5) % 16][1], x + 45, y + 17, 17, '#f2cf7c', 'center', '700 {}px WK'); g.strokeStyle = '#d8a848'; g.lineWidth = 2; g.beginPath(); g.arc(x + 30, y + 34, 5, 0, 7); g.stroke(); } }],
   // ---- menus
-  mNoodle: [448, 224, menu('#fff6dc', '#b0201a', '麵食小吃', [['紅燒牛肉麵', 150], ['清燉牛肉麵', 150], ['牛肉湯麵', 80], ['滷肉飯', 40], ['水餃 十顆', 70], ['燙青菜', 40], ['滷蛋', 15], ['酸辣湯', 45]], 2, '#b0201a')],
-  mBreak: [448, 224, menu('#fffdf2', '#b3231d', '早餐', [['蛋餅', 30], ['蘿蔔糕', 35], ['火腿蛋吐司', 40], ['鐵板麵', 50], ['大冰奶', 30], ['紅茶', 20], ['豆漿', 25], ['薯餅', 25]], 2, '#f6a01c')],
+  mNoodle: [448, 224, board('noodle', '#fff6dc', '#b0201a', '麵食小吃', [['紅燒牛肉麵', 150], ['清燉牛肉麵', 150], ['牛肉湯麵', 80], ['滷肉飯', 40], ['水餃 十顆', 70], ['燙青菜', 40], ['滷蛋', 15], ['酸辣湯', 45]], 2, '#b0201a')],
+  mBreak: [448, 224, board('breakfast', '#fffdf2', '#b3231d', '早餐', [['蛋餅', 30], ['蘿蔔糕', 35], ['火腿蛋吐司', 40], ['鐵板麵', 50], ['大冰奶', 30], ['紅茶', 20], ['豆漿', 25], ['薯餅', 25]], 2, '#f6a01c')],
   mLan: [448, 224, menu('#c4161c', '#fff3c4', '蘭姨豆漿', [['鹹豆漿', 35], ['甜豆漿', 25], ['燒餅油條', 45], ['飯糰', 40], ['小籠包', 80], ['蛋餅', 35], ['米漿', 25], ['韭菜盒', 40]])],
-  mTea: [448, 224, menu('#0f3f40', '#fff0cc', '手搖茶', [['珍珠奶茶', 60], ['四季春', 35], ['檸檬綠', 50], ['冬瓜茶', 35], ['芋頭鮮奶', 70], ['多多綠', 50], ['百香果綠', 55], ['烏龍拿鐵', 65]])],
-  mHot: [448, 224, menu('#190a0a', '#ff9a5a', '麻辣鍋', [['雪花牛', 280], ['鴨血', 60], ['豆腐', 50], ['手工蛋餃', 120], ['花枝漿', 140], ['高麗菜', 60], ['王子麵', 25], ['酸梅湯', 30]])],
-  mCafe: [448, 224, menu('#26201b', '#f2e6cf', '今日咖啡', [['手沖 阿里山', 160], ['拿鐵', 120], ['西西里', 140], ['肉桂捲', 90], ['司康', 80], ['布丁', 85]])],
+  mTea: [448, 224, board('tea', '#0f3f40', '#fff0cc', '手搖茶', [['珍珠奶茶', 60], ['四季春', 35], ['檸檬綠', 50], ['冬瓜茶', 35], ['芋頭鮮奶', 70], ['多多綠', 50], ['百香果綠', 55], ['烏龍拿鐵', 65]])],
+  mHot: [448, 224, board('hotpot', '#190a0a', '#ff9a5a', '麻辣鍋', [['雪花牛', 280], ['鴨血', 60], ['豆腐', 50], ['手工蛋餃', 120], ['花枝漿', 140], ['高麗菜', 60], ['王子麵', 25], ['酸梅湯', 30]])],
+  mCafe: [448, 224, board('cafe', '#26201b', '#f2e6cf', '今日咖啡', [['手沖 阿里山', 160], ['拿鐵', 120], ['西西里', 140], ['肉桂捲', 90], ['司康', 80], ['布丁', 85]])],
   mSalon: [224, 224, menu('#fff5f7', '#8f2150', '價目表', [['洗髮', 250], ['剪髮', 500], ['染髮', 1800], ['燙髮', 2200], ['護髮', 900]], 1)],
   mKtv: [448, 224, menu('#2a0f4a', '#ffe14d', '歡唱價目', [['平日 午', 99], ['平日 夜', 299], ['假日', 399], ['通宵', 499], ['水果盤', 280], ['啤酒 六瓶', 420]], 2, '#ff4f9a')],
-  mFruit: [224, 224, menu('#f7d417', '#8a1410', '今日特價', [['芒果', 50], ['芭樂', 30], ['鳳梨', 60], ['蓮霧', 80], ['火龍果', 40]], 1)],
-  mBetel: [224, 224, menu('#0b7d3e', '#fff04a', '檳榔', [['菁仔', 50], ['包葉', 100], ['礦泉水', 20], ['咖啡', 25], ['提神飲', 45]], 1)],
+  mFruit: [224, 224, board('fruit', '#f7d417', '#8a1410', '今日特價', [['芒果', 50], ['芭樂', 30], ['鳳梨', 60], ['蓮霧', 80], ['火龍果', 40]], 1)],
+  mBetel: [224, 224, board('betel', '#0b7d3e', '#fff04a', '檳榔', [['菁仔', 50], ['包葉', 100], ['礦泉水', 20], ['咖啡', 25], ['提神飲', 45]], 1)],
+  mGrill: [448, 224, strips(['목살', '제육볶음', '후식냉면', '육회', '껍데기', '김치찌개', '계란찜', '공기밥', '소주'], '#2a2018', 3)],
   mBank: [448, 224, menu('#0c2c44', '#8fe0ff', '匯率', [['美金', '32.41'], ['日圓', '0.2183'], ['歐元', '35.06'], ['港幣', '4.15'], ['人民幣', '4.46'], ['韓元', '0.0241']], 2)],
   // ---- paper on the walls
   calendar: [160, 208, (g, w, h) => { R(g, '#fdfaf0', 0, 0, w, h); R(g, '#c4161c', 0, 0, w, 44); fit(g, '萬事如意', w / 2, 23, w * .84, 30, 'kai', '#ffe9a0'); const d = new Date().getDate(); fit(g, String(d), w / 2, 112, 130, 108, 'sans', '#c4161c'); px(g, '宜 出門 宵夜', w / 2, 178, 17, '#2a2a2a', 'center'); px(g, '忌 早睡', w / 2, 197, 14, '#777', 'center'); }],
