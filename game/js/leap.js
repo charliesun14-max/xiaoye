@@ -16,7 +16,7 @@ export class Leap {
   way() { const f = this.foot; return f.v > .6 ? f.va : f.lock ?? f.h; }
   /** Space on foot */
   press(k) {
-    const f = this.foot; if (!this.S.foot || this.S.mode !== 'ride' || this.busy || this.off?.()) return false; const a = this.way(), O = this.over(a);
+    if (this.melee?.dodge()) return true; const f = this.foot; if (!this.S.foot || this.S.mode !== 'ride' || this.busy || this.off?.()) return false; const a = this.way(), O = this.over(a);
     if (O) { const L = hyp(O.x - f.x, O.z - f.z), car = !!O.car; f.lp = { k: car ? 'slide' : 'vault', t: 0, T: clamp(.34 + L * .15, .5, .82), x0: f.x, z0: f.z, y0: f.y, x1: O.x, z1: O.z, y1: O.y, top: O.top, a, v: Math.max(3.2, f.v), at: O.at }; act(f.m, car ? 'slide' : 'vault', { T: f.lp.T }); this.snd.whoosh?.(); this.snd.step?.(0); this.n[f.lp.k]++; this.on?.(f.lp.k); return true; }
     if (f.armed && this.S.mode === 'ride' && f.guard) { f.lp = { k: 'roll', t: 0, T: .62, a, y: 0 }; f.auto = null; act(f.m, 'tuck', { T: .62 }); this.snd.whoosh?.(); this.n.roll++; this.on?.('roll'); return true; }
     f.lp = { k: 'jump', t: 0, T: 2, vy: 4.35, y: 0 }; act(f.m, f.v > 1.5 ? 'jump' : 'hopup', { T: .72 }); this.snd.step?.(0); this.n.jump++; this.on?.('jump'); return true;
