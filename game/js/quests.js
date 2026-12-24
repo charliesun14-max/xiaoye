@@ -26,6 +26,7 @@ import { knowRooms, roomName } from './names.js';
 import { GAMES } from './games.js';
 import { $, money } from './ui.js';
 import { CITY } from './where.js';
+import { Around } from './sounds.js';
 import { NAMED, settle, TOWN } from './town.js';
 
 const PI = Math.PI, KEY = 'xiaoye-quests' + (CITY === 'taipei' ? '' : '-' + CITY), pick = a => a[Math.random() * a.length | 0], hyp = Math.hypot, MAX = 6;
@@ -342,7 +343,7 @@ export class Quests {
   }
   step(dt, playing) {
     this.bodies(dt);
-    this.t += dt; const S = this.S, m = this.me(), foot = S.foot; this.gifts.step(dt, m); this.trace.step(dt, this.cam.position); const live = S.mode === 'ride', my = m.y ?? 0, out = !(foot && m.room); if (!playing || S.mode === 'end') { this.signs.begin(); this.signs.end(); this.signs.hide(); this.arrows(null); this.ui.show('quest', false); return; }
+    this.t += dt; const S = this.S, m = this.me(), foot = S.foot; this.gifts.step(dt, m); this.trace.step(dt, this.cam.position); if (CITY !== 'taipei') { const v = this.cam.getWorldDirection(this.lv ||= new THREE.Vector3()); (this.around ||= new Around(this.snd, S)).step(dt, m, Math.atan2(v.x, v.z), foot && m.room && !m.room.street, this.env?.hour); } const live = S.mode === 'ride', my = m.y ?? 0, out = !(foot && m.room); if (!playing || S.mode === 'end') { this.signs.begin(); this.signs.end(); this.signs.hide(); this.arrows(null); this.ui.show('quest', false); return; }
     this.detail(dt, foot && m.room, live); this.hears(dt);
     this.rider.zip += this.rank() * .5; const cam = this.cam.position, to = { x: m.x, y: my, z: m.z };
     for (const a of this.actors) { const d = hyp(a.x - cam.x, a.z - cam.z); a.m.visible = d < 75; if (a.waiting && live && d < 9 && !a.hi) { a.hi = 1; act(a.m, 'wave'); } else if (d > 26) a.hi = 0; if (a.waiting && live && d < 7) a.face = Math.atan2(m.x - a.x, m.z - a.z); if (d < 80) a.step(dt); }
