@@ -93,6 +93,8 @@ They need Node and Playwright with Chromium.
 | `CITY=seoul PART=0/3 node tools/zf.cjs out land` | the same check of surfaces abroad (`land` is their streets), one third of it. `flick.cjs`, `mem.cjs` and `s.sh` take `CITY` too |
 | `node town.mjs seoul 0/2`, `node talesab.mjs shanghai`, in `tools/quests` | side jobs and long stories in the other cities |
 | `tools/missions.js` | one mission at a time: `MS('truck')` |
+| `tools/drawn.js`, `node tools/hands.cjs touch` (or `tall`, `keys`) | your gun out when nobody's after you: what it hits, who comes, and with real taps, keys and the mouse |
+| `node tools/frame.cjs seoul shot.jpg` | the city choice inside a frame that isn't allowed to save, which is how the public page runs |
 | `node tools/save.cjs` | Continue, Start again and free ride across real reloads |
 | `node venues.mjs` and others, in `tools/quests` | everybody else's jobs, without a browser |
 | `node acts.mjs`, `node body.mjs steps` or `rooms` | that every action moves somebody's body, smoothly |
