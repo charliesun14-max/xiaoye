@@ -69,6 +69,7 @@ They need Node and Playwright with Chromium.
 
 | Command | Checks |
 |---|---|
+| `node tools/moveshoot.cjs` | shooting while moving with real fingers, keys and mouse; the elevator panel; two things with one name in the page |
 | `node tools/zf.cjs out hub street rooms up shops tops story` | surfaces fighting for one plane, with pictures in `tools/shots` |
 | `CUT=60000 bash tools/s.sh pl_ "\|$(cat tools/planes.js)" 'a\|PLANES(1)'` | the exact list of indoor faces that share a plane and that a player could see, for every kind of room |
 | `MODES=move node tools/flick.cjs out` | shimmer as the camera creeps forward |

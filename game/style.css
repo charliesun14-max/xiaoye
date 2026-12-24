@@ -83,7 +83,7 @@ body:not(.touch) #hView,body:not(.touch) #hPhoto{display:none}
 #tree .jl li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;background:#f1e2c6;border-radius:8px;padding:8px 10px 8px 14px;box-shadow:inset 5px 0 0 var(--c)}#tree .jl span{flex:1;font-size:14px;color:#6a5148}#tree .jl button{min-height:36px;padding:0 13px;font-size:14px}#tree .jl button:first-of-type{background:var(--yel)}#tree .kp{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}#tree .kp li{font-size:14px;background:#f1e2c6;border-radius:6px;padding:6px 10px}
 @media(max-width:720px){.seal{width:42px;height:42px;font-size:22px}}@media(prefers-reduced-motion:reduce){#wanted{animation:none}}
 /* fists on a phone: a thumb-sized button, and everything else out of its way */
-.touch.fight #act{position:fixed;right:calc(26px + var(--sr));bottom:calc(34px + var(--sb));width:104px;height:104px;border-radius:50%;padding:0;justify-content:center;background:#ff3a4a;color:#fff;font-size:20px;box-shadow:0 0 0 4px rgba(255,255,255,.28),0 6px 0 rgba(90,10,20,.7)}
+.fight #act{touch-action:none;user-select:none;-webkit-user-select:none}.touch.fight #act{position:fixed;right:calc(26px + var(--sr));bottom:calc(34px + var(--sb));width:104px;height:104px;border-radius:50%;padding:0;justify-content:center;background:#ff3a4a;color:#fff;font-size:20px;box-shadow:0 0 0 4px rgba(255,255,255,.28),0 6px 0 rgba(90,10,20,.7)}
 .fight #card,.fight #says{opacity:0!important}
 /* the bottom of the screen is one stack, so nothing in it can land on anything else: the button you press is always lowest */
 #low{position:absolute;left:calc(var(--ll,220px) + var(--sl));right:calc(var(--lr,220px) + var(--sr));bottom:calc(var(--lb,20px) + var(--sb));display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -127,9 +127,9 @@ body:not(.touch) #hView,body:not(.touch) #hPhoto{display:none}
 /* in a fight on a phone the task card is only its title */
 @media(max-width:720px),(max-height:480px){.fight #hud #slip{grid-template-columns:1fr;padding:6px 12px 7px;width:auto;max-width:min(230px,46vw)}.fight #slip :is(.pic,.step,#sWhere,#sNote){display:none}.fight #slip #sDish{font-size:15px}}
 
-#lift{display:none}.touch.fly.play:not(.talking):not(.photo) #lift{display:flex;gap:10px;position:fixed;right:calc(16px + var(--sr));bottom:calc(128px + var(--sb))}#lift button{width:88px;height:52px;padding:0;border-radius:26px;background:rgba(27,20,19,.82);color:var(--paper);touch-action:none}#lift button.dn{background:var(--paper);color:#1b1413}
+#updn{display:none}.touch.fly.play:not(.talking):not(.photo) #updn{display:flex;gap:10px;position:fixed;right:calc(16px + var(--sr));bottom:calc(128px + var(--sb))}#updn button{width:88px;height:52px;padding:0;border-radius:26px;background:rgba(27,20,19,.82);color:var(--paper);touch-action:none}#updn button.dn{background:var(--paper);color:#1b1413}
 .touch.fly.fight:not(.foot) #tGo{visibility:visible}.touch.fly.fight:not(.foot) #act{display:none}.touch.fly.guns.play:not(.talking):not(.foot) #gunb{bottom:calc(190px + var(--sb))}
-@media(max-height:480px){.touch.fly.play:not(.foot){--lr:300px}.touch.fly.play:not(.talking):not(.photo) #lift{flex-direction:column;right:calc(200px + var(--sr));bottom:calc(16px + var(--sb))}}
+@media(max-height:480px){.touch.fly.play:not(.foot){--lr:300px}.touch.fly.play:not(.talking):not(.photo) #updn{flex-direction:column;right:calc(200px + var(--sr));bottom:calc(16px + var(--sb))}}
 /* the title of an act: two black bars and a name, while the game goes on */
 #actc{position:fixed;inset:0;pointer-events:none;z-index:5;display:grid;place-items:center;visibility:hidden;opacity:0;--c:#ff3a4a}#actc::before,#actc::after{content:"";position:absolute;left:0;right:0;height:11vh;background:#050406}#actc::before{top:0;transform:translateY(-101%)}#actc::after{bottom:0;transform:translateY(101%)}
 #actc>div{display:grid;justify-items:center;text-align:center;padding:0 24px;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.9),0 0 60px rgba(0,0,0,.6)}#actc b{font:900 clamp(20px,3.4vw,34px)/1 GR,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;letter-spacing:.42em;margin-right:-.42em;color:var(--c);text-shadow:0 0 26px var(--c)}#actc i{font:600 clamp(13px,1.5vw,17px)/1 system-ui,sans-serif;margin-top:14px;opacity:.85}#actc strong{font:900 clamp(46px,9vw,112px)/1.02 GR,system-ui,sans-serif;margin-top:10px}#actc p{font:500 clamp(15px,1.7vw,20px)/1.4 system-ui,sans-serif;margin:14px 0 0;max-width:34em}
@@ -145,3 +145,5 @@ body:not(.touch) #hView,body:not(.touch) #hPhoto{display:none}
 @keyframes runb{0%{opacity:0;transform:scale(1.5)}18%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:scale(.94)}}
 .run #stat{opacity:.999}.rl li{border-left:4px solid var(--c)}.rl li.m0{background:#fff3cf}.rl li.m1{background:#eef1f4}.rl li.m2{background:#f7e6d8}
 @media (prefers-reduced-motion:reduce){#runb.go{animation-name:runb2}@keyframes runb2{0%,80%{opacity:1}100%{opacity:0}}}
+/* the frames round groups of buttons let a finger through to whatever is under them: only the buttons themselves take it */
+#touch,#gunb,#updn{pointer-events:none}#touch button,#gunb button,#updn button{pointer-events:auto}

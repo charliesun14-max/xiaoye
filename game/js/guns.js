@@ -1,6 +1,7 @@
 // Guns: what they are, what they look like, what they do to the air, and what stops a bullet.
 import { THREE, GB, col, clamp } from './core.js';
 import { hand } from './pose.js';
+import { base } from './acts.js';
 import { solidsNear, heightAt, kerbAt, PROM, onPier } from './plan.js';
 
 /** mag rounds, cd seconds between shots, dmg, re reload, far metres, pel pellets */
@@ -21,9 +22,10 @@ export function gunGeo(k) {
 export function give(m, k, mats) { if (m.gun) m.remove(m.gun); if (!k) { m.gun = null; return; } const q = m.gun = new THREE.Mesh(gunGeo(k), mats.c); q.frustumCulled = false; q.position.set(-.232, 1.43, .62); q.k = k; q.visible = false; m.add(q); return q; }
 /** put it where the hands are: d is how far down on one knee, r the kick of the last shot */
 export function hold(m, on, d = 0, r = 0) {
-  const q = m.gun; if (!q) return; q.visible = on; let y = 1.43 - .38 * d + r * .05, z = .62 - r * .09, x = -.232, t = -r * .5; const V = m.A?.V, w = V && V[15];
-  if (w > .02) { const h = hand(V, 0, 1), p = V[0] + V[1] + 1.5 - V[3]; x += (h[0] - x) * w; y += (h[1] - .38 * d + .03 - y) * w; z += (h[2] + .06 - z) * w; t += p * w; } // the hand is doing something else: the gun goes with it
-  q.position.set(x, y, z); q.rotation.x = t;
+  const q = m.gun; if (!q) return; q.visible = on; const b0 = m.A?.base, two = b0 === 'grip' || b0 === 'gripl'; if (on && m.code >= 16) { const n = q.k === 'shotgun' ? 'gripl' : 'grip'; if (b0 !== n && (!b0 || two)) base(m, n); } else if (!on && two) base(m, null);
+  let y = 1.43 - .38 * d + r * .05, z = .62 - r * .09, x = -.232, t = -r * .5; const V = m.A?.V, w = V && V[15];
+  if (w > .02) { const h = hand(V, 0, 1), p = two && !m.A.n ? 0 : V[0] + V[1] + 1.5 - V[3]; x += (h[0] + (two ? .035 : 0) - x) * w; y += (h[1] - .38 * d + .03 - y) * w; z += (h[2] + .06 - z) * w; t += p * w; } // the hand is doing something else: the gun goes with it
+  const u = m.A?.hip || 0; if (u) { const c = Math.cos(u), s = Math.sin(u), n = x * c - z * s; z = z * c + x * s; x = n; } q.position.set(x, y, z); q.rotation.set(t, -u, 0, 'YXZ');
 }
 
 // ================= what stops a bullet =================
