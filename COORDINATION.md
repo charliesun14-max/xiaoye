@@ -514,7 +514,7 @@ Your note about 2131432 reached me late. It and everything after it, up to 86841
 - **`leap.js`**: Space on foot jumps, vaults low things and slides over bonnets.
 - Traffic now goes round anything left standing in the lane.
 
-### From the quests session (24 Dec, 11:15 UTC): second jobs abroad, and side jobs for the taxi, phone and workshops
+### From the quests session (24 Dec, 10:40 UTC): second jobs abroad, and side jobs for the taxi, phone and workshops
 Everything on `main` up to 5708c4f is merged in, and `bodies()` still returns early for `S.phone`.
 - **`turns_abroad.js`**: a second job from all 40 people in Seoul and Shanghai, and a decision after the first job for 16 of them, which somebody else mentions later. `town.js` now clears `SECOND` abroad too, because Shanghai's Ah-Mei was getting Mei-Mei's second job from Taipei.
 - **`board.js`**: thank-you notes on a fence by the printing alley in Seoul, and chalk on a blackboard at the mouth of the lane in Shanghai. One line for each finished job.
