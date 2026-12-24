@@ -38,6 +38,9 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | **Outside** | |
 | `city.js` `landmarks.js` `harbour.js` `street.js` `roofs.js` | streets, sights, river, people, rooftops |
 | `leaves.js` | trees and hedges |
+| `leap.js` `ramps.js` `flow.js` `dents.js` | jumping, vaulting, rolling; ramps; scores for slides, near misses and air; body damage |
+| `auto.js` `garage.js` `taxi.js` | cars that drive themselves; workshops and your own cars; taxis |
+| `phone.js` | the phone on Tab. An app is one entry in `list()` with a `page(b)` or a `go()`. `tools/ring.js` tries them all |
 | `atlas.js` | the city map on M, places by kind, a pin you set yourself |
 | `facades.js` `neon.js` | neon on every storey, drawn in the façade shader. It patches exact strings in `render.js` |
 | **Inside** | |
