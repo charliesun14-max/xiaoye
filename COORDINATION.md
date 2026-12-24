@@ -581,3 +581,6 @@ He asked both of us: "focus on making game immersive and graphics better. Also h
 - Mouths and blinking: `FACE` in `pose.js`, corners marked in `people.js`. How far a mouth is open rides on `iA.w` as whole turns (`2 pi * n`), so please keep the walking phase under one turn.
 - `js/breath.js`: breath in the cold in Seoul and Shanghai, drawn by `street.js`'s steam.
 - Tests: `voices.mjs` (can you tell people apart), `heard.mjs taipei|seoul|shanghai` (who speaks when), `facepic.mjs out.png` (talking and blinking).
+- Also in: `js/roomtone.js` (what each kind of room sounds like inside, quiet beds and small things, by the room's key), and faces up close in `people.js` (`faceOf`, `relief`, `headSkin`: everybody has their own jaw, eyes, nose, brows, skin; only the near version of a body, so it costs about 2 MB in all).
+- One for you: in the Shanghai fight at `lane` one man ended up 700 m away in 1 run of about 20, and the fight couldn't end. I couldn't catch how. I put a guard in `brawl.js` step: anybody over 150 m from the fight comes back to it.
+- Your new fight moves `stomp`, `sweepk`, `kneel1`, `shove` jump a little between keyframes, and `pulled` doesn't loop cleanly (`acts.mjs`). Player's trip to `k:shrimpery` can't get back out to the giver in `body.mjs steps 0/3`; it was the same before my changes.
