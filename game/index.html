@@ -19,7 +19,8 @@
     <h1>Xiaoye</h1>
     <p>You're an undercover cop, and the crime family you've been sent into is your own. Six years ago, somebody had your mother killed. The trail runs from Taipei to Seoul to Shanghai, and back to your own front door.</p>
     <p id="tBack" class="off">The game had to restart, most likely because your device ran low on memory. Your place is saved, and the game now uses less memory.</p>
-    <div class="btns"><button id="bStart" class="go">Go home</button><button id="bCont" class="off">Continue <span></span></button><button id="bFree" class="off">Free ride</button></div>
+    <div id="tMain" class="btns"><button id="bStart" class="go">Go home</button><button id="bCont" class="off">Continue <span></span></button><button id="bFree">Free roam</button></div>
+    <div id="tCity" class="off" role="group" aria-label="Free roam: pick a city"><h2>Which city?</h2><p>You start at the curb, in a car, with nothing you have to do.</p><div class="cities"><button data-c="taipei"><b>Taipei</b><span>台北</span><i>Night markets, the river wharf, the mall</i></button><button data-c="seoul"><b>Seoul</b><span>서울</span><i>Old workshops, the stream, Namsan</i></button><button data-c="shanghai"><b>Shanghai</b><span>上海</span><i>The Bund, the lanes, Nanjing Road</i></button></div><button id="cBack">Back</button></div>
     <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get in or out of anything you can drive</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn</dd></div><div><dt>E</dt><dd>talk to anybody, use, hit</dd></div><div><dt>T</dt><dd>switch job</dd></div><div><dt>B</dt><dd>the family, places</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
     <p class="keys tc">Drag on the left to steer or walk, on the right to look. Hold Go to ride or drive. Hold Go and Brake together to slide.</p>
   </div>
@@ -69,7 +70,7 @@
 <section id="game" class="panel off" role="dialog" aria-label="Activity"><div class="sheet play"><header><h2 id="gName"></h2><button id="gClose">Leave</button></header><p id="gHow"></p><canvas id="gCv" width="960" height="560"></canvas><p id="gMsg"></p></div></section>
 
 <section id="pause" class="panel off" role="dialog" aria-label="Menu"><div class="sheet"><h2>Menu</h2>
-  <div id="freeSet" class="off"><label>Time of night <input id="fHour" type="range" min="17.5" max="30.3" step="0.05" value="20.2"></label><label>Rain <input id="fRain" type="range" min="0" max="1" step="0.05" value="0"></label></div>
+  <div id="freeSet" class="off"><p class="go2">Drive in another city</p><div class="btns gc"><button data-c="taipei">Taipei</button><button data-c="seoul">Seoul</button><button data-c="shanghai">Shanghai</button></div><label>Time of night <input id="fHour" type="range" min="17.5" max="30.3" step="0.05" value="20.2"></label><label>Rain <input id="fRain" type="range" min="0" max="1" step="0.05" value="0"></label></div>
   <label>Music <input id="oMusic" type="range" min="0" max="1" step="0.05"></label><label>All sound <input id="oVol" type="range" min="0" max="1" step="0.05"></label>
   <label>Detail <select id="oQ"><option value="auto">Automatic</option><option value="2">High</option><option value="1">Medium</option><option value="0">Low</option></select></label>
   <label>Fights in the street <select id="oFights"><option value="2">Often</option><option value="1">Sometimes</option><option value="0">Rarely</option></select></label>
@@ -80,7 +81,7 @@
 
 <section id="book" class="panel off" role="dialog" aria-label="Stamp book"><div class="sheet wide"><header><h2 id="bookH">Places</h2><p id="bookN"></p><button id="bClose">Close</button></header><div class="tabs"><button id="bTab0" aria-pressed="false">The family</button><button id="bTab1" aria-pressed="true">Stamps</button><button id="bTab2" aria-pressed="false">Rooms and activities</button></div><div id="tree" class="off"></div><ul id="stamps"></ul><div id="rooms" class="off"></div></div></section>
 
-<section id="receipt" class="panel off" role="dialog" aria-label="Your page in the ledger"><div class="paper"><h2>桂家帳</h2><p class="c">The Kuei ledger. The last page</p><hr><div id="rBody"></div><hr><div id="rLot"></div><div class="btns"><button id="rFree" class="go">Free ride</button><button id="rAgain">Another night</button></div></div></section>
+<section id="receipt" class="panel off" role="dialog" aria-label="Your page in the ledger"><div class="paper"><h2>桂家帳</h2><p class="c">The Kuei ledger. The last page</p><hr><div id="rBody"></div><hr><div id="rLot"></div><div class="btns"><button id="rFree" class="go">Free roam</button><button id="rAgain">Another night</button></div></div></section>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

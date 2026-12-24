@@ -3,6 +3,7 @@
 import { clamp, lerp, smooth, TAU } from './core.js';
 
 import { MAP } from './maps.js';
+import { CITY } from './where.js';
 export const VR = MAP.VR, HR = MAP.HR;
 /** the road beside the water, and how far the grid goes */
 export const QUAY = VR.findIndex(r => !r.far), W0 = VR[QUAY].c, E0 = VR.at(-1).c, N0 = HR[0].c, S0 = HR.at(-1).c;
@@ -98,6 +99,8 @@ for (let j = 0; j < GM; j++) for (let i = 0; i < GN; i++) {
   if (rc < 24) h = lerp(HILL.H, h, smooth(15, 24, rc));
   grid[j * GN + i] = Math.max(0, h) + (i && j && i < GN - 1 && j < GM - 1 ? UP * smooth(3, 7, q.d + Math.max(0, HILL.R - 12 - rc)) : 0);
 }
+/** on the map at all, and not in the river */
+export const inside = (x, z, lim = 262) => CITY === 'taipei' ? x < 297 && Math.abs(z) < lim : x < E0 + VR.at(-1).w / 2 + 3 && z > N0 - HR[0].w / 2 - 3 && z < (MAP.quayEnd && x < -300 ? MAP.quayEnd - 1 : S0 + HR.at(-1).w / 2 + 3);
 export const hillGrid = { G, x0: GX0, z0: GZ0, n: GN, m: GM, h: grid };
 
 // ---- more than one floor: streams below the street, bridges, walkways over it. Taipei has none of these outdoors
@@ -110,7 +113,7 @@ export const level = (x0, z0, x1, z1, y0, y1 = y0, h = 1, over = 0) => { const L
 /** the floor under somebody who is at height y, where there is more than one. null: just the ground */
 export function levelAt(x, z, y) {
   if (x < LX0 || x > LX1) return null; let b = null;
-  for (const L of LEVELS) if (x >= L.x0 && x <= L.x1 && z >= L.z0 && z <= L.z1) { if (y === undefined && L.over) continue; const v = L.y0 === L.y1 ? L.y0 : lerp(L.y0, L.y1, L.h ? (x - L.x0) / (L.x1 - L.x0) : (z - L.z0) / (L.z1 - L.z0)); if ((y === undefined || v <= y + .8) && (b === null || v > b)) b = v; }
+  for (const L of LEVELS) if (x >= L.x0 && x <= L.x1 && z >= L.z0 && z <= L.z1) { if (y === undefined && L.over) continue; const v = L.y0 === L.y1 ? L.y0 : lerp(L.y0, L.y1, L.h ? (x - L.x0) / (L.x1 - L.x0) : (z - L.z0) / (L.z1 - L.z0)); if ((y === undefined || v <= y + .8 || !L.over && v > 1 && y > -1.2) && (b === null || v > b)) b = v; }
   if (b === null) for (const s of SINKS) if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1) return s.y;
   return b;
 }
@@ -120,6 +123,11 @@ for (const s of SINKS) for (const [A, h] of [[VR, 0], [HR, 1]]) for (const r of 
   if (steps) { const z = r.c + k; level(s.x0 - .6, z, s.x0 + 2.2, z + 1, 0); level(s.x0 - .3, z + 1, s.x0 + 2.2, z + 9.6, 0, s.y, 0); } // and steps down to the path beside it
 }
 if (BRIDGE) { const B = BRIDGE, m = B.w / 2, w = 3; for (const [o0, o1, k] of [[-m + w, m - w, 0], [-m, -m + w, .2], [m - w, m, .2]]) for (const [p, q, a, b] of [[B.b, B.a, B.top, 0], [B.c, B.b, B.top, B.top], [B.d, B.c, 0, B.top]]) level(p, B.z + o0, q, B.z + o1, a + k, b + k); }
+/** the floor you're on, when it isn't the street: a walkway, a bridge, the path by a stream. 0 the rest of the time */
+export const FLOOR = { y: 0 };
+export const onFloor = (x, z, y) => { const l = LEVELS.length ? levelAt(x, z, y) : null; FLOOR.y = l === null || Math.abs(l) < 1 ? 0 : l; };
+/** does something solid get in the way of somebody whose feet are at y? */
+export const bars = (s, y) => LEVELS.length === 0 || !(s.low ? y > s.h - .5 : y < -1.2) && !(s.y0 !== undefined && y + 1.7 < s.y0) && !(FLOOR.y > 2 && y > 2 && s.h < y + .25);
 /** ground height at a point (paving adds its own 14 cm) */
 export function heightAt(x, z, y) {
   const l = LEVELS.length ? levelAt(x, z, y) : null; if (l !== null) return l;
@@ -153,7 +161,7 @@ export const solidsNear = (x, z) => cells.get(key(Math.floor(x / CS) + 500, Math
 export function collide(p, r) {
   let hit = null;
   for (let ox = -1; ox <= 1; ox += 2) for (let oz = -1; oz <= 1; oz += 2) for (const s of solidsNear(p.x + ox * r, p.z + oz * r)) {
-    if (s.low && (p.y ?? 0) > s.h - .5 || s.y0 !== undefined && (p.y ?? 0) + 1.7 < s.y0) continue;
+    if (!bars(s, p.y ?? 0)) continue;
     const cx = clamp(p.x, s.x0, s.x1), cz = clamp(p.z, s.z0, s.z1); let dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
     if (d >= r) continue;
     if (d < 1e-5) { // centre is inside: leave by the nearest side
@@ -166,7 +174,7 @@ export function collide(p, r) {
 }
 /** how far a ray travels on the plan before meeting something taller than y */
 export function rayClear(x, z, dx, dz, max, y = 3) {
-  for (let t = .6; t < max; t += .45) { const px = x + dx * t, pz = z + dz * t; for (const s of solidsNear(px, pz)) if (s.h > y && px > s.x0 - .35 && px < s.x1 + .35 && pz > s.z0 - .35 && pz < s.z1 + .35) return t - .45; }
+  for (let t = .6; t < max; t += .45) { const px = x + dx * t, pz = z + dz * t; for (const s of solidsNear(px, pz)) if (s.h > y && !(s.y0 > y + 1) && px > s.x0 - .35 && px < s.x1 + .35 && pz > s.z0 - .35 && pz < s.z1 + .35) return t - .45; }
   return max;
 }
 

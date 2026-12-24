@@ -147,3 +147,7 @@ body:not(.touch) #hView,body:not(.touch) #hPhoto{display:none}
 @media (prefers-reduced-motion:reduce){#runb.go{animation-name:runb2}@keyframes runb2{0%,80%{opacity:1}100%{opacity:0}}}
 /* the frames round groups of buttons let a finger through to whatever is under them: only the buttons themselves take it */
 #touch,#gunb,#updn{pointer-events:none}#touch button,#gunb button,#updn button{pointer-events:auto}
+
+/* free roam: which city */
+#tCity h2{font-size:26px;font-weight:900;margin:20px 0 2px}#tCity p{font-size:16px;text-shadow:0 1px 8px #000}.cities{display:grid;gap:8px;margin:14px 0 12px}.cities button{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline;text-align:left;padding:11px 18px 12px;min-height:60px}.cities b{font-size:20px;font-weight:900}.cities span{font:500 16px NS,sans-serif;opacity:.75}.cities i{grid-column:1/-1;font-style:normal;font-weight:600;font-size:14px;opacity:.78}#tCity:not(.off)~.keys{display:none}
+.go2{font-weight:700;margin:10px 0 0}.btns.gc{margin-top:8px}

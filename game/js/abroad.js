@@ -10,8 +10,8 @@ const PI = Math.PI, E = PI / 2, W = -PI / 2;
 /** free roam: the car, where it stands, and which way it points */
 export const START = {
   taipei: { x: -36, z: 5.4, h: E, k: 'coupe', c: '#c81e3a', say: 'It\'s parked outside Yeguang City. The keys are in it.' },
-  seoul: { x: 34.6, z: 20, h: 0, k: 'sedan', c: '#23262e', say: 'You\'re on Eulji-ro. The stream\'s two blocks north, and Namsan\'s the hill with the tower on it.' },
-  shanghai: { x: -331.4, z: -62, h: 0, k: 'coupe', c: '#2a2f3a', say: 'You\'re on the Bund. The river\'s on your left, and Nanjing Road\'s a few blocks up, on your right.' },
+  seoul: { x: 34.6, z: 20, h: 0, k: 'sedan', c: '#23262e', say: 'You\'re on Eulji-ro. The stream\'s one street over, on your left. Namsan\'s the hill behind you with the tower on it.' },
+  shanghai: { x: -331.4, z: -62, h: 0, k: 'coupe', c: '#2a2f3a', say: 'You\'re on the Bund. The river\'s on your right. Nanjing Road\'s a few blocks up, on your left.' },
 }[CITY];
 /** the title screen: four or five slow shots. From, to, looking at, and what it's looking at by the end */
 export const TITLE = {

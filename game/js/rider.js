@@ -1,6 +1,7 @@
 // The scooter: input, physics, lean, and the camera that follows it.
 import { THREE, clamp, lerp, damp, angDiff, smooth, TAU } from './core.js';
-import { collide, heightAt, kerbAt, nearPath, HILL, rayClear, isMarket } from './plan.js';
+import { collide, heightAt, kerbAt, nearPath, HILL, rayClear, isMarket, EDGE } from './plan.js';
+import { CITY } from './where.js';
 
 const PI = Math.PI;
 export class Input {
@@ -37,10 +38,14 @@ export class Rider {
     const n = collide(this, .46) || this.bounds(); if (n) this.bump(n, world, 1);
     const car = world.cars?.(this); if (car) this.bump(car, world, 1.25);
     // slope and kerb
-    const gy = heightAt(this.x, this.z) + kerbAt(this.x, this.z), f = .65, hf = heightAt(this.x + Math.sin(this.h) * f, this.z + Math.cos(this.h) * f), hb = heightAt(this.x - Math.sin(this.h) * f, this.z - Math.cos(this.h) * f); this.y = this.y < gy ? damp(this.y, gy, 26, dt) : damp(this.y, gy, 18, dt); this.slope = Math.atan2(hf - hb, f * 2); this.v -= Math.sin(this.slope) * 3.4 * dt * (sp > .5 || gas ? 1 : 0);
+    const Y = this.y + .3, gy = heightAt(this.x, this.z, Y) + kerbAt(this.x, this.z, Y), f = .65, hf = heightAt(this.x + Math.sin(this.h) * f, this.z + Math.cos(this.h) * f, Y), hb = heightAt(this.x - Math.sin(this.h) * f, this.z - Math.cos(this.h) * f, Y); this.y = this.y < gy ? damp(this.y, gy, 26, dt) : damp(this.y, gy, 18, dt); this.slope = Math.atan2(hf - hb, f * 2); this.v -= Math.sin(this.slope) * 3.4 * dt * (sp > .5 || gas ? 1 : 0);
     this.pose(dt, gas, br);
   }
   bounds() {
+    if (CITY !== 'taipei') {
+      const c = Math.hypot(this.x - HILL.x, this.z - HILL.z), R = HILL.none ? 0 : HILL.R - 5; if (c < R && c > 11.2) { const q = nearPath(this.x, this.z); if (q.d > 3.7) { if (c < 14) { const k = c - 11.2, nx = (HILL.x - this.x) / c, nz = (HILL.z - this.z) / c; this.x += nx * k; this.z += nz * k; return { x: nx, z: nz }; } if (q.d < 7 || c < R - 4) { const k = Math.min(q.d - 3.7, 1.2), dx = (q.x - this.x) / q.d, dz = (q.z - this.z) / q.d; this.x += dx * k; this.z += dz * k; return { x: dx, z: dz }; } const nx = (this.x - HILL.x) / c, nz = (this.z - HILL.z) / c; this.x += nx * (R - c); this.z += nz * (R - c); return { x: nx, z: nz }; } }
+      for (const [k, a, b] of [['x', EDGE.x0, EDGE.x1], ['z', EDGE.z0, EDGE.z1]]) { const v = this[k], w = Math.min(Math.max(v, a + 1), b - 1); if (v !== w) { this[k] = w; const s = Math.sign(w - v); return k === 'x' ? { x: s, z: 0 } : { x: 0, z: s }; } } return null;
+    }
     if (this.x > 298.5) { const c = Math.hypot(this.x - HILL.x, this.z - HILL.z); if (c < 11.2) return null; const q = nearPath(this.x, this.z); if (q.d > 3.7) { const dx = (q.x - this.x) / q.d, dz = (q.z - this.z) / q.d; if (c < 14) { const k = c - 11.2, nx = (HILL.x - this.x) / c, nz = (HILL.z - this.z) / c; this.x += nx * k; this.z += nz * k; return { x: nx, z: nz }; } this.x += dx * (q.d - 3.7); this.z += dz * (q.d - 3.7); return { x: dx, z: dz }; } }
     if (this.z > 263.5) { this.z = 263.5; return { x: 0, z: -1 }; } if (this.z < -263.5) { this.z = -263.5; return { x: 0, z: 1 }; } return null;
   }
@@ -67,7 +72,7 @@ export class Chase {
   step(dt, p, reduce) {
     const C = p.car, Q = C?.q.cam, sp = Math.abs(p.v); if (C && this.view === 2 && !this.drive.seq) return this.inside(dt, p, reduce); if (C) this.drive.first = false; const V = Q ? { d: Q[0] * [1, 1.5, 1][this.view], h: Q[1] * [1, 1.45, 1][this.view], look: Q[2], fov: 60 } : VIEWS[this.view]; this.idle -= dt; if (this.idle < 0 && sp > 2) { this.ox = damp(this.ox % TAU, 0, 2.2, dt); this.oy = damp(this.oy, 0, 2.2, dt); }
     const follow = lerp(p.h, p.va, p.drift ? .55 : .2); this.yaw += angDiff(this.yaw, p.v < -.5 ? p.h : follow) * (1 - Math.exp(-(2.6 + sp * .16) * dt)); this.y = damp(this.y, p.y, 12, dt); const a = this.yaw + this.ox, dx = -Math.sin(a), dz = -Math.cos(a), wd = this.wd = damp(this.wd || 0, this.wide ? 1 : 0, 1.6, dt), want = V.d + sp * .055 + wd * .5, clear = rayClear(p.x, p.z, dx, dz, want + .6, 3 + (C ? Math.max(0, p.y) : 0)), d = Math.max(1.1, Math.min(want, clear - .3)); this.d = d < this.d ? damp(this.d, d, 16, dt) : damp(this.d, d, 2.4, dt);
-    const cp = Math.cos(this.oy), hh = V.h + Math.sin(this.oy) * this.d * 1.15 + (want - this.d) * .16 + wd * .25; this.pos.set(p.x + dx * this.d * cp, this.y + hh, p.z + dz * this.d * cp); const gy = heightAt(this.pos.x, this.pos.z) + .5; if (this.pos.y < gy) this.pos.y = gy;
+    const cp = Math.cos(this.oy), hh = V.h + Math.sin(this.oy) * this.d * 1.15 + (want - this.d) * .16 + wd * .25; this.pos.set(p.x + dx * this.d * cp, this.y + hh, p.z + dz * this.d * cp); const gy = heightAt(this.pos.x, this.pos.z, this.y + .3) + .5; if (this.pos.y < gy) this.pos.y = gy;
     const ah = 2.4 + sp * .08; this.tgt.set(p.x - dx * ah, this.y + V.look + (p.slope || 0) * 2.2, p.z - dz * ah); if (p.shake > 0 && !reduce) { p.shake = Math.max(0, p.shake - dt * 2.4); this.pos.x += (Math.random() - .5) * p.shake * .3; this.pos.y += (Math.random() - .5) * p.shake * .22; }
     this.roll = damp(this.roll, reduce ? 0 : p.lean * -.085, 5, dt); this.fov = damp(this.fov, V.fov + wd * 2 + (reduce ? 0 : sp * .5 + (p.boost > 0 ? 7 : 0)), 4, dt); const c = this.cam; c.position.copy(this.pos); c.up.set(0, 1, 0); c.lookAt(this.tgt); c.rotateZ(this.roll); const f = c.aspect < 1 ? this.fov + 14 : this.fov; if (Math.abs(c.fov - f) > .05) { c.fov = f; c.updateProjectionMatrix(); }
   }

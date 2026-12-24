@@ -315,7 +315,7 @@ export class Jobs {
     // the first time somebody walks up to you
     for (const q of this.crew.on) if (V.ph && INTRO[q.k] && !V.met?.[q.k] && q.shown && q.st === 'foot' && this.S.foot && !this.fighting && !this.walk.foot.room?.lift && !this.walk.foot.on2 && q.R === this.walk.foot.room && Math.hypot(q.x - w.x, q.z - w.z) < 2.6 && Math.abs(w.v) < 5 && (this.mt = (this.mt || 0) + dt) > 1) { this.mt = 0; (V.met ||= {})[q.k] = 1; this.keepSave(); this.speak(INTRO[q.k].map(t => [q.name, t])); return; }
     if (this.riot) { const r = this.riot; r.x0 = Math.hypot(r.x - w.x, r.z - w.z); if (!this.brawl.o) r.off(); else if (!this.brawl.on && ((r.t -= dt) < 0 || r.x0 > 75)) { r.off(); this.brawl.end(); } }
-    if (V.ph >= 1 && V.ph < 3 && !this.runs?.on && !this.fighting && !this.brawl.o && !this.law.heat && !(this.due() && Math.hypot(this.gao.x - w.x, this.gao.z - w.z) < 90) && (this.at0 -= dt) < 0) this.ambush(w);
+    if ((V.ph >= 1 && V.ph < 3 || V.free) && !this.runs?.on && !this.fighting && !this.brawl.o && !this.law.heat && !(this.due() && Math.hypot(this.gao.x - w.x, this.gao.z - w.z) < 90) && (this.at0 -= dt) < 0) this.ambush(w);
   }
   /** trouble that isn't on anybody's list. Never in the middle of something else, never the same kind twice running, and never with you up against a clock */
   ambush(w) {

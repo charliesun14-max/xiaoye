@@ -1,5 +1,6 @@
 // Safehouses: six places to sleep, lose the police, change your clothes and pick up your guns. Four of them are small buildings of their own; two are rooms upstairs.
 // houses(...) builds the outsides (called from landmarks.js). upstairs(city) takes over the two rooms. DESIGN.safe furnishes all six. Safe is what they do.
+import { CITY } from './where.js';
 import { THREE, GB, M, col, rng } from './core.js';
 import { GUNS } from './guns.js';
 import { solid, heightAt } from './plan.js';
@@ -128,7 +129,9 @@ export class Safe {
   }
   /** what's parked outside the ones you have */
   park(id) { const c = HOMES[id].car; if (!c || this.cars[id] && this.drive.list.includes(this.cars[id])) return; const V = this.drive.add(...c); V.mine = 1; V.at = [c[2], c[3], c[4]]; this.cars[id] = V; }
-  begin() { this.cars = {}; for (const id in HOMES) if (this.has(id)) this.park(id); }
+  /** the ones in this city */
+  here() { return Object.keys(HOMES).filter(id => (HOMES[id].city || 'taipei') === CITY); }
+  begin() { this.cars = {}; for (const id of this.here()) if (this.has(id)) this.park(id); }
   /** carry on from the bed you slept in last */
   wake() {
     const id = this.V.home, H = HOMES[id]; if (!H?.R || !this.has(id)) return false; const R = H.R, f = this.walk.foot; this.inner.floor = H.Fl || null; this.inner.show(R, 0); const a = R.built.acts.find(q => q.id === 'bed') || { x: R.cx, z: R.cz }, cx = (R.rect[0] + R.rect[2]) / 2, cz = (R.rect[1] + R.rect[3]) / 2; this.S.foot = true; f.on = true; f.place(a.x, a.z, Math.atan2(cx - a.x, cz - a.z), R); f.m.visible = true; f.resolve?.(); const d = H.door || (H.B?.stair || H.B?.rooms?.find(q => q.key === 'stair' || q.key === 'lobby') ? (q => [q.cx + q.nx * 2.4, q.cz + q.nz * 2.4])(H.B.stair?.key ? H.B.stair : H.B.rooms.find(q => q.key === 'stair' || q.key === 'lobby')) : [f.x, f.z]); this.walk.outAt = d; Object.assign(this.rider, { x: d[0] + R.nz * 1.6 + R.nx * .6, z: d[1] + R.nx * 1.6 + R.nz * .6, v: 0 }); this.rider.y = Math.max(0, heightAt(this.rider.x, this.rider.z)); return true;
@@ -152,5 +155,5 @@ export class Safe {
   /** somewhere to go, for the arrows and the card in the corner */
   goal(id) { const H = HOMES[id]; if (!H?.R) return null; if (this.walk.foot.room === H.R && this.S.foot) { this.jobs.track = 'main'; return null; } return { R: H.R, Fl: H.Fl, name: H.n }; }
   card(id) { const H = HOMES[id]; return { c: H.c, zh: H.zh, dish: H.n, step: 'Safehouse', T: this.goal(id), note: H.w }; }
-  list() { return Object.entries(HOMES).map(([id, H]) => ({ id, n: H.n, w: H.w, on: this.has(id), here: this.V.home === id })); }
+  list() { return this.here().map(id => [id, HOMES[id]]).map(([id, H]) => ({ id, n: H.n, w: H.w, on: this.has(id), here: this.V.home === id })); }
 }

@@ -1,12 +1,12 @@
 // People and things that quests put into the city: walkers with somewhere to go, lost property, checkpoints, and the marker over whoever you are looking for.
 import { idle, CALM, KIDS, TENSE } from './acts.js';
 import { THREE, GB, M, rng, col, clamp, lerp, damp, angDiff, TAU } from './core.js';
-import { VR, HR, slabs, solidsNear, heightAt, kerbAt, route, HILL, PROM, isMarket } from './plan.js';
+import { VR, HR, slabs, solidsNear, heightAt, kerbAt, route, HILL, PROM, isMarket, inside, SHORE, FLOOR, bars } from './plan.js';
 import { person } from './models.js';
 import { U } from './render.js';
 import { THINGS } from './things.js';
 
-export const ground = (x, z) => heightAt(x, z) + kerbAt(x, z);
+export const ground = (x, z) => heightAt(x, z, FLOOR.y + .3) + kerbAt(x, z, FLOOR.y + .3);
 const LOOKS = [{ hair: '#17141a' }, { hair: '#2a1c18', long: 1, dress: 1, pants: '#e2ae86' }, { hair: '#1a1618', pack: '#c8352c' }, { hair: '#8f8a86', perm: 1 }, { hair: '#141216', shorts: 1, cap: '#2f5a8a' }];
 /** the same passer-by, up close */
 export const lookOf = p => ({ ...LOOKS[p.k], h: p.h });
@@ -25,7 +25,7 @@ export function spot(x, z, rmin, rmax, seed) {
 }
 /** open ground such as the park, the wharf or a square */
 export function openSpot(x, z, rad, seed) { const r = rng(seed); for (let t = 0; t < 80; t++) { const a = r() * TAU, q = Math.sqrt(r()) * rad, X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q; if (clearAt(X, Z, .55)) return [X, Z]; } return spot(x, z, 0, rad * 1.5, seed); }
-export function clearAt(x, z, m) { for (const s of solidsNear(x, z)) if (s.h > .1 && x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m) return false; return x > PROM.x0 + .8 && x < 297 && Math.abs(z) < 262 || Math.hypot(x - HILL.x, z - HILL.z) < 9; }
+export function clearAt(x, z, m) { for (const s of solidsNear(x, z)) if (s.h > .1 && bars(s, FLOOR.y) && x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m) return false; return x > PROM.x0 + .8 && inside(x, z) || SHORE && x > SHORE.x0 + 1 && x < SHORE.x1 - 1 && z > SHORE.z0 + 1 && z < SHORE.z1 - 1 || Math.hypot(x - HILL.x, z - HILL.z) < 9; }
 
 /** a road route pulled over to the pavement, for people on foot (side 1 or -1) or something rolling along the kerb */
 export function walkway(x0, z0, x1, z1, side = 1) {
