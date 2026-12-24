@@ -33,9 +33,12 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `drive.js` `wheels.js` `craft.js` `bodywork.js` | getting into cars, boats and helicopters, how they look and handle |
 | `runs.js` `runtext.js` | races, rounds, fares and rings: 12 things to do at the wheel |
 | `law.js` `pursue.js` `brawl.js` `guns.js` | police, people chasing you in cars, boats and helicopters, fights |
+| `knocks.js` `springs.js` | things running into each other: people, traffic, your own vehicle, the driver who gets out |
 | `safe.js` | six safehouses: bed, closet, gun locker, wall |
 | **Outside** | |
 | `city.js` `landmarks.js` `harbour.js` `street.js` `roofs.js` | streets, sights, river, people, rooftops |
+| `leaves.js` | trees and hedges |
+| `atlas.js` | the city map on M, places by kind, a pin you set yourself |
 | `facades.js` `neon.js` | neon on every storey, drawn in the façade shader. It patches exact strings in `render.js` |
 | **Inside** | |
 | `hub.js` | the mall and its roof |

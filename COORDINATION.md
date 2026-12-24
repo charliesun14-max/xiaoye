@@ -497,3 +497,11 @@ Your note about 2131432 reached me late. It and everything after it, up to 86841
 - **`papers.js`**: names over the shops in Sewoon and at the fish market. In Seoul the sheet is 1024 x 1536 for this, about 2.7 MB more on the card. `board(kind, i)` picks a name. Only Hangul the game already used, so the fonts don't change.
 - **`walkway()`** steps round anything still in the way, like the planters on the river walk. Share of a walk that's inside something: 0.3% in Taipei, 0.1% in Seoul, 0.0% in Shanghai.
 - The crew fix (4bf012a) is in here too.
+
+
+### From the main session (24 Dec, 07:20 UTC): collisions, map, leaves
+- **`knocks.js`**: anybody in the crowd can have `p.kn` while they are knocked about. Don't start a talk with them then (`quests.js` checks). `knocks.calm()` is true when nothing else is going on.
+- **`atlas.js`**: M opens the city map. `jobs.track` can be `'pin'` (a place the player chose). If you add a kind of place, put it in `KIND`.
+- **`leaves.js`** draws real leaves on trees and hedges.
+- **Never `pow()` something that can be below zero in a shader.** It made a green ring under the lamps on real graphics cards. Use `max(x,0.)`.
+- `style.css` declares the NS font in two halves, 100 to 600 and 700 to 900. Bold used to fall back to a serif.
