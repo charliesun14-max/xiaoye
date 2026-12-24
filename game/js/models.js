@@ -3,6 +3,7 @@ import { THREE, GB, M, col, mul, UVW, TAU } from './core.js';
 import { material } from './render.js';
 import { cast } from './cast.js';
 import { skin } from './bodywork.js';
+import { FLEET } from './fleet.js';
 import { personGeo } from './people.js';
 import { put, AT } from './patrons.js';
 import { pack, CARE } from './lean.js';
@@ -64,10 +65,11 @@ export function parkedFar() {
   return g.build();
 }
 /** scooter with a rider for traffic. slot 1 is paint */
-export function trafficScooterGeo(who) {
+export function trafficScooterGeo(who) { const bx = who ? null : FLEET.box;
   const g = new GB(), src = parkedGeo(); g.geo(src, M()); // copy, then restore its colours
   const n = src.attributes.position.count, c = src.attributes.aCol.array, x = src.attributes.aX.array; for (let i = 0; i < n * 4; i++) g.cl[i] = c[i]; for (let i = 0; i < n * 2; i++) g.x[i] = x[i];
-  put(g, { shirt: '#3d4a5e', wear: 'jacket', lid: 'paint', ...who }, 0, .1, -.17, AT.bike); g.cube(0, 1.05, .6, .13, .06, .02, col('#fff6dc'), 7); g.cube(0, .74, -1.02, .18, .04, .02, col('#ff2a1a'), 4);
+  put(g, { shirt: bx ? bx[1] : '#3d4a5e', wear: 'jacket', lid: 'paint', ...who }, 0, .1, -.17, AT.bike);
+  if (bx) { const b = col(bx[0]), k = col('#1d1f23'); g.cube(0, 1.12, -.86, .44, .42, .42, b, .06); g.cube(0, 1.335, -.86, .46, .03, .44, k); g.cube(0, 1.13, -1.074, .3, .1, .006, col('#f4f4ee'), .25); g.cube(0, .89, -.86, .3, .04, .36, k); for (const s of [-1, 1]) g.cube(s * .223, 1.13, -.86, .006, .1, .3, col('#f4f4ee'), .15); } g.cube(0, 1.05, .6, .13, .06, .02, col('#fff6dc'), 7); g.cube(0, .74, -1.02, .18, .04, .02, col('#ff2a1a'), 4);
   return g.build();
 }
 
