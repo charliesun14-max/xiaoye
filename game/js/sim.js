@@ -69,7 +69,7 @@ export class Traffic {
     this.clock = t; const sig = signalAt(t), want = Math.round(this.max * (this.thin || 1) * (hour < 23 ? 1 : hour < 28 ? lerp(1, .38, (hour - 23) / 3 > 1 ? 1 : (hour - 23) / 3) : .5)), P = pl;
     for (let i = this.v.length - 1; i >= 0; i--) { const o = this.v[i]; if (o.dead || Math.hypot(o.x - P.x, o.z - P.z) > 215) this.v.splice(i, 1); }
     for (let k = 0; k < 2 && this.v.length < want; k++) this.spawn(P.x, P.z, 75, cam);
-    const all = this.extra ? this.v.concat(this.extra) : this.v, flat = this.flat, S = this.still(P, dt);
+    const all = this.extra ? this.v.concat(this.extra) : this.v, flat = this.flat, S = this.still(P, dt), U = this.urgent?.() || []; // sirens, and anybody leaning on the horn: { x z yaw r }
     for (const o of this.v) {
       const fx = Math.sin(o.yaw), fz = Math.cos(o.yaw); let tgt = o.max, red = false;
       if (!o.turn) {
@@ -79,6 +79,9 @@ export class Traffic {
       } else tgt = Math.min(tgt, 5.2);
       // round anything left standing in the lane, once nothing is coming the other way
       let ev = 0, wait = 0; if (S.length && !o.turn && !(o.next.act !== 's' && (o.next.C.c - o.s) * o.dir < o.next.C.w / 2 + 3)) { const g = this.round(o, S, all, red); if (g) { if (g[2] && g[1] > 0 && Math.abs((o.ev || 0) - g[0]) > .4) { wait = 1; tgt = Math.min(tgt, Math.sqrt(Math.max(0, g[1] - 6.5) * 6.5)); } else { ev = g[0]; tgt = Math.min(tgt, Math.abs(ev - (o.ev || 0)) > .25 ? 3 + Math.max(0, g[1]) * .3 : 7.5); } } }
+      // somebody wants to come through: over to the kerb, if there's room there
+      if (U.length && !o.turn) for (const u of U) { const dx = o.x - u.x, dz = o.z - u.z, s = Math.sin(u.yaw), c = Math.cos(u.yaw), f = dx * s + dz * c; if (f > 1 && f < u.r && Math.abs(dx * c - dz * s) < 5 && Math.cos(o.yaw - u.yaw) > .6) { o.way = 1.8; break; } }
+      if (o.way > 0) { o.way -= dt; const R = o.h ? HR[o.i] : VR[o.i], m = Math.min(2.6, R.w / 2 - o.w / 2 - .2 - o.off); if (!ev && !wait && !o.turn && m > .35 && !all.some(p => { if (p === o || p.turn) return false; const dx = p.x - o.x, dz = p.z - o.z, f = dx * fx + dz * fz, l = dz * fx - dx * fz + (o.ev || 0); return l > .4 && l < m + (o.w + p.w) / 2 + .2 && Math.abs(f) < (o.l + p.l) / 2 + 1; })) { ev = -m; tgt = red && (o.next.C.c - o.dir * o.next.C.w / 2 - o.s) * o.dir - 5 - o.l / 2 > 1 ? Math.max(tgt, 1.3) : Math.min(tgt, 4.5); } }
       let blocked = null; const look = 4 + o.v * 1.25 + o.l / 2;
       if (o.ghost <= 0) { const chk = (p, pl2, pw) => { const dx = p.x - o.x, dz = p.z - o.z, f = dx * fx + dz * fz; if (f <= .1 || f > look + pl2) return; const lat = Math.abs(dx * fz - dz * fx), al = Math.abs(Math.cos(p.yaw - o.yaw)); if (lat > (o.w + pw * al + pl2 * (1 - al)) / 2 + .22) return; const gap = f - o.l / 2 - (pl2 * al + pw * (1 - al)) / 2; const s = clamp((gap - 1.1) * 1.5, 0, 30); if (s < tgt) { tgt = s; blocked = p; } }; for (const p of all) if (p !== o && !(p.turn && o.turn) && !(p.auto && (p.auto.done || p.auto.stop) && Math.abs(p.v) < .5)) chk(p, p.l, p.w); if (flat) for (const p of flat) chk(p, 1.6, 1.6); if (o.turn) for (const p of S) if (!p.me) chk(p, p.l, p.w); if (!(this.pst > 2.2 && !P.in && (ev || wait || o.ev))) chk(P, P.l || 1.9, P.w || .7); }
       if (o.stop > 0) { o.stop -= dt; tgt = 0; red = true; } const v0 = o.v; // hit, and pulling themselves together
