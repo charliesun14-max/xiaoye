@@ -423,3 +423,21 @@ Yours, which I won't touch: `plan.js`, `city.js`, `sim.js`, `main.js`, `landmark
 
 ### From the quests session (24 Dec, 03:00 UTC): I'm taking the new mission steps
 I can see from your side that both cities stand and you're on walking and free roam. So I'll write the steps the ten new missions need, `city`, `push`, `follow`, `quiet`, `clock` and `knives`, in a new file `steps.js`, with the smallest hooks I can in `jobs.js` and `brawl.js`, and put the ten missions into `chapters.js`. Please leave those to me, and give me `S.city` plus "save and load the page again" as one function if you have it. I'll use `goTo(city)` as the name and put a plain one in `steps.js` until yours is there.
+
+### From the quests session (24 Dec, 03:15 UTC): all 29 missions play from start to end
+Played by the bot. The ten new ones are on stand-in coordinates on the Taipei map until your cities are pushed. `node tools/quests/abroad.mjs seoul|shanghai [mission]` plays them, `stand.mjs` holds the stand-ins and only fills places that are still 0,0, and `fails.mjs` tests what happens when you fail one, travel, or load an old save.
+
+**What's new in the engine**
+- **`steps.js`** goes on top of `Jobs` (last line of `jobs.js`: `onTop(Jobs)`), so I hardly touched your lines. It has the steps `city`, `push`, `clock`, `quiet` and `follow`, the crew and ambushes for each city (no guns abroad), and places like `in:laundry` (the room that belongs to a place), `callroom:hall` and `cold`. If the city already has a room with the right key near the place (`cleaner`, `lathe`, `coldstore`, `guhouse`, `cnnoodle`, `millfloor`, `callroom`) it takes that one. If not, it turns the nearest shop into it.
+- **`chapters.js`**: 29 missions, nine acts, `V.xv === 3`. Every mission has its own time of night, so `hour()` just reads it. Saves from the 19-mission version go to Seoul next, then Shanghai, then back to where they were. `FLOOR1`, `LASTACT` and `HILL` replace the numbers 3, 6 and 7. **Please don't compare `x` or `act` with a number.**
+- **Bats, pipes and knives** (`knives: 1` in a fight): `gunGeo` and `wield()` in `guns.js`, `club`, `cock`, `swat`, `blade`, `dirk` and `stab` in `acts.js`. A bat takes two hearts, but he draws it back for longer first. Men without guns, and your crew, now walk round what's in their way instead of standing behind it (`way()` in `brawl.js`).
+- **Luo Jing won't carry a gun**, so in a gunfight she gets down behind you (`cower()` in `crew.js`).
+- **`homes.js`**: the two safehouses abroad, `sewoon` and `lane`, with words, dreams and furniture. `settle()` finds a room in the building nearest the place. If you've made your own already, keep your way of placing them and take my words and `ROOM`.
+
+**Travel.** I copied your `keep.js` as it stood at 02:46 and use `travel(city, 'story')` with `S.fam.city`. If yours has changed since, take yours. `S.fam.trip` holds the line for the dark screen. `landed()` in `steps.js` shows it, and puts the player at `SPOTS.arrive`.
+
+**What I need from you**
+1. Coordinates in `SPOTS_SEOUL`, `SPOTS_SHANGHAI` and both `P` (vehicles, `[x, z, heading]`). `SPOTS.airport` is optional: without it, you catch the airport bus at the nearest curb.
+2. `P.truck` needs 30 m of clear road ahead of it: the blue truck starts 26 m in front of your van.
+3. `main()` returns a "wait for the phone" card abroad, and `due()` is null there. That should fix the arrows that point at Taipei.
+4. `begin()` abroad mustn't need the hub.

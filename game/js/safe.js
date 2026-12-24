@@ -81,7 +81,7 @@ const stove = (k, x, z) => { k.c(x, .12, z, .3, .62, '#22252a', 0, 18, .3, SHINY
 const rug = (k, x, z, w, d, c, e) => { k.b(x, .006, z, w, .012, d, c); k.b(x, .008, z, w - .14, .013, d - .14, e); k.b(x, .01, z, w - .24, .014, d - .24, c); };
 const kitchen = (k, u, w, top = '#cfd6d8') => { k.counter(u, .32, w, .58, .88, '#e8e4da', top, SHINY); k.b(u + w * .22, .885, .32, .46, .012, .36, '#7a8286', 0, SHINY); k.c(u + w * .22, .89, .1, .016, .26, STEEL, 0, 8, .016, SHINY); k.b(u + w * .22, 1.14, .17, .02, .02, .16, STEEL, 0, SHINY); k.pot(u - w * .24, .88, .32, .14, .17, '#e8e4da'); k.b(u, 1.5, .18, w, .5, .32, '#d8cfc0', 0, SHINY); k.b(u, 1.485, .2, w - .1, .014, .03, k.P.a, 4); for (let i = 0; i < 4; i++) k.cup(u - .06 + i * .1, .88, .16 + (i % 2) * .07, ['#c4281c', '#f0ece2', '#3a6a8a', '#e8a21c'][i], .035, .09); };
 
-const ROOM = {
+export const ROOM = {
   lan(k) { // the bedroom you grew up in for one month: lace, a rice cooker, and your mother's chair
     const { w, D, r } = k; k.shell({ floor: '#b8926a', pat: 3, wall: '#e8dcc4' }); k.lamps(Math.round(w / 3), Math.round(D / 3), 1.9, '#ffdcae', '#a08c70', 'paper'); k.front('flat', { door: .5, hw: .55, panel: '#8a2a22' });
     rug(k, w / 2, -D * .52, Math.min(2.6, w - 2.6), 1.7, '#7a2a2c', '#c8a060'); k.along('L', L => { bed(k, Math.min(L - .95, L * .7), 1.25, '#7a4a30', '#b8433a', -1); lamp(k, Math.min(L - .95, L * .7) + .85 > L - .2 ? L - .22 : Math.min(L - .95, L * .7) + .85, .24, .5); k.pic('fu', .5, 1.4, .03, .46, .3); }, 1);
@@ -114,6 +114,7 @@ const ROOM = {
     k.at(w * .5, 0, -D * .5, 0, () => rug(k, 0, 0, 1.5, 1.2, '#7a3a2a', '#c8a070')); k.at(1.25, 0, -1.0, 0, () => { k.table(0, 0, .95, .55, '#7a5a3a', '#5a4028', .72); lamp(k, -.3, 0, .72); k.b(.15, .72, 0, .28, .03, .2, '#f0ece0'); k.b(.32, .72, .05, .2, .12, .14, '#c8352c', 0, SHINY); k.b(.32, .77, .125, .09, .025, .004, '#fff'); k.b(.32, .74, .125, .025, .09, .004, '#fff'); k.sol(0, 0, .46, .27, .74); });
   },
 };
+export { bed, closet, locker, board };
 DESIGN.safe = k => (ROOM[k.R.safe] || ROOM.lan)(k);
 
 // ================= what they do =================
