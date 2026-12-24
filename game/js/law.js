@@ -1,7 +1,7 @@
 // The police. Do something you shouldn't and they come after you: get out of sight, or get indoors, and stay there.
 import { price } from './where.js';
 import { THREE, GB, col, clamp, damp, angDiff } from './core.js';
-import { heightAt, kerbAt, route, VR, HR } from './plan.js';
+import { heightAt, kerbAt, route, VR, HR, exists, inside } from './plan.js';
 import { trafficScooterGeo } from './models.js';
 import { Crewed, med, sail, offshore, ashore } from './pursue.js';
 import { under } from './drive.js';
@@ -22,7 +22,7 @@ export class Law {
   man(q, k) { q.C?.off(); q.m.visible = false; q.C = new Crewed(this.scene, k, '#c9ced6', k === 'police' ? [COP] : [COP, COP], this.mats); q.C.V.siren = 1; if (k === 'pheli') q.C.V.rpm = 1; }
   spawn(q, w) {
     const M = q.med = med(this.S, this.rider); if (M !== 'road') { const a = Math.random() * 6.28, [x, z] = M === 'water' ? offshore(w, 60, 110) : [w.x + Math.sin(a) * 100, w.z + Math.cos(a) * 100]; Object.assign(q, { on: 1, x, z, v: 10, t: 0, p: null, y: M === 'air' ? Math.max(40, w.y + 10) : 0, yaw: Math.atan2(w.x - x, w.z - z) }); this.man(q, M === 'water' ? 'patrol' : 'pheli'); return; }
-    const l = [], d = this.cam.getWorldDirection(this.v ||= new THREE.Vector3()); for (const [A, h] of [[VR, 0], [HR, 1]]) for (const r of A) for (const s of [-1, 1]) for (const D of [48, 70, 95]) { const x = h ? w.x + s * D : r.c, z = h ? r.c : w.z + s * D; if (x < -330 || x > 290 || Math.abs(z) > 255) continue; const e = Math.hypot(x - w.x, z - w.z); if (e < 42 || e > 125) continue; const ahead = ((x - w.x) * d.x + (z - w.z) * d.z) / e; l.push([e * .02 + (ahead > .3 ? 2 : 0) + Math.random(), x, z]); }
+    const l = [], d = this.cam.getWorldDirection(this.v ||= new THREE.Vector3()); for (const [A, h] of [[VR, 0], [HR, 1]]) for (const r of A) for (const s of [-1, 1]) for (const D of [48, 70, 95]) { const x = h ? w.x + s * D : r.c, z = h ? r.c : w.z + s * D; if (!exists(r, h ? x : z) || !inside(x, z)) continue; const e = Math.hypot(x - w.x, z - w.z); if (e < 42 || e > 125) continue; const ahead = ((x - w.x) * d.x + (z - w.z) * d.z) / e; l.push([e * .02 + (ahead > .3 ? 2 : 0) + Math.random(), x, z]); }
     if (!l.length) return; l.sort((a, b) => a[0] - b[0]); const [, x, z] = l[0]; Object.assign(q, { on: 1, x, z, v: 9, t: 0, p: null, yaw: Math.atan2(w.x - x, w.z - z) }); if (this.u.indexOf(q) < (this.rider.car && !this.S.foot ? 2 : this.heat > 1 ? 1 : 0)) this.man(q, 'police'); else { q.C?.off(); q.C = null; q.m.visible = true; }
   }
   step(dt, w) {
