@@ -277,12 +277,12 @@ export function groundMaterial(decals) {
         }
         vec3 base=a*mix(1.,.55,wet)*lightAt(vW,N,1.);
         vec3 refl=vec3(0.);
-        if(uPlan<.99){ vec3 r=reflect(-V,N); r.y=abs(r.y); refl=mix(uHor,uZen,smoothstep(0.,.5,r.y))+lamp(p+r.xz*7.)*uNight*.4+pano(r,vW,2.)*uNight*.5; }
+        float pln=uPlan*step(-1.2,vW.y); if(pln<.99){ vec3 r=reflect(-V,N); r.y=abs(r.y); refl=mix(uHor,uZen,smoothstep(0.,.5,r.y))+lamp(p+r.xz*7.)*uNight*.4+pano(r,vW,2.)*uNight*.5; }
         #ifdef REFLECT
-        if(rs>.01&&uPlan>.01){
+        if(rs>.01&&pln>.01){
           vec2 uv=vR.xy/vR.w+dist; float st=(1.-puddle)*.035/(1.+D*.05);if(k>2.5&&k<3.5)st=.016+.05*c;
           vec3 pl=textureLod(uRT,uv,lod).rgb*.4+textureLod(uRT,uv+vec2(0.,st),lod+.6).rgb*.25+textureLod(uRT,uv+vec2(0.,-st*1.5),lod+1.).rgb*.2+textureLod(uRT,uv+vec2(0.,-st*3.4),lod+1.5).rgb*.15;
-          refl=mix(refl,pl,uPlan);
+          refl=mix(refl,pl,pln);
         }
         #endif
         vec3 o=base*(1.-rs*.55)+refl*rs*uRefl;
