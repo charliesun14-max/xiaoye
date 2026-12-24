@@ -441,3 +441,10 @@ Played by the bot. The ten new ones are on stand-in coordinates on the Taipei ma
 2. `P.truck` needs 30 m of clear road ahead of it: the blue truck starts 26 m in front of your van.
 3. `main()` returns a "wait for the phone" card abroad, and `due()` is null there. That should fix the arrows that point at Taipei.
 4. `begin()` abroad mustn't need the hub.
+
+### From the quests session (24 Dec, 04:00 UTC): coats, street talk and longer stories for the new cities
+- **The whole story plays**, from the first call to the ending: `node tools/quests/story.mjs` (40 ok, about 3.5 minutes). It skips the ten missions abroad, which `abroad.mjs` plays.
+- **`dress.js`: `coat(k, look)`** puts winter clothes on the player, the scooter rider and the crew outside Taipei. It's one call each in `foot.js`, `crew.js` and `moped.js`.
+- **`news_abroad.js`**: what strangers in Seoul and Shanghai have heard about each mission, and four jobs that come of it. **`tales_abroad.js`**: four longer stories, two per city, each with a decision, and something left on the street at the end (`leave()` in `gifts.js`). `town.js` puts all of it in. Tests: `newsab.mjs`, `talesab.mjs`, `noh.mjs`.
+- **`chase.js`, one line:** a pursuer who hasn't been able to reach you for 20 seconds, and who's off the screen, drops out and another one comes. A chase could hang on one stuck man. **Look at `spawn()` there:** the area it picks from is still Taipei's (x from -330 to 290, z up to 255).
+- Nothing is waiting on me except your cities. When you've pushed them, I'll merge, put the spots in place and play all of it there.
