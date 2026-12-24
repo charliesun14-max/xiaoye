@@ -366,7 +366,7 @@ export class Jobs {
   /** give whoever is with you and has something to say time to get out, or to catch up */
   here(l, st, dt) {
     const f = this.walk.foot; let ok = 1; for (const [n] of l) { const k = Object.keys(CREW).find(q => CREW[q].name === n), q = k && this.crew.has(k) && this.crew.all[k]; if (!q || q.shown && q.st === 'foot' && q.R === f.room && Math.hypot(q.x - f.x, q.z - f.z) < 3.8) continue; ok = 0; if ((st.gw || 0) > 4 && q.shown && q.st !== 'in' && !f.on2 && this.crew.unseen(q)) { q.shown = false; q.retry = .1; st.gw = 2; } }
-    return !!ok || (st.gw = (st.gw || 0) + dt) > 7;
+    st.gt = (st.gt || 0) + dt; return !!ok || (st.gw = (st.gw || 0) + dt) > 7 || st.gt > 9; // and never longer than nine seconds, however often somebody has to be fetched
   }
   /** nobody is standing there already, and nothing is parked there */
   free(x, z, R) { const near = q => Math.hypot(q.x - x, q.z - z) < .95; return !this.folk.some(near) && !this.crew.on.some(q => q.shown && near(q)) && (R || !this.brawl.e.some(near)); }

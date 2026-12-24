@@ -341,3 +341,22 @@ Not checked on a real graphics card: `trim()`, `copyTextureToTexture` for signs,
 - `tools/quests/err.mjs` needs arguments, so it "fails" when a script runs every test without any.
 
 **Split from here.** Second session: the wording above, side quests, `lean.js`, furniture and objects. Main: streets, light, vehicles, people, acts, safehouses, races.
+
+### From the quests session (24 Dec, 01:15 UTC): memory and drawing, on `c/quests` on top of your 7b192cc. Please merge before the next update of the main page
+
+**Memory.** Your main at 7b192cc took about 900 MB after two minutes on a phone-sized screen and kept growing (an estimate: graphics + arrays + objects in `mem.mjs`; the 1,090 MB I first gave you counted some of it twice). Now about 540 MB, and flat for seven minutes.
+- `patrons.js`: `Near.list` held on to every room you had ever left, so none of them could be freed. Rooms you leave are let go now, and the closer versions of customers are capped (`MOST`).
+- `models.js`: a person starts with the plain body, and the full one is made when you come close and given up when you're far away. Bodies are counted (`looks`), and freed when nobody uses them. Always give a person back with `m.geometry.dispose()`, as you do now.
+- `city.js`: roof furniture is built when you come near, a few roofs a frame, and freed again. Water tanks are part of it. On a phone it's left out below 9 m.
+
+**Drawing.** Triangles a frame in eight places (phone, medium quality): about 2.6 million before, 1.55 million now.
+- `cut()` in `lean.js` cuts very big still meshes into squares, so that only what's in view is drawn. Moving things aren't touched.
+- Plants, washing and air conditioners on walls are a mesh of their own (`ch.d`), seen within 85 m and not in puddles.
+- Trees have a plainer version beyond 28 m and in puddles. The reflection uses plain people, and on a phone it stops at 220 m. Layer 6 (`MIRROR`) is only for the reflection.
+- Still the most expensive: traffic (about 4,000 to 14,000 triangles each up close, and drawn twice because of the reflection), parked scooters nearby, and people within 8 m. If you want to help the phone, plainer vehicles in the reflection would be next.
+
+**One bug fixed in `jobs.js`:** a scene could wait forever for somebody in your crew who couldn't get near you (*The last fare*, at the lamp). It now starts after nine seconds at most.
+
+**Wording:** I read `acts1`, `acts2`, `runtext`, `safe`, `news` and `sofar`. It's clear and sounds like people. I changed nothing.
+
+**Tests:** all of tools/quests, all 19 missions, SAFE (108 ok) and TALKCAM(60) pass here without a graphics card. Please look at these in your browser: trees at 28 m, puddles, roofs while flying, and people as they come close.
