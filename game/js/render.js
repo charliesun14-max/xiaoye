@@ -1,6 +1,6 @@
 // Shared uniforms, city materials, wet-ground reflections, sky, rain and the post chain.
 import { Post } from './post.js';
-import { CARE } from './lean.js';
+import { CARE, MIRROR } from './lean.js';
 import { THREE, lerp, clamp, smooth, col } from './core.js';
 import * as POSE from './pose.js';
 import { PANO } from './pano.js';
@@ -447,13 +447,13 @@ export class Stage {
     m.position.set(p.x, -p.y, p.z);
     m.up.set(-up.x, up.y, -up.z); // reflected basis, kept right-handed
     m.lookAt(p.x + d.x, -p.y - d.y, p.z + d.z);
-    m.projectionMatrix.copy(cam.projectionMatrix); m.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
-    m.updateMatrixWorld(); m.layers.set(0);
+    m.projectionMatrix.copy(cam.projectionMatrix); if (CARE) { const e = m.projectionMatrix.elements, n = cam.near, f = 220; e[10] = -(f + n) / (f - n); e[14] = -2 * f * n / (f - n); } m.projectionMatrixInverse.copy(m.projectionMatrix).invert(); // a puddle doesn't show what's streets away
+    m.updateMatrixWorld(); m.layers.set(0); m.layers.enable(MIRROR);
     U.uRM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(m.projectionMatrix).multiply(m.matrixWorldInverse);
-    hide.forEach(o => o.visible = false);
+    hide.forEach(o => o.visible = false); this.plain?.(1);
     const keep = U.uRT.value; U.uRT.value = null;
     this.r.setRenderTarget(this.mir); this.r.render(scene, m);
-    U.uRT.value = keep; hide.forEach(o => o.visible = true);
+    U.uRT.value = keep; hide.forEach(o => o.visible = true); this.plain?.(0);
   }
   render(scene, cam, hide, reflect) {
     this.r.info.reset();
