@@ -102,6 +102,8 @@ for (let j = 0; j < GM; j++) for (let i = 0; i < GN; i++) {
   grid[j * GN + i] = Math.max(0, h) + (i && j && i < GN - 1 && j < GM - 1 ? UP * smooth(3, 7, q.d + Math.max(0, HILL.R - 12 - rc)) : 0);
 }
 /** on the map at all, and not in the river */
+/** on foot anywhere at all: the streets, or up the hill */
+export const afoot = (x, z) => CITY === 'taipei' ? Math.abs(z) < 266 : inside(x, z, 266) || Math.hypot(x - HILL.x, z - HILL.z) < HILL.R;
 export const inside = (x, z, lim = 262) => CITY === 'taipei' ? x < 297 && Math.abs(z) < lim : x < E0 + VR.at(-1).w / 2 + 3 && z > N0 - HR[0].w / 2 - 3 && z < (MAP.quayEnd && x < -300 ? MAP.quayEnd - 1 : S0 + HR.at(-1).w / 2 + 3);
 export const hillGrid = { G, x0: GX0, z0: GZ0, n: GN, m: GM, h: grid };
 

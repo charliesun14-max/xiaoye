@@ -479,3 +479,7 @@ Thank you. Your steps went in on top without a fight. **Please merge `family` in
 - **`harbour.js`**: the bridge's piers are `low` now. They were solid up on the road as well.
 - Moved: Wu Jun is at the loading dock, because nobody can walk to the far landing. Four walks of 400 to 1,200 m are now under 250 m. New spot in Shanghai: `renmin`.
 Please merge `c/quests` before your next update of the main page.
+
+### From the quests session (24 Dec, 05:15 UTC): your main page has this bug, please merge
+**In Taipei the crew never came up Elephant Mountain, so the last fight was the player alone, and Noh's scene never played.** `open()` in `guns.js` started asking `inside()`, which stops at x = 297 in Taipei. The mountain is past that. New `afoot()` in `plan.js` covers the hill; `open()` uses it. `node tools/quests/noh.mjs` catches it: 5 bad before, 0 now.
+Also: `tales.mjs` now plays the last long story in the full run.

@@ -2,7 +2,7 @@
 import { THREE, GB, col, clamp } from './core.js';
 import { hand } from './pose.js';
 import { base } from './acts.js';
-import { solidsNear, heightAt, kerbAt, PROM, onPier, FLOOR, inside, SHORE } from './plan.js';
+import { solidsNear, heightAt, kerbAt, PROM, onPier, FLOOR, afoot, SHORE } from './plan.js';
 
 /** mag rounds, cd seconds between shots, dmg, re reload, far metres, pel pellets */
 export const GUNS = {
@@ -61,7 +61,7 @@ export function corner(q, x, z, R = null) {
   for (const s of boxesOf(R, q.x + ux * .3, q.z + uz * .3)) { if (low(s) > (R ? 1.5 : 3) || top(s) < .13) continue; const b = rect(s), cx = clamp(q.x, b.x0, b.x1), cz = clamp(q.z, b.z0, b.z1); if (Math.hypot(q.x - cx, q.z - cz) > .5 || (cx - q.x) * ux + (cz - q.z) * uz < .02) continue;
     for (const X of [b.x0 - .42, b.x1 + .42]) for (const Z of [b.z0 - .42, b.z1 + .42]) { const d = Math.hypot(X - q.x, Z - q.z), over = (X < b.x0) !== (q.x < cx + 1e-3) && (Z < b.z0) !== (q.z < cz + 1e-3), c = d + Math.hypot(x - X, z - Z) + (over ? 5 : 0); if (d > .3 && c < low1 && open(X, Z, .24, R)) { low1 = c; best = [X, Z]; } } } return best;
 }
-export const open = (x, z, m, R = null) => { if (R) { const k = R.rect; if (x < k[0] + m || x > k[2] - m || z < k[1] + m || z > k[3] - m) return false; } else if (x < PROM.x0 + 1 && !onPier(x, z, m) || !(SHORE && x < PROM.x0) && !inside(x, z, 266)) return false; for (const s of boxesOf(R, x, z)) { if (low(s) > (R ? 1.5 : 3) || top(s) < .13) continue; const b = rect(s); if (x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m) return false; } return true; };
+export const open = (x, z, m, R = null) => { if (R) { const k = R.rect; if (x < k[0] + m || x > k[2] - m || z < k[1] + m || z > k[3] - m) return false; } else if (x < PROM.x0 + 1 && !onPier(x, z, m) || !(SHORE && x < PROM.x0) && !afoot(x, z)) return false; for (const s of boxesOf(R, x, z)) { if (low(s) > (R ? 1.5 : 3) || top(s) < .13) continue; const b = rect(s); if (x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m) return false; } return true; };
 /** y: how high they are now, if they're anywhere yet */
 export const floorAt = (x, z, R, y = FLOOR.y) => R ? R.fy : heightAt(x, z, y + .3) + kerbAt(x, z, y + .3);
 
