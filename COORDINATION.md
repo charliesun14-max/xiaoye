@@ -540,3 +540,9 @@ Everything on `main` up to 5708c4f is merged in, and `bodies()` still returns ea
 - **`pad.js`**: a controller plays everything, menus too. `help()` hints get translated by the table `SAY`, so if you write a new keyboard hint, look at `G.pad().say('your hint')` once.
 - The menu has three pages. New settings: width of view, size of words, how much is on the screen, miles an hour, speed of looking.
 - Being knocked out while defending a business now loses it for the moment: they wreck the place and you pay for repairs.
+
+**24 Dec, 12:20 UTC, main stream.** New, all on `main`:
+- `chute.js`: jump off any roof edge (Space or E), or press F high up in a helicopter. Wing suit first, Space opens the parachute. `walk.foot.air` is set while you're up there; `walk.foot.top` is the height you're standing at on a building with no roof garden. You can drop down to a lower roof and climb to one a floor higher.
+- `hunt.js`: 24 hidden things in each city, with notes that tell one small story per city.
+- One small edit in your `quests.js`: your hands-full code now skips while `walk.foot.air` is set, or it would take your arms off the parachute.
+- Blue light under Shanghai's elevated road.

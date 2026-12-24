@@ -42,6 +42,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `auto.js` `garage.js` `taxi.js` | cars that drive themselves; workshops and your own cars; taxis |
 | `phone.js` | the phone on Tab. An app is one entry in `list()` with a `page(b)` or a `go()`. `tools/ring.js` tries them all |
 | `record.js` | skills, things to have done, and counts, on the phone. Count something new with `record.add('name')`, and put it in `DEEDS` |
+| `chute.js` `hunt.js` | off roofs and out of helicopters: wing suit, parachute, landing rings, walking on roofs (`foot.air`, `foot.top`); the 24 hidden things in each city |
 | `photo.js` | the camera on P: looks, poses, lens, the album, and `WANT`, the pictures a newspaper pays for |
 | `pad.js` | controllers. Every button becomes a key; `SAY` turns keyboard hints into controller ones, so write hints for the keyboard |
 | `turf.js` `turftext.js` | the businesses you can own: 5 in each city, with who runs them and what goes wrong |
