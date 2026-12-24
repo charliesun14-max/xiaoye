@@ -5,7 +5,7 @@ import { THREE, clamp, damp, angDiff, col } from './core.js';
 import { person, parkedGeo } from './models.js';
 import { material } from './render.js';
 import { GUNS, give, hold, clearTo, push, open, floorAt, corner } from './guns.js';
-import { act, base, snap, rest, rise, struck } from './acts.js';
+import { act, base, snap, rest, rise, struck, inCar } from './acts.js';
 import { under } from './drive.js';
 import { onPier, PROM } from './plan.js';
 import { CREW, BANTER, WON, DOWN, UP, TALK } from './crewtext.js';
@@ -16,7 +16,7 @@ export const paint = (g, c) => { const k = col(c), q = g.attributes.aCol.array, 
 class Mate {
   constructor(C, k) {
     const q = CREW[k]; Object.assign(this, { C, k, ...q, st: 'foot', x: 0, z: 0, y: 0, yaw: 0, v: 0, R: null, path: [], hp: 5, top: 5, t: 0, dk: 0, act: 'move', kick: 0, sc: null, tilt: 0, shown: false });
-    this.m = person(q.look); give(this.m, q.gun, C.mats); this.ind = person.indoor(); this.out = this.m.material; this.sit = person({ ...q.look, cap: undefined, lid: q.helmet }); AT.bike.forEach((v, i) => { this.sit.joints[i >> 2].array[i & 3] = v; }); this.bike = new THREE.Group(); const b = new THREE.Mesh(paint(parkedGeo(), q.paint), C.mats.v || C.mats.c); this.bike.add(b, this.sit); this.sit.position.set(0, .1, -.17); for (const o of [this.m, this.bike]) { o.visible = false; C.scene.add(o); }
+    this.m = person(q.look); give(this.m, q.gun, C.mats); this.ind = person.indoor(); this.out = this.m.material; this.sit = person({ ...q.look, cap: undefined, lid: q.helmet }); AT.bike.forEach((v, i) => { this.sit.joints[i >> 2].array[i & 3] = v; }); this.bike = new THREE.Group(); const b = new THREE.Mesh(paint(parkedGeo(1), q.paint), C.mats.v || C.mats.c); this.bike.add(b, this.sit); this.sit.position.set(0, .1, -.17); for (const o of [this.m, this.bike]) { o.visible = false; C.scene.add(o); }
   }
   put(x, z, R, y) { this.x = x; this.z = z; this.R = R || null; this.y = y ?? floorAt(x, z, this.R); this.path.length = 0; this.v = 0; this.st = 'foot'; this.shown = true; this.wait = false; }
   get name1() { return this.name; }
@@ -88,18 +88,18 @@ export class Crew {
   room(q) { const V = this.rider.car; if (!V || V.dead) return 0; for (let i = 1; i < V.q.s.length; i++) if (i !== V.px && !this.on.some(o => o !== q && o.V === V && o.seat === i)) return i; return 0; }
   board(q, i, dt) {
     const V = this.rider.car, n = q.V === V ? q.seat : this.room(q); if (!n) return false; const s = V.q.s[n], sd = s[0] < 0 ? -1 : 1, d = hyp(V.x - q.x, V.z - q.z), slow = Math.abs(this.rider.v) < 3.2 && Math.abs(q.y - V.y) < 1.7; q.wt = (q.wt || 0) + dt; if (q.wt > 7 || d > 42 || !slow && this.unseen(q) && V.q.med !== 'road') { if (V.q.med === 'road' && !slow) return false; if (this.unseen(q) || q.wt > 11) { this.sitIn(q, V, n); return true; } } if (!slow && V.q.med === 'road') return false;
-    const [gx, gz] = V.side(sd, .6, s[2]), wet = V.q.med === 'water', near = wet ? d < V.l / 2 + 1.6 && hyp(gx - q.x, gz - q.z) < 3.4 : hyp(gx - q.x, gz - q.z) < .8; if (near || q.stk > 1.2 && d < V.l / 2 + 2.4) { q.V = V; q.seat = n; q.st = 'in'; q.o = null; q.i = { t: 0, x: q.x, y: q.y, z: q.z, h: q.yaw }; q.wt = 0; q.stk = 0; q.sc = null; act(q.m, 'swing', { T: .34 }); base(q.m, 'seat'); this.snd.tick?.(); return true; }
+    const [gx, gz] = V.side(sd, .6, s[2]), wet = V.q.med === 'water', near = wet ? d < V.l / 2 + 1.6 && hyp(gx - q.x, gz - q.z) < 3.4 : hyp(gx - q.x, gz - q.z) < .8; if (near || q.stk > 1.2 && d < V.l / 2 + 2.4) { q.V = V; q.seat = n; q.st = 'in'; q.o = null; q.i = { t: 0, x: q.x, y: q.y, z: q.z, h: q.yaw }; q.wt = 0; q.stk = 0; q.sc = null; act(q.m, 'swing', { T: .34 }); base(q.m, inCar(V, 'seat')); this.snd.tick?.(); return true; }
     let tx = gx, tz = gz; if (!wet) { const dx = q.x - V.x, dz = q.z - V.z, k = Math.cos(V.h), m = Math.sin(V.h), lx = dx * k - dz * m, lz = dx * m + dz * k; if (lx * sd < V.w * .4) [tx, tz] = V.side(sd, .8, lz > 0 ? V.l / 2 + .7 : -V.l / 2 - .7); if (lx * sd < -V.w * .3 && Math.abs(lz) < V.l / 2 + .3) [tx, tz] = V.side(-sd, .8, lz > 0 ? V.l / 2 + .9 : -V.l / 2 - .9); } else if (!onPier(gx, gz) && gx < PROM.x0) { tx = clamp(gx, q.x - 9, q.x + 9); tz = q.z + clamp(gz - q.z, -.6, .6); }
     const ox = q.x, oz = q.z; this.to(q, tx, tz, dt, 6.2); if (!q.R) q.y = damp(q.y, under(q.x, q.z, q.y + 1).h, 14, dt); q.stk = hyp(q.x - ox, q.z - oz) < dt * 1.2 ? (q.stk || 0) + dt : 0; this.pose(q, dt); return true;
   }
-  sitIn(q, V, n) { q.V = V; q.seat = n; q.st = 'in'; q.o = q.i = null; q.wt = 0; q.sc = null; q.shown = true; q.path.length = 0; base(q.m, 'seat'); snap(q.m, 'seat'); }
+  sitIn(q, V, n) { q.V = V; q.seat = n; q.st = 'in'; q.o = q.i = null; q.wt = 0; q.sc = null; q.shown = true; q.path.length = 0; base(q.m, inCar(V, 'seat')); snap(q.m, inCar(V, 'seat')); }
   aboard(q, dt) {
     const S = this.S, V = q.V, m = q.m, f = this.foot, sd = V.q.s[q.seat][0] < 0 ? -1 : 1; q.R = null;
     if (V.gone || S.foot || this.rider.car !== V) {
       if (!S.foot) { q.shown = false; q.retry = .6; this.unseat(q); return; } if (!q.o) { const R = f.room, l = []; for (const o of [.7, 1.2, 2]) for (const z of [V.q.s[q.seat][2], 0, -1.8, 1.8]) for (const s of [sd, -sd]) l.push(V.side(s, o, z)); const p = l.find(([x, z]) => hyp(x - f.x, z - f.z) > .7 && !this.on.some(o => o !== q && o.o && hyp(o.o.p[0] - x, o.o.p[1] - z) < .7) && open(x, z, .3, R) && (R || x > PROM.x0 + .6 || onPier(x, z))) || [f.x - Math.sin(f.yaw) * .9, f.z - Math.cos(f.yaw) * .9]; q.o = { p, R, t: -.2 - this.on.indexOf(q) * .3, x: m.position.x, y: m.position.y, z: m.position.z, h: V.h, Y: R ? R.fy : under(p[0], p[1], f.y + 1.2).h }; }
       const o = q.o; o.t += dt; const k = clamp(o.t / .62, 0, 1), e = k * k * (3 - 2 * k); if (k > .12 && !o.up) { o.up = 1; base(m, null); act(m, 'swing', { T: .3 }); } q.x = o.x + (o.p[0] - o.x) * e; q.z = o.z + (o.p[1] - o.z) * e; q.y = o.y + (o.Y - o.y) * e; m.position.set(q.x, q.y + Math.sin(k * PI) * .14, q.z); m.rotation.set(0, o.h, 0); m.walk(.05); if (k >= 1) { const { p, R, Y } = o; this.unseat(q); q.put(p[0], p[1], R, Y); q.yaw = V.h; } return;
     }
-    m.cast.visible = false; const s = V.q.s[q.seat], v = this.v5 ||= new THREE.Vector3(), C = this.chase, g = C.on && q.hp > 0; if (g !== !!q.arc) { q.arc = g; base(m, g ? 'guncar' : 'seat'); } m.material = q.out; V.root.updateMatrixWorld(true); v.set(s[0], s[1] + (m.A?.V[12] || 0), s[2]).applyMatrix4(V.body.matrixWorld);
+    m.cast.visible = false; const s = V.q.s[q.seat], v = this.v5 ||= new THREE.Vector3(), C = this.chase, g = C.on && q.hp > 0; if (g !== !!q.arc) { q.arc = g; base(m, inCar(V, g ? 'guncar' : 'seat')); } m.material = q.out; V.root.updateMatrixWorld(true); v.set(s[0], s[1] + (m.A?.V[12] || 0), s[2]).applyMatrix4(V.body.matrixWorld);
     const i = q.i; if (i) { i.t += dt; const k = clamp(i.t / .62, 0, 1), e = k * k * (3 - 2 * k); m.position.set(i.x + (v.x - i.x) * e, i.y + (v.y - i.y) * e + Math.sin(k * PI) * .16, i.z + (v.z - i.z) * e); m.rotation.set(0, i.h + angDiff(i.h, V.h) * e, 0); if (k >= 1) { q.i = null; this.snd.thud?.(.25); } }
     else { m.position.copy(v); m.quaternion.setFromRotationMatrix(V.body.matrixWorld); if (g) { this.shots(q, dt); const T = q.at; q.aim = damp(q.aim || 0, T && !T.dead ? clamp(angDiff(V.h, Math.atan2(T.x - V.x, T.z - V.z)), -1.6, 1.6) : 0, 7, dt); m.quaternion.multiply((this.q5 ||= new THREE.Quaternion()).setFromAxisAngle(this.up5 ||= new THREE.Vector3(0, 1, 0), q.aim * .7)); } } q.kick = Math.max(0, (q.kick || 0) - dt * 6); m.walk(.05); hold(m, g, 0, q.kick); q.x = m.position.x; q.y = V.y; q.z = m.position.z; q.yaw = V.h; if (q.hp < q.top) q.hp = Math.min(q.top, q.hp + dt * .5);
   }

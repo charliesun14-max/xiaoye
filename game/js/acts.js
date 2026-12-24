@@ -109,6 +109,10 @@ export const ACTS = {
   tend: A(2.4, [[0, { d: -1.1, de: -.9, do: -.05, o: -1, oe: -.9, oo: -.1, n: .18, b: .06 }], [.3, { d: -1.2, de: -.65, do: -.18, o: -1, oe: -.95, oo: -.05, n: .2, b: .08 }], [.6, { d: -1, de: -1, do: .08, o: -1.12, oe: -.7, oo: -.12, n: .15, b: .06, t: .1 }], [1, { d: -1.1, de: -.9, do: -.05, o: -1, oe: -.9, oo: -.1, n: .18, b: .06 }]], { loop: 1 }),
   fix: A(1.3, [[0, { d: -.8, de: -.9, do: .1, o: -.85, oe: -.8, oo: -.2, n: .35, b: .22 }], [.5, { d: -.95, de: -.7, do: -.15, o: -.85, oe: -.8, oo: -.2, n: .35, b: .25 }], [1, { d: -.8, de: -.9, do: .1, o: -.85, oe: -.8, oo: -.2, n: .35, b: .22 }]], { loop: 1 }),
 };
+/** the same in a low car: the legs go straight out in front, or the feet would come through the floor */
+for (const k of ['drive', 'seat', 'guncar', 'wheelgun']) ACTS[k + 'low'] = { ...ACTS[k], f: ACTS[k].f.map(([t, v]) => { const V = v.slice(); V[8] = V[10] = -1.54; V[9] = V[11] = .04; return [t, V]; }) };
+for (const k of ['drive', 'seat', 'guncar', 'wheelgun']) ACTS[k + 'up'] = { ...ACTS[k], f: ACTS[k].f.map(([t, v]) => { const V = v.slice(); V[9] = V[11] = 1.36; return [t, V]; }) }; // in a bus the feet are straight down: there's no room in front
+export const inCar = (V, k) => k + (V?.q.legs || ''); // low, up, or as they are: see SPEC in wheels.js
 /** the sixteen numbers of an act, k of the way through */
 export function sample(n, k, out = []) {
   const f = ACTS[n].f; let i = 0; while (i < f.length - 2 && f[i + 1][0] < k) i++; const [t0, a] = f[i], [t1, b] = f[i + 1], e = ez(clamp((k - t0) / Math.max(1e-6, t1 - t0), 0, 1)); for (let j = 0; j < 16; j++) out[j] = a[j] + (b[j] - a[j]) * e; return out;

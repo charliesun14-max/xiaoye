@@ -211,6 +211,7 @@ void main(){
       vec3 r=reflect(-v,n);
       float met=vX.y>.5&&vX.y<1.5?1.:0., mt=vX.y>1.5?0.:1., fr=mix(.05+.68*pow(1.-max(dot(n,v),0.),4.2),.62,met)*mt; // aX.y: 1 is chrome, 2 has no shine at all
       vec3 s=mix(uHor,uZen,smoothstep(0.,.7,r.y))+lamp(vW.xz+r.xz*5.)*uNight*(.2+.4*smoothstep(-.2,.3,r.y))+pano(r,vW,.6)*uNight*smoothstep(26.,6.,hg(vW));
+      { float m=max(c.r,max(c.g,c.b)); c*=m>.5?(.5+(m-.5)/(1.+(m-.5)*2.4))/m:1.; } // pale paint under a street lamp keeps its shape
       c=mix(c,c*.35,met)+s*fr*(vC.a>.01?0.:1.);
     #endif
   #endif
