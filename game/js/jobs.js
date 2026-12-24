@@ -262,7 +262,9 @@ export class Jobs {
   /** main story, the order, family jobs and side jobs, all on one key */
   all() { const Q = this.quests; return [...(this.main() ? ['main'] : []), ...(this.hasOrder?.() ? ['order'] : []), ...this.list.map(j => j.id), ...Q.act.map(q => 'q:' + q.id), ...(this.S.pin ? ['pin'] : [])]; }
   many() { return this.all().length > 1; }
-  cycle() { const l = this.all(), Q = this.quests; if (!l.length) { this.ui.pop('No jobs right now. Talk to anyone.'); return; } const at = this.track === 'side' ? 'q:' + Q.track?.id : this.track, k = l[(l.indexOf(at) + 1) % l.length]; if (k.startsWith('q:')) { Q.follow(Q.act.find(q => 'q:' + q.id === k)); this.track = 'side'; } else this.track = k; this.qt = Q.track; this.snd.tick?.(); }
+  cycle() { const l = this.all(), Q = this.quests; if (!l.length) { this.ui.pop('No jobs right now. Talk to anyone.'); return; } const at = this.track === 'side' ? 'q:' + Q.track?.id : this.track, k = l[(l.indexOf(at) + 1) % l.length]; this.follow(k); }
+  /** follow this one */
+  follow(k) { const Q = this.quests; if (k.startsWith('q:')) { Q.follow(Q.act.find(q => 'q:' + q.id === k)); this.track = 'side'; } else this.track = k; this.qt = Q.track; this.sync(); this.snd.tick?.(); }
   /** a job somebody has just given you is the one to follow */
   sync() { const Q = this.quests; if (this.track === 'pin' && !this.S.pin) this.track = 'main'; if (Q.track !== this.qt) { if (Q.track && Q.act.length > (this.qn || 0)) this.track = 'side'; this.qt = Q.track; } this.qn = Q.act.length; if (this.track === 'side' && !Q.act.length || this.track === 'order' && !this.hasOrder?.() || this.track === 'main' && !this.main() && Q.act.length) this.track = this.main() ? 'main' : Q.act.length ? 'side' : 'main'; Q.mute = this.track !== 'side'; }
   /** the sign over a relative's head */

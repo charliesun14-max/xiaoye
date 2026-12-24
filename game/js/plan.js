@@ -142,9 +142,15 @@ for (const s of SINKS) if (!s.wet && s.over?.length) { const O = s.over.filter(o
 export const FLOOR = { y: 0 };
 export const onFloor = (x, z, y) => { const l = LEVELS.length ? levelAt(x, z, y) : null; FLOOR.y = l === null || Math.abs(l) < 1 ? 0 : l; };
 /** does something solid get in the way of somebody whose feet are at y? */
-export const bars = (s, y) => LEVELS.length === 0 || !(s.low ? y > s.h - .5 : y < -1.2) && !(s.y0 !== undefined && y + 1.7 < s.y0) && !(FLOOR.y > 2 && y > 2 && s.h < y + .25);
+export const bars = (s, y) => !(s.ramp && y > .2) && (LEVELS.length === 0 || !(s.low ? y > s.h - .5 : y < -1.2) && !(s.y0 !== undefined && y + 1.7 < s.y0) && !(FLOOR.y > 2 && y > 2 && s.h < y + .25));
 /** ground height at a point (paving adds its own 14 cm) */
-export function heightAt(x, z, y) {
+/** ramps to jump off: x z (the middle), h (the way up it), L long, W wide, H high at the far end. See ramps.js */
+export const RAMPS = [];
+export function ramp(x, z, h, L = 5.2, W = 3.2, H = 1.25, c) { const r = { x, z, h, L, W, H, c, s: Math.sin(h), k: Math.cos(h), y0: kerbAt(x, z) }, e = L / 2, a = [x + r.s * e, z + r.k * e], w = W / 2, b = Math.abs(r.k) > .5; RAMPS.push(r); const s = b ? solid(a[0] - w, Math.min(a[1], a[1] - r.k * .1), a[0] + w, Math.max(a[1], a[1] - r.k * .1), H + r.y0) : solid(Math.min(a[0], a[0] - r.s * .1), a[1] - w, Math.max(a[0], a[0] - r.s * .1), a[1] + w, H + r.y0); s.ramp = 1; return r; }
+/** how high a ramp stands above the ground here */
+export function rampAt(x, z) { for (const r of RAMPS) { const dx = x - r.x, dz = z - r.z; if (dx * dx + dz * dz > 16) continue; const l = dx * r.s + dz * r.k, m = dx * r.k - dz * r.s; if (Math.abs(l) <= r.L / 2 && Math.abs(m) <= r.W / 2) return r.H * (l / r.L + .5); } return 0; }
+export const heightAt = (x, z, y) => RAMPS.length ? ground(x, z, y) + rampAt(x, z) : ground(x, z, y);
+function ground(x, z, y) {
   const l = LEVELS.length ? levelAt(x, z, y) : null; if (l !== null) return l;
   const u = (x - GX0) / G, v = (z - GZ0) / G;
   if (u < 0 || v < 0 || u >= GN - 1 || v >= GM - 1) return 0;

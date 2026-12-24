@@ -2,6 +2,7 @@
 import { THREE, clamp, lerp, damp, angDiff, smooth, TAU } from './core.js';
 import { collide, heightAt, kerbAt, nearPath, HILL, rayClear, isMarket, EDGE } from './plan.js';
 import { CITY } from './where.js';
+import { fly } from './ramps.js';
 
 const PI = Math.PI;
 export class Input {
@@ -30,16 +31,16 @@ export class Rider {
     if (wasD && !this.drift && !br) { if (this.charge > .55 && !market) { this.boost = clamp(this.charge * .85, .6, 1.8); world.event('boost', this.charge); } this.charge = 0; } if (this.drift) this.charge += dt * (Math.abs(angDiff(this.va, this.h)) * 1.6 + .25);
     this.boost -= dt;
     // speed
-    if (gas > 0) this.v += (this.v < 0 ? 16 : 10.5 * (1 - Math.pow(Math.max(0, this.v) / max, 2.2)) * (this.boost > 0 ? 2.2 : 1)) * gas * dt; else if (gas < 0) this.v += (this.v > .3 ? -17 : -6) * -gas * dt; else this.v -= this.v * .42 * dt;
+    if (this.fly) { } else if (gas > 0) this.v += (this.v < 0 ? 16 : 10.5 * (1 - Math.pow(Math.max(0, this.v) / max, 2.2)) * (this.boost > 0 ? 2.2 : 1)) * gas * dt; else if (gas < 0) this.v += (this.v > .3 ? -17 : -6) * -gas * dt; else this.v -= this.v * .42 * dt;
     if (br && !this.drift) this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), (world.frozen ? 24 : 15) * dt); if (this.drift) this.v -= this.v * .16 * dt; if (this.v > max) this.v = damp(this.v, max, 2.6, dt); this.v = clamp(this.v, -3.4, 30);
     // steering: turns tighten when sliding
-    const sp = Math.abs(this.v), rate = Math.min(2.5, sp * .62) / (1 + sp * .052) * (this.drift ? 1.62 : 1); this.h += this.steer * rate * dt * Math.sign(this.v || 1);
+    const sp = Math.abs(this.v), rate = Math.min(2.5, sp * .62) / (1 + sp * .052) * (this.drift ? 1.62 : 1); this.h += this.steer * rate * dt * Math.sign(this.v || 1) * (this.fly ? .25 : 1);
     this.va += angDiff(this.va, this.h) * (1 - Math.exp(-(this.drift ? 1.9 : 10) * dt)); const px = this.x, pz = this.z; this.x += Math.sin(this.va) * this.v * dt; this.z += Math.cos(this.va) * this.v * dt; this.odo += sp * dt;
     // walls
-    const n = collide(this, .46) || this.bounds(); if (n) this.bump(n, world, 1);
-    const car = world.cars?.(this); if (car) this.bump(car, world, 1.25);
+    const n = (this.fly && this.y > 1 ? null : collide(this, .46)) || this.bounds(); if (n) this.bump(n, world, 1);
+    const car = this.fly && this.y > 1.3 ? null : world.cars?.(this); if (car) this.bump(car, world, 1.25);
     // slope and kerb
-    const Y = this.y + .3, gy = heightAt(this.x, this.z, Y) + kerbAt(this.x, this.z, Y), f = .65, hf = heightAt(this.x + Math.sin(this.h) * f, this.z + Math.cos(this.h) * f, Y), hb = heightAt(this.x - Math.sin(this.h) * f, this.z - Math.cos(this.h) * f, Y); this.y = this.y < gy ? damp(this.y, gy, 26, dt) : damp(this.y, gy, 18, dt); this.slope = Math.atan2(hf - hb, f * 2); this.v -= Math.sin(this.slope) * 3.4 * dt * (sp > .5 || gas ? 1 : 0);
+    const Y = this.y + .3, gy = heightAt(this.x, this.z, Y) + kerbAt(this.x, this.z, Y), f = .65, hf = heightAt(this.x + Math.sin(this.h) * f, this.z + Math.cos(this.h) * f, Y), hb = heightAt(this.x - Math.sin(this.h) * f, this.z - Math.cos(this.h) * f, Y); if (!fly(this, gy, hf, dt, (hard, t, d) => { this.shake = Math.min(.8, hard * .08); this.wob = Math.min(1, hard * .12); world.landed?.(hard, t, d); })) { this.y = this.y < gy ? damp(this.y, gy, 26, dt) : damp(this.y, gy, 18, dt); this.slope = Math.atan2(hf - hb, f * 2); } if (!this.fly) this.v -= Math.sin(this.slope) * 3.4 * dt * (sp > .5 || gas ? 1 : 0);
     this.pose(dt, gas, br);
   }
   bounds() {
@@ -66,7 +67,7 @@ export class Chase {
   constructor(cam) { this.cam = cam; this.yaw = 0; this.d = 5; this.view = 0; this.ox = 0; this.oy = 0; this.idle = 0; this.pos = new THREE.Vector3(); this.tgt = new THREE.Vector3(); this.y = 0; this.roll = 0; this.fov = 60; }
   /** from the driver's seat */
   inside(dt, p, reduce) {
-    const C = p.car, s = C.q.s[0], c = this.cam; this.drive.first = true; this.idle -= dt; if (this.idle < 0) { this.ox = damp(this.ox % TAU, 0, 2.6, dt); this.oy = damp(this.oy, 0, 2.6, dt); } this.yaw = p.h; this.y = p.y; C.root.updateMatrixWorld(true); this.pos.set(s[0], s[1] + 1.6, s[2] + .1).applyMatrix4(C.body.matrixWorld); const e = this.eu ||= new THREE.Euler(), q = this.qa ||= new THREE.Quaternion(); e.set(this.oy * .9 + .06, PI + this.ox - p.steer * -.12, 0, 'YXZ'); q.setFromEuler(e); c.position.copy(this.pos); c.quaternion.setFromRotationMatrix(C.body.matrixWorld); c.quaternion.multiply(q); if (p.shake > 0 && !reduce) { p.shake = Math.max(0, p.shake - dt * 2.4); c.position.y += (Math.random() - .5) * p.shake * .08; } const f = c.aspect < 1 ? 84 : 70; this.fov = damp(this.fov, f, 6, dt); if (Math.abs(c.fov - this.fov) > .05) { c.fov = this.fov; c.updateProjectionMatrix(); }
+    const C = p.car, s = C.q.s[C.guest || 0], c = this.cam; this.drive.first = true; this.idle -= dt; if (this.idle < 0) { this.ox = damp(this.ox % TAU, 0, 2.6, dt); this.oy = damp(this.oy, 0, 2.6, dt); } this.yaw = p.h; this.y = p.y; C.root.updateMatrixWorld(true); this.pos.set(s[0], s[1] + 1.6, s[2] + .1).applyMatrix4(C.body.matrixWorld); const e = this.eu ||= new THREE.Euler(), q = this.qa ||= new THREE.Quaternion(); e.set(this.oy * .9 + .06, PI + this.ox - p.steer * -.12, 0, 'YXZ'); q.setFromEuler(e); c.position.copy(this.pos); c.quaternion.setFromRotationMatrix(C.body.matrixWorld); c.quaternion.multiply(q); if (p.shake > 0 && !reduce) { p.shake = Math.max(0, p.shake - dt * 2.4); c.position.y += (Math.random() - .5) * p.shake * .08; } const f = c.aspect < 1 ? 84 : 70; this.fov = damp(this.fov, f, 6, dt); if (Math.abs(c.fov - this.fov) > .05) { c.fov = this.fov; c.updateProjectionMatrix(); }
   }
   snap(p) { this.yaw = p.h; this.y = p.y; this.d = 4; this.ox = this.oy = 0; }
   drag(dx, dy) { this.ox -= dx * .0052; this.oy = clamp(this.oy + dy * .0032, -.35, .9); this.idle = 1.6; }

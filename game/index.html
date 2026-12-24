@@ -22,7 +22,7 @@
     <p id="tBack" class="off">The game had to restart, most likely because your device ran low on memory. Your place is saved, and the game now uses less memory.</p>
     <div id="tMain" class="btns"><button id="bStart" class="go">Go home</button><button id="bCont" class="off">Continue <span></span></button><button id="bFree">Free roam</button></div>
     <div id="tCity" class="off" role="group" aria-label="Free roam: pick a city"><h2>Which city?</h2><p>You start at the curb, in a car, with nothing you have to do.</p><div class="cities"><button data-c="taipei"><b>Taipei</b><span>台北</span><i>Night markets, the river wharf, the mall</i></button><button data-c="seoul"><b>Seoul</b><span>서울</span><i>Old workshops, the stream, Namsan</i></button><button data-c="shanghai"><b>Shanghai</b><span>上海</span><i>The Bund, the lanes, Nanjing Road</i></button></div><button id="cBack">Back</button></div>
-    <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get in or out of anything you can drive</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn</dd></div><div><dt>E</dt><dd>talk to anybody, use, hit</dd></div><div><dt>T</dt><dd>switch job</dd></div><div><dt>M</dt><dd>map of the city</dd></div><div><dt>B</dt><dd>the family, places</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
+    <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get in or out of anything you can drive</dd></div><div><dt>Space</dt><dd>jump on foot, brake or slide at the wheel</dd></div><div><dt>E</dt><dd>talk to anybody, use, hit</dd></div><div><dt>T</dt><dd>switch job</dd></div><div><dt>M</dt><dd>map of the city</dd></div><div><dt>Tab</dt><dd>your phone: jobs, messages, taxis, your cars</dd></div><div><dt>H</dt><dd>horn, or wave down a taxi on foot</dd></div><div><dt>B</dt><dd>the family, places</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
     <p class="keys tc">Drag on the left to steer or walk, on the right to look. Hold Go to ride or drive. Hold Go and Brake together to slide.</p>
   </div>
 </main>
@@ -36,8 +36,9 @@
     <div id="heat" class="off"><i></i><p><span id="heatT"></span>, <span id="condT"></span></p></div></div>
   </section>
   <section id="stat"><p id="clock">7:00 pm</p><p id="cash">NT$0</p></section>
-  <nav id="btns"><button id="hFoot">Walk</button><button id="hMap">Map</button><button id="hBook">Family</button><button id="hRadio"><span id="radio">Radio</span></button><button id="hView">Camera</button><button id="hPhoto">Photo</button><button id="hPause">Menu</button></nav>
+  <nav id="btns"><button id="hFoot">Walk</button><button id="hPhone">Phone<em id="phNew" class="off"></em></button><button id="hMap">Map</button><button id="hBook">Family</button><button id="hRadio"><span id="radio">Radio</span></button><button id="hView">Camera</button><button id="hPhoto">Photo</button><button id="hPause">Menu</button></nav>
   <section id="where"><canvas id="map" width="352" height="352" role="button" aria-label="Open the city map"></canvas><div class="plate"><b id="stZh"></b><span id="stEn"></span></div></section>
+  <section id="flow" aria-hidden="true"><b></b><i></i></section>
   <section id="spd"><b id="speed">0</b><span>km/h</span></section>
   <div id="toasts" aria-live="polite"></div>
   <div id="wanted" class="off" role="status"><b></b><span>Police</span><i></i></div>
@@ -60,7 +61,7 @@
 <div id="updn"><button id="tUp">Up</button><button id="tDn">Down</button></div>
 <div id="touch"><button id="tBr" aria-label="Brake">Brake</button><button id="tGo" aria-label="Go">Go</button></div>
 <div id="black" aria-hidden="true"></div>
-<div id="gunb"><button id="tAway">Put away</button><button id="tDuck">Duck</button><button id="tSwap">Gun</button></div><button id="tDraw">Gun</button>
+<div id="gunb"><button id="tAway">Put away</button><button id="tDuck">Duck</button><button id="tSwap">Gun</button></div><button id="tDraw">Gun</button><button id="tJump">Jump</button>
 <div id="stick"><i></i></div>
 <button id="phDone">Done</button>
 
@@ -76,11 +77,13 @@
   <label>Detail <select id="oQ"><option value="auto">Automatic</option><option value="2">High</option><option value="1">Medium</option><option value="0">Low</option></select></label>
   <label>Fights in the street <select id="oFights"><option value="2">Often</option><option value="1">Sometimes</option><option value="0">Rarely</option></select></label>
   <label class="ck"><input id="oCalm" type="checkbox"> Steady camera, no shake or tilt</label>
-  <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get in or out of anything you can drive</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn, then let go for a boost</dd></div><div><dt>E</dt><dd>talk to people, take orders, use elevators, play games</dd></div><div><dt>In a helicopter</dt><dd>Space to climb, Shift to come down</dd></div><div><dt>G</dt><dd>take your gun out, or put it away, on foot</dd></div><div><dt>With a gun out</dt><dd>E or click to shoot, C to get down, R to reload, Q to change gun</dd></div><div><dt>Shift</dt><dd>run, on foot</dd></div><div><dt>Drag, or left and right arrows</dt><dd>look around</dd></div><div><dt>T</dt><dd>switch job</dd></div><div><dt>M</dt><dd>map of the city</dd></div><div><dt>B</dt><dd>the family, places</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>H</dt><dd>horn</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
+  <dl class="keys kb"><div><dt>W A S D</dt><dd>ride or walk</dd></div><div><dt>F</dt><dd>get in or out of anything you can drive</dd></div><div><dt>Space</dt><dd>brake, or slide in a turn, then let go for a boost</dd></div><div><dt>E</dt><dd>talk to people, take orders, use elevators, play games</dd></div><div><dt>In a helicopter</dt><dd>Space to climb, Shift to come down</dd></div><div><dt>G</dt><dd>take your gun out, or put it away, on foot</dd></div><div><dt>With a gun out</dt><dd>E or click to shoot, C to get down, R to reload, Q to change gun</dd></div><div><dt>Shift</dt><dd>run, on foot</dd></div><div><dt>Space, on foot</dt><dd>jump, go over something low or across a car, roll when your gun is out</dd></div><div><dt>Drag, or left and right arrows</dt><dd>look around</dd></div><div><dt>T</dt><dd>switch job</dd></div><div><dt>M</dt><dd>map of the city</dd></div><div><dt>Tab</dt><dd>your phone: jobs, messages, taxis, your cars</dd></div><div><dt>H</dt><dd>horn, or wave down a taxi on foot</dd></div><div><dt>B</dt><dd>the family, places</dd></div><div><dt>R</dt><dd>radio</dd></div><div><dt>H</dt><dd>horn</dd></div><div><dt>V</dt><dd>camera</dd></div><div><dt>P</dt><dd>photo</dd></div></dl>
   <div class="btns tc3"><button id="mMap">City map</button><button id="mRadio">Radio</button><button id="mView">Camera</button><button id="mPhoto">Photo</button></div>
   <div class="btns"><button id="pResume" class="go">Back to the road</button><button id="pSkip" class="off">Skip the opening</button><button id="pTitle">Quit to title</button></div></div></section>
 
 <section id="book" class="panel off" role="dialog" aria-label="Stamp book"><div class="sheet wide"><header><h2 id="bookH">Places</h2><p id="bookN"></p><button id="bClose">Close</button></header><div class="tabs"><button id="bTab0" aria-pressed="false">The family</button><button id="bTab1" aria-pressed="true">Stamps</button><button id="bTab2" aria-pressed="false">Rooms and activities</button></div><div id="tree" class="off"></div><ul id="stamps"></ul><div id="rooms" class="off"></div></div></section>
+
+<section id="shop" class="off" role="dialog" aria-label="Workshop"><header><h2 id="gsN"></h2><button id="gsX">Close</button></header><p id="gsS"></p><div class="tabs"><button id="gs0" aria-pressed="false">This car</button><button id="gs1" aria-pressed="false">Your cars</button><button id="gs2" aria-pressed="false">For sale</button></div><div id="gsB"></div></section>
 
 <section id="receipt" class="panel off" role="dialog" aria-label="Your page in the ledger"><div class="paper"><h2>桂家帳</h2><p class="c">The Kuei ledger. The last page</p><hr><div id="rBody"></div><hr><div id="rLot"></div><div class="btns"><button id="rFree" class="go">Free roam</button><button id="rAgain">Another night</button></div></div></section>
 <script type="module" src="js/main.js"></script>

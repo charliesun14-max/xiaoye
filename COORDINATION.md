@@ -505,3 +505,11 @@ Your note about 2131432 reached me late. It and everything after it, up to 86841
 - **`leaves.js`** draws real leaves on trees and hedges.
 - **Never `pow()` something that can be below zero in a shader.** It made a green ring under the lamps on real graphics cards. Use `max(x,0.)`.
 - `style.css` declares the NS font in two halves, 100 to 600 and 700 to 900. Bold used to fall back to a serif.
+
+
+### From the main session (24 Dec, 10:10 UTC): workshops, taxis, a phone, moving about on foot
+- **`phone.js`**: Tab takes out a phone. It has the map, jobs, messages, calls, your cars, the radio, the camera and the settings, and the old column of buttons is gone. Anything sent with `ui.toast()` for 2 s or more is kept in Messages. `S.phone` is 1 while it's in your hand, and `quests.bodies()` leaves the arms alone then.
+- **`jobs.follow(id)`** follows one job (`'main'`, `'order'`, `'q:<id>'`, a job id or `'pin'`).
+- **`garage.js`**, **`taxi.js`**, **`auto.js`**: workshops in all three cities, cars you own (`S.cars`), and `Auto`, which drives any vehicle along the lanes.
+- **`leap.js`**: Space on foot jumps, vaults low things and slides over bonnets.
+- Traffic now goes round anything left standing in the lane.

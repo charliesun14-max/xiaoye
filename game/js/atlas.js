@@ -10,6 +10,7 @@ import { SIG } from './tasks.js';
 import { HOMES } from './safe.js';
 import { GAMES } from './games.js';
 import { roomName } from './names.js';
+import { SHOP as WORKSHOP } from './garage.js';
 import { local } from './tongue.js';
 import { MAP } from './maps.js';
 import { $ } from './ui.js';
@@ -101,7 +102,8 @@ export class Atlas {
     for (const k in this.npcs) { const id = 'p:' + k, m = this.npcs[k]; if (!SIG[id] || Q.sv.done[id] || Q.off(id) || Q.act.some(q => q.id === id) || Math.abs(m.position.x) < .01 && Math.abs(m.position.z) < .01) continue; this.add('help', m.position.x, m.position.z, PEOPLE[k].name, 'Has a job for you'); }
     for (const h of this.safe.list()) { const R = HOMES[h.id].R; if (!R) continue; const p = door(R); this.add('home', p.x, p.z, h.n, h.on ? h.w : 'A safehouse. Not yours yet', { id: h.on ? 'home:' + h.id : null, R, dim: !h.on, big: 1 }); }
     for (const r of this.runs.list()) this.add('race', r.at[0], r.at[1], r.n, `${r.who}${r.t ? `. Best: ${r.t}` : ''}`, { id: 'run:' + r.id, c: r.c, big: 1 });
-    for (const m of this.drive.list) if (!m.npc && m !== this.drive.V && (m.mine || m.at && m.mine !== 0) && (m.mine || hyp(m.x - this.me().x, m.z - this.me().z) < 260)) this.add('ride', m.x, m.z, cap(m.q.n.replace(/^(an?|the) /, '')), m.mine ? 'Yours' : 'Parked, with the keys in it', { big: m.mine, small: !m.mine });
+    for (const m of this.drive.list) if (!m.npc && m !== this.drive.V && (m.mine || m.at && m.mine !== 0) && (m.mine || hyp(m.x - this.me().x, m.z - this.me().z) < 260)) this.add('ride', m.x, m.z, m.rec?.n || cap(m.q.n.replace(/^(an?|the) /, '')), m.mine ? 'Yours' : 'Parked, with the keys in it', { big: m.mine, small: !m.mine });
+    this.add('ride', WORKSHOP.x, WORKSHOP.z, WORKSHOP.en, 'Repairs, paint, tuning, and cars bought and sold', { zh: WORKSHOP.zh, big: 1, c: WORKSHOP.c });
     if (S.foot || this.rider.car) { const h = S.foot && !this.rider.car ? this.rider : this.drive.home; if (h?.x !== undefined) this.add('ride', h.x, h.z, 'Your scooter', 'F calls it to you', { big: 1 }); }
     for (const s of STAMPS) this.add('stamp', s.x, s.z, s.en, S.stamps.has(s.id) ? 'Stamped' : 'You haven\'t been here yet', { zh: s.zh, dim: S.stamps.has(s.id), small: S.stamps.has(s.id) });
     if (CITY === 'taipei') this.add('play', -42, 16, 'Yeguang City', 'Bowling, an arcade, a cinema, shrimp fishing, a big wheel and fifty shops', { zh: '夜光城', big: 1 });
