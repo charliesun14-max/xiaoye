@@ -60,7 +60,7 @@ export class Drive {
   /** the nearest thing you could get into, or null */
   near() {
     const f = this.walk.foot, S = this.S, R = f.room; if (!S.foot || S.mode !== 'ride' || this.seq || this.locked || f.lp) return null; if (R && !R.open) return null; let b = null, bd = 1.9; const box = (o, yaw, pad = 0) => { const dx = f.x - o.x, dz = f.z - o.z, s = Math.sin(yaw), c = Math.cos(yaw), lx = Math.abs(dx * c - dz * s) - o.w / 2, lz = Math.abs(dx * s + dz * c) - o.l / 2; return hyp(Math.max(0, lx), Math.max(0, lz)) - pad; };
-    for (const m of this.list) { if (Math.abs(m.y - f.y) > (m.q.med === 'water' ? 1.6 : 1) || m.dead || Math.abs(m.v) > 1.5 || m.auto && !m.hail || m.sold) continue; const d = box(m, m.h, m.q.med === 'water' ? 1.1 : 0); if (d < bd) { bd = d; b = { V: m }; } }
+    for (const m of this.list) { if (Math.abs(m.y - f.y) > (m.q.med === 'water' ? 1.6 : 1) || m.dead || Math.abs(m.v) > 1.5 || m.auto && !m.hail || m.sold) continue; let d = box(m, m.h, m.q.med === 'water' ? 1.1 : 0); if (m.hail && d < 1.9) d -= 2; if (d < bd) { bd = d; b = { V: m }; } }
     if (!R) { for (const o of this.traffic.v) if (o.k !== 'scoot' && o.v < 3.2) { const d = box(o, o.yaw) + .2; if (d < bd) { bd = d; b = { o }; } } const T = this.truck; if (T.m.visible && T.v < 7) { const d = box(T, T.yaw) + .3; if (d < bd && !this.busyTruck?.()) { bd = d; b = { T }; } } } return b;
   }
   nameOf(n) { return n.V ? n.V.q.n : n.o ? SPEC[n.o.k].n : 'the garbage truck'; }
@@ -83,7 +83,7 @@ export class Drive {
     const S = this.S, w = this.walk, f = w.foot, r = this.rider; if (S.mode === 'sit') return; if (!r.car) { w.come = null; this.home = { x: r.x, y: r.y, z: r.z, h: r.h, slope: r.slope || 0 }; r.v = 0; r.pose(0); }
     w.ease(1.1); const from = [f.x, f.y, f.z, f.h]; S.foot = false; f.on = false; f.room = null; f.on2 = null; f.hop = null; f.auto = null; w.up = null; this.inner.floor = null; r.car = V; this.into(V); w.dressBody(); this.chase.snap(r); rest(f.m); f.m.material = f.out; f.m.visible = true; V.hold = 0; V.moored = 0; if (V.q.med === 'air') V.hold = 1;
     const P = [], q = V.q; if (q.med === 'road') { const dx = f.x - V.x, dz = f.z - V.z, side = dx * Math.cos(V.h) - dz * Math.sin(V.h), fw = dx * Math.sin(V.h) + dz * Math.cos(V.h); if (side < V.w * .35) { const e = fw > -V.l * .2 ? q.l / 2 + .45 : -q.l / 2 - .45; if (side < -V.w * .35) P.push(V.side(-1, .5, e)); P.push(V.side(1, .6, e)); } P.push(V.side(1, .62)); } else if (q.med === 'air') { const dx = f.x - V.x, dz = f.z - V.z, side = dx * Math.cos(V.h) - dz * Math.sin(V.h); if (side < -.3) P.push(V.side(-1, .75, 3), V.side(1, .75, 3)); P.push(V.side(1, .55)); }
-    if (V.guest) { P.length = 0; P.push(V.side(V.guest === 2 ? 1 : -1, .6, V.q.s[V.guest][2])); }
+    if (V.guest) { P.length = 0; const k = V.guest === 2 ? 1 : -1, dx = f.x - V.x, dz = f.z - V.z, side = (dx * Math.cos(V.h) - dz * Math.sin(V.h)) * k, e = dx * Math.sin(V.h) + dz * Math.cos(V.h) > 0 ? q.l / 2 + .5 : -q.l / 2 - .5; if (side < V.w * .35) { if (side < -V.w * .35) P.push(V.side(-k, .5, e)); P.push(V.side(k, .6, e)); } P.push(V.side(k, .6, V.q.s[V.guest][2])); }
     if (now || w.instant) { this.seat(V); return; } this.seq = { k: 'walk', V, P, x: from[0], y: from[1], z: from[2], h: from[3], t: 0, T: 0 };
   }
   /** rider takes on the size and place of what you are in */
@@ -91,7 +91,7 @@ export class Drive {
   seat(V) {
     const f = this.walk.foot; this.seq = null; V.open = 0; f.m.visible = true; rest(f.m); base(f.m, inCar(V, V.guest ? 'seat' : 'drive')); this.armed = false; this.S.drove ||= {}; const q = V.q.med; this.snd.thud?.(.35); this.walk.dressBody(); document.body.classList.toggle('fly', q === 'air');
     if (!this.S.drove[q] && !V.guest) { this.S.drove[q] = 1; if (q === 'road') this.help('W to go, S to brake, A and D to steer. Space is the handbrake. F to get out, V to change the view.', 'Hold Go, steer on the left. Hold Brake in a turn to slide. Tap Get out when you want to stop.'); else if (q === 'water') this.help('W for power, A and D to steer. She slides, so turn early. Bring her to a pier and press F to get off.', 'Hold Go, steer on the left. Bring her to a pier, then tap Get out.'); else this.help('Space to climb, Shift or C to come down. W and S for forward and back, A and D to turn. Land gently, then F to get out.', 'Up and Down to climb and come down. Drag on the left to move and turn. Land gently, then tap Get out.'); }
-    this.onIn?.(V);
+    if (V.guest) { this.onGuest?.(V); return; } this.onIn?.(V);
   }
   /** a dry place beside a boat */
   shore(V) { for (const o of [.7, 1.3, 2, 2.7, 3.4]) for (const z of [V.q.s[0][2], 0, 2, -2, V.l / 2 - .4, -V.l / 2 + .4]) for (const s of [1, -1]) { const [x, y] = V.side(s, o, z); if (dry(x, y) && open(x, y, .3)) return [x, y]; } for (const e of [1, -1]) for (const o of [.6, 1.4, 2.2]) { const x = V.x + Math.sin(V.h) * e * (V.l / 2 + o), z = V.z + Math.cos(V.h) * e * (V.l / 2 + o); if (dry(x, z) && open(x, z, .3)) return [x, z]; } return null; }
