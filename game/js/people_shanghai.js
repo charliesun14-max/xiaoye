@@ -104,6 +104,15 @@ export const SURNAMES_SHANGHAI = ['Wang', 'Li', 'Zhang', 'Liu', 'Chen', 'Yang', 
 export const GIVEN_SHANGHAI = ['Jianguo', 'Xiaoyan', 'Wei', 'Lijuan', 'Haoran', 'Guoqiang', 'Meihua', 'Jing', 'Zhiqiang', 'Yuting', 'Fang', 'Weiming', 'Xiuying', 'Lei', 'Dandan', 'Yong', 'Guifang', 'Chao', 'Xinyi', 'Aiguo', 'Hongmei', 'Bin', 'Ying', 'Junjie', 'Shufen', 'Tao', 'Lanlan', 'Genfa', 'Qiang', 'Xueqin'];
 export const TITLES_SHANGHAI = ['Mr.', 'Mrs.', 'Old', 'Master', 'Teacher'];
 export const SERVE_SHANGHAI = {
+  fruit: ["Buy a stick of candied hawthorn", "The sugar cracks, and then it's so sour that your eyes water. He laughs. He's been waiting for that."],
+  bar: ["Order a yellow wine, warmed up", "It comes in a little tin jug, with a slice of ginger in it. It tastes like a cold you had when you were six."],
+  icecream: ["Have two scoops", "Black sesame, and osmanthus. It's ten degrees outside. There's a line."],
+  bakery: ["Buy a butterfly pastry", "It's bigger than your hand, and it goes everywhere. You find some of it in your sleeve an hour later."],
+  sky: ["Order a chrysanthemum tea", "The flowers open while you watch. From up here the whole city looks calm."],
+  xcart: ["Buy roasted chestnuts, wrapped in newspaper", "They're too hot to peel, so you put the bag in your pocket and keep your hand on it."],
+  radio: ["Dedicate a song", "She asks who it's for. You say a name, and she doesn't write it down. She just turns it up."],
+  photo: ["Have your portrait taken", "The flash goes off. He gives you eight small ones, on one sheet. He says everybody always needs one more than they thought."],
+  shutter2: ["Read the notice", "\"This lot has been collected.\" Somebody's crossed out \"collected\" and written \"emptied.\""],
   noodle: ["Have a bowl of scallion oil noodles", "Burnt scallions, soy sauce and a lot of oil. It's the best thing you've eaten all week."],
   breakfast: ["Have four pan-fried buns", "You bite the side first and let the steam out, the way she shows you. It still gets your chin."],
   tea: ["Order a jar of green tea", "It's an old jam jar with leaves in the bottom. He'll fill it up as many times as you like."],
