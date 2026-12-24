@@ -110,7 +110,7 @@ function shanghai({ scene, mats, city, r, live, put, at }) {
   cats(scene, mats, live, [['#d8893a', 143.2, -196, 0], ['#3a3a3e', 146.8, -221, 2], ['#e8e2d6', -344, 300 - 14, .4], ['#8a7a68', -334, 382, 2.6]]); put(g);
 }
 /** a landing goes down to a pontoon: something to walk on */
-function landing(E, s) { const p = E.P, a = p(9, -2.4), b = p(22, 2.4), c = p(22, -13), d = p(30, 13), x = v => [Math.min(...v), Math.max(...v)], [ax, bx] = x([a[0], b[0]]), [az, bz] = x([a[1], b[1]]), [cx, dx] = x([c[0], d[0]]), [cz, dz] = x([c[1], d[1]]); level(ax, az, bx, bz, s > 0 ? .1 : -.7, s > 0 ? -.7 : .1, 1); level(cx, cz, dx, dz, -.7); FLOATS.push([ax - .1, az, bx + .1, bz], [cx, cz, dx, dz]); for (const z of [cz, dz]) solid(cx, z - .2, dx, z + .2, .5); const e = s > 0 ? cx : dx; solid(e - .15, cz, e + .15, az, .5); solid(e - .15, bz, e + .15, dz, .5); }
+function landing(E, s) { const p = E.P, a = p(9, -2.4), b = p(22, 2.4), c = p(22, -13), d = p(30, 13), x = v => [Math.min(...v), Math.max(...v)], [ax, bx] = x([a[0], b[0]]), [az, bz] = x([a[1], b[1]]), [cx, dx] = x([c[0], d[0]]), [cz, dz] = x([c[1], d[1]]); level(ax, az, bx, bz, s > 0 ? .16 : .4, s > 0 ? .4 : .16, 1); level(cx, cz, dx, dz, .4); FLOATS.push([ax - .1, az, bx + .1, bz], [cx, cz, dx, dz]); for (const z of [cz, dz]) solid(cx, z - .2, dx, z + .2, .5); const e = s > 0 ? cx : dx; solid(e - .15, cz, e + .15, az, .5); solid(e - .15, bz, e + .15, dz, .5); }
 /** the elevated road over Yan'an Road, and where it comes down */
 function elevatedRoad(g, at, S) {
   const X = VR.map(q => q.c), Y = 9; for (let i = 1; i < X.length; i++) { const a = X[i - 1], b = X[i], D = b - a; if (i === 1) continue; if (i === 2) { // the ramp

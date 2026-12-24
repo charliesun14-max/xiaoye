@@ -25,6 +25,15 @@ const hyp = Math.hypot, pick = a => a[Math.random() * a.length | 0], rnd = (a, b
 /** which room belongs to a place, and how far from it we'd still call it the same place */
 const ROOM = { laundry: 'cleaner', lathe: 'lathe', fishmkt: 'coldstore', print: 'printshop', pocha: 'drumgrill', lane: 'guhouse', noodle: 'cnnoodle', whouse: 'millfloor' };
 const NAMES = { laundry: 'Noh\'s dry cleaner\'s', lathe: 'Master Yang\'s workshop', fishmkt: 'Cold store number seven', print: 'The print shop', pocha: 'The tent bar', lane: 'Mr. Gu\'s house', noodle: 'The noodle shop', whouse: 'The old mill floor' };
+/** what those rooms are called, and what you notice when you walk in */
+const OWN = {
+  laundry: { n: 'Noh\'s dry cleaner\'s', zh: '노씨세탁소', l: 'There\'s a coat at the end of the rail with a ticket from 2019. Somebody still brushes it.' },
+  lathe: { n: 'Master Yang\'s workshop', zh: '정밀가공', l: 'The demolition company\'s calendar hangs over the lathe. Every day has been crossed off, neatly, up to today.' },
+  fishmkt: { n: 'Cold store number seven', zh: '냉동창고', l: 'The dial says minus eighteen. There are scratches on the inside of the door, low down.' },
+  callroom: { n: 'Mirinae Credit', zh: '미래내신용', l: 'The same sheet of paper is taped to every desk. The first line says, "Don\'t let them hang up."' },
+  lane: { n: 'Mr. Gu\'s house', zh: '顾家', l: 'Somebody has taped a piece of foam to the low beam. There\'s a dent in it the size of a forehead.' },
+  noodle: { n: 'The noodle shop', zh: '阿婆面馆', l: 'The radio\'s playing opera, very quietly. The cook\'s lips are moving along with it.' },
+};
 /** the one floor in an office block that a mission needs: how high, and what's on it */
 const FLOORS = { callroom: ['callout', 6, 'callroom', 'The office block', 'Sixth floor', 'The call room'] };
 
@@ -101,12 +110,12 @@ const NEW = {
   parlor(k) {
     const P = SPOTS[k], want = ROOM[k]; if (!P || !want) return null; const M = this.made ||= {}; if (M[k]) return { ...M[k] }; let b = null, bs = 1e9;
     for (const R of this.inner.list) { if (R.up || R.street || R.b?.hub || R.mem || R.safe || !R.b && R.key !== want) continue; const d = hyp(R.cx - P[0], R.cz - P[1]), ok = R.key === want; if (!ok && (['lobby', 'stair', 'lan', 'tower', 'mall', 'mrt'].includes(R.key) || R.story || R.w < 3.6 || R.D < 3.6 || R.w * R.D > 150)) continue; const s = d - (ok ? 60 : 0) + Math.abs(R.w * R.D - 34) * .12; if (s < bs) { bs = s; b = R; } }
-    if (!b) return null; if (b.key !== want) { if (b.built) this.inner.drop(b); b.key = want; b.v = 0; } b.story = k; M[k] = { R: b, name: NAMES[k] }; return { ...M[k] };
+    if (!b) return null; if (b.key !== want) { if (b.built) this.inner.drop(b); b.key = want; b.v = 0; } b.story = k; if (OWN[k]) b.home = OWN[k]; M[k] = { R: b, name: NAMES[k] }; return { ...M[k] };
   },
   /** one floor of an office block */
   storey(k, part) {
-    const [spot, n, key, a, b, c] = FLOORS[k], P = SPOTS[spot], M = this.made ||= {}; let F = M[k];
-    if (!F) { let B0 = null, bd = 1e9; for (const B of this.city.blds) { if (!B.n || !(B.stair || B.rooms?.some(q => q.key === 'lobby'))) continue; const d = hyp((B.x0 + B.x1) / 2 - P[0], (B.z0 + B.z1) / 2 - P[1]) + Math.abs(Math.min(0, B.n + (B.tw?.n || 0) + 1 - n)) * 22; if (d < bd) { bd = d; B0 = B; } } if (!B0) return null; const l = floorsOf(B0, Interiors.rec).filter(f => !f.roof && f.rooms.length > 1), fl = l.find(f => f.no === n + 'F') || l.at(-1), R = fl.rooms.filter(q => q !== fl.hall && !q.safe).sort((p, q) => q.w * q.D - p.w * p.D)[0], i = fl.rooms.indexOf(R); for (const q of fl.rooms) if (q !== R && !q.empty) { q.empty = 1; if (q.built) this.inner.drop(q); } if (R.key !== key) { if (R.built) this.inner.drop(R); R.key = key; R.v = 0; if (fl.hall.labels?.[i - 1]) fl.hall.labels[i - 1].t = '미래내신용|#1a2430|#dfe6ea'; if (fl.hall.built) this.inner.drop(fl.hall); } F = M[k] = { fl, R }; }
+    const [spot, n, key, a, b, c] = FLOORS[k], P = SPOTS[spot], M = this.made ||= {}; let F = M[k]; if (!P) return null;
+    if (!F) { let B0 = null, bd = 1e9; for (const B of this.city.blds) { if (!B.n || !(B.stair || B.rooms?.some(q => q.key === 'lobby'))) continue; const d = hyp((B.x0 + B.x1) / 2 - P[0], (B.z0 + B.z1) / 2 - P[1]) + Math.abs(Math.min(0, B.n + (B.tw?.n || 0) + 1 - n)) * 22; if (d < bd) { bd = d; B0 = B; } } if (!B0) return null; const l = floorsOf(B0, Interiors.rec).filter(f => !f.roof && f.rooms.length > 1), fl = l.find(f => f.no === n + 'F') || l.at(-1), R = fl.rooms.filter(q => q !== fl.hall && !q.safe).sort((p, q) => q.w * q.D - p.w * p.D)[0], i = fl.rooms.indexOf(R); for (const q of fl.rooms) if (q !== R && !q.empty) { q.empty = 1; if (q.built) this.inner.drop(q); } if (R.key !== key) { if (R.built) this.inner.drop(R); R.key = key; R.v = 0; if (fl.hall.labels?.[i - 1]) fl.hall.labels[i - 1].t = '미래내신용|#1a2430|#dfe6ea'; if (fl.hall.built) this.inner.drop(fl.hall); } if (OWN[k]) R.home = OWN[k]; F = M[k] = { fl, R }; }
     return part === 'door' ? { ...this.lx(F.fl.hall), name: a } : { R: part === 'hall' ? F.fl.hall : F.R, Fl: F.fl, name: part === 'hall' ? b : c };
   },
 
@@ -164,7 +173,7 @@ export function onTop(J) {
     // somebody who was standing there a moment ago, and is coming with you now
     for (const a of [...this.folk]) { const q = this.crew.on.find(c => c.name === a.name); if (!q) continue; if (this.S.foot && this.world.frozen) continue; if (this.S.foot || !q.shown) { q.put(a.x, a.z, a.R || null, a.y); q.yaw = a.yaw ?? 0; } a.off(); this.folk.splice(this.folk.indexOf(a), 1); }
   });
-  put('reset', function (go) { this.away = 0; settle(this.city, SPOTS, CITY); this.brawl.cry = CRY; this.brawl.onShot = this.chase.onShot = () => { this.loud = 1; }; go(); });
+  put('reset', function (go) { this.away = 0; settle(this.city, SPOTS, CITY); if (AWAY) for (const k in OWN) FLOORS[k] ? this.storey(k) : this.parlor(k); this.brawl.cry = CRY; this.brawl.onShot = this.chase.onShot = () => { this.loud = 1; }; go(); });
   /** which mission this is a clock for, on the card in the corner */
   put('card', function (go, left) { const c = go(left), j = this.cur; if (!c || !j) return c; const s = j.do[j.i], st = j.st, k = s?.[0], q = j.clk; let n = null; if (k === 'city') n = st.T ? 'Catch the airport bus' : 'Time to go'; if (k === 'push') n = this.brawl.on && this.brawl.up.length ? 'Keep moving. Shoot while you run' : 'Keep moving'; if (k === 'follow') { const d = st.q ? hyp(st.q.x - (this.S.foot ? this.walk.foot : this.rider).x, st.q.z - (this.S.foot ? this.walk.foot : this.rider).z) : 0; n = this.S.foot ? 'Get in the van' : d < 15 ? 'Too close' : d > 68 ? 'Too far back' : s[4]; } if (n) c.note = n; if (q) c.note = `${Math.floor(q.left / 60)}:${String(Math.floor(q.left % 60)).padStart(2, '0')}. ${c.note || ''}`.trim(); if (AWAY && j.x !== undefined) c.step = CITY === 'seoul' ? 'Seoul' : 'Shanghai'; return c; });
 }
