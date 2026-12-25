@@ -66,7 +66,7 @@ export class Traffic {
     o.next = { j, C, act: opts.length ? r.pick(opts) : 'u' };
   }
   step(dt, t, pl, hour, cam) {
-    this.clock = t; const sig = signalAt(t), want = Math.round(this.max * (this.thin || 1) * (hour < 23 ? 1 : hour < 28 ? lerp(1, .38, (hour - 23) / 3 > 1 ? 1 : (hour - 23) / 3) : .5)), P = pl;
+    this.clock = t; const sig = signalAt(t), want = Math.round(this.max * (this.thin || 1) * (hour < 23 ? 1 : hour < 28 ? lerp(1, .52, (hour - 23) / 3 > 1 ? 1 : (hour - 23) / 3) : .6)), P = pl;
     for (let i = this.v.length - 1; i >= 0; i--) { const o = this.v[i]; if (o.dead || Math.hypot(o.x - P.x, o.z - P.z) > 215) this.v.splice(i, 1); }
     for (let k = 0; k < 2 && this.v.length < want; k++) this.spawn(P.x, P.z, 75, cam);
     const all = this.extra ? this.v.concat(this.extra) : this.v, flat = this.flat, S = this.still(P, dt), U = this.urgent?.() || []; // sirens, and anybody leaning on the horn: { x z yaw r }

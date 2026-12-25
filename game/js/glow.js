@@ -22,7 +22,7 @@ export class Glow {
       'varying vec3 vW,vN;varying float h;void main(){vec3 v=cameraPosition-vW;float d=length(v);float e=abs(dot(vN,v/d));float a=e*e*max(1.-h,0.)*max(1.-h,0.)*smoothstep(0.,.11,h)*.18*(1.+uRain*1.4)*smoothstep(1.5,5.,d)*uNight;gl_FragColor=vec4(vec3(1.,.95,.84)*a,1.);}'), 130, scene);
     const pg = new THREE.PlaneGeometry(1, 1); pg.rotateX(-Math.PI / 2); pg.translate(0, 0, .5);
     this.pools = inst(pg, Object.assign(add('attribute vec3 iC;varying vec2 q;varying vec3 c;void main(){q=vec2(position.x*2.,position.z);c=iC;gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);}',
-      'varying vec2 q;varying vec3 c;void main(){float s=c.b>.35?1.:0.;float x=abs(q.x),y=clamp(q.y,0.,1.),f=(x-.3)/(.16+.34*y);float l=mix(exp(-x*x*3.4),exp(-f*f),s);float t=mix((1.-y)*(1.-y)*smoothstep(0.,.3,y)*1.25,smoothstep(0.,.12,y)*pow(1.-y,1.7),s);vec3 k=s>.5?vec3(.15,.142,.12):c;gl_FragColor=vec4(k*l*t*smoothstep(1.,.45,x)*uNight,1.);}'), { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }), 260, scene); this.pools.renderOrder = 2;
+      'varying vec2 q;varying vec3 c;void main(){float s=c.b>.35?1.:0.;float x=abs(q.x),y=clamp(q.y,0.,1.),f=(x-.3)/(.16+.34*y);float l=mix(exp(-x*x*3.4),exp(-f*f),s);float t=mix((1.-y)*(1.-y)*smoothstep(0.,.3,y)*1.25,smoothstep(0.,.12,y)*pow(1.-y,1.7),s);vec3 k=s>.5?vec3(.21,.2,.17):c;gl_FragColor=vec4(k*l*t*smoothstep(1.,.45,x)*uNight,1.);}'), { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }), 260, scene); this.pools.renderOrder = 2;
     this.iC = new THREE.InstancedBufferAttribute(new Float32Array(260 * 3), 3); pg.setAttribute('iC', this.iC);
   }
   /** one vehicle: where, which way, how long and wide, scooter or not */

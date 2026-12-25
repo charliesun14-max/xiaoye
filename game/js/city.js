@@ -63,7 +63,7 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
 
   // ================= ground =================
   const g = new GB(), K = (k, d = 0) => [k, d];
-  const asphalt = col('#34363b'), pave = { old: col('#8d8078'), ximen: col('#8b8a8c'), mid: col('#86888a'), xinyi: col('#9a9894'), res: col('#858783') };
+  const asphalt = col('#404247'), pave = { old: col('#8d8078'), ximen: col('#8b8a8c'), mid: col('#86888a'), xinyi: col('#9a9894'), res: col('#858783') };
   /** a flat piece of ground with the streams cut out of it. what goes over them is built with them, in water.js */
   const cut = (x0, z0, x1, z1, f, l = SINKS) => { const s = l[0]; if (!s) return f(x0, z0, x1, z1); const a = Math.max(x0, s.x0), b = Math.min(x1, s.x1), c = Math.max(z0, s.z0), d = Math.min(z1, s.z1), n = l.slice(1); if (a >= b || c >= d) return cut(x0, z0, x1, z1, f, n); if (x0 < a) cut(x0, z0, a, z1, f, n); if (b < x1) cut(b, z0, x1, z1, f, n); if (z0 < c) cut(a, z0, b, c, f, n); if (d < z1) cut(a, d, b, z1, f, n); };
   const WANT = CITY === 'taipei' ? Object.values(PLACES).filter(p => p.shop || p.id === 'hospital') : MAP.shops || [];
@@ -302,6 +302,7 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   } } });
   const solidHit = (x, z) => false;
   along(VR, HR, 0); along(HR, VR, 1);
+  for (const v of VR) for (const h of HR) if ((v.all || exists(v, h.c, 2)) && (h.all || exists(h, v.c, 2)) && !isMarket(v.c, h.c)) lm.spot(v.c, h.c, 9 + (v.w + h.w) * .42, '#ffeed2', .4); // the middle of a crossing, which no lamp on the pavement reaches
   for (const a of alleys) for (let t = a.a + 16; t < a.b - 16; t += r.range(3, 11)) { const o = (r() < .5 ? -1 : 1) * (a.w / 2 - .45), x = a.h ? t : a.c + o, z = a.h ? a.c + o : t; const p = { x, z, y: 0, yaw: a.h ? Math.PI / 2 : 0, c: r.pick(PAINT), ax: 1, az: 0, fall: 0, dir: 0, i: 0, slim: 1 }; p.row = [p]; if (!nearPlace(x, z, 4)) parked.push(p); }
   // promenade
   for (let z = -240; z < S0 - 15; z += 22) { if (SINKS.some(s => s.x0 < PROM.x1 - 4 && z > s.z0 - 4 && z < s.z1 + 4 || s.x0 < PROM.x1 - 4 && z + 11 > s.z0 - 4 && z + 11 < s.z1 + 4)) continue; lamps.add(PROM.x1 - 5, .14, z, Math.PI); LAMPS.push([PROM.x1 - 6.9, 6.9, z]); lm.spot(PROM.x1 - 8, z, 15, '#ffd9a8', .58); trees.add(PROM.x1 - 4, .14, z + 11, r() * 6, 1.2 + r() * .4); solid(PROM.x1 - 5.15, z - .15, PROM.x1 - 4.85, z + .15, 1.5); solid(PROM.x1 - 4.2, z + 10.8, PROM.x1 - 3.8, z + 11.2, 1.5); }

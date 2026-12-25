@@ -150,8 +150,8 @@ export class Safe {
   ask(H, t, o) { const S = this.S, W = this.walk; S.mode = 'talk'; this.world.frozen = true; document.body.classList.add('talking'); this.ui.choose(H.n, H.zh, t, o.map(q => q[0]), i => { S.mode = 'ride'; this.world.frozen = false; document.body.classList.remove('talking'); o[i][1]?.(); }); }
   sleep(id, H) {
     const S = this.S, V = this.V, e = document.getElementById('black'), dream = !(V.slept ||= {})[id], W = this.walk; if (this.law.heat > 2) { this.ui.pop('They\'re too close. Lose a few of them first'); return; } this.world.frozen = true; S.mode = 'talk'; document.body.classList.add('talking'); e.classList.add('on');
-    const up = () => { S.mode = 'ride'; this.world.frozen = false; e.classList.remove('on'); document.body.classList.remove('talking'); this.ui.pop(V.rest0 ? 'Saved. You\'re rested' : 'Saved'); };
-    W.wait(() => { this.law.clear(); V.home = id; V.rest0 = !V.rest; V.rest = 1; V.slept[id] = 1; for (const k of V.guns || []) this.brawl.mag[k] = this.full(k); this.save(); this.walk.did('sleep'); if (dream) this.ui.talk('Asleep', '夢', H.dream, up, () => 0); else W.wait(up, 900); }, 900);
+    const up = () => { S.mode = 'ride'; this.world.frozen = false; e.classList.remove('on'); document.body.classList.remove('talking'); this.ui.pop(S.free && this.env.hour < 18.7 ? 'You slept all day. It\'s evening' : V.rest0 ? 'Saved. You\'re rested' : 'Saved'); };
+    W.wait(() => { this.law.clear(); V.home = id; V.rest0 = !V.rest; V.rest = 1; V.slept[id] = 1; for (const k of V.guns || []) this.brawl.mag[k] = this.full(k); if (S.free) { const h = this.env.hour; this.env.hour = h > 24.5 ? 18.6 : h + 3; S.dawn = 0; } this.save(); this.walk.did('sleep'); if (dream) this.ui.talk('Asleep', '夢', H.dream, up, () => 0); else W.wait(up, 900); }, 900);
   }
   /** somewhere to go, for the arrows and the card in the corner */
   goal(id) { const H = HOMES[id]; if (!H?.R) return null; if (this.walk.foot.room === H.R && this.S.foot) { this.jobs.track = 'main'; return null; } return { R: H.R, Fl: H.Fl, name: H.n }; }

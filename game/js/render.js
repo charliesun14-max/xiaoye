@@ -36,6 +36,12 @@ float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract
 ${SEAM}
 float hg(vec3 p){float k=clamp((1.-length(p.xz-uHill.xy)/uHill.z)*1.1494,0.,1.);return p.y-uHill.w*k*(.55+.45*k*(3.-2.*k));} // height over the street, or over the side of the hill (baseH in plan.js)
 vec3 lamp(vec2 xz){vec3 l=texture2D(uLM,(xz-uLMR.xy)*uLMR.zw).rgb;l*=l*4.6;vec2 h=xz-vec2(436.,88.);float q=dot(h,h);if(q<2500.)l+=vec3(.62,.46,.32)*exp(-q/240.);return l/(1.+l*.42);}
+#ifdef GROUND
+#define HEAD 4.6 // on the road, the light of your own lamps has to be seen from behind the car
+#else
+#define HEAD (max(dot(n,-d),0.)*.6+.35)
+#endif
+vec3 spill(vec2 xz,vec3 t){vec3 w=textureLod(uLM,(xz-uLMR.xy)*uLMR.zw,5.3).rgb;float m=max(w.r,max(w.g,w.b));return (w*.32+t*m*1.05)*(.32+m*1.7);} // everything that shines in a street, spread over all of it
 vec3 lightAt(vec3 p,vec3 n,float ao){
   #ifdef INDOOR
   vec3 li=(uRa*(.75+.25*n.y)+uRc*(.42+.58*max(n.y*.7+n.z*.2+.25,0.))+uRn*(.5+.5*n.x)+uRm*(.5-.5*n.x))*mix(.2,1.,uRo);
@@ -43,12 +49,12 @@ vec3 lightAt(vec3 p,vec3 n,float ao){
   #endif
   vec3 l=mix(uAB,uAT,n.y*.5+.5)*ao;
   l+=uSC*max(dot(n,uSD),0.)*smoothstep(3.,17.,p.y);
-  { float y=max(hg(p)-2.,0.),q=.5+.5*sin(p.x*.043+sin(p.z*.031)*1.7+1.3),s=.5+.5*sin(p.z*.037-p.x*.019+4.1); l+=mix(mix(vec3(.72,.2,.86),vec3(.14,.62,.98),q),vec3(1.,.42,.22),s*s*.5)*uNight*(.075*exp(-y/22.)+.03*exp(-y/90.))*(1.+max(n.y,0.)*(smoothstep(6.,13.,hg(p))*1.6-.45)); } // a city this bright lights its own walls
+  { float y=max(hg(p)-2.,0.),q=.5+.5*sin(p.x*.043+sin(p.z*.031)*1.7+1.3),s=.5+.5*sin(p.z*.037-p.x*.019+4.1); vec3 tn=mix(mix(vec3(.72,.2,.86),vec3(.14,.62,.98),q),vec3(1.,.42,.22),s*s*.5); l+=tn*uNight*(.075*exp(-y/22.)+.03*exp(-y/90.))*(1.+max(n.y,0.)*(smoothstep(6.,13.,hg(p))*1.6-.45)); l+=spill(p.xz,tn)*uNight*exp(-y/9.)*(.7+.3*n.y); l+=vec3(.085,.10,.135)*uNight*(.65+.35*n.y)*exp(-y/26.); } // and the glow of the sky over it, in the parks as well // a city this bright lights its own walls
   { float k=1.-smoothstep(uHill.z*.86,uHill.z,length(p.xz-uHill.xy)); l+=vec3(.105,.135,.175)*k*uNight*(.72+.28*n.y)*exp(-max(hg(p)-9.,0.)/14.); } // under the trees on the hill: the sky over a city never goes dark
   l+=lamp(p.xz+n.xz*1.6)*exp(-max(hg(p)-1.5,0.)/7.)*(.75+.25*n.y)*uNight;
   vec3 d=p-uHP;float r=length(d);d/=max(r,.01);
   float c=dot(d,uHD);
-  l+=vec3(1.,.93,.8)*uHI*smoothstep(.80,.985,c)/(1.+r*r*.012)*(max(dot(n,-d),0.)*.75+.25);
+  l+=vec3(1.,.93,.8)*uHI*(smoothstep(.80,.985,c)*.7+smoothstep(.955,.995,c)*.6)*smoothstep(.3,4.5,r)/(1.+r*r*.0042)*HEAD;
   #ifdef PERSON
   l+=vec3(.50,.50,.60)*uKey*(.45+.55*max(dot(n,normalize(cameraPosition-p)),0.))*exp(-3.2*dot(l,vec3(.3,.6,.1)));
   #endif
@@ -262,6 +268,7 @@ export function groundMaterial(decals) {
       attribute vec4 aCol; attribute vec2 aX; varying vec4 vC; varying vec3 vW,vN; varying vec2 vUv,vX; varying vec4 vR; uniform mat4 uRM;
       void main(){vC=aCol;vX=aX;vUv=uv;vN=normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vR=uRM*w;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader: /* glsl */`
+      #define GROUND
       uniform sampler2D map,uRT,uNoise; uniform float uRefl,uPlan; varying vec4 vC; varying vec3 vW,vN; varying vec2 vUv,vX; varying vec4 vR;
       ${COMMON}
       ${PANO}
@@ -276,6 +283,10 @@ export function groundMaterial(decals) {
           float patchy=smoothstep(.52,.56,texture2D(uNoise,p*.008+.3).r);
           if(k<.5)a*=mix(1.,.8,patchy);
           a*=.78+.44*mix(.5,n3,detail);
+          if(k<.5&&D<70.){ float u=1.-smoothstep(30.,70.,D),g=texture2D(uNoise,p*3.3).b,q=texture2D(uNoise,p*.047+.13).g,w=fwidth(q)+.0001,m=smoothstep(.45,.62,texture2D(uNoise,p*.013+.71).g);
+            a*=1.+(smoothstep(.62,.95,g)*1.1-smoothstep(.45,.1,g)*.4)*exp(-D*.09); // stone in the tar
+            a*=1.-.62*u*m*(1.-smoothstep(.0,.012+w,abs(q-.5)))*min(1.,.012/w); // cracks, sealed and not
+            a*=1.-.30*u*smoothstep(.62,.8,n2)*smoothstep(.5,.7,n1); } // oil, and years of tires
           gloss=.55;
         } else if(k<1.5){ // paving slabs
           vec2 q=p*vec2(1.65,1.65); vec2 fq=fp*1.65; float line=seam(q,.02,fq);
@@ -313,6 +324,7 @@ export function groundMaterial(decals) {
         }
         #endif
         vec3 o=base*(1.-rs*.55)+refl*rs*uRefl;
+        if(k>2.5&&k<3.5)o+=vec3(.007,.017,.027)*uNight*(.75+.5*smoothstep(.3,.9,texture2D(uNoise,p*.06+vec2(-uTime*.012,uTime*.009)).g)+.35*smoothstep(.4,.8,texture2D(uNoise,p*.23+vec2(uTime*.02,-uTime*.017)).g))*smoothstep(.02,.35,c); // looking down into a river, it's never quite black
         gl_FragColor=vec4(fogged(o,vW),1.);
       }`,
     defines: { REFLECT: 1 },

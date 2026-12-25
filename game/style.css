@@ -248,5 +248,6 @@ body:is(.talking,.photo,.mapping,.phoning) #lesson{opacity:0}@media(max-height:4
 #sail{top:calc(14px + var(--st,0px));display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:14px;background:rgba(16,14,24,.78);font-size:15px;white-space:nowrap}#sail i{display:block;width:120px;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}#sail u{display:block;height:100%;border-radius:3px;background:#5ad8ff}#sail span{font-weight:600;opacity:.8}
 #errand{left:calc(16px + var(--sl,0px));top:44%;transform:translate(-8px,0);max-width:min(280px,44vw);text-align:left;padding:10px 14px;border:0;border-radius:12px;background:rgba(16,14,24,.78);font:inherit;font-size:15px;color:#fff6e8;cursor:pointer}#errand b,#errand span{display:block}#errand span{font-weight:500;font-size:14px;opacity:.86;margin-top:2px}
 #sail.on{opacity:1;transform:translate(-50%,0)}@media(max-height:480px),(max-width:620px){body:has(#sail.on) #hud #toasts{margin-top:46px}}#errand.on{opacity:1;transform:none;pointer-events:auto}body.talking :is(#sail,#errand){opacity:0;pointer-events:none}
+@media(max-width:480px){#sail{left:16px;transform:translate(0,-8px)}#sail.on{transform:none}}
 @media(max-width:620px){#sail{font-size:13px;gap:8px;padding:6px 12px}#sail i{width:64px}#errand{font-size:13px}#errand span{font-size:12px}}
 body.aboard.foot #hFoot{display:none}
