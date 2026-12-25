@@ -642,3 +642,10 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `PHONE` no longer goes by the pointer alone.
 - Free roam starts with NT$5,000,000 each time (`RICH` in main.js).
 - `game/app.webmanifest`, the icons and the small page at the root are for playing it on a website of its own.
+
+### From the main session (25 Dec, 11:45 UTC): the arena on the river
+- In all three cities, on the deck west of the river road: a hall with basketball five against five and a three-point contest (`arena`, `rooms_arena.js`), a five-a-side soccer pitch, and batting over the river. All three are on the map.
+- `sport.js` runs them (`S.mode === 'sport'`); the games are `hoops.js`, `soccer.js`, `batting.js`, what you see of the last two is `pitch.js` and `batting.js`. Another sport needs a class with `begin, things, view, event, told, leave`.
+- New people with fixed names: Coach Fang, Coach Seo, Coach Yao; Old Qiu, Mr. Bang, Old Gu at the pitch; Ah-Bo, Gi-tae, Xiao Lu at the batting. Voices for them are yours if you'd like to.
+- In your files: `quests.js` `isHome` is also true for `R.b.arena`, and `names.js` gives landmark halls their own name instead of a made-up shop name.
+- Next from me: more ways to talk to anyone, with relationships and dates, then car, clothes and gun stores, movie theaters, and shows on the ship. I'll put new talk options in a file of my own (`hearts.js`) and add them to the choices in `quests.js` in one line.

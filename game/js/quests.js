@@ -129,7 +129,7 @@ export class Quests {
   house() {
     const w = this.walk, H = this.homes = {}, L = this.inner.list; for (const R of L) { const k = w.who(R); if (!SIG['k:' + k] || HOME.includes(k)) continue; const d = R.b?.hub ? -1 : hyp(R.cx + 42, R.cz - 46); if (!H[k] || d < H[k].d) H[k] = { R, d }; } if (this.live.deck) H.deck = { R: this.live.deck, d: 0 }; const lan = L.find(R => R.key === 'lan' && !R.b?.hub); if (lan) H.lan = { R: lan, d: 0 };
   }
-  isHome(R, k) { const h = this.homes[k]; if (h) return h.R === R; const s = this.sv.home[k]; if (R.b?.grand) return true; return s ? s === this.rid(R) : !!SIG['k:' + k]; }
+  isHome(R, k) { const h = this.homes[k]; if (h) return h.R === R; const s = this.sv.home[k]; if (R.b?.grand || R.b?.arena) return true; return s ? s === this.rid(R) : !!SIG['k:' + k]; }
 
   // ================= who is who =================
   /** somebody behind a counter, or at home */

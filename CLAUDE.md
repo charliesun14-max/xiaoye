@@ -81,6 +81,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `patrons.js` `stations.js` `venues.js` `names.js` | customers, machines, which room has which activity, what each room is called |
 | `foot.js` `walk.js` `lifts.js` | walking, escalators, what E does, lifts |
 | `games.js` `games2.js` `games3.js` `arcade.js` | the activities |
+| `sport.js` `hoops.js` `soccer.js` `batting.js` `pitch.js` `arena.js` | the arena on the river: the matches you play, and the hall and deck they're in |
 | **Picture and sound** | |
 | `render.js` `post.js` `cast.js` `glow.js` `pano.js` `puffs.js` | shaders and bloom, corners and edges, lamp shadows, light in the air, reflections, smoke |
 | `farlights.js` `grass.js` | the lights of traffic too far away to be real cars, and the city past the edges; blades of grass round the player, read off the ground meshes (kind 4) |

@@ -65,6 +65,6 @@ export { STEEL, SHINY, WOOD, TILE };
 
 /** put rooms on the market: who works there, the sign by the door, and which streets have them. everywhere: added to every district; more: added again to some */
 export function lets(rooms, everywhere, more = {}) {
-  for (const [k, [sign, en, n, hi, d, p, say, o]] of Object.entries(rooms)) { TENANT[k] = sign; EN[k] = en; LIFE[k] = { n, hi, do: d, p, say, own: 1, ...o }; }
+  for (const [k, [sign, en, n, hi, d, p, say, o]] of Object.entries(rooms)) { TENANT[k] = sign; EN[k] = en; LIFE[k] = { n, hi, do: d, p, say, own: 1, en, zh: sign.split('|')[0], ...o }; }
   for (const z in MIX) MIX[z].push(...everywhere, ...(more[z] || []));
 }
