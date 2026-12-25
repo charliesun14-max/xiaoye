@@ -7,14 +7,15 @@ export { GB, col, rng, sidesOf, UVW, lerp, clamp, TAU };
 /** something thin on a wall: the vertex shader (render.js) brings it a hair nearer, so that it holds from across a river. flat(1) lies on the wall, flat(2) on that, and so on */
 export const flat = (n, x = 0) => [x, -n], FLAT = -2;
 export const ON = [2, 0], C = h => typeof h === 'string' ? col(h) : h;
-const WARM = ['#ffc98a', '#ffdcae', '#ffe9cc', '#ffb870', '#e8f0ff'].map(col), DARK = col('#0d1218');
+const WARM = ['#ffc98a', '#ffdcae', '#ffe9cc', '#ffb870', '#e8f0ff'].map(col), DARK = col('#10171f'), BAR = col('#4a443a');
 /** a face that always looks away from the point c, whichever way round it's given */
 export const face = (g, p, q, r, s, c, co, em = 0, ax, uv) => { const nx = (r[1] - p[1]) * (s[2] - q[2]) - (r[2] - p[2]) * (s[1] - q[1]), ny = (r[2] - p[2]) * (s[0] - q[0]) - (r[0] - p[0]) * (s[2] - q[2]), nz = (r[0] - p[0]) * (s[1] - q[1]) - (r[1] - p[1]) * (s[0] - q[0]), m = i => (p[i] + q[i] + r[i] + s[i]) / 4 - c[i]; return nx * m(0) + ny * m(1) + nz * m(2) >= 0 ? g.quad(p, q, r, s, uv, C(co), em, ax) : g.quad(p, s, r, q, uv, C(co), em, ax); };
 export const block = (g, x0, z0, x1, z1, y0, y1, co, em = 0, ax, faces = 'FBLRT') => g.box({ x: x0, z: z0, tx: 1, tz: 0, nx: 0, nz: 1 }, 0, x1 - x0, y0, y1, 0, z1 - z0, UVW, C(co), em, faces, ax, UVW, em);
 /** rows of windows on one side of a building. lit: how many are on. Each closes at its own hour */
-export function panes(g, f, s0, s1, y0, y1, nx, ny, { lit = .35, w = .55, h = .62, seed = 1, sill = null, o = .04, arch = 0, always = 0, em = .85, dark = DARK } = {}) {
+export function panes(g, f, s0, s1, y0, y1, nx, ny, { lit = .35, w = .55, h = .62, seed = 1, sill = null, bars = 0, o = .04, arch = 0, always = 0, em = .85, dark = DARK } = {}) {
   const r = rng(seed), dw = (s1 - s0) / nx, dh = (y1 - y0) / ny; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = s0 + (i + .5 - w / 2) * dw, b = a + dw * w, c = y0 + (j + .5 - h / 2) * dh, d = c + dh * h, on = r() < lit, t = r(); g.wall(f, a, b, c, d, o, UVW, on ? WARM[r() * 5 | 0] : dark, on ? em * (.6 + r() * .6) : .02, [always ? ON[0] : on ? .1 + t * .9 : 0, FLAT]);
     if (arch) { const P = (s, y) => [f.x + f.tx * s + f.nx * o, y, f.z + f.tz * s + f.nz * o], m = (a + b) / 2, R = (b - a) / 2; let q = P(b, d); for (let k = 1; k <= 5; k++) { const v = P(m + Math.cos(k / 5 * Math.PI) * R, d + Math.sin(k / 5 * Math.PI) * R); g.quad(P(m, d), q, v, v, UVW, on ? WARM[1] : dark, on ? em * .8 : .02, [always ? ON[0] : on ? .1 + t * .9 : 0, FLAT]); q = v; } }
+    if (bars) { const M = (a + b) / 2, e = arch ? (b - a) / 2 : 0, y = c + (d - c) * .64; for (const [p, q, u, v] of [[M - .035, M + .035, c, d + e], [a, M - .035, y, y + .06], [M + .035, b, y, y + .06], [a, a + .05, c, d], [b - .05, b, c, d]]) g.wall(f, p, q, u, v, o + .03, UVW, BAR, on ? .06 : 0, [ON[0], FLAT * 2]); } // frames and glazing bars
     if (sill) g.box(f, a - .12, b + .12, c - .16, c, 0, .16, UVW, sill, 0, 'FTLR'); }
 }
 /** the same wall frame, moved out by o */
