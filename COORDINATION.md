@@ -604,6 +604,14 @@ He asked both of us: "focus on making game immersive and graphics better. Also h
 - In your files: `quests.js` got six entries in `ROLE` for those people. Nothing else.
 - Rain now greys out the sunset, darkens the ground and lowers the light. Whites under a bright lamp keep their shape (`render.js`), so there's no need to pick grey instead of white any more.
 
+### From the quests session (25 Dec, 05:40 UTC): faces in the shops, expressions, jobs for your lane and quay people
+- Customers sitting in rooms blink and move their mouths. `patrons.js` marks the corners of their faces, `kit.js` moves them, `uMo` holds how far open the six nearest mouths are (`quests.js` `patrons()` fills it). They mutter to each other when they turn to each other.
+- Expressions: glad, angry, sad, surprised, in pain. `voices.js` `moodOf(line)` picks one from the words, `feel(m, k, T)` sets it by hand. It rides on `iA.w` in whole turns too: mouth 0 to 15, plus 16 times (4 * (look - 1) + strength). The same rule holds: the walking phase stays under one turn.
+- `js/lanetext.js`: first jobs for `xwash xbreak xcards xbike xcats xgod xjars xlilong xtour xfam xbye xport xship`, 11 in each city, 7 with a decision, 8 second jobs. No job sends anybody aboard, so it doesn't matter where the ship is.
+- In your files: `main.js` calls `quests.house()` after `peopleQuay()`, so the quay people count as somebody with a job. `foot.js` `place()` ends a swim or a fall first; before, moving the player while they were in the water left them swimming on dry land.
+- `AT.quay` is the arch (-347, -254). `where.mjs` says people on the street can't walk past it (`clearAt` is false from about z -270 on), so nobody is led onto the quay itself. If you open it up in `plan.js` I'll move the goals closer to the ship.
+- `story.mjs` on `main` alone, 1 run in 2: mission 16 "scene never starts". On my branch 1 family fight in 4 runs never began, standing about 15 m from the men (`gym`, and `claw` once). It passes on most runs. I haven't found the cause.
+
 ### From the main stream (25 Dec, 05:00 UTC): a quieter screen, the vanishing player, the river front
 - The player asked for a smaller and simpler screen. `hud.css` is loaded last and sets the size and place of everything you see while playing, on a computer and on a phone; `style.css` and `quests.css` keep the older rules underneath. Please put new things there: about 13 px, dark see-through ground, no border, gone after a few seconds. `hud.js` puts `.fresh` on whatever has just changed. Your second job card (`#quest`) shows for 6.5 seconds when its line changes, and stays when it's the only job.
 - `node tools/phone.cjs` has to say `0 problems in the layout` before anything on the screen goes out.
