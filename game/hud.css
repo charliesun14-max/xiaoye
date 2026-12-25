@@ -117,3 +117,5 @@ body:not(.movie) #cap{bottom:calc(96px + var(--sb));font-size:calc(15px*var(--u)
 @media(max-width:720px) and (min-height:481px){#pops{top:37%}#deckhud{top:calc(52px + var(--st,0px))}}
 @media(max-height:480px){#pops{top:50%}}
 .touch:has(#toasts .toast) #deckhud{opacity:0}
+/* a long message on a phone held sideways: the first lines here, all of it under Messages on the phone */
+@media(max-height:480px){#hud .toast span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}}@media(max-height:480px) and (min-width:761px){#hud #toasts,.touch.play:not(.fight) #hud #toasts{width:min(calc(320px*var(--u)),36vw)}.touch.play:not(.fight) #hud:has(#slip.off):has(#quest.off) #toasts{left:calc(var(--e) + var(--sl));top:calc(var(--e) + var(--st))}}
