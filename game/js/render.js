@@ -166,6 +166,7 @@ uniform sampler2D emap;
 varying vec2 vUv; varying vec3 vW,vN; varying vec4 vC; flat varying vec2 vX;
 ${COMMON}
 #ifdef SHINE
+uniform float uLamp; // a car with nobody in it has its lights off
 ${PANO}
 // through the side window of a bus: seats, whoever is in them, poles, the lights along the ceiling and the windows on the other side. q: along the bus and up. d: the way you look, x going in
 vec3 cabin(vec2 q,vec3 d){
@@ -277,6 +278,7 @@ void main(){
       vec3 v=normalize(cameraPosition-vW);
       vec3 r=reflect(-v,n);
       if(vX.y>2.5){ vec3 zx=normalize(cross(n,vec3(0.,1.,0.)))*(vX.y<3.5?1.:-1.); c=mix(vec3(.3,.33,.38),cabin(vUv,vec3(dot(v,n),-v.y,-dot(v,zx))),smoothstep(75.,30.,distance(cameraPosition,vW)))*mix(.3,.86,uNight); e=vec3(0.); }
+      e*=uLamp;
       float met=vX.y>.5&&vX.y<1.5?1.:0., mt=vX.y>1.5&&vX.y<2.5?0.:1., fr=mix(.085+.68*pow(1.-max(dot(n,v),0.),3.4),.62,met)*mt; // aX.y: 1 is chrome, 2 has no shine at all
       vec3 s=mix(uHor,uZen,smoothstep(0.,.7,r.y))+lamp(vW.xz+r.xz*5.)*uNight*(.2+.4*smoothstep(-.2,.3,r.y))+pano(r,vW,.6)*uNight*smoothstep(26.,6.,hg(vW));
       { float m=max(c.r,max(c.g,c.b)); c*=m>.34?(.34+(m-.34)/(1.+(m-.34)*2.1))/m:1.; c*=mix(1.,(.52+.48*smoothstep(.12,.85,hg(vW)))*(.66+.34*smoothstep(-.35,.6,n.y)),mt); } // pale paint under a street lamp keeps its shape
@@ -292,6 +294,7 @@ export function material(opts = {}) {
   const u = { ...U };
   if (opts.map) u.map = { value: opts.map };
   if (opts.emap) u.emap = { value: opts.emap };
+  if (opts.SHINE) u.uLamp = { value: opts.lamp ?? 1 };
   return new THREE.ShaderMaterial({ defines, uniforms: u, vertexShader: VERT, fragmentShader: FRAG, side: opts.side ?? THREE.FrontSide });
 }
 
