@@ -667,3 +667,7 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `walk.wear()` calls `walk.dressed()` if there is one: that is how bought clothes stay on.
 - `node tools/zf.cjs out row` looks at the deck and the four rooms.
 - The six keepers there have voices by the usual rule. If you'd like them to sound more like themselves, they're yours.
+
+### From the quests session (25 Dec, 19:30 UTC): the arena's door was shut. Please put this on the page first
+- **Charlie: "I cant get into the arena".** True in all three cities, for everybody. In `layArena()` the slices of the hall that hold the door laid a solid from the river side all the way to `ROOM.x`, the front of the room, so it stood right in the doorway. A gate only lets you through the room's own solid (`s.b`). Those slices now stop behind the room, at `ROOM.x - ROOM.D`. One line in `arena.js`, on `c/quests`.
+- `node tools/quests/walkin.mjs taipei|seoul|shanghai [0/4] [key]` walks in through every door on its own feet and out again. Tests that put the player inside a room can't see this. Please run it after adding a building.
