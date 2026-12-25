@@ -109,6 +109,7 @@ They need Node and Playwright with Chromium.
 | `node tools/moveshoot.cjs` | shooting while moving with real fingers, keys and mouse; the elevator panel; two things with one name in the page |
 | `node tools/zf.cjs out hub street rooms up shops tops story` | surfaces fighting for one plane, with pictures in `tools/shots` |
 | `CUT=60000 bash tools/s.sh pl_ "\|$(cat tools/planes.js)" 'a\|PLANES(1)'` | the exact list of indoor faces that share a plane and that a player could see, for every kind of room |
+| `CITY=seoul bash tools/s.sh mk "a\|$(sed '1,3d' tools/monkey.js);MONKEY(7,70)"` (one `|`, no backslash) | somebody pressing everything at random for 70 seconds: what throws, what gets stuck, whether you can still see yourself. Seed 7; try others |
 | `node tools/clash.cjs` | that nothing stored on the player hides one of the player's own methods. A second, no browser |
 | `MODES=move node tools/flick.cjs out` | shimmer as the camera creeps forward |
 | `tools/story.js` (`window.FT_OPEN=1`, `FT_END=0..2`) | the whole family story, from the wharf to an ending |
