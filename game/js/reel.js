@@ -82,6 +82,7 @@ class Score { constructor() { this.n = []; } line(inst, t, beat, s, v = .5) { fo
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 /** what each instrument is made of. S: audio.js, t: when, m: the note, L: how long, v: how loud */
 const PLAY = {
+  voice: (S, t, m, L, v, o) => { for (const [d, k] of [[0, 1], [8, .5]]) S.osc('sawtooth', hz(m), t, L * .94, v * .075 * k, o, { a: .09, d: .8, s: .85, r: .2, det: d, cut: 820, cutEnd: 1150, q: 3.2 }); S.osc('sine', hz(m), t, L * .94, v * .13, o, { a: .1, d: .8, s: .85, r: .2 }); S.osc('sine', hz(m) * 2, t + .05, L * .8, v * .03, o, { a: .15, d: .6, s: .7, r: .2, det: 5 }); },
   piano: (S, t, m, L, v, o) => S.ep(m, t, L, v * .2, o), box: (S, t, m, L, v, o) => { S.osc('sine', hz(m + 12), t, .05, v * .14, o, { a: .002, d: .5, r: .5 }); S.osc('sine', hz(m + 12) * 2.76, t, .02, v * .04, o, { a: .001, d: .1, r: .1 }); },
   sax: (S, t, m, L, v, o) => { S.osc('sawtooth', hz(m), t, L * .92, v * .1, o, { a: .06, d: .5, s: .8, r: .1, cut: 1300, cutEnd: 800, q: 1.6 }); S.osc('square', hz(m), t + .03, L * .85, v * .035, o, { a: .09, d: .5, s: .7, r: .12, det: 7, cut: 1700 }); },
   bass: (S, t, m, L, v, o) => S.osc('triangle', hz(m), t, L * .8, v * .24, o, { d: .4, s: .35, r: .06 }), pad: (S, t, m, L, v, o) => { for (const d of [-7, 7]) S.osc('sawtooth', hz(m), t, L * .95, v * .028, o, { a: .5, d: 2, s: 1, r: .6, det: d, cut: 900, cutEnd: 1500 }); }, str: (S, t, m, L, v, o) => { for (const d of [-6, 5]) S.osc('sawtooth', hz(m), t, L * .96, v * .045, o, { a: .12, d: 1, s: .9, r: .25, det: d, cut: 2200, cutEnd: 1800 }); },

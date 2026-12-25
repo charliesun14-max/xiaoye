@@ -105,6 +105,12 @@ export const FILM = {
   cat: ['We had a cat like that on our street. She had three names and four dinners.', 'I liked that nobody got hurt in it. I didn\'t know how much I needed that tonight.'],
   lift: ['I\'m taking the stairs home. You\'re coming with me.', 'I wasn\'t scared. I was holding your arm because it was cold.'],
   short: ['It\'s so short. Then again, so was the guy\'s night.', 'I know that street. I know that exact corner.'] };
+/** and about the show on the ship */
+export const SHOW = {
+  lanterns: ['When they all went up at once, I forgot to breathe. I actually forgot.', 'I made a wish. It\'s about you. That\'s all you\'re getting.'],
+  sisters: ['"You forgot your coat." I\'m going to be thinking about that for a week.', 'I was fine until the old one blew out the lamp. Then I wasn\'t fine.'],
+  magic: ['I\'ve been watching that woman\'s hands for an hour and I know less than when I sat down.', 'She was behind us! She was in row nine! How long was she in row nine?'],
+  silk: ['I held your arm the whole time. You\'re going to have a bruise.', 'I can\'t even stand on one leg to put a sock on.'] };
 export const PLANS = {
   coffee: { n: 'Coffee', t: 'Coffee', ask: 'Do you want to get a coffee?', p: 180, at: ['It\'s warm in here. Good choice.', 'Can we sit by the wall? I like to see who comes in.'], easy: 1 },
   walk: { n: 'A walk by the river', t: 'A walk by the river', ask: 'Do you want to go for a walk by the river?', p: 0, at: ['I forget the river\'s even here. Isn\'t that stupid?', 'Let\'s sit for a bit. I want to look at it.'], easy: 1 },
@@ -116,6 +122,7 @@ export const PLANS = {
   wheel: { n: 'The big wheel', t: 'The big wheel', ask: 'Have you been on the big wheel?', p: 200, at: ['I\'m not scared of heights. I\'m scared of the bolts.', 'If it stops at the top, I\'m blaming you.'], on: 'wheel', best: 0, good: ['You can see my building from up there. It looks so small. It\'s nice, being that far from it.', 'I didn\'t look down once. I looked at you. It\'s cheaper.'], bad: [] },
   dance: { n: 'Dancing', t: 'Dancing', ask: 'Come dancing with me.', p: 200, at: ['I\'ll warn you now. I count out loud.', 'I haven\'t danced since my cousin\'s wedding. I broke a chair.'], on: 'waltz', best: 600, good: ['You didn\'t step on me once. Who are you?', 'Don\'t let go yet. The song\'s not finished.'], bad: ['My toes. Both sets.', 'We looked like two people moving a couch. I had fun, though.'] },
   picnic: { n: 'A picnic on the hill', t: 'A picnic on the hill', ask: 'Let\'s take a blanket and some food up the hill.', p: 500, at: ['It\'s freezing, and this is perfect.', 'You brought a blanket. You\'re more organized than you look.'] },
+  show: { n: 'A show on the ship', t: 'A show on the ship', ask: 'There\'s a theater on that ship in the harbor. Come and see a show with me.', p: 1200, at: ['There\'s a whole theater in here. On a BOAT.', 'Everybody\'s dressed up. You could\'ve warned me.'], on: 'stage', best: 0, good: ['I want to come back and see the other three.', 'I clapped so hard my hands hurt.'], bad: [] },
   movie: { n: 'A movie', t: 'A movie', ask: 'Do you want to see a movie?', p: 600, at: ['I talk during movies. You should know that now.', 'Middle row. Always the middle row.'], on: 'film', best: 0, good: ['I cried at the end. You didn\'t see that.', 'I can\'t believe he just drove away. Why didn\'t he call her?'], bad: [] } };
 
 /** questions she asks when you\'re sitting across from each other. [her question, [[your answer, style, what she says back]...]] */

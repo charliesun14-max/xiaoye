@@ -1,5 +1,7 @@
 // The cruise ship, on paper: where she lies, how high every deck is, and which cabin is where.
 // X runs across her, + towards the quay. s runs forward from the stern. World: x = SX + X, z = SZ - s. She never moves: when she sails, the city does (see voyage.js).
+/** the stage of the Lotus Theater: how deep, how high, half the width you look through, how high that is, and the row and seat that's yours */
+export const STAGE = { d: 7, y: 1, hw: 8.4, hi: 5.5, row: -11.2, seat: 1.56 };
 export const SX = -400, SZ = -306, W = 20, LEN = 250, PITCH = 3.6;
 /** the floor of a deck. 1 is under the water, 2 is where you come aboard, 12 is open to the sky */
 export const deckY = d => d <= 1 ? -3.2 : d === 2 ? .42 : 4.1 + (d - 3) * PITCH;
