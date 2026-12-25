@@ -62,6 +62,13 @@ export function voiceOf(name, look = null, seed = '') {
 /** somebody who talks for a living and somebody who whispers should both be heard */
 const level = v => { const { d } = render(v, { s: [{ c: 'd', v: 'a', st: 1 }, { c: 'm', v: 'e', st: 0 }, { c: 'g', v: 'o', st: 1 }, { c: 'l', v: 'i', st: 0 }], end: '.' }); let q = 0; for (const x of d) q += x * x; return clamp(.1 / Math.sqrt(q / d.length + 1e-9), .02, 40); };
 
+/** what somebody's face does with a line: 0 nothing much, 1 glad, 2 angry, 3 sad, 4 surprised. Most lines are nothing much */
+export function moodOf(s) {
+  const t = s.replace(/\([^)]*\)/g, ' '); if (/\?!|!\?|^(What|Who|Wait|Oh|Hey)\b[^.]{0,14}[?!]|\bYou're (alive|back)\b|I can't believe|How do you know/i.test(t)) return 4;
+  if (/\b(damn|hell|bastards?|liar|lied to|shut up|get out|get off|don't you dare|I'll kill|kill you|kill him|drop it|back off|son of a|coward|traitor|thief|thieves|how dare|stay away from|you people)\b/i.test(t) || /!/.test(t) && !/\b(thank|good|great|look|yes|won|happy|welcome|careful)\b/i.test(t)) return 2;
+  if (/\b(died|dead|death|funeral|grave|buried|widow|sorry|cry|crying|cried|lonely|alone|never came (back|home)|never (saw|got to)|miss (him|her|them|you|it)|lost (him|her|my|our|the)|gone now|last time|used to be|too late|passed away|hospital|afraid|scared|ashamed|I can't sleep|forgive)\b/i.test(t)) return 3;
+  if (/\b(thank you|thanks|laughed|laughing|happy|glad|good (girl|boy|kid|man|job)|beautiful|well done|you did it|it works|worked!|welcome (back|home)|proud|birthday|congratulations|wonderful|delicious|he smiled|she smiled|lucky)\b/i.test(t)) return 1; return 0;
+}
 // ================= from a line to syllables =================
 const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'], SOFT = new Set('a an the of to in on at and or but is it its was are be been you your i me my he him his she her we us our they them for with that this as so if do did not no can had has have from by up out'.split(' '));
 const first = s => { for (const [k, v] of [['sh', 'S'], ['ch', 'C'], ['th', 'T'], ['ph', 'f'], ['wh', 'w'], ['kn', 'n'], ['wr', 'r'], ['ck', 'k'], ['ng', 'n'], ['qu', 'k'], ['gh', 'h']]) if (s.endsWith(k)) return v; return s.slice(-1); };
@@ -119,11 +126,13 @@ const CRY = { ow: [.26, 6, 1, 690, 1150, 560, 1000, 1.05, .25, .1], yelp: [.3, 9
 export function cry(v, k, mood = 0) { const [len, a, b, f1, f2, g1, g2, av, ah, ro] = CRY[k], n = Math.round(len * 200); for (let i = 0; i < n; i++) { const u = i / n, e = k === 'laugh' ? Math.max(0, Math.sin(u * PI * 7)) ** .7 * (1 - u * .5) : Math.min(1, u * 9) * Math.min(1, (1 - u) * 3); T[0][i] = f1 + (g1 - f1) * u; T[1][i] = f2 + (g2 - f2) * u; T[2][i] = 2450; T[3][i] = av * e; T[4][i] = ah * (k === 'laugh' ? .3 + .7 * e : Math.min(1, u * 9) * (1 - u)); T[5][i] = 0; T[6][i] = 3000; T[7][i] = a + (b - a) * u + mood; T[8][i] = k === 'hm' ? 1 : 0; } return synth({ ...v, ro: Math.min(.9, v.ro + ro) }, n, .2); }
 
 // ================= in the game =================
+/** nobody reads these: they only give a low conversation its rhythm */
+const LOW = ['So what did he say to that?', 'I don\'t know. She never told me.', 'You always say that. Every single time.', 'It was cheaper before. Everything was.', 'And then he just got up and left.', 'No. No, not tonight. Maybe next week.', 'Did you call your mother?', 'I told them already, I can\'t do it on Sunday.', 'Well. That\'s how it goes.', 'Mm. The noodles were better at the old place.'];
 const FAR = { die: 40, ow: 30, yelp: 40, uh: 16, hah: 12 };
 export class Voices {
   /** named(n): the body of whoever has that name. crowd: people in the street. cam: where you hear from */
   constructor(o) {
-    Object.assign(this, o); this.on = []; this.vol = o.vol ?? .85; this.t = 0; this.seen = new WeakSet(); this.last = {}; this.n = 0; const ui = this.ui;
+    Object.assign(this, o); this.on = []; this.faces = new Set(); this.vol = o.vol ?? .85; this.t = 0; this.seen = new WeakSet(); this.last = {}; this.n = 0; const ui = this.ui;
     // people talking to you: the clicking of letters gives way to their voice
     const talk = ui.talk.bind(ui); ui.talk = (name, zh, lines, done, tick) => talk(name, zh, lines, (...a) => { this.hush('ui'); done?.(...a); }, () => { if (!this.main?.live) tick?.(); });
     const was = ui.onLine; ui.onLine = (n, s) => { was?.(n, s); try { this.line(n, s); } catch (e) { this.err = e; } }; const pick = ui.onPick; ui.onPick = (...a) => { this.hush('ui'); pick?.(...a); };
@@ -137,15 +146,19 @@ export class Voices {
     this.bus = G(this.vol, snd.master); this.wet = G(.12, snd.rev); const near = B('lowpass', 4300, .5, this.bus); this.near = near; near.connect(this.wet); this.line1 = B('highpass', 480, .8, B('peaking', 1500, 1, B('lowpass', 2700, .9, G(.95, this.bus)))); }
   setVolume(v) { this.vol = v; this.bus?.gain.setTargetAtTime(v, this.snd.c.currentTime, .05); if (v < .02) this.hush(); }
   /** somebody in the conversation box */
-  line(name, s) { this.hush('ui'); if (!this.ok || this.silent(name)) return; const m = this.named?.(name), v = this.who(name, m), phone = /on the phone$/.test(name); this.main = this.speak(v, s, { k: 'ui', m, phone, most: 62, gain: 1 }); }
+  line(name, s) { this.hush('ui'); const m = this.silent(name) ? null : this.named?.(name); if (m) { for (const q of this.faces) if (q !== m) q.feel.t = 0; const k = moodOf(s); this.feel(m, k, k ? 2.5 + s.length * .07 : 0); } if (!this.ok || this.silent(name)) return; const v = this.who(name, m || this.seat && { look: this.seat }), phone = /on the phone$/.test(name); this.main = this.speak(v, s, { k: 'ui', m, phone, most: 62, gain: 1 }); }
   /** two cooks in two kitchens aren't the same cook */
   who(name, m) { const n = plain(name); return voiceOf(name, m?.look, nobody(n) && m?.look && !CAST[n] ? JSON.stringify(m.look).length + (m.look.hair || '') + (m.look.shirt || '') : ''); }
   silent(n) { return !n || THING.test(n); }
   /** is this message somebody speaking? Job titles, station names and dishes aren't */
   person(n) { const p = plain(n); return !this.silent(p) && !!(CAST[p] || this.named?.(p) || this.known?.(p) || PERSON.test(p) && !/['’]s /.test(p)); }
-  said(who, s, ms) { if (!this.ok || !who || !s || ms !== undefined && ms < 1200 || !this.person(who)) return; if (/^\(|^\+|^[$₩¥]/.test(s)) return; const n = plain(who); this.hush('t:' + n); if (this.on.filter(u => u.k[1] === ':').length > 1) return; const m = this.named?.(n), v = this.who(n, m), d = m ? this.dist(m) : 0, phone = m ? d > 45 : !(nobody(n) && n !== 'Police') && !this.beside?.(n); this.speak(v, s, { k: 't:' + n, m: phone ? null : m, phone, most: 34, gain: this.main?.live ? .4 : m || phone ? .8 : .65 }); }
+  said(who, s, ms) { if (!this.ok || !who || !s || ms !== undefined && ms < 1200 || !this.person(who)) return; if (/^\(|^\+|^[$₩¥]/.test(s)) return; const n = plain(who); this.hush('t:' + n); if (this.on.filter(u => u.k[1] === ':').length > 1) return; const m = this.named?.(n), v = this.who(n, m), K = moodOf(s), d = m ? this.dist(m) : 0, phone = m ? d > 45 : !(nobody(n) && n !== 'Police') && !this.beside?.(n); if (m && K) this.feel(m, K, 3); this.speak(v, s, { k: 't:' + n, m: phone ? null : m, phone, most: 34, gain: this.main?.live ? .4 : m || phone ? .8 : .65 }); }
   /** in the street: at() is where the words hang */
   street(q) { if (this.seen.has(q)) return; this.seen.add(q); if (!this.ok || this.on.filter(u => u.k === 's').length > 1) return; const P = q.at(), d = this.dist({ position: { x: P[0], y: P[1], z: P[2] } }); if (d > (q.far || 15)) return; let b = 1.2, p = null; for (const w of this.crowd?.p || []) if (w.vis) { const e = Math.hypot(w.x - P[0], w.z - P[2]); if (e < b) { b = e; p = w; } } const look = p && this.lookOf?.(p), v = voiceOf('', look, p ? 'c' + this.crowd.p.indexOf(p) : `${Math.round(P[0] / 2)},${Math.round(P[2] / 2)}`); const u = this.speak(v, q.s, { k: 's', at: q.at, most: 24, gain: q.far ? .95 : .5 }); if (u && p) u.c = p; }
+  /** customers talking among themselves, too low to make out. p: who, R: the room */
+  murmur(p, R) { if (!this.ok || this.main || this.on.some(u => u.k !== 'c') || Math.random() < .35) return; const l = LOW[Math.random() * LOW.length | 0], u = this.speak(voiceOf('', p.F?.look, `s${Math.round(p.x * 10)},${Math.round(p.z * 10)}`), l, { k: 's', at: () => [p.x, R.fy + p.y, p.z], most: 26, gain: .3 }); if (u) u.quiet = 1; }
+  /** the mouth of a customer: whoever you're talking to, or whoever is speaking from that chair */
+  mouthAt(p, spk) { if (spk && this.main?.live) return this.mouth(this.main); for (const u of this.on) if (u.at && u.k === 's') { const P = u.at(); if (Math.abs(P[0] - p.x) + Math.abs(P[2] - p.z) < .35) return this.mouth(u); } return 0; }
   dist(m) { const c = this.cam.position, p = m.position; return Math.hypot(p.x - c.x, (p.y ?? c.y) - c.y, p.z - c.z); }
   speak(v, s, { k, m = null, at = null, phone = 0, most = 60, gain = 1 }) {
     this.wire(); let P = phrases(s, most); P.forEach((p, i) => { p.n = i + hash(s) % 97; }); if (!P.length) { if (!/\.\.\.|…/.test(s)) return null; P = [{ cry: v.seed & 1 ? 'sigh' : 'hm', gap: .1 }]; } const c = this.snd.c, g = c.createGain(), p = c.createStereoPanner?.(); g.gain.value = 0; if (p) { g.connect(p); p.connect(phone ? this.line1 : this.near); } else g.connect(phone ? this.line1 : this.near);
@@ -162,13 +175,16 @@ export class Voices {
   hush(k) { for (const u of [...this.on]) if (!k || u.k === k) this.end(u); }
   // ---- without words
   cry(k, at = null, v = null, gain = 1) { if (!this.ok) return; const now = performance.now(); if (now - (this.last[k] || 0) < 130 || this.on.length > 5) return; this.last[k] = now; this.wire(); v ||= voiceOf('', null, 'x' + (Math.random() * 40 | 0)); return this.crying(v, k, null, gain * .9, typeof at === 'function' ? at : at ? () => at : null); }
-  hurt(m, k) { if (!this.ok || !m) return; const now = performance.now(), L = this.last; if (now - (m.cried || 0) < 420 || now - (L.h || 0) < 90) return; m.cried = L.h = now; const me = m === this.me?.(), v = me ? voiceOf('You') : m.V ||= voiceOf(m.name || '', m.look, m.name ? '' : 'm' + (m.id ?? Math.random())), d = me ? 0 : this.dist(m); if (d > (FAR[k] || 30)) return; if (this.on.filter(u => u.k === 'c').length > 2) return; this.wire(); this.crying(v, k === 'die' ? 'die' : ['ow', 'uh', 'uh'][Math.random() * 3 | 0], m, me ? .75 : .95); }
+  hurt(m, k) { if (m?.look) this.feel(m, 5, k === 'die' ? 9 : .5); if (!this.ok || !m) return; const now = performance.now(), L = this.last; if (now - (m.cried || 0) < 420 || now - (L.h || 0) < 90) return; m.cried = L.h = now; const me = m === this.me?.(), v = me ? voiceOf('You') : m.V ||= voiceOf(m.name || '', m.look, m.name ? '' : 'm' + (m.id ?? Math.random())), d = me ? 0 : this.dist(m); if (d > (FAR[k] || 30)) return; if (this.on.filter(u => u.k === 'c').length > 2) return; this.wire(); this.crying(v, k === 'die' ? 'die' : ['ow', 'uh', 'uh'][Math.random() * 3 | 0], m, me ? .75 : .95); }
   crying(v, k, m, gain, at = null) { const c = this.snd.c, g = c.createGain(), p = c.createStereoPanner?.(), u = { v, P: [{ cry: k, gap: .02 }], i: 0, t: c.currentTime, k: 'c', m, at, gain, g, p, src: [], open: [], live: 1 }; if (p) { g.connect(p); p.connect(this.near); } else g.connect(this.near); this.on.push(u); this.place(u, 1); this.pump(u); return u; }
   // ---- faces
   /** open somebody's mouth. The number rides on top of the one that says where they are in their step (render.js, pose.js) */
-  set(m, o) { const a = m.geometry?.attributes?.iA; if (!a || a.count > 1) return; const w = a.array[3] % TAU, n = w + TAU * Math.round(clamp(o, 0, 1) * 15); if (Math.abs(n - a.array[3]) > .01) { a.array[3] = n; a.needsUpdate = true; } }
+  set(m, o) { const a = m.geometry?.attributes?.iA; if (!a || a.count > 1) return; const f = m.feel, w = a.array[3] % TAU, n = w + TAU * (Math.round(clamp(o, 0, 1) * 15) + (f?.v > 0 ? 16 * ((f.k - 1) * 4 + f.v) : 0)); if (Math.abs(n - a.array[3]) > .01) { a.array[3] = n; a.needsUpdate = true; } }
+  /** the look on somebody's face while they say this, and for a moment after. k: 1 glad, 2 angry, 3 sad, 4 surprised, 5 in pain */
+  feel(m, k, T) { if (!m || !m.look) return; const f = m.feel ||= { k: 0, v: 0, w: 0, t: 0, n: 0 }; f.w = k; f.t = T; this.faces.add(m); }
+  looks(dt) { for (const m of this.faces) { const f = m.feel; if ((f.t -= dt) < 0) f.w = 0; if ((f.n -= dt) > 0) continue; f.n = f.w === 5 ? .03 : .07; if (f.k === f.w && f.w) f.v = Math.min(4, f.v + 1); else if (f.v > 0) f.v--; else f.k = f.w; if (!f.w && !f.v || !m.parent) { f.v = 0; this.faces.delete(m); } if (!this.on.some(u => u.m === m)) this.set(m, 0); } }
   step(dt, { says = null, room = 0, playing = true } = {}) {
-    if (!this.snd.ok) return; if (says && playing) for (const q of says) this.street(q); if (this.wet && room !== this.rm) { this.rm = room; this.wet.gain.setTargetAtTime(room ? .3 : .1, this.snd.c.currentTime, .3); }
+    this.looks(dt); if (!this.snd.ok) return; if (says && playing) for (const q of says) this.street(q); if (this.wet && room !== this.rm) { this.rm = room; this.wet.gain.setTargetAtTime(room ? .3 : .1, this.snd.c.currentTime, .3); }
     for (const u of [...this.on]) { this.pump(u); if (!u.live) continue; this.place(u); if (u.m) this.set(u.m, this.mouth(u)); if (u.c) u.c.mo = TAU * Math.round(this.mouth(u) * 15); }
   }
 }

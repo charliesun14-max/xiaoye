@@ -33,13 +33,20 @@ export const POST = `
     }
     PY-=iS.x;
 `;
-/** a face that moves. people.js marks the corners that do: .02 to .22 comes down with the jaw, .26 to .46 with the eyelid. How far the mouth is open rides on top of iA.w, whole turns that make no difference to the walk (voices.js). Blinking goes by itself, everybody in their own time */
+/** a face that moves. people.js marks the corners that do: .02 to .22 comes down with the jaw, .26 to .46 with the eyelid. The rest of the face goes by where it is.
+ *  Whole turns on top of iA.w make no difference to the walk, and carry this (voices.js): how far the mouth is open, 0 to 15, then 16 for each step of the look on their face. Four steps to a look: glad, angry, sad, surprised, in pain.
+ *  Blinking goes by itself, everybody in their own time */
 export const FACE = `
-    if(part<.5&&p.y>1.468&&p.y<1.63&&p.z>0.){
-      float mo=floor(iA.w/6.2831853+.001)/15.,bt=fract(uTime*.21+mod(iA.w,6.2831853)*1.7);
-      if(part<.01)p.y-=mo*.0065*(1.-smoothstep(1.505,1.536,p.y))*smoothstep(1.468,1.49,p.y)*smoothstep(.03,.085,p.z);
+    if(part<.5&&p.y>1.468&&p.y<1.66&&p.z>0.){
+      float tn=floor(iA.w/6.2831853+.001),fe=floor(tn/16.),mo=(tn-fe*16.)/15.,bt=fract(uTime*.21+mod(iA.w,6.2831853)*1.7),fk=0.,fs=0.; if(fe>.5){ fk=floor((fe-1.)/4.)+1.; fs=(fe-(fk-1.)*4.)*.25; }
+      float gl=fk==1.?fs:0.,an=fk==2.?fs:0.,sa=fk==3.?fs:0.,su=fk==4.?fs:0.,pa=fk==5.?fs:0.,ax=abs(p.x),y0=p.y,lid=max(smoothstep(0.,.012,bt)*(1.-smoothstep(.02,.034,bt)),an*.2+sa*.26+gl*.16+pa*.85);
+      if(part<.01)p.y-=mo*.0065*(1.-smoothstep(1.505,1.536,y0))*smoothstep(1.468,1.49,y0)*smoothstep(.03,.085,p.z);
       else if(part<.24)p.y-=mo*(part-.02)*.06;
-      else p.y-=smoothstep(0.,.012,bt)*(1.-smoothstep(.02,.034,bt))*(part-.26)*.0775;
+      else p.y-=lid*(part-.26)*.0775;
+      if(fe>.5&&p.z>.05){
+        float cn=exp(-pow(abs(ax-.0225)/.0105,2.)-pow(abs(y0-1.5375)/.0125,2.)); p.y+=cn*(gl*.0052-an*.0022-sa*.0042-pa*.0028); p.x+=sign(p.x)*cn*(gl*.0026+pa*.003-an*.001-su*.0015);
+        float br=smoothstep(1.619,1.627,y0)*(1.-smoothstep(1.642,1.656,y0)),ii=1.-smoothstep(.012,.05,ax),oo=smoothstep(.03,.06,ax); p.y+=br*(su*.0065+gl*.0014+sa*(ii*.0062-oo*.0022)-an*(ii*.0066-oo*.0016)-pa*(ii*.0062+oo*.0014)); p.x-=sign(p.x)*br*ii*(an+pa)*.0022;
+      }
     }
 `;
 /** the same lines with vectors named the way the shader has them. The face goes first, before the head turns */

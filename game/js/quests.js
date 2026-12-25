@@ -34,6 +34,7 @@ import { Voices } from './voices.js';
 import { Breath } from './breath.js';
 import { RoomTone } from './roomtone.js';
 import { NAMED, settle, TOWN } from './town.js';
+import './lanetext.js';
 
 const PI = Math.PI, KEY = 'xiaoye-quests' + (CITY === 'taipei' ? '' : '-' + CITY), pick = a => a[Math.random() * a.length | 0], hyp = Math.hypot, MAX = 6;
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -68,7 +69,7 @@ export class Quests {
   start() {
     settle(this.npcs); const { walk: w, ui, S, snd, crowd } = this, self = this; this.signs = new Signs(this.scene); this.mat = this.mats.c;
     // which shop each well-known person belongs to: the one in Yeguang City if there is one, or else the nearest
-    const H = this.homes = {}, L = this.inner.list; for (const R of L) { const k = w.who(R); if (!SIG['k:' + k] || HOME.includes(k)) continue; const d = R.b?.hub ? -1 : hyp(R.cx + 42, R.cz - 46); if (!H[k] || d < H[k].d) H[k] = { R, d }; } if (this.live.deck) H.deck = { R: this.live.deck, d: 0 }; const lan = L.find(R => R.key === 'lan' && !R.b?.hub); if (lan) H.lan = { R: lan, d: 0 };
+    this.house();
     const nameAt = w.nameAt.bind(w); w.nameAt = R => { const k = w.who(R), l = LIFE[k]; if (!l) return ''; if (R.b?.ship || R.land) return l.n || ''; if (HOME.includes(R.key)) return NAMES[(R.seed || 0) % NN]; if (k === 'roof') return R.built?.keep ? NAMES[(R.seed * 3 || 0) % NN] : ''; if (!l.n) return nameAt(R); return this.isHome(R, k) ? l.n : another(k, l, this.rid(R)); };
     const action = w.action.bind(w), text = w.text.bind(w), go = w.do.bind(w); w.action = () => this.action(action()); w.text = a => a.id === 'q' ? a.label : text(a); w.do = a => a.id === 'q' ? a.f() : go(a);
     const offer = w.offer.bind(w), choose = ui.choose.bind(ui); w.offer = (R, l, n, zh, t) => { this.at = { R, l, w: this.whoRoom(R) }; offer(R, l, n, zh, t); this.at = null; };
@@ -124,6 +125,10 @@ export class Quests {
   renown() { return this.rank(); }
   murmur() { const l = STREET.any, n = MURMUR[Math.min(5, this.renown()) - 1] || []; if (this.mur) for (const m of this.mur) { const i = l.indexOf(m); if (i >= 0) l.splice(i, 1); } const w = (this.news || []).flatMap(k => NEWS[k].say); this.mur = [...n, ...n, ...n, ...w, ...w, ...w.slice(-4)]; l.push(...this.mur); }
   rid(R) { return `${R.key}@${Math.round(R.cx)},${Math.round(R.cz)},${Math.round(R.fy)}`; }
+  /** again once the quay beside the ship is there: its people live out in the open too */
+  house() {
+    const w = this.walk, H = this.homes = {}, L = this.inner.list; for (const R of L) { const k = w.who(R); if (!SIG['k:' + k] || HOME.includes(k)) continue; const d = R.b?.hub ? -1 : hyp(R.cx + 42, R.cz - 46); if (!H[k] || d < H[k].d) H[k] = { R, d }; } if (this.live.deck) H.deck = { R: this.live.deck, d: 0 }; const lan = L.find(R => R.key === 'lan' && !R.b?.hub); if (lan) H.lan = { R: lan, d: 0 };
+  }
   isHome(R, k) { const h = this.homes[k]; if (h) return h.R === R; const s = this.sv.home[k]; return s ? s === this.rid(R) : !!SIG['k:' + k]; }
 
   // ================= who is who =================
@@ -250,7 +255,7 @@ export class Quests {
     else if (s.k === 'fight') { const c = Array.isArray(s.at) ? s.at : this.standing(s.at, seed + 5), armed = this.S.fam?.guns?.length; d.o = { x: c[0], z: c[1], n: s.n, guns: armed ? s.guns || 0 : 0, waves: s.waves || [], heavy: armed ? s.heavy : 0, who: s.who, say: s.say }; }
     else if (s.k === 'face') { if (!k.at) { const m = this.me(), g = this.outside(q.g), near = hyp(m.x - g.x, m.z - g.z) < 60; k.at = ['way', 'near'].includes(s.at) ? near ? kerb(g.x, g.z, 16, 42, seed) : kerb(m.x * .5 + g.x * .5, m.z * .5 + g.z * .5, 0, 30, seed) : this.standing(s.at, seed + 5); } if (k.bad) this.turnUgly(q, s); else { d.a = new Actor(sc, s.men ? tough(0, s.shirt) : { ...s.look }, k.at[0], k.at[1], seed % 6); d.m = []; for (let i = 1; i < (s.men || 1); i++) d.m.push(new Actor(sc, tough(i, s.shirt), k.at[0] + (i % 2 ? 1.1 : -1.1), k.at[1] + .5, seed % 6)); } this.quiet(); }
     else if (s.k === 'away') { k.c ??= 0; if (this.S.fam?.guns?.length) d.C = { n: s.n, who: s.who, say: s.say }; this.quiet(); }
-    else if (s.k === 'meet') { d.a = new Actor(sc, { ...s.look }, s.at[0], s.at[1], seed % 6); }
+    else if (s.k === 'meet') { const l = typeof s.at === 'string' ? this.loc(s.at, q) : null, p = l ? openSpot(l.x, l.z, 4, seed % 9973) : s.at; d.a = new Actor(sc, { ...s.look }, p[0], p[1], seed % 6); }
     else if (s.k === 'tail') { const g = s.from === 'giver' ? this.outside(this.giver(q)) : this.loc(s.from, q), f = spot(g.x, g.z, 13, 30, seed), b = this.loc(s.at, q), e = spot(b.x, b.z, 0, 22, seed + 3); d.a = new Actor(sc, { ...s.look }, f[0], f[1], seed % 6); d.path = walkway(f[0], f[1], e[0], e[1], seed % 2 ? 1 : -1); d.on = 0; d.seen = 0; }
     else if (s.k === 'chase') { const a = this.loc(s.from, q), b = this.loc(s.at, q); d.r = new Runaway(sc, this.mat, s.what, walkway(a.x, a.z, b.x, b.z, 1), s.sp); }
     else if (s.k === 'look') { k.v ??= this.S.look?.[s.w] || 0; } else if (['did', 'horn', 'slide', 'stay', 'fast'].includes(s.k)) { k.c ??= 0; }
@@ -329,7 +334,7 @@ export class Quests {
     if (this.spk?.n === n && this.spk.m?.parent) return this.spk.m; const w = this.walk, R = w.foot.room, K = R?.built?.keep; for (const k in this.npcs) if (PEOPLE[k].name === n && this.npcs[k].visible) return this.npcs[k]; for (const q of this.act) { const s = q.def.steps[q.i]; if (s?.n === n && q.d.a) return q.d.a.m; if (q.a && (q.g.n || q.name) === n) return q.a.m; } const J = w.jobs, c = J && [...Object.values(J.crew?.all || {}), ...(J.folk || []), ...(J.extra || [])].find(q => q.m?.visible && (q.name === n || q.who?.name === n)); return c?.m || (K?.m && (w.nameAt(R) === n || J?.keeper?.(R)?.name === n) ? K.m : null);
   }
   /** customers are part of the room, so the room moves whichever one is speaking */
-  patron(o) { const V = this.tkv, p = o?.folk && o.folk[0].built?.people[o.folk[1]], u = o?.folk?.[0].built?.mat?.uniforms?.uTk?.value; if (V && V !== u) V.z = 0; this.tkv = u || null; this.spkI = o?.folk?.[1] ?? -1; if (!u || !p) return; const g = o.folk[0].built.g, q = g.worldToLocal(new THREE.Vector3(p.x, 0, p.z)); u.set(q.x, q.z, 1); }
+  patron(o) { const V = this.tkv, p = o?.folk && o.folk[0].built?.people[o.folk[1]], u = o?.folk?.[0].built?.mat?.uniforms?.uTk?.value; if (V && V !== u) V.z = 0; this.tkv = u || null; this.spkI = o?.folk?.[1] ?? -1; this.voices.seat = p?.F?.look || null; if (!u || !p) return; const g = o.folk[0].built.g, q = g.worldToLocal(new THREE.Vector3(p.x, 0, p.z)); u.set(q.x, q.z, 1); }
   /** the six customers nearest to you look about: at each other, at what they're doing, and at whoever has just come close */
   patrons(dt) {
     const f = this.walk.foot, me = this.me(), L = this.pats ||= []; let R = this.S.foot && f.room; if (!R) { let b = 11; for (const S of this.inner.live) if (S.street && S.built?.people.length) { const d = hyp(S.cx - me.x, S.cz - me.z); if (d < b) { b = d; R = S; } } } if (R && !(R.built?.people.length && R.built.mat?.uniforms?.uPp && R.faces)) R = null; if (R && !L.some(o => o.R === R)) L.push({ R, s: Array.from({ length: 6 }, () => ({ i: -1, a: 0, n: 0, l: 0, A: 0, N: 0, L: 0, t: 0 })) });
@@ -338,7 +343,7 @@ export class Quests {
       if (on && (o.t = (o.t || 0) - dt) < 0) { o.t = .4; const far = i => hyp(P[i].x - me.x, P[i].z - me.z), l = P.map((_, i) => i).filter(i => far(i) < 9).sort((a, b) => far(a) - far(b)).slice(0, 6); for (const s of o.s) s.out = s.i >= 0 && !l.includes(s.i); for (const i of l) if (!o.s.some(s => s.i === i)) { const s = o.s.find(s => s.i < 0); if (s) Object.assign(s, { i, a: 0, n: 0, l: 0, t: Math.random() * 2, near: far(i) < 2.3, out: 0 }); } }
       o.s.forEach((s, e) => {
         if (s.i < 0) { U.uPp.value[e].z = 0; return; } const p = P[s.i], fc = o.R.faces[s.i] ?? 0, d = hyp(me.x - p.x, me.z - p.z), at = (x, z) => angDiff(fc, Math.atan2(x - p.x, z - p.z)), look = (x, z, m) => { const k = at(x, z); return Math.abs(k) < 2 ? clamp(k, -m, m) : 0; }; const close = d < 2.3;
-        if (!on || s.out) { s.A = s.N = s.L = 0; } else if (s.i === spk) { s.A = look(me.x, me.z, 1.05); s.N = 0; s.L = .05; s.t = 1; } else if (close && !s.near) { s.A = look(me.x, me.z, .95); s.N = 0; s.t = 1.3 + Math.random(); } else if ((s.t -= dt) < 0) { const k = Math.random(); s.t = 1.6 + Math.random() * 4; s.A = s.N = s.L = 0; let q = null, b = 2.6; P.forEach((o2, i) => { if (i !== s.i) { const D = hyp(o2.x - p.x, o2.z - p.z); if (D < b && Math.abs(at(o2.x, o2.z)) < 1.9) { b = D; q = o2; } } }); if (k < .34 && q) { s.A = look(q.x, q.z, .95); s.L = .03; if (Math.random() < .4) s.N = .16; } else if (k < .48 && d < 5) s.A = look(me.x, me.z, .9); else if (k < .66) s.N = .3; else if (k < .8) s.A = (Math.random() - .5) * 1.1; else if (k < .9) s.L = Math.random() < .5 ? .07 : -.05; } s.near = close;
+        if (!on || s.out) { s.A = s.N = s.L = 0; } else if (s.i === spk) { s.A = look(me.x, me.z, 1.05); s.N = 0; s.L = .05; s.t = 1; } else if (close && !s.near) { s.A = look(me.x, me.z, .95); s.N = 0; s.t = 1.3 + Math.random(); } else if ((s.t -= dt) < 0) { const k = Math.random(); s.t = 1.6 + Math.random() * 4; s.A = s.N = s.L = 0; let q = null, b = 2.6; P.forEach((o2, i) => { if (i !== s.i) { const D = hyp(o2.x - p.x, o2.z - p.z); if (D < b && Math.abs(at(o2.x, o2.z)) < 1.9) { b = D; q = o2; } } }); if (k < .34 && q) { s.A = look(q.x, q.z, .95); s.L = .03; if (d < 7) this.voices.murmur(p, o.R); if (Math.random() < .4) s.N = .16; } else if (k < .48 && d < 5) s.A = look(me.x, me.z, .9); else if (k < .66) s.N = .3; else if (k < .8) s.A = (Math.random() - .5) * 1.1; else if (k < .9) s.L = Math.random() < .5 ? .07 : -.05; } s.near = close; U.uMo.value[e] = on ? this.voices.mouthAt(p, s.i === spk) : 0;
         s.a = damp(s.a, s.A, 5, dt); s.n = damp(s.n, s.N, 5, dt); s.l = damp(s.l, s.L, 2.6, dt); if (s.out && Math.abs(s.a) + Math.abs(s.n) + Math.abs(s.l) < .02) { s.i = -1; U.uPp.value[e].z = 0; return; } live += Math.abs(s.a) + Math.abs(s.n) + Math.abs(s.l);
         if (p.lx === undefined) { const q = g.worldToLocal(new THREE.Vector3(p.x, 0, p.z)); p.lx = q.x; p.lz = q.z; } const F = fc - o.R.yaw, ln = p.ln || 0; U.uPp.value[e].set(p.lx + Math.sin(F) * ln, p.lz + Math.cos(F) * ln, p.y, s.a); U.uPn.value[e].set(Math.sin(F), Math.cos(F), s.n, s.l);
       });
