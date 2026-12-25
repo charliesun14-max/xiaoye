@@ -10,6 +10,7 @@ import { FLOOR, SHINY, WOOD, STEEL, SCREEN } from './kit.js';
 import { person } from './models.js';
 import { Interiors } from './interiors.js';
 import { LIFE, STREET } from './life.js';
+import { Onlook } from './onlook.js';
 import { Talkers } from './talkers.js';
 import { lm } from './city.js';
 
@@ -54,7 +55,7 @@ const HERE = ['Keep your voice down.', 'Is that Yun\'s kid?', 'Don\'t stare.', '
 
 export class Street {
   constructor(scene, c) {
-    Object.assign(this, c); this.scene = scene; this.r = rng(6060); this.noise = 0; this.list = []; this.lay(); this.says = []; this.st = 2; this.talkers = new Talkers(this); const el = document.getElementById('says'); this.el = Array.from({ length: 3 }, () => { const p = document.createElement('p'); p.hidden = true; el.append(p); return p; });
+    Object.assign(this, c); this.scene = scene; this.r = rng(6060); this.noise = 0; this.list = []; this.lay(); this.says = []; this.st = 2; this.talkers = new Talkers(this); this.onlook = new Onlook(this); const el = document.getElementById('says'); this.el = Array.from({ length: 3 }, () => { const p = document.createElement('p'); p.hidden = true; el.append(p); return p; });
     this.makeSteam(); this.makeCats(); this.makeBags(); this.mt = 0; this.mb = 0;
   }
   // ---- where everything goes
@@ -119,7 +120,7 @@ export class Street {
     if (!B || !this.snd.ok || Math.abs(f.v) > 9 || this.S.mode === 'game') return; const v = (1 - bd / 26) ** 1.6 * .8, dance = B.key === 'xdance', band = B.key === 'sky', sad = !dance && !band && B.v % 3 === 2, len = dance ? 60 / 124 / 2 : band ? 60 / 104 / 2 : sad ? .42 : 60 / 92 / 2; if ((this.mt -= dt) > 0) return; this.mt += len; if (this.mt < -len) this.mt = 0; const i = this.mb++, n = this.snd, P = [0, 2, 4, 7, 9, 12, 14, 16], root = sad ? 293 : dance ? 220 : 196, hz = s => root * 2 ** (s / 12);
     const H = (i * 7 + (i >> 4) * 5 + (i >> 3)) % 11; if (dance) { if (i % 2 === 0) n.note(i % 4 ? 160 : 70, .06, 0, 'sine', v * 1.3); else n.note(5200, .02, 0, 'square', v * .12); if (H < 8) n.note(hz(P[H] + 12), len * .8, 0, 'square', v * .28); if (i % 4 === 0) n.note(hz([0, 0, 5, 7][(i >> 4) % 4] - 12), len * 2, 0, 'sawtooth', v * .25); } else if (sad) { if (i % 2 === 0 && H < 8) n.note(hz(P[H]), len * 2.4, 0, 'sawtooth', v * .28); } else { const ch = [[0, 4, 7], [-3, 0, 4], [5, 9, 12], [7, 11, 14]][(i >> 3) % 4]; n.note(hz(ch[[0, 1, 2, 1, 2, 1, 2, 1][i % 8]]), len * 3, 0, 'triangle', v * .8); if (i % 8 === 0) n.note(hz(ch[0] - 12), len * 6, 0, 'triangle', v * .7); if (band && i % 2 === 0) n.note(i % 4 ? 190 : 74, .06, 0, 'sine', v * 1.1); if (H < 6 && (i >> 5) % 2) n.note(hz(P[H] + 12), len * 1.6, 0, 'sine', v * .7); }
   }
-  step(dt, f, playing) { const t = performance.now() / 1000; this.stepSteam(dt); this.stepCats(t); this.stepBags(dt, f); this.stepSays(dt, f, playing); if (playing) this.stepMusic(dt, f); }
+  step(dt, f, playing) { const t = performance.now() / 1000; this.stepSteam(dt); this.stepCats(t); this.stepBags(dt, f); this.stepSays(dt, f, playing); if (playing) { this.stepMusic(dt, f); this.onlook.step(dt, f); } }
   shade(s, near) { for (const p of this.bags) if (p.m.visible && near(p.x, p.z)) s.add(p.x, p.m.position.y, p.z, 0, .8, .8); for (const R of this.list) if (R.shown && R.built?.people && near(R.cx, R.cz)) for (const p of R.built.people) s.add(p.x, R.fy + p.fy, p.z, 0, .75, .75); }
 }
 const V = new THREE.Vector3(), V2 = new THREE.Vector3();
