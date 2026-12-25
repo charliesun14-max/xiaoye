@@ -6,6 +6,8 @@ import { skin } from './bodywork.js';
 const LEG_L = 1, LEG_R = 2, ARM_L = 3, ARM_R = 4, PI = Math.PI, W1 = [1, 1, 1];
 /** in the emissive slot: how the light falls on it */
 const SKIN = -1, HAIR = -2;
+/** White hair is never as bright as paper: a street lamp would burn it out. And no two old heads are the same gray: some keep a lot of black in it, some go yellowish or bluish */
+const grayed = (c, o) => { const l = (c[0] + c[1] + c[2]) / 3, s = Math.max(...c) - Math.min(...c); if (l < .3 || s > .22) return c; const h = hash(`${o.shirt}${o.pants}${o.seed ?? ''}${o.look ?? ''}${o.yaw ?? ''}gray`), k = [.44, .32, .21, .38, .13][h % 5] / l, t = [[1, 1, 1], [1.05, 1, .88], [.94, .98, 1.08]][(h >>> 3) % 3]; return c.map((v, i) => v * k * t[i]); };
 const pw = (v, k) => Math.sign(v) * Math.abs(v) ** k, mix3 = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 /** one cross-section, starting and ending at the back. w: half width, f and b: how far forward and back */
 const ring = (y, w, f, b, n, e = .86) => { const r = [], m = (f + b) / 2, h = (f - b) / 2; for (let i = 0; i <= n; i++) { const a = -PI / 2 + i / n * TAU; r.push([pw(Math.cos(a), e) * w, y, m + pw(Math.sin(a), e) * h]); } return r; };
@@ -35,7 +37,7 @@ function headSkin(g, HD, F, c, N, hair) {
     const l = [sh * (1 + .06 * rosy), sh * (1 - .075 * rosy), sh * (1 - .05 * rosy - .03 * bag)]; for (let k = 0; k < 3; k++) { const a = g.cl[q + k] * l[k]; g.cl[q + k] = a + (dark[k] - a) * st; } }
 }
 export function personGeo(o = {}) {
-  const g = new GB(), hi = !!o.detail, lo = !!o.lod, tb = (a, b, r0, r1, c, em, ax, k) => g.tube(a[0], a[1], a[2], b[0], b[1], b[2], r0, r1, k, c, em, ax, 0), skn = [...col(o.skin || '#e2ae86')], sh = o.shirt ? col(o.shirt) : W1, pt = o.pants ? col(o.pants) : W1, hair = col(o.hair || '#17141a'), S1 = o.shirt ? 0 : 1, S2 = o.pants ? 0 : 2, A = [S1, 0], B0 = [S2, 0], N = [0, 0];
+  const g = new GB(), hi = !!o.detail, lo = !!o.lod, tb = (a, b, r0, r1, c, em, ax, k) => g.tube(a[0], a[1], a[2], b[0], b[1], b[2], r0, r1, k, c, em, ax, 0), skn = [...col(o.skin || '#e2ae86')], sh = o.shirt ? col(o.shirt) : W1, pt = o.pants ? col(o.pants) : W1, hair = grayed(col(o.hair || '#17141a'), o), S1 = o.shirt ? 0 : 1, S2 = o.pants ? 0 : 2, A = [S1, 0], B0 = [S2, 0], N = [0, 0];
   if (!o.skin) { const q = hash('s' + (o.hair || '') + (o.shirt || '') + (o.pants || '')) % 97 / 96, k = .86 + .2 * q; skn[0] *= k; skn[1] *= k * (.97 + .05 * q); skn[2] *= k * (.93 + .1 * q); } // nobody's skin is quite the same color either
   if (lo) g.limb = (a, b, r0, r1, c, em, ax) => tb(a, b, r0, r1, c, em, ax, 4);
   const H = hash(o.seed ?? `${o.hair}${o.shirt}${o.pants}${o.cap}${o.long}${o.beard}${o.look ?? ''}`), fem = o.f ?? !!(o.long || o.dress || o.bun), T = fem ? WOMAN : MAN, n = hi ? 20 : lo ? 6 : 12, seg = hi ? 9 : lo ? 4 : 6;

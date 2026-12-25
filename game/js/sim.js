@@ -63,11 +63,15 @@ export class Traffic {
     if (j < 0) { const end = me.on.map(q => o.dir > 0 ? q[1] : q[0]).find(q => (q - o.s) * o.dir > 0); if (end === undefined) { o.dead = 1; return; } o.next = { j: -1, C: { c: end, w: 0 }, act: 'u' }; return; } const C = cs[j], opts = []; // a road that just stops: turn round
     if (onward(me, C.c, o.dir)) opts.push('s', 's', 's');
     for (const nd of [1, -1]) if (onward(C, me.c, nd)) { const right = o.h ? nd === o.dir : nd === -o.dir; opts.push(nd); if (right) opts.push(nd); }
+    // far from you, the ways that lead towards you are more likely: the streets you can see fill up, and nobody has to appear out of nowhere
+    const P = this.at, jx = P && P.x - (o.h ? C.c : me.c), jz = P && P.z - (o.h ? me.c : C.c), d = P ? Math.hypot(jx, jz) : 0;
+    if (d > 45 && this.near < 13) for (const a of [...new Set(opts)]) { const along = a === 's' ? o.h : !o.h, w = (a === 's' ? o.dir : a) * (along ? jx : jz) / d; if (w > .25) opts.push(a, a, a, a); }
     o.next = { j, C, act: opts.length ? r.pick(opts) : 'u' };
   }
   step(dt, t, pl, hour, cam) {
     this.clock = t; const sig = signalAt(t), want = Math.round(this.max * (this.thin || 1) * (hour < 23 ? 1 : hour < 28 ? lerp(1, .52, (hour - 23) / 3 > 1 ? 1 : (hour - 23) / 3) : .6)), P = pl;
-    for (let i = this.v.length - 1; i >= 0; i--) { const o = this.v[i]; if (o.dead || Math.hypot(o.x - P.x, o.z - P.z) > 215) this.v.splice(i, 1); }
+    this.at = P; this.near = 0;
+    for (let i = this.v.length - 1; i >= 0; i--) { const o = this.v[i], dx = o.x - P.x, dz = o.z - P.z, d = Math.hypot(dx, dz); if (d < 60) this.near++; if (o.dead || d > 215 || cam && d > 135 && dx * cam.x + dz * cam.z < -d * .2) this.v.splice(i, 1); }
     for (let k = 0; k < 2 && this.v.length < want; k++) this.spawn(P.x, P.z, 75, cam);
     const all = this.extra ? this.v.concat(this.extra) : this.v, flat = this.flat, S = this.still(P, dt), U = this.urgent?.() || []; // sirens, and anybody leaning on the horn: { x z yaw r }
     for (const o of this.v) {
