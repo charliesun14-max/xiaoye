@@ -10,6 +10,7 @@ import { FLOOR, SHINY, WOOD, STEEL, SCREEN } from './kit.js';
 import { person } from './models.js';
 import { Interiors } from './interiors.js';
 import { LIFE, STREET } from './life.js';
+import { Talkers } from './talkers.js';
 import { lm } from './city.js';
 
 const PI = Math.PI, out = (k, am = '#4a4438', c = '#ffd09a', l = 1.5) => { k.lamps(1, 1, l, c, am, 'none', .14); k.wc = '#4a4a58'; k.doors.push({ x: k.w / 2, z: 0, yaw: 0, hw: 0, L: k.w }); };
@@ -53,7 +54,7 @@ const HERE = ['Keep your voice down.', 'Is that Yun\'s kid?', 'Don\'t stare.', '
 
 export class Street {
   constructor(scene, c) {
-    Object.assign(this, c); this.scene = scene; this.r = rng(6060); this.noise = 0; this.list = []; this.lay(); this.says = []; this.st = 2; const el = document.getElementById('says'); this.el = Array.from({ length: 3 }, () => { const p = document.createElement('p'); p.hidden = true; el.append(p); return p; });
+    Object.assign(this, c); this.scene = scene; this.r = rng(6060); this.noise = 0; this.list = []; this.lay(); this.says = []; this.st = 2; this.talkers = new Talkers(this); const el = document.getElementById('says'); this.el = Array.from({ length: 3 }, () => { const p = document.createElement('p'); p.hidden = true; el.append(p); return p; });
     this.makeSteam(); this.makeCats(); this.makeBags(); this.mt = 0; this.mb = 0;
   }
   // ---- where everything goes
@@ -103,7 +104,7 @@ export class Street {
   /** something shouted by somebody in particular, over whatever else is being said. at: () => [x, y, z] */
   shout(at, s, far = 26) { const c = this.cam.position, P = at(); if (Math.hypot(P[0] - c.x, P[2] - c.z) > far) return; let i = [0, 1, 2].find(k => !this.says.some(q => q.i === k)); if (i === undefined) { const o = this.says.filter(q => !q.far).sort((a, b) => a.t - b.t)[0] || this.says[0]; i = o.i; this.says.splice(this.says.indexOf(o), 1); } const T = 2.6 + s.length * .05; this.says.push({ i, at, s, t: T, T, far }); }
   stepSays(dt, f, playing) {
-    this.st -= dt; const quiet = !playing || this.S.mode !== 'ride' || Math.abs(f.v) > 9; if (quiet) { for (const q of this.says) q.t = Math.min(q.t, .15); } else if (this.st < 0 && this.says.length < 2) { this.st = 1.6 + Math.random() * 2.6; this.talk(f); }
+    this.st -= dt; const quiet = !playing || this.S.mode !== 'ride' || Math.abs(f.v) > 9; if (quiet) { for (const q of this.says) q.t = Math.min(q.t, .15); } else if (this.st < 0 && this.says.length < 2 && !this.talkers.busy()) { this.st = 1.4 + Math.random() * 2.4; if (Math.random() > .82 || !this.talkers.pick(f)) this.talk(f); } this.talkers.step(dt, f, quiet); if (!quiet) this.talkers.stare(dt, f);
     const c = this.cam; this.says = this.says.filter(q => (q.t -= dt) > 0); const used = new Set(); for (const q of this.says) { const P = q.at(); V.set(P[0], P[1], P[2]); const d = V.distanceTo(c.position); V.project(c); const e = this.el[q.i]; used.add(q.i); const vis = V.z < 1 && Math.abs(V.x) < .92 && V.y < .86 && V.y > -.6 && d < (q.far || 17); e.hidden = !vis; if (vis) { if (e.textContent !== q.s) { e.textContent = q.s; e.hw = e.offsetWidth / 2 + 8; } const k = clamp(1.15 - d * .035, .66, 1); e.style.transform = `translate(${clamp((V.x * .5 + .5) * innerWidth, e.hw, innerWidth - e.hw).toFixed(1)}px,${((.5 - V.y * .5) * innerHeight).toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(2)})`; e.style.opacity = Math.min(1, q.t * 5, (q.T - q.t) * 6); } } this.el.forEach((e, i) => { if (!used.has(i)) e.hidden = true; });
   }
   talk(f) {
