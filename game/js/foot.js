@@ -24,7 +24,7 @@ export class Foot {
     if (R) {
       const q = R.rect, m = r0 + .05; if (!(skipX < -.5)) this.x = Math.max(this.x, q[0] + m); if (!(skipX > .5)) this.x = Math.min(this.x, q[2] - m); if (!(skipZ < -.5)) this.z = Math.max(this.z, q[1] + m); if (!(skipZ > .5)) this.z = Math.min(this.z, q[3] - m);
       if (R.built) for (const b of R.built.boxes) { if (b.y > 1.5 || b.y + b.h < .13 || b.w && (skipX || skipZ)) continue; this.push(b, r0); }
-    } else for (const s of solidsNear(this.x, this.z)) { if (s.h < .3 && s.h > 0 || !bars(s, this.y)) continue; if (s.b) { const B = s.b, I = { x0: B.I[0], z0: B.I[1], x1: B.I[2], z1: B.I[3] }; if (s.lo > 3) continue; if (!(skipX || skipZ)) this.push(I, r0 + .03); for (const p of B.pil) this.push(p, r0); if (B.boxes) for (const p of B.boxes) this.push(p, r0); } else if (!(s.door && (skipX || skipZ))) this.push(s, r0); }
+    } else for (const s of solidsNear(this.x, this.z)) { if (s.h < .3 && s.h > 0 || !bars(s, this.y) || s.lo > 3) continue; if (s.b) { const B = s.b, I = { x0: B.I[0], z0: B.I[1], x1: B.I[2], z1: B.I[3] }; if (!(skipX || skipZ)) this.push(I, r0 + .03); for (const p of B.pil) this.push(p, r0); if (B.boxes) for (const p of B.boxes) this.push(p, r0); } else if (!(s.door && (skipX || skipZ))) this.push(s, r0); }
     const X = this.extra?.(); if (X && !R) this.push({ x0: X.x - .12, x1: X.x + .12, z0: X.z - .12, z1: X.z + .12 }, r0 + .25);
     // through the doorway?
     if (G) { const { d } = G, o = (this.x - d.x) * d.nx + (this.z - d.z) * d.nz; if (this.room === d.in && o > .02) this.enter(d.out || null); else if (this.room !== d.in && o < -.02) this.enter(d.in); }
