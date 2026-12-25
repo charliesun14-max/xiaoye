@@ -13,6 +13,7 @@ const MAP = {
   phone: { [A]: 'KeyE', [B]: 'Escape', [BACK]: 'Tab', [START]: 'Tab' },
   photo: { [A]: 'KeyE', [X]: 'KeyX', [Y]: 'KeyF', [B]: 'Escape', [LB]: 'Comma', [RB]: 'Period', [START]: 'Escape', ...ARROWS },
   game: { [A]: 'KeyE', [X]: 'KeyE', [B]: 'Escape', [START]: 'Escape', ...ARROWS },
+  sport: { [A]: 'KeyE', [X]: 'Space', [B]: 'KeyF', [Y]: 'Space', [LB]: 'KeyQ', [BACK]: 'Escape', [START]: 'Escape' },
   talk: { [A]: 'KeyE', [X]: 'KeyE', [B]: 'KeyE' }, sit: { [A]: 'KeyE', [B]: 'KeyE', [X]: 'KeyE', [START]: 'Escape' }, menu: { [B]: 'Escape', [START]: 'Escape' },
 };
 /** what's printed on the buttons */

@@ -13,7 +13,7 @@ export const med = (S, r) => S.foot ? 'road' : r.car?.q.med || 'road';
 export function sail(x0, z0, x1, z1) {
   const o = [], s = Math.sign(z1 - z0) || 1, notch = (x, z) => x > -444 && Math.abs(z) < 14; let x = x0, z = z0; // the platform at the end of the middle pier sticks out on both sides
   if (notch(x, z) && (notch(x1, z1) ? z * z1 < 0 : 1)) { const e = Math.sign(z || 1) * 18; o.push([Math.max(x - 2, -430), e]); z = e; } const end = notch(x1, z1) ? [Math.max(x1 - 2, -430), Math.sign(z1 || 1) * 18] : null, zt = end ? end[1] : z1;
-  for (const p of PIERS.filter(p => !p.pad).sort((a, b) => s * (a.z0 - b.z0))) { const m = (p.z0 + p.z1) / 2; if ((m - z) * (m - zt) > 0) continue; const mid = p.x0 < -410, t = (m - z) / (zt - z || 1), xm = x + ((end ? end[0] : x1) - x) * t, e = mid ? -447 : p.x0 - 8, g = mid ? 17 : 6; if (xm > e) o.push([e, m - s * g], [e, m + s * g]); }
+  for (const p of PIERS.filter(p => !p.pad && p.deck !== 2).sort((a, b) => s * (a.z0 - b.z0))) { const m = (p.z0 + p.z1) / 2; if ((m - z) * (m - zt) > 0) continue; const mid = p.x0 < -410 && !p.deck, t = (m - z) / (zt - z || 1), xm = x + ((end ? end[0] : x1) - x) * t, e = mid ? -447 : p.x0 - 8, g = mid ? 17 : p.deck ? (p.z1 - p.z0) / 2 + 6 : 6; if (xm > e) o.push([e, m - s * g], [e, m + s * g]); }
   if (end && (z0 !== z || !notch(x0, z0) || o.length)) o.push(end); o.push([x1, z1]); return o;
 }
 /** a place to come from, out on the river */

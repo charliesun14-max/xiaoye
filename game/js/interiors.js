@@ -13,6 +13,7 @@ import './rooms_seoul.js';
 import './rooms_shanghai.js';
 import './rooms_bund.js';
 import './rooms_arcade.js';
+import './rooms_arena.js';
 import { person } from './models.js';
 import { SPARE, trim, letGo } from './lean.js';
 

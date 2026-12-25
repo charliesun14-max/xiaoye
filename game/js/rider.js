@@ -8,7 +8,7 @@ const PI = Math.PI;
 export class Input {
   constructor() {
     this.k = {}; this.steer = 0; this.gas = 0; this.brake = 0; this.tx = 0; this.touch = false; this.tb = 0; this.on = {};
-    addEventListener('keydown', e => { if (e.target.closest?.('input,select')) return; const c = e.code; if (/^(Arrow|Space)/.test(c)) e.preventDefault(); if (!this.k[c]) this.on[c]?.(e); this.k[c] = 1; });
+    addEventListener('keydown', e => { if (e.target.closest?.('input,select')) return; const c = e.code; if (/^(Arrow|Space)/.test(c)) e.preventDefault(); if (!this.k[c] && !this.mute?.(c)) this.on[c]?.(e); this.k[c] = 1; });
     addEventListener('keyup', e => { this.k[e.code] = 0; }); addEventListener('blur', () => { this.k = {}; });
   }
   read() {
