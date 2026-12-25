@@ -139,6 +139,17 @@ export class Crowd {
       }
     }
   }
+  /** nobody walks through anybody: they drift a little to one side before they meet, and people who stand close leave each other room */
+  sort() { const H = this.gh ||= new Int16Array(1024); H.fill(-1); for (let i = 0; i < this.p.length; i++) { const p = this.p[i]; p.i = i; if (!p.ready || p.x > 9e4) continue; const h = (Math.imul(p.x >> 1, 73856093) ^ Math.imul(p.z >> 1, 19349663)) & 1023; p.gn = H[h]; H[h] = i; } }
+  apart(p, x, z, yaw, go, dt) {
+    const H = this.gh, fx = Math.sin(yaw), fz = Math.cos(yaw), L = p.low ?? 0; let ux = 0, uz = 0;
+    for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let i = H[(Math.imul((x >> 1) + a, 73856093) ^ Math.imul((z >> 1) + b, 19349663)) & 1023]; i >= 0; i = this.p[i].gn) {
+      const q = this.p[i]; if (q === p || q.kn || (q.low ?? 0) !== L) continue; const dx = x - q.x, dz = z - q.z; if (dx * dx + dz * dz > 7) continue;
+      if (go) { const f = dx * fx + dz * fz, l = dx * fz - dz * fx, on = q.wk && fx * Math.sin(q.yaw) + fz * Math.cos(q.yaw) < -.3, u = 1 - Math.hypot(f / (f < 0 ? on ? 2.6 : 1.4 : .75), l / .78); if (u <= 0) continue; const s = (Math.abs(l) > .05 ? Math.sign(l) : on ? -1 : p.i < q.i ? 1 : -1) * u * 3.4; ux += fz * s; uz -= fx * s; }
+      else if (!q.wk) { const d = Math.hypot(dx, dz), u = .74 - d; if (u <= 0) continue; const c = d > .02 ? dx / d : p.i < q.i ? 1 : -1, s = d > .02 ? dz / d : 0; ux += c * u * 3; uz += s * u * 3; }
+    }
+    if (ux || uz) { const v = Math.hypot(ux, uz), k = Math.min(v, 1.6) / v * dt; p.ox += ux * k; p.oz += uz * k; const o = Math.hypot(p.ox, p.oz); if (o > .95 && !p.wy) { p.ox *= .95 / o; p.oz *= .95 / o; } }
+  }
   /** something with wheels has been left on the pavement: walk round it, and never through it. True while it is in the way */
   round(p, x, z, yaw, go, dt) {
     let on = 0; for (const b of this.blocks) {
@@ -149,7 +160,7 @@ export class Crowd {
     } if (!on) p.wy = 0; return on;
   }
   step(dt, pl, hour, rain) {
-    for (const k of this.kinds) k.n = 0; let dn = 0, pn = 0; const cam = this.cam, look = cam.getWorldDirection(this.dir ||= new THREE.Vector3()), far = pl.in && !pl.in.open ? pl.in.up || pl.in.lvl > 0 ? 0 : 45 : 130; const phs = U.uTime.value % CYCLE, MV = this.movers, clk = this.clk || 0; (this.flat ||= []).length = 0; let un = 0; const busy = hour < 23 ? 1 : lerp(1, .22, clamp((hour - 23) / 3.5, 0, 1)), mb = hour < 24 ? 1 : lerp(1, .12, clamp((hour - 24) / 2, 0, 1)), MH = MARKET.h, inM = MH ? Math.hypot(pl.z - MARKET.c, clamp(pl.x, MARKET.a, MARKET.b) - pl.x) < 120 : Math.hypot(pl.x - MARKET.x, clamp(pl.z, MARKET.z0, MARKET.z1) - pl.z) < 120;
+    for (const k of this.kinds) k.n = 0; let dn = 0, pn = 0; const cam = this.cam, look = cam.getWorldDirection(this.dir ||= new THREE.Vector3()), far = pl.in && !pl.in.open ? pl.in.up || pl.in.lvl > 0 ? 0 : 45 : 130; this.sort(); const phs = U.uTime.value % CYCLE, MV = this.movers, clk = this.clk || 0; (this.flat ||= []).length = 0; let un = 0; const busy = hour < 23 ? 1 : lerp(1, .22, clamp((hour - 23) / 3.5, 0, 1)), mb = hour < 24 ? 1 : lerp(1, .12, clamp((hour - 24) / 2, 0, 1)), MH = MARKET.h, inM = MH ? Math.hypot(pl.z - MARKET.c, clamp(pl.x, MARKET.a, MARKET.b) - pl.x) < 120 : Math.hypot(pl.x - MARKET.x, clamp(pl.z, MARKET.z0, MARKET.z1) - pl.z) < 120;
     for (const p of this.p) {
       p.vis = 0; if (p.on > (p.mk ? mb : busy) || (p.mk && !inM)) continue; if (!p.ready) { this.place(p, pl.x, pl.z, p.x > 1e4); if (!p.ready) continue; }
       let bx, bz, yaw, amp; const F = this.fear, fd = F ? Math.hypot(p.x - F.x, p.z - F.z) : 99, run = fd < 42; if (run) { const w = p.mk ? Math.sign(p.s - (MH ? F.x : F.z)) || 1 : Math.sign((p.hz ? p.x - F.x : p.z - F.z)) || 1, e = p.mk ? p.s : p.t, end = p.mk ? w > 0 ? MARKET.b - 3 : MARKET.a + 3 : w > 0 ? p.b : p.a; p.cow = (e - end) * w > -.6; p.d = p.cow ? p.d : w; p.fr = 1; if (p.mk) p.stand = false; if (p.cr) p.go = 1; } else if (p.fr) { p.fr = 0; p.cow = false; } const q0 = p.mk ? p.s : p.t; const kn = p.kn, slow = kn ? 0 : p.sore > 0 ? .5 : 1; if (p.sore > 0) p.sore -= dt; if (run && !p.cow && !kn) { if (p.mk) p.s += p.d * dt * 3.4; else p.t += p.d * dt * 3.4; }
@@ -159,7 +170,7 @@ export class Crowd {
       if (run) { if (p.cow) { if (p.mk) { p.s = q0; if (MH) bx = q0; else bz = q0; } else { p.t = q0; if (p.hz) bx = q0; else bz = q0; } amp = 18.92; } else amp = 1.45; }
       // step out of the scooter's way
       let x = kn ? kn.x : bx + p.ox, z = kn ? kn.z : bz + p.oz; const dx = x - pl.x, dz = z - pl.z, d = Math.hypot(dx, dz), sp = Math.abs(pl.v), rad = pl.w === .5 ? .95 : .75 + (pl.w || .5) * .5 + Math.min(sp, 3) * .13, ox0 = p.ox, oz0 = p.oz;
-      if (kn) { } else if (d < rad && d > .01 && (sp < 3 || pl.w === .5)) { const lx = dx / d, lz = dz / d, k = (rad - d) * Math.min(1, dt * 13); const fx = Math.sin(pl.h), fz = Math.cos(pl.h), side = Math.sign(dx * fz - dz * fx) || 1; p.ox += (lx * .4 + fz * side) * k; p.oz += (lz * .4 - fx * side) * k; } else if (this.blocks?.length && this.round(p, x, z, yaw, amp > .3, dt)) { } else { const L = Math.hypot(p.ox, p.oz), k = L ? Math.min(L * .8, 1.15) * dt / L : 0; p.ox -= p.ox * k; p.oz -= p.oz * k; }
+      if (kn) { } else if (d < rad && d > .01 && (sp < 3 || pl.w === .5)) { const lx = dx / d, lz = dz / d, k = (rad - d) * Math.min(1, dt * 13); const fx = Math.sin(pl.h), fz = Math.cos(pl.h), side = Math.sign(dx * fz - dz * fx) || 1; p.ox += (lx * .4 + fz * side) * k; p.oz += (lz * .4 - fx * side) * k; } else if (this.blocks?.length && this.round(p, x, z, yaw, amp > .3, dt)) { } else { const L = Math.hypot(p.ox, p.oz), k = L ? Math.min(L * .8, 1.15) * dt / L : 0; p.ox -= p.ox * k; p.oz -= p.oz * k; } if (!kn && !run) this.apart(p, x, z, yaw, p.wk = amp > .3 && amp < 10, dt);
       if (MV && MV.length && !(kn && kn.s !== 'bump' && kn.s !== 'brace' && kn.s !== 'glare')) this.meet(p, x, z, MV, clk, dt);
       if (p.kn) { if (tumble(p, dt, this.thud ||= q => this.kn?.landed(q))) { const K = p.kn; x = K.x; z = K.z; amp = K.amp; if (down(p)) this.flat.push(K); } else { const K = p.kn; p.kn = null; if (p.mk) { const s = MH ? K.x : K.z; if (!p.stand) p.s = clamp(s, MARKET.a + 3, MARKET.b - 3); } else p.t = clamp(p.hz ? K.x : K.z, p.a, p.b); const nx = p.mk ? MH ? p.s : bx : p.hz ? p.t : p.c, nz = p.mk ? MH ? bz : p.s : p.hz ? p.c : p.t; bx = nx; bz = nz; p.ox = K.x - bx; p.oz = K.z - bz; } }
       if (!p.kn) { const sl = Math.hypot(p.ox - ox0, p.oz - oz0) / Math.max(dt, .004); if (amp < .3 && sl > .25 && sl < 6) amp = Math.min(.8, .3 + sl * .3); }
@@ -191,6 +202,6 @@ export class Parked {
 }
 /** soft dark pools under anything that moves */
 export class Shadows {
-  constructor(scene) { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, vertexShader: 'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 v;void main(){float d=length(v)*2.;gl_FragColor=vec4(0.,0.,.01,.62*smoothstep(1.,.35,d));}' }); this.m = new THREE.InstancedMesh(g, m, 260); this.m.frustumCulled = false; this.m.renderOrder = 2; scene.add(this.m); this.n = 0; }
+  constructor(scene) { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, vertexShader: 'varying vec2 v;varying float b;void main(){v=uv-.5;b=smoothstep(1.4,2.,length(instanceMatrix[0].xyz))*step(length(instanceMatrix[0].xyz)*1.3,length(instanceMatrix[2].xyz));gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 v;varying float b;void main(){vec2 q=abs(v)*2.,s=q*q;float d=mix(length(q),sqrt(sqrt(dot(s,s))),b);gl_FragColor=vec4(0.,0.,.01,mix(.62*smoothstep(1.,.35,d),.86*smoothstep(1.,.5,d),b));}' }); /* people stand in a round one, cars over a long dark one with corners */ this.m = new THREE.InstancedMesh(g, m, 260); this.m.frustumCulled = false; this.m.renderOrder = 2; scene.add(this.m); this.n = 0; }
   begin() { this.n = 0; } add(x, y, z, yaw, w, l) { if (this.n >= 260) return; D.position.set(x, y + .03, z); D.rotation.set(0, yaw, 0); D.scale.set(w, 1, l); D.updateMatrix(); D.scale.setScalar(1); this.m.setMatrixAt(this.n++, D.matrix); } end() { this.m.count = this.n; this.m.instanceMatrix.needsUpdate = true; }
 }

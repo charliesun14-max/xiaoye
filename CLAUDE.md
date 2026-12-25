@@ -75,6 +75,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `games.js` `games2.js` `games3.js` `arcade.js` | the activities |
 | **Picture and sound** | |
 | `render.js` `post.js` `cast.js` `glow.js` `pano.js` `puffs.js` | shaders and bloom, corners and edges, lamp shadows, light in the air, reflections, smoke |
+| `farlights.js` `grass.js` | the lights of traffic too far away to be real cars, and the city past the edges; blades of grass round the player, read off the ground meshes (kind 4) |
 | `core.js` `models.js` `people.js` `moped.js` `pose.js` | geometry builder, people, the scooter, how people move |
 | `lean.js` | memory. Still shapes go through `pack`, painted pictures through `letGo` |
 | `audio.js` | music and sound |

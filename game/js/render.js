@@ -14,7 +14,7 @@ export const U = {
   uHP: { value: V3() }, uHD: { value: V3(0, 0, 1) }, uHI: { value: 0 }, uKey: { value: .3 }, uRim: { value: 0 },
   uHill: { value: new THREE.Vector4(1e5, 1e5, 1, 0) }, uRT: { value: null }, uRM: { value: new THREE.Matrix4() }, uRefl: { value: 1 }, uNoise: { value: null },
   uCloud: { value: .5 }, uStars: { value: 0 }, uPan: { value: null }, uPlan: { value: 1 }, uShore: { value: new THREE.Vector2(1e5, 1e5) },
-  uMist: { value: 0 }, uFlash: { value: new THREE.Vector4(0, .3, 1, 0) }, uWind: { value: new THREE.Vector4(-.94, 0, .34, .1) }, uDrift: { value: new THREE.Vector2() },
+  uMist: { value: 0 }, uFlash: { value: new THREE.Vector4(0, .3, 1, 0) }, uWind: { value: new THREE.Vector4(-.94, 0, .34, .1) }, uDrift: { value: new THREE.Vector2() }, uMe: { value: new THREE.Vector4(1e6, 0, 0, .5) },
 };
 
 // lines and cells that average out, rather than sparkle, once they are smaller than a pixel. f is how much of the pattern one pixel covers
@@ -83,6 +83,9 @@ ${POSE.HEAD}
 #endif
 varying vec2 vUv; varying vec3 vW,vN; varying vec4 vC; flat varying vec2 vX;
 uniform float uTime; uniform vec4 uWind;
+#ifdef GRASS
+uniform vec4 uMe;
+#endif
 void main(){
   vUv=uv; vC=aCol; vX=aX;
   vec3 p=position, n=normal;
@@ -112,7 +115,7 @@ ${POSE.glsl(POSE.PRE)}
     #ifdef POSE
 ${POSE.glsl(POSE.POST)}
     #endif
-    if(aX.x>.5&&aX.x<1.5)vC.rgb*=iA.rgb; else if(aX.x>1.5)vC.rgb*=iB.rgb;
+    if(aX.x>.5&&aX.x<1.5)vC.rgb*=iA.rgb; else if(aX.x>2.5){float q=fract(sin(dot(iA.xyz,vec3(12.99,78.23,37.72))+dot(iB.xyz,vec3(26.65,49.38,64.17)))*43.7);vC.rgb=q<.24?vec3(.56,.55,.52):q<.5?vec3(.02,.02,.024):q<.64?vec3(.1,.11,.13):q<.75?vec3(.035,.05,.12):q<.86?vec3(.15,.075,.035):q<.94?vec3(.36,.29,.2):vec3(.3,.03,.035);} else if(aX.x>1.5)vC.rgb*=iB.rgb;
   #endif
   #if (defined(COLONLY)||defined(LEAF))&&!defined(PERSON)&&defined(USE_INSTANCING)
     if(aX.y>6.5){ float q=uTime*1.25+instanceMatrix[3].x*.7+instanceMatrix[3].z*.3; float k=max(0.,p.y-1.8)*(.8+uWind.w*3.2); p.x+=(sin(q)*.02+sin(q*2.7+p.z*2.+p.y)*.012+uWind.x*uWind.w*.012)*k; p.z+=(cos(q*.83)*.018+sin(q*3.1+p.x*2.)*.012+uWind.z*uWind.w*.012)*k; } // leaves in the wind
@@ -120,6 +123,11 @@ ${POSE.glsl(POSE.POST)}
   vec4 w=vec4(p,1.);
   #ifdef USE_INSTANCING
     w=instanceMatrix*w; n=mat3(instanceMatrix)*n;
+    #ifdef GRASS
+      { vec3 o=instanceMatrix[3].xyz; float t=max(position.y,0.)*instanceMatrix[1][1],g=1.-smoothstep(12.5,18.,distance(cameraPosition,o)+fract(o.x*7.3+o.z*3.1)*2.5); g*=smoothstep(.7,1.7,distance(cameraPosition,o)); float q=uTime*(1.1+uWind.w)+o.x*.55+o.z*.4;
+        w.xyz=o+(w.xyz-o)*g; vec2 d=o.xz-uMe.xz; float m=smoothstep(uMe.w+.35,uMe.w*.4,length(d))*step(abs(o.y-uMe.y),1.2); // it lies down where you step
+        w.xz+=(uWind.xz*(uWind.w*1.6+.12)*(.7+.5*sin(q))+vec2(sin(q*1.9+o.z),cos(q*1.6+o.x))*.09)*t*g+normalize(d+.001)*m*t*1.1; w.y-=m*t*.75*g; n=vec3(0.,1.,0.); }
+    #endif
     #ifdef USE_INSTANCING_COLOR
       #ifndef PERSON
       if(aX.x>.5)vC.rgb*=instanceColor;
@@ -224,7 +232,11 @@ void main(){
       float sk=vC.a<-.5&&vC.a>-1.5?1.:0.,hr=vC.a<-1.5?1.:0.,cl=1.-max(sk,hr); vec3 pv=normalize(cameraPosition-vW);
       { vec2 q=vUv*vec2(17.,30.)+vec2(0.,vUv.x*13.),i=floor(q),f=fract(q);f=f*f*(3.-2.*f);float w=mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y);a*=1.+cl*(w-.55)*.18*smoothstep(26.,9.,distance(cameraPosition,vW)); }
     #endif
-    vec3 L0=lightAt(vW,n,ao); vec3 c=a*L0*mix(1.,.3,clamp(vC.a*1.6,0.,1.)*open);
+    vec3 L0=lightAt(vW,n,ao);
+    #ifdef PERSON
+      { float m=dot(L0,vec3(.34,.5,.16)); if(m>.9)L0*=(.9+(m-.9)/(1.+(m-.9)*1.1))/m; } // under bright shop lights faces keep their color
+    #endif
+    vec3 c=a*L0*mix(1.,.3,clamp(vC.a*1.6,0.,1.)*open);
     #ifdef PERSON
       { float lum=dot(L0,vec3(.34,.5,.16)),d=max(dot(n,pv),0.); vec3 h=normalize(pv+vec3(.25,1.1,.15));
         c+=sk*(a*vec3(.20,.055,.03)*lum*(1.-d*.6)+L0*.05*pow(max(dot(n,h),0.),22.)); // blood under the skin, and a little shine on it
@@ -242,9 +254,9 @@ void main(){
       vec3 v=normalize(cameraPosition-vW);
       vec3 r=reflect(-v,n);
       if(vX.y>2.5){ vec3 zx=normalize(cross(n,vec3(0.,1.,0.)))*(vX.y<3.5?1.:-1.); c=mix(vec3(.3,.33,.38),cabin(vUv,vec3(dot(v,n),-v.y,-dot(v,zx))),smoothstep(75.,30.,distance(cameraPosition,vW)))*mix(.3,.86,uNight); e=vec3(0.); }
-      float met=vX.y>.5&&vX.y<1.5?1.:0., mt=vX.y>1.5&&vX.y<2.5?0.:1., fr=mix(.05+.68*pow(1.-max(dot(n,v),0.),4.2),.62,met)*mt; // aX.y: 1 is chrome, 2 has no shine at all
+      float met=vX.y>.5&&vX.y<1.5?1.:0., mt=vX.y>1.5&&vX.y<2.5?0.:1., fr=mix(.085+.68*pow(1.-max(dot(n,v),0.),3.4),.62,met)*mt; // aX.y: 1 is chrome, 2 has no shine at all
       vec3 s=mix(uHor,uZen,smoothstep(0.,.7,r.y))+lamp(vW.xz+r.xz*5.)*uNight*(.2+.4*smoothstep(-.2,.3,r.y))+pano(r,vW,.6)*uNight*smoothstep(26.,6.,hg(vW));
-      { float m=max(c.r,max(c.g,c.b)); c*=m>.5?(.5+(m-.5)/(1.+(m-.5)*2.4))/m:1.; } // pale paint under a street lamp keeps its shape
+      { float m=max(c.r,max(c.g,c.b)); c*=m>.34?(.34+(m-.34)/(1.+(m-.34)*2.1))/m:1.; c*=mix(1.,(.52+.48*smoothstep(.12,.85,hg(vW)))*(.66+.34*smoothstep(-.35,.6,n.y)),mt); } // pale paint under a street lamp keeps its shape
       c=mix(c,c*.35,met)+s*fr*(vC.a>.01?0.:1.);
     #endif
   #endif

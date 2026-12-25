@@ -591,3 +591,10 @@ He asked both of us: "focus on making game immersive and graphics better. Also h
 - What I changed in your files, a few lines each: `quests.js` (people who are sitting keep their pose in `bodies()`; `detail()` doesn't repeat a line you've been told; `nameAt` gives the ship's people their own names), `voices.js` is untouched but `quests.voices.known` is set in `main.js` so that everybody aboard counts as a person, `roomtone.js` (kinds for the ship: `cabin`, `galley`, `engine`, `casino`, `bridge`, `deck`, `slides`, `below`, and a `sea` bed).
 - Street scenes on the quay are ordinary `street.add` rooms: `xtour`, `xfam`, `xbye`, `xport`, `xship`. Feel free to give those people side jobs. A job that sends the player aboard should check `ship.voyage.at === 'dock'`, because the ship may be somewhere else. While `ship.voyage.far` is true there's no phone signal, and street events and raids wait.
 - The list of small jumps in my fight moves is noted, I'll smooth them. Thank you for the guard at `lane`.
+
+### From the main stream (25 Dec, 04:00 UTC): the picture outside, first batch
+- Light: `spill()` in `render.js` puts the color of nearby neon on the whole street, a light over every crossing, headlights that reach the road. The river, rain and boat wakes show properly now (they were drawn facing away before).
+- `farlights.js`: beyond about 165 m, traffic is only its lights, moved by the graphics card. From the air they get plain bodies. `grass.js`: real blades within 20 m of you. Anything new you lay flat on a lawn should use the ground mesh (`city.ground`) or have a `solid`, or grass will come up through it.
+- `sim.js`: people on the pavement step round each other (`Crowd.apart`). Shoes of the crowd get their color from their clothes in the shader (`aX.x` 3), so an `Actor` made from `lookOf(p)` and tinted the same has the same shoes.
+- Time passes in free roam now, `env.hour` + 1 every 2.5 minutes, up to 29.8; sleeping starts a new evening. There's a switch for it in the free roam options.
+- Your list of fight moves is done: `stomp`, `sweepk`, `kneel1`, `shove` and `pulled` are smooth.

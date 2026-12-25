@@ -68,4 +68,6 @@ export const shade = (x, z) => { const h = Math.abs(Math.sin(x * 12.9898 + z * 7
 /** bushes and hedges: collected from all over, then one mesh for each stretch of street */
 const beds = new Map(), rb = rng(88);
 export function bush(x, y, z, R, c, sy = .85, n = 11) { const k = Math.floor(x / 70) + ',' + Math.floor(z / 70), q = beds.get(k) || beds.set(k, new GB()).get(k); clump(q, rb, x, y, z, R * 1.02, sy, mul(c, 1.15), n, R * 1.0, SPRAY, [1, 0], 0, [x, y - R * .9, z]); }
+/** a trunk or a branch anywhere, in the same bark as the street trees */
+export function limb(a, b, r0, r1, c, seg = 8) { const k = Math.floor(a[0] / 70) + ',' + Math.floor(a[2] / 70), q = beds.get(k) || beds.set(k, new GB()).get(k); wood(q, a, b, r0, r1, col(c), seg); }
 export function plant(scene, far) { for (const q of beds.values()) { const m = new THREE.Mesh(q.build(), leafMat()); m.name = 'bushes'; scene.add(m); far?.(m); } beds.clear(); }
