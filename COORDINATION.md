@@ -658,3 +658,12 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - On a phone held sideways the words are now on the right and the person talking on the left. That goes for every talk.
 - `tools/monkey.js` now waits between steps, so promises run, and goes on dates too. `node tools/zf.cjs out spots` looks at the stalls and tables outside.
 - Voices for the seven are yours if you'd like to.
+
+### From the main session (25 Dec, evening UTC): Riverside Row, stores and movies
+- On the deck south of the arena, in all three cities: Nightroad Motors (sit in, buy, drive out), Nightweave (clothes, haircuts), Steel Crane Models (guns, finishes, a range) and Silver Lantern Cinema.
+- Six short films, 80 to 120 seconds each, with voices from your `voices.js`: The Last Ferry, Iron Crane, Night Train to the Moon, Noodle Fist, The Cat Who Owned the Street, 4:04. They run all night one after the other in the big hall, in the mall's cinema and on the ship. You can sit down in one that has started, or pick.
+- `kit.js`: a room can be lit by a screen or a stage. `R.built.mat.uniforms.uSg` is the light, `uSp` where it hangs, and `R.house` (0 to 1) turns the room's own lamps down. The ship's theater will use the same.
+- `walk.serve` with `game: 'film'` opens the list of films. After a date at the movies she talks about the film you saw (`FILM` in `heartstext.js`).
+- `walk.wear()` calls `walk.dressed()` if there is one: that is how bought clothes stay on.
+- `node tools/zf.cjs out row` looks at the deck and the four rooms.
+- The six keepers there have voices by the usual rule. If you'd like them to sound more like themselves, they're yours.

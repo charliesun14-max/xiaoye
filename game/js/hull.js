@@ -2,7 +2,7 @@
 // Everything is drawn in her own space: x across, y up, z = -s (s runs forward from the stern).
 import { THREE, GB, col, mul, rng, lerp, clamp, smooth, UVW, TAU } from './core.js';
 import { U, COMMON } from './render.js';
-import { pack } from './lean.js';
+import { pack, sheets } from './lean.js';
 import { SX, SZ, LEN, deckY, CAB, aft, beam, cells, RUNS_OUT, RUNS_IN, CORE, DOOR, NAME } from './shipplan.js';
 
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), W3 = [1, 1, 1];
@@ -207,7 +207,7 @@ export function buildHull(scene) {
   root.updateMatrixWorld(true); scene.add(root);
   /** take the painted window away while the real room is there, or put it back */
   const show = (key, on) => { const l = panes.get(key), a = pm.geometry.attributes.position; if (!l) return; for (const v of l) { for (let i = 0; i < 4; i++) a.array[(v + i) * 3 + 1] = on ? y0[v + i] : -90; a.addUpdateRange(v * 3, 12); } a.needsUpdate = true; };
-  return { root, mat, tex, panes, show, far: farM, body, top };
+  sheets.push(tex); return { root, mat, tex, panes, show, far: farM, body, top };
 }
 
 // ================= pools, slides, funnels, dome =================

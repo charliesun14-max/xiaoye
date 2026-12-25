@@ -96,6 +96,15 @@ export const CRASH = { warm: ['Oh! Careful! Are you okay?'], dry: ['I\'d like to
 export const SCARED = { warm: ['Who were they? Are you hurt? Talk to me!'], dry: ['So that\'s the kind of job you\'ve got.'], shy: ['I want to go somewhere with people. Please.'], bold: ['Did you SEE that? What is wrong with you? ...Are you okay?'], calm: ['We\'ll talk about that later. We will talk about it.'] };
 
 /** where you can go. p: price, w: what it\'s called when you ask, t: the name of the evening, at: what she says when you get there, on: what the activity is, best: a good score */
+/** what she says about the film you just saw together */
+export const FILM = {
+  ferry: ['He waited nine years to say one sentence. If you ever do that to me, I\'ll push you off the boat.', 'I cried at the end. You didn\'t see that.'],
+  crane: ['She won with a broom. I\'m going to go home and look at my broom differently.', 'Everybody in that yard saw how good she was. Nobody said a word to her. I know that feeling.'],
+  moon: ['I just called my grandmother from the bathroom. She was asleep. She said she wasn\'t.', 'It\'s a kids\' movie. I\'m not crying. It\'s the air in there.'],
+  fist: ['He fought the whole street and he didn\'t spill the soup. That\'s the kind of man I want.', 'Now I want noodles. That was a trick. That whole movie was a trick.'],
+  cat: ['We had a cat like that on our street. She had three names and four dinners.', 'I liked that nobody got hurt in it. I didn\'t know how much I needed that tonight.'],
+  lift: ['I\'m taking the stairs home. You\'re coming with me.', 'I wasn\'t scared. I was holding your arm because it was cold.'],
+  short: ['It\'s so short. Then again, so was the guy\'s night.', 'I know that street. I know that exact corner.'] };
 export const PLANS = {
   coffee: { n: 'Coffee', t: 'Coffee', ask: 'Do you want to get a coffee?', p: 180, at: ['It\'s warm in here. Good choice.', 'Can we sit by the wall? I like to see who comes in.'], easy: 1 },
   walk: { n: 'A walk by the river', t: 'A walk by the river', ask: 'Do you want to go for a walk by the river?', p: 0, at: ['I forget the river\'s even here. Isn\'t that stupid?', 'Let\'s sit for a bit. I want to look at it.'], easy: 1 },

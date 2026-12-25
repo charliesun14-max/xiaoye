@@ -2,6 +2,7 @@
 // arenaplan.js says where everything is. rooms_arena.js is the hall inside, sport.js and what it loads are the games.
 import { THREE, GB, col, mul, lerp, UVW, TAU } from './core.js';
 import { U, material } from './render.js';
+import { sheets } from './lean.js';
 import { canvasTex, FONT } from './paint.js';
 import { solid, PROM } from './plan.js';
 import { lm, LAMPS } from './city.js';
@@ -71,7 +72,7 @@ const wall = tex => new THREE.ShaderMaterial({ uniforms: { t: { value: tex }, a:
 
 export function buildArena(scene, mats, city) {
   const g = new GB(), D = DECK, y = DY, [A, B, E] = LOOK, tex = sheet(), M = material({ map: tex }), q = new GB(), add = (G, m) => { const o = new THREE.Mesh(G.build(), m); scene.add(o); return o; };
-  // ---- the deck: a steel edge, a line of light, what it floats on, what it's tied to
+  sheets.push(tex); // ---- the deck: a steel edge, a line of light, what it floats on, what it's tied to
   const edgeOf = [[D.x0, D.z0, D.x1, D.z0, 0, -1], [D.x0, D.z1, D.x1, D.z1, 0, 1], [D.x0, D.z0, D.x0, D.z1, -1, 0]]; { let z = D.z0; for (const [a, b] of WAYS) { edgeOf.push([D.x1, z, D.x1, a, 1, 0]); z = b; edgeOf.push([D.x1, a, PROM.x0, a, 0, -1], [D.x1, b, PROM.x0, b, 0, 1]); } edgeOf.push([D.x1, z, D.x1, D.z1, 1, 0]); }
   for (const [x0, z0, x1, z1, nx, nz] of edgeOf) { const L = Math.hypot(x1 - x0, z1 - z0), h = nz !== 0, P = (o0, o1, y0, y1, c, em, f) => h ? bx(g, x0, y0, Math.min(z0 + nz * o0, z0 + nz * o1), x1, y1, Math.max(z0 + nz * o0, z0 + nz * o1), c, em, f) : bx(g, Math.min(x0 + nx * o0, x0 + nx * o1), y0, z0, Math.max(x0 + nx * o0, x0 + nx * o1), y1, z1, c, em, f);
     P(0, .16, -1.1, y + .012, '#3a4149'); P(.16, .2, -.12, -.06, A, 2.6); P(-.02, .05, y + 1.1, y + 1.16, '#c4ccd2'); P(0, .03, y + 1.07, y + 1.1, h ? B : A, 2.2); P(0, .025, y + .2, y + .95, '#38505f', .05, 'FBLR'); const n = Math.max(1, Math.round(L / 2.2)); for (let i = 0; i <= n; i++) { const t = i / n, X = lerp(x0, x1, t) + nx * .01, Z = lerp(z0, z1, t) + nz * .01; bx(g, X - .035, y, Z - .035, X + .035, y + 1.1, Z + .035, '#7f898f', 0, 'FBLR'); if (i % 3 === 1 && L > 12) g.geo(new THREE.TorusGeometry(.3, .1, 6, 12), new THREE.Matrix4().makeRotationY(h ? 0 : PI / 2).setPosition(X + nx * .28, -.12, Z + nz * .28), col('#15161a')); } }

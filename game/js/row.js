@@ -2,6 +2,7 @@
 // rowplan.js says where everything is. rooms_row.js and rooms_movie.js are the rooms, store.js is what you can buy, theater.js is what's on.
 import { THREE, GB, col, mul, lerp, UVW, TAU, rng } from './core.js';
 import { U, material } from './render.js';
+import { sheets } from './lean.js';
 import { canvasTex, FONT } from './paint.js';
 import { solid, PROM } from './plan.js';
 import { lm, LAMPS } from './city.js';
@@ -16,7 +17,7 @@ const bx = (g, x0, y0, z0, x1, y1, z1, c, em = 0, f = 'FBLRTU') => g.box({ x: x0
 /** the front of a shop: s runs north from its southern corner, o comes out of it */
 const front = (S, x = S.x) => ({ x, z: S.z, tx: 0, tz: -1, nx: 1, nz: 0 });
 /** what the walls of a shop take up outside */
-const W = .4, foot = S => ({ x0: S.x - S.D - W, x1: S.x, z0: S.z - S.w - W, z1: S.z + W });
+const W = .4, /* a room's own wall stands a hand in front of the shell's */ IN = W - .05, foot = S => ({ x0: S.x - S.D - W, x1: S.x, z0: S.z - S.w - W, z1: S.z + W });
 
 /** before the ground is made: what you stand on, what stops you, and the light on it */
 export function layRow(city) {
@@ -61,7 +62,7 @@ const ledMat = tex => new THREE.ShaderMaterial({ uniforms: { t: { value: tex }, 
 
 export function buildRow(scene, mats, city) {
   const g = new GB(), q = new GB(), bu = new Bulbs(), tex = sheet(), M = material({ map: tex }), add = (G, m, n) => { const o = new THREE.Mesh(G.build(), m); o.name = n; scene.add(o); return o; }, y = Y, r = rng(83), o = { rooms: {} };
-  const sign = (f, k, s0, s1, y0, y1, out, em = 1.4) => q.wall(f, s0, s1, y0, y1, out, uv(k), [1, 1, 1], em, ON);
+  sheets.push(tex); const sign = (f, k, s0, s1, y0, y1, out, em = 1.4) => q.wall(f, s0, s1, y0, y1, out, uv(k), [1, 1, 1], em, ON);
   deck(g, y); gate(g, q, y);
   motors(g, q, sign, y); loom(g, sign, y); guns(g, sign, y, r); movie(g, sign, bu, y);
   // trees in lit pots, benches, and lines in the deck from door to door
@@ -100,7 +101,7 @@ function gate(g, q, y) {
 /** cars: a sheet of glass under a thin roof that sticks out a long way */
 function motors(g, q, sign, y) {
   const S = SHOPS.motors, F = foot(S), T = y + 6.42, f = front(S), dk = '#1a2028'; const X = F.x0, N = F.z0, Z = F.z1;
-  bx(g, X, y, N, X + W, T, Z, '#2a323c'); for (const [a, b] of [[N, N + W], [Z - W, Z]]) bx(g, X, y, a, F.x1, T, b, '#2a323c'); // three walls
+  bx(g, X, y, N, X + IN, T, Z, '#2a323c'); for (const [a, b] of [[N, N + IN], [Z - IN, Z]]) bx(g, X, y, a, F.x1, T, b, '#2a323c'); // three walls
   for (let i = 0; i < 26; i++) { const x = X + .5 + i * .78; for (const [z, s] of [[Z, 1], [N, -1]]) { bx(g, x, y + .3, Math.min(z, z + s * .14), x + .12, T - .1, Math.max(z, z + s * .14), i % 6 === 2 ? (s > 0 ? A : B) : '#3a444f', i % 6 === 2 ? 1.9 : 0, 'FBLR'); } } for (let i = 0; i < 28; i++) bx(g, X - .14, y + .3, N + .5 + i * .79, X, T - .1, N + .62 + i * .79, i % 7 === 3 ? E : '#3a444f', i % 7 === 3 ? 1.9 : 0, 'FBLR');
   // the frame of the glass, and the way in
   const c = S.w / 2, P = (a, b, p, h, co, em = 0, o0 = -.1, o1 = .06) => g.box(f, a, b, y + p, y + h, o0, o1, UVW, C(co), em, 'FBLRTU', em ? ON : [0, 0]); for (let i = 0; i <= 8; i++) { const s = i * S.w / 8; if (Math.abs(s - c) < 2.4) continue; P(s - .05, s + .05, 0, 6.3, '#39434e'); } for (const s of [-1, 1]) { P(c + s * 2.42 - .09, c + s * 2.42 + .09, 0, 6.3, '#39434e', 0, -.14, .14); P(c + s * 2.42 - .03, c + s * 2.42 + .03, .1, 3.3, s < 0 ? A : B, 2.8, .14, .17); } P(c - 2.42, c + 2.42, 3.3, 3.55, '#39434e', 0, -.14, .14); P(c - 2.3, c + 2.3, 3.34, 3.4, E, 2.8, .14, .17); P(0, c - 2.4, 0, .18, '#39434e'); P(c + 2.4, S.w, 0, .18, '#39434e'); P(0, S.w, 6.05, 6.34, '#39434e');
@@ -111,7 +112,7 @@ function motors(g, q, sign, y) {
 }
 /** clothes: stone and windows below, folded cloth of light above */
 function loom(g, sign, y) {
-  const S = SHOPS.loom, F = foot(S), T1 = y + 5.0, T2 = y + 9.4, f = front(S); bx(g, F.x0, y, F.z0, F.x0 + W, T1, F.z1, '#cfc6bf'); for (const [a, b] of [[F.z0, F.z0 + W], [F.z1 - W, F.z1]]) bx(g, F.x0, y, a, F.x1, T1, b, '#cfc6bf'); for (let i = 0; i < 9; i++) for (const [z, s] of [[F.z1, 1], [F.z0, -1]]) bx(g, F.x0 + .8 + i * 1.86, y + .5, Math.min(z, z + s * .03), F.x0 + 2.1 + i * 1.86, T1 - .6, Math.max(z, z + s * .03), i % 3 === 1 ? '#ffd9c8' : '#b9aea6', i % 3 === 1 ? .7 : 0, 'FBLRTU');
+  const S = SHOPS.loom, F = foot(S), T1 = y + 5.0, T2 = y + 9.4, f = front(S); bx(g, F.x0, y, F.z0, F.x0 + IN, T1, F.z1, '#cfc6bf'); for (const [a, b] of [[F.z0, F.z0 + IN], [F.z1 - IN, F.z1]]) bx(g, F.x0, y, a, F.x1, T1, b, '#cfc6bf'); for (let i = 0; i < 9; i++) for (const [z, s] of [[F.z1, 1], [F.z0, -1]]) bx(g, F.x0 + .8 + i * 1.86, y + .5, Math.min(z, z + s * .03), F.x0 + 2.1 + i * 1.86, T1 - .6, Math.max(z, z + s * .03), i % 3 === 1 ? '#ffd9c8' : '#b9aea6', i % 3 === 1 ? .7 : 0, 'FBLRTU');
   // the front: piers of pale stone round three openings. The room sets the glass
   pierced(g, f, -W, S.w + W, y, T1, .22, '#d8d0c9', LOOMF.map(([a, b, p, h]) => [a, b, y + p, y + h, 0]), [0, 0], 0); for (const [a, b, p, h, d] of LOOMF) { const e = (s0, s1, y0, y1, em, co) => g.box(f, s0, s1, y + y0, y + y1, .22, .26, UVW, C(co), em, 'FBLRTU', ON); e(a - .06, a, p, h + .06, 2.4, d ? A : B); e(b, b + .06, p, h + .06, 2.4, d ? A : B); e(a, b, h, h + .06, 2.4, d ? A : B); }
   bx(g, S.x - .3, T1 - .1, F.z0 - .15, S.x + 1.5, T1 + .14, F.z1 + .15, '#e8e2dc'); bx(g, S.x + 1.5, T1 - .06, F.z0 - .16, S.x + 1.54, T1 + .1, F.z1 + .16, B, 2.4); sign(f, 'loom', 2.6, 12.4, y + 3.78, y + 4.8, .24, .8); // the name
@@ -138,10 +139,12 @@ export const GUNF = [[1.2, 3.0, 0, 2.8, 1], [4.2, 10.8, .9, 2.8, 0]];
 /** movies: a dark box with ribs, a board all lit up over the doors, and a blade with the name down it */
 function movie(g, sign, bu, y) {
   const S = SHOPS.movie, F = foot(S), T = y + 12.6, f = front(S), c = S.w / 2, dk = '#1d1a22', P = (a, b, p, h, co, em = 0, o0 = 0, o1 = .1, fc = 'FBLRTU') => g.box(f, a, b, y + p, y + h, o0, o1, UVW, C(co), em, fc, em ? ON : [0, 0]);
-  bx(g, F.x0, y, F.z0, F.x0 + W, T, F.z1, dk); for (const [a, b] of [[F.z0, F.z0 + W], [F.z1 - W, F.z1]]) bx(g, F.x0, y, a, F.x1, T, b, dk); bx(g, F.x0 - .1, T, F.z0 - .1, F.x1 + .1, T + .3, F.z1 + .1, '#3a343e'); bx(g, F.x0 - .12, T + .1, F.z0 - .12, F.x1 + .12, T + .18, F.z1 + .12, E, 2.2, 'FBLR');
-  for (let i = 0; i < 28; i++) { const x = F.x0 + .7 + i * 1.22; for (const [z, s] of [[F.z1, 1], [F.z0, -1]]) { const w = .22 + .1 * Math.cos(i * .9); bx(g, x, y + .9, Math.min(z, z + s * w), x + .34, T - .3, Math.max(z, z + s * w), '#2e2833'); bx(g, x + .05, y + .5, Math.min(z + s * .02, z + s * .12), x + .29, y + .9, Math.max(z + s * .02, z + s * .12), '#ffcf8a', 1.6); } } for (let i = 0; i < 18; i++) bx(g, F.x0 - .24, y + .9, F.z0 + .6 + i * 1.24, F.x0, T - .3, F.z0 + .92 + i * 1.24, '#2e2833');
+  bx(g, F.x0, y, F.z0, F.x0 + IN, T, F.z1, dk); for (const [a, b] of [[F.z0, F.z0 + IN], [F.z1 - IN, F.z1]]) bx(g, F.x0, y, a, F.x1, T, b, dk); bx(g, F.x0 - .1, T, F.z0 - .1, F.x1 + .1, T + .3, F.z1 + .1, '#3a343e'); bx(g, F.x0 - .12, T + .1, F.z0 - .12, F.x1 + .12, T + .18, F.z1 + .12, E, 2.2, 'FBLR');
+  for (let i = 0; i < 28; i++) { const x = F.x0 + .7 + i * 1.22; for (const [z, s] of [[F.z1, 1], [F.z0, -1]]) { const w = .22 + .1 * Math.cos(i * .9); bx(g, x, y + .9, Math.min(z, z + s * w), x + .34, T - .3, Math.max(z, z + s * w), '#2e2833'); if (i % 4 === 1) bx(g, x + .62, y + 1.4, Math.min(z, z + s * .1), x + .72, T - .7, Math.max(z, z + s * .1), i % 8 === 1 ? '#ffb43a' : '#ff2a4a', 2.2, 'FBLRTU'); bx(g, x + .05, y + .5, Math.min(z + s * .02, z + s * .12), x + .29, y + .9, Math.max(z + s * .02, z + s * .12), '#ffcf8a', 1.6); } } for (let i = 0; i < 18; i++) { bx(g, F.x0 - .24, y + .9, F.z0 + .6 + i * 1.24, F.x0, T - .3, F.z0 + .92 + i * 1.24, '#2e2833'); if (i % 4 === 1) bx(g, F.x0 - .1, y + 1.4, F.z0 + 1.2 + i * 1.24, F.x0, T - .7, F.z0 + 1.3 + i * 1.24, i % 8 === 1 ? '#ffb43a' : '#ff2a4a', 2.2, 'FBLRTU'); }
+  // the name on the two sides the river sees
+  for (const e of [{ x: F.x0 - .3, z: F.z0, tx: 0, tz: 1, nx: -1, nz: 0, u: (F.z1 - F.z0) / 2 }, { x: F.x1, z: F.z0 - .36, tx: -1, tz: 0, nx: 0, nz: -1, u: (F.x1 - F.x0) / 2 }]) { g.box(e, e.u - 6.6, e.u + 6.6, y + 4.6, y + 9.2, -.3, .02, UVW, C('#b81c24')); for (const [a, b, p, h] of [[-6.75, 6.75, 4.45, 4.6], [-6.75, 6.75, 9.2, 9.35], [-6.75, -6.6, 4.6, 9.2], [6.6, 6.75, 4.6, 9.2]]) g.box(e, e.u + a, e.u + b, y + p, y + h, -.1, .1, UVW, C('#ffcf8a'), 2.4, 'FBLRTU', ON); sign(e, 'end', e.u - 6.2, e.u + 6.2, y + 4.76, y + 9.04, .06, 1.5); }
   // the doors: five pairs of glass with brass between them
-  P(-W, .8, 0, 4.0, '#4a2024', 0, -.1, .2); P(S.w - .8, S.w + W, 0, 4.0, '#4a2024', 0, -.1, .2); for (let i = 0; i <= 5; i++) { const s = .8 + i * (S.w - 1.6) / 5; P(s - .08, s + .08, 0, 3.6, '#c89a4a', 0, -.12, .16); } P(.8, S.w - .8, 3.45, 4.0, '#4a2024', 0, -.1, .2); P(.8, S.w - .8, 3.42, 3.47, '#ffd9a0', 2.6, .16, .2);
+  P(-W, .8, 0, 4.0, '#4a2024', 0, -.1, .2); P(S.w - .8, S.w + W, 0, 4.0, '#4a2024', 0, -.1, .2); for (let i = 0; i <= 5; i++) { const s = .8 + i * (S.w - 1.6) / 5; P(s - .08, s + .08, 0, 3.6, '#c89a4a', 0, -.12, .16); } P(.8, S.w - .8, 3.45, 4.0, '#4a2024', 0, -.1, .2); P(.8, S.w - .8, 3.40, 3.46, '#ffd9a0', 2.6, .17, .23);
   for (const a of [-.32, S.w - .72]) { P(a, a + 1.04, .55, 3.1, '#c89a4a', 0, .2, .28); } // frames for two posters
   // the board over the doors
   const m0 = 1, m1 = S.w - 1, o1 = 5.2; P(m0, m1, 4.0, 5.95, '#6a1a20', 0, .1, o1); P(m0 + .1, m1 - .1, 3.97, 4.0, '#2a1418', 0, .1, o1 - .1, 'U'); sign(f, 'board', m0 + .16, m1 - .16, y + 4.18, y + 5.77, o1 + .02, 1.05); for (const fr of [{ x: S.x + .1, z: S.z - m0, tx: 1, tz: 0, nx: 0, nz: 1 }, { x: S.x + o1, z: S.z - m1, tx: -1, tz: 0, nx: 0, nz: -1 }]) sign(fr, 'end', .1, o1 - .2, y + 4.18, y + 5.77, .02, 1.1);

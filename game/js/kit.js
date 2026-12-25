@@ -36,7 +36,7 @@ void main(){
 }`;
 const FRAG = /* glsl */`
 uniform sampler2D map,uLM; uniform vec4 uLMR; varying vec2 vUv; varying vec3 vP,vN,vW,vV; varying vec4 vC; flat varying vec2 vX;
-uniform vec3 uSz,uLc,uAm,uWc,uNa,uNb; uniform vec3 uNk; uniform vec4 uLn; uniform vec4 uBx[${MAXB}]; uniform int uBn; uniform float uOn,uTime,uNight; uniform vec4 uOp;
+uniform vec3 uSz,uLc,uAm,uWc,uNa,uNb; uniform vec3 uNk; uniform vec4 uLn; uniform vec4 uBx[${MAXB}]; uniform int uBn; uniform float uOn,uTime,uNight; uniform vec4 uOp,uSg,uSp;
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 ${SEAM}
 vec3 lamp(vec2 xz){vec3 l=texture2D(uLM,(xz-uLMR.xy)*uLMR.zw).rgb;l*=l*4.6;return l/(1.+l*.42);}
@@ -70,7 +70,7 @@ void main(){
   vec3 e=vec3(min(P.x,uSz.x-P.x),P.y,min(-P.z,P.z+uSz.y));
   float ao=1.; if(abs(n.x)<.5)ao*=mix(.6,1.,smoothstep(0.,.8,min(sd.x,sd.y))); if(abs(n.z)<.5)ao*=mix(.6,1.,smoothstep(0.,.8,min(sd.z,sd.w))); if(abs(n.y)<.5)ao*=mix(.62,1.,smoothstep(-.05,.6,P.y))*mix(.75,1.,smoothstep(0.,.5,uSz.z-P.y));
   if(k==1.){ float s=9.; for(int i=0;i<uBn;i++){ vec2 q=max(abs(P.xz-uBx[i].xy)-uBx[i].zw,0.); s=min(s,length(q)); } ao*=mix(.36,1.,smoothstep(-.02,.5,s)); }
-  L*=ao; vec3 st=lamp(vW.xz+vec2(0.))*uNight*.4*smoothstep(3.,0.,-P.z)*(.35+.65*max(n.z,0.)+.3*max(n.y,0.)); L=L*mix(.2,1.,uOn)+st*ao;
+  L*=ao; vec3 st=lamp(vW.xz+vec2(0.))*uNight*.4*smoothstep(3.,0.,-P.z)*(.35+.65*max(n.z,0.)+.3*max(n.y,0.)); L=L*mix(.2,1.,uOn)+st*ao; if(uSg.w>0.){ vec3 sd1=vec3(clamp(P.x,uSp.x-uSp.z*.55,uSp.x+uSp.z*.55),uSp.y,uSp.w)-P; float sq=dot(sd1,sd1); sd1/=sqrt(sq); L+=uSg.rgb*(max(dot(n,sd1),0.)*.85+.12)/(1.+sq*uSg.w)*mix(.6,1.,ao); }
   vec3 c=a*L*mix(1.,.35,clamp(vC.a,0.,1.));
   if(vC.a<-.5||k==0.&&vX.y>=1.&&(vX.y<3.||vX.y>=4.&&vX.y<5.||vX.y>=8.)){ // people: skin, hair and cloth
     float sk=vC.a<-.5&&vC.a>-1.5?1.:0.,hr=vC.a<-1.5?1.:0.,cl=1.-max(sk,hr),d=max(dot(n,v),0.),lum=dot(L,vec3(.34,.5,.16)); vec3 h=normalize(v+vec3(.25,1.1,.15)),T=normalize(vec3(-n.x*n.y,1.-n.y*n.y+.001,-n.z*n.y)); float th=dot(T,h);
@@ -88,7 +88,7 @@ void main(){
   gl_FragColor=vec4(c,k==1.?1.-.5*gl*(.3+.7*uOn):1.);
 }`;
 let smap = null; export const setRoomMap = t => { smap = t; };
-const roomMat = R => new THREE.ShaderMaterial({ polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -12, vertexShader: VERT, fragmentShader: FRAG, uniforms: { map: { value: smap }, uLM: U.uLM, uLMR: U.uLMR, uTime: U.uTime, uMo: { value: [0, 0, 0, 0, 0, 0] }, uNight: U.uNight, uSz: { value: new THREE.Vector3(R.w, R.D, R.H || H) }, uLc: { value: new THREE.Vector3(1, 1, 1) }, uAm: { value: new THREE.Vector3(.3, .3, .3) }, uWc: { value: new THREE.Vector3(1, 1, 1) }, uNa: { value: new THREE.Vector3() }, uNb: { value: new THREE.Vector3() }, uNk: { value: new THREE.Vector3() }, uLn: { value: new THREE.Vector4(2, 2, 1, .25) }, uBx: { value: Array.from({ length: MAXB }, () => new THREE.Vector4()) }, uBn: { value: 0 }, uOn: { value: 1 }, uOp: { value: new THREE.Vector4() }, uSt: { value: R.street || R.big ? 1 : 0 }, uDk: { value: 0 }, uTk: { value: new THREE.Vector3() }, uPp: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uPn: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) } } });
+const roomMat = R => new THREE.ShaderMaterial({ polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -12, vertexShader: VERT, fragmentShader: FRAG, uniforms: { map: { value: smap }, uLM: U.uLM, uLMR: U.uLMR, uTime: U.uTime, uMo: { value: [0, 0, 0, 0, 0, 0] }, uNight: U.uNight, uSz: { value: new THREE.Vector3(R.w, R.D, R.H || H) }, uLc: { value: new THREE.Vector3(1, 1, 1) }, uAm: { value: new THREE.Vector3(.3, .3, .3) }, uWc: { value: new THREE.Vector3(1, 1, 1) }, uNa: { value: new THREE.Vector3() }, uNb: { value: new THREE.Vector3() }, uNk: { value: new THREE.Vector3() }, uLn: { value: new THREE.Vector4(2, 2, 1, .25) }, uBx: { value: Array.from({ length: MAXB }, () => new THREE.Vector4()) }, uBn: { value: 0 }, uOn: { value: 1 }, uOp: { value: new THREE.Vector4() }, uSt: { value: R.street || R.big ? 1 : 0 }, uSg: { value: new THREE.Vector4() }, uSp: { value: new THREE.Vector4() }, uDk: { value: 0 }, uTk: { value: new THREE.Vector3() }, uPp: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uPn: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) } } });
 let gmat; const glassMat = () => gmat ||= new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, uniforms: { uHor: U.uHor, uZen: U.uZen, uNight: U.uNight, uLM: U.uLM, uLMR: U.uLMR },
   vertexShader: 'varying vec3 vW,vN,vP;void main(){vP=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*w;}',

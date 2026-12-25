@@ -53,6 +53,8 @@ export const FINE = [1, .75, .6, .5][CARE];
 function shrink(t, k) { const c = t.image, w = Math.round(c.width * k), h = Math.round(c.height * k); if (k >= 1 || c.width * c.height < 1.5e6) return; const n = document.createElement('canvas'); n.width = w; n.height = h; const g = n.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, w, h); c.width = c.height = 1; t.dispose(); t.image = n; t.needsUpdate = true; }
 /** put a picture on the graphics chip now, and give its canvas back. k: how much of its size a phone keeps */
 export function letGo(r, ...l) { const k = typeof l.at(-1) === 'number' ? l.pop() : 1; for (const t of l) { if (!t?.image?.getContext) continue; shrink(t, CARE ? FINE * k : 1); const c = t.image; r.initTexture(t); c.width = c.height = 1; t.lean = true; } }
+/** painted sheets that never change again: whoever paints one puts it here, and main.js lets go of them all when the city stands */
+export const sheets = [];
 /** the depth of a picture that won't be drawn again */
 export function trim(r, rt) {
   if (!r.properties) return; const gl = r.getContext(), p = r.properties.get(rt), d = p.__webglDepthbuffer; if (!d || Array.isArray(d) || !gl.framebufferRenderbuffer) return; r.setRenderTarget(rt);

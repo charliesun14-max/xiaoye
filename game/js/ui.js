@@ -2,6 +2,7 @@
 import { local } from './tongue.js';
 import { price } from './where.js';
 import { soFar } from './sofar.js';
+import { CARE } from './lean.js';
 import { clamp, TAU } from './core.js';
 import { VR, HR, alleys, slabs, hillPath, PROM, HILL, LMRECT, MARKET, streetAt } from './plan.js';
 import { STAMPS } from './places.js';
@@ -32,7 +33,7 @@ const ST = {
 const stampSvg = (s, on) => `<svg viewBox="-14 -14 108 108" class="stamp ${on ? 'on' : ''}" role="img" aria-label="${esc(s.en)}${on ? '' : ', not found yet'}"><circle cx="40" cy="40" r="50"/><circle cx="40" cy="40" r="45" stroke-width="1.4"/>${on ? `<g transform="translate(12 12) scale(.68)">${ST[s.id] || s.art || ''}</g><text x="40" y="82" text-anchor="middle">${s.zh}</text>` : '<text x="40" y="52" text-anchor="middle" class="q">?</text>'}</svg>`;
 
 // ---- map
-let base; const MK = 2;
+let base; const MK = CARE ? 1.5 : 2;
 function drawBase() {
   base = document.createElement('canvas'); const X0 = -420, Z0 = -300, W = 1010, H = 600; base.width = W * MK; base.height = H * MK; const g = base.getContext('2d'); g.scale(MK, MK); g.translate(-X0, -Z0);
   g.fillStyle = '#17333f'; g.fillRect(X0, Z0, W, H); g.fillStyle = '#2b2826'; g.fillRect(-376, Z0, W, H); g.fillStyle = '#22382c'; g.beginPath(); g.arc(HILL.x, HILL.z, HILL.R, 0, TAU); g.fill(); g.fillStyle = '#3a4a44'; g.fillRect(PROM.x0, Z0, PROM.x1 - PROM.x0, H);

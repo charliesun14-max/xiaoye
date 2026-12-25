@@ -83,6 +83,9 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `foot.js` `walk.js` `lifts.js` | walking, escalators, what E does, lifts |
 | `games.js` `games2.js` `games3.js` `arcade.js` | the activities |
 | `sport.js` `hoops.js` `soccer.js` `batting.js` `pitch.js` `arena.js` | the arena on the river: the matches you play, and the hall and deck they're in |
+| `row.js` `rowplan.js` `rooms_row.js` `rooms_movie.js` | Riverside Row on the deck south of the arena, in every city: outside, where everything is, and the four rooms (cars, clothes, guns, movies) |
+| `store.js` `wardrobe.js` `range.js` `guns.js` `gunshapes.js` | what you can buy there: cars to drive out, clothes and haircuts you wear, guns with finishes and a range to try them |
+| `theater.js` `reel.js` `films_a.js` `films_b.js` `films_c.js` | the movies: one picture shown in the hall you're nearest (`movie`, `cinema`, `s_cinema`), seats, curtain, posters, trailers over the door. A film is `film({...})` with scenes that draw at a time `t`, lines and a score. `node tools/films.cjs films_a.js out.png ferry` makes a sheet of its pictures without the game |
 | **Picture and sound** | |
 | `render.js` `post.js` `cast.js` `glow.js` `pano.js` `puffs.js` | shaders and bloom, corners and edges, lamp shadows, light in the air, reflections, smoke |
 | `farlights.js` `grass.js` | the lights of traffic too far away to be real cars, and the city past the edges; blades of grass round the player, read off the ground meshes (kind 4) |

@@ -161,7 +161,7 @@ export class Yards {
     for (const q of this.ours) q.step(dt); const F = this.fight; if (F) { F.t += dt; const B = this.brawl; if (B.src !== F.o) { this.fight = null; this.gone = 1; } else if (F.t > 1.5 && !B.on && !B.won && !B.wt) { if (!(B.lost > 0)) this.lost(); } }
     for (const q of this.men) if (!q.gone) q.tick(dt); if (F || !this.men.length) return;
     if (this.live && !this.men.some(q => q.eye > .3) && (this.ch = (this.ch ?? 6) - dt) < 0) { this.ch = rnd(9, 18); const q = this.men.filter(q => !q.out && !q.held && hyp(q.x - f.x, q.z - f.z) < 15).sort(() => Math.random() - .5)[0]; if (q) this.bark(q, pick(CHAT), 1950); }
-    if (this.live && !S.tipYard && S.foot && this.inside(Y, 9)) { S.tipYard = 1; this.help('C to crouch. They only see what\'s in front of them, and not far when you\'re low. The strongbox is in the office at the back.', 'Tap Sneak to crouch. They only see what\'s in front of them. The strongbox is in the office at the back.'); }
+    if (this.live && !S.tipYard && S.foot && this.inside(Y, 3)) { S.tipYard = 1; this.help('C to crouch. They only see what\'s in front of them, and not far when you\'re low. The strongbox is in the office at the back.', 'Tap Sneak to crouch. They only see what\'s in front of them. The strongbox is in the office at the back.'); }
     if (this.got === 1 && !this.inside(Y, 3.5) && !this.men.some(q => q.eye > .45)) this.done(this.men.some(q => q.out) ? 'quiet' : 'ghost');
   }
   /** as time goes by: Swallow tells you about them, and one you've cleared doesn't stay empty for ever */

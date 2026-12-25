@@ -40,7 +40,7 @@ export class Interiors {
   ahead(R) { const h = this.half?.R === R ? this.half : this.half = { R, k: null, at: 0 }; if (!STAGES[h.at](h, this)) h.at++; if (h.at < STAGES.length) return 0; this.build(R); return 1; }
   show(R, late = 0) {
     const B = this.build(R); if (!R.shown) { R.shown = 1; this.scene.add(B.g); B.g.userData.sea = R.b?.ship && !R.land ? 1 : 0; this.live.add(R); this.front(R, 0); if (B.keep && !B.keep.m) { const m = person({ hair: '#17141a', shirt: '#e8e4da', pants: '#2a2d38', ...B.keep.look }); m.material = person.indoor(B.mat.uniforms); m.position.set(B.keep.x, R.fy, B.keep.z); m.rotation.y = B.keep.yaw; B.keep.m = m; m.userData.sea = B.g.userData.sea; } if (B.keep) this.scene.add(B.keep.m); this.hook?.(R, 1); }
-    const open = R.dim ? .3 : R.late > 1.5 || R.late <= 0 || R.lit ? 1 : 1 - clamp((late - R.late + .02) / .04, 0, 1) * .72; B.on += (open - B.on) * (R.fresh ? .06 : 1); B.mat.uniforms.uOn.value = B.on; return B;
+    const open = R.house !== undefined ? R.house : R.dim ? .3 : R.late > 1.5 || R.late <= 0 || R.lit ? 1 : 1 - clamp((late - R.late + .02) / .04, 0, 1) * .72; B.on += (open - B.on) * (R.fresh ? .06 : 1); B.mat.uniforms.uOn.value = B.on; return B;
   }
   hide(R) { if (!R.shown) return; R.shown = 0; const B = R.built; this.scene.remove(B.g); if (B.keep?.m) this.scene.remove(B.keep.m); this.live.delete(R); this.front(R, 1); this.hook?.(R, 0); }
   drop(R) { this.hide(R); const B = R.built; if (!B) return; B.g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); B.mat.dispose(); B.keep?.m?.geometry.dispose(); R.built = null; }

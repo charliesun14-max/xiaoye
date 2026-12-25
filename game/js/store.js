@@ -38,7 +38,7 @@ export class Stores {
   constructor(c) {
     Object.assign(this, c); this.on = null; this.cars = []; this.t = 0; this.a = 0; this.try = null; this.pos = new THREE.Vector3(); this.tgt = new THREE.Vector3(); this.range = new Range({ ...c, store: this });
     $('stX').onclick = () => this.close(); addEventListener('keydown', e => { if (this.on && this.key(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-    const w = this.walk.wear.bind(this.walk); this.walk.wear = () => { w(); this.wear(); }; this.wear();
+    this.walk.dressed = () => this.wear(); this.wear();
   }
   room(k) { return this.live.row.rooms[k]; }
   save() { this.saveGame(); }

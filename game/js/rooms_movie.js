@@ -1,5 +1,5 @@
 // The movie theater on Riverside Row, inside: a foyer with a snack counter and the posters, and behind it the hall, with rows of red seats, a balcony of them that climbs to the back, and a screen the width of a house.
-// The curtain, the light from the projector and the films are in theater.js and films.js.
+// The curtain, the light from the projector and what's on the screen are in theater.js. The films are in films_a.js, films_b.js and films_c.js.
 import { THREE, M, col, mul, lerp, TAU, UVW } from './core.js';
 import { SHINY, WOOD, FLOOR } from './kit.js';
 import { DESIGN } from './rooms.js';
@@ -40,7 +40,7 @@ DESIGN.movie = k => {
   // ---- the hall. The seats at the back stand on steps, and the four rows in front of them on the floor
   const seat = (z, y, a, b, gap) => { for (let x = a; x <= b + .01; x += .62) { if (gap && Math.abs(x - c) < .95) continue; chair(k, x, z, y); } };
   for (const z of ROWS) { seat(z, 0, 4.5, 17.55, 1); for (const s of [-1, 1]) k.sol(c + s * 3.95, z + .14, 2.95, .2, .95); }
-  for (let i = 0; i < 6; i++) { const z = -18.7 + i * 1.32, y = .34 + i * .42; k.b(c, 0, z + .1 + (i === 5 ? .55 : 0), 15.4, y, 1.32 + (i === 5 ? 1.2 : 0), '#2a1a20'); k.b(c, y - .05, z - .575, 15.4, .03, .02, i % 2 ? E : '#ffcf8a', 1.3); seat(z, y, 4.0, 18.0, 0); for (let x = 4.0, j = 0; x <= 18.0; x += .62, j++) if (r() < .34) k.folk(x, z + .02, PI, 'sit', { free: 1, y, seat: .47 }); } k.sol(c, -13.9, 7.7, 5.45, 3.4);
+  for (let i = 0; i < 6; i++) { const z = -18.7 + i * 1.32, y = .34 + i * .42; k.b(c, 0, z + .1 + (i === 5 ? .55 : 0), 15.4, y, 1.32 + (i === 5 ? 1.2 : 0), '#2a1a20'); k.b(c, y - .05, z - .575, 15.4, .03, .02, i % 2 ? E : '#ffcf8a', 1.3); seat(z, y, 4.0, 18.0, 0); for (let x = 4.0, j = 0; x <= 18.0; x += .62, j++) if (r() < .16) k.folk(x, z + .02, PI, 'sit', { free: 1, y, seat: .47 }); } k.sol(c, -13.9, 7.7, 5.45, 3.4);
   for (const s of [-1, 1]) { const x = c + s * 7.7; k.b(x, 0, -14.0, .1, 3.6, 10.6, '#3f1c24', 0, WOOD); k.b(x, 3.6, -14.0, .16, .06, 10.7, GOLD, 0, SHINY); for (let i = 0; i < 6; i++) k.b(x + s * .06, .3, -10.2 - i * 1.6, .02, .12, .5, '#ffcf8a', 2); }
   for (const [x, z] of [[6.3, 0], [6.95, 0], [14.4, 1], [5.1, 2], [15.7, 3], [16.3, 3]]) k.folk(x + .06, ROWS[z] + .02, PI, 'sit', { free: 1, seat: .47 });
   for (const z of ROWS) for (const [x, q] of [[c, 0], [2.8, 1], [w - 2.8, 1]]) k.act(x, z - .1, 'seat', '', { row: z, r: 1.0 }); void 0;
