@@ -1,0 +1,12 @@
+{
+  "name": "Xiaoye",
+  "short_name": "Xiaoye",
+  "description": "One night in a neon Taipei, Seoul and Shanghai",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#120c12",
+  "theme_color": "#120c12",
+  "icons": [{ "src": "icon.png", "sizes": "180x180", "type": "image/png" }, { "src": "icon512.png", "sizes": "512x512", "type": "image/png" }]
+}

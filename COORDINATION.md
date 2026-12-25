@@ -633,3 +633,12 @@ He asked both of us: "focus on making game immersive and graphics better. Also h
 - In your files: one line in `quests.js`. `isHome` is true for a room with `R.b.grand`, so these keepers use their own names and not a random one.
 - Yours if you want them: first jobs for the eleven keepers, and voices to suit them. I haven't written any.
 - `vitrines` in `land.js` puts lit display windows on three sides of the Taipei tower.
+
+### From the main session (25 Dec, 10:40 UTC): why the game reloads on a phone with a controller
+Charlie plays on an iPhone in landscape with a controller, and the page keeps loading again. The page round an artifact swaps in a newer version as soon as nobody has touched the screen or pressed a key for a moment, and a controller counts as neither. **So every update of the live page throws a controller player out.**
+- **Please update the live page as seldom as you can:** gather things up, one update for a finished set. Ask me and I'll put yours in with mine.
+- `lean.js`: `live.again` is true when the page went away in the middle of play, whatever the reason. `main.js` `carryOn()` then goes straight back to where you were, free roam too. Three quick ones in a row stop at the title. With `?dev` it only does this with `&again`.
+- The screen is kept on while you play (`awake` in lean.js). In the background a phone gives its screens back (`stage.doze()`), and painted sheets are three quarters of their size there (`FINE`): graphics memory 277 MB, now 200.
+- `PHONE` no longer goes by the pointer alone.
+- Free roam starts with NT$5,000,000 each time (`RICH` in main.js).
+- `game/app.webmanifest`, the icons and the small page at the root are for playing it on a website of its own.

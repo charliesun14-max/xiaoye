@@ -504,11 +504,13 @@ export class Stage {
     this.resize();
   }
   setQuality(q) { this.quality = q; this.resize(); }
+  /** out of sight: give the screens back, so that a phone has less reason to close the page. resize() makes them again */
+  doze() { if (this.made === -1) return; this.made = -1; this.main?.depthTexture?.dispose(); this.main?.dispose(); this.mir?.dispose(); this.mips?.forEach(m => m.dispose()); this.ups?.forEach(m => m.dispose()); this.post.off(); }
   resize() {
     const w = innerWidth, h = innerHeight; if (!w || !h) return;
     const q = this.quality, dpr = Math.min(devicePixelRatio || 1, [1, 1.25, 1.75][q]) * this.scale;
-    this.r.setPixelRatio(1); this.r.setSize(Math.max(2, w * dpr | 0), Math.max(2, h * dpr | 0), false);
-    const W = Math.max(2, w * dpr | 0), H = Math.max(2, h * dpr | 0); this.W = W; this.H = H;
+    const W = Math.max(2, w * dpr | 0), H = Math.max(2, h * dpr | 0); this.aspect = w / h; if (W === this.W && H === this.H && this.made === q) return; this.made = q; this.W = W; this.H = H;
+    this.r.setPixelRatio(1); this.r.setSize(W, H, false);
     this.main?.depthTexture?.dispose(); this.main?.dispose(); this.mir?.dispose(); this.mips?.forEach(m => m.dispose()); this.ups?.forEach(m => m.dispose());
     const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };
     this.main = new THREE.WebGLRenderTarget(W, H, { ...o, depthBuffer: true, stencilBuffer: true, samples: q && CARE < 2 ? 4 : 2 }); if (q) { const dt = this.main.depthTexture = new THREE.DepthTexture(W, H, THREE.UnsignedInt248Type); dt.format = THREE.DepthStencilFormat; dt.minFilter = dt.magFilter = THREE.NearestFilter; }

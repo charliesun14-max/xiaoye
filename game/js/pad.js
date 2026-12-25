@@ -55,7 +55,7 @@ export class Pad {
   }
   look(a) { const f = v => { const n = Math.abs(v || 0); return n < .14 ? 0 : Math.sign(v) * ((n - .14) / .86) ** 1.5; }, k = this.opt.look ?? 1; return [f(a[2]) * k, f(a[3]) * k * (this.opt.flip ? -1 : 1)]; }
   // ================= shaking =================
-  rumble(a, b, ms) { if (!this.on || this.opt.rumble === false) return; try { this.gp?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: clamp(a, 0, 1), weakMagnitude: clamp(b, 0, 1) })?.catch?.(() => {}); } catch { /* it doesn't shake */ } }
+  rumble(a, b, ms) { const t = performance.now(); if (!this.on || this.opt.rumble === false || t < (this.rt || 0) && a < .7) return; this.rt = t + Math.max(90, ms * .6); /* never a queue of them */ try { this.gp?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: clamp(a, 0, 1), weakMagnitude: clamp(b, 0, 1) })?.catch?.(() => {}); } catch { /* it doesn't shake */ } }
   feel() { const w = this.was, r = this.rider, b = this.brawl, C = this.chaser, k = this.kegs, now = { sh: r.shake || 0, cd: Math.max(b.armed || b.on ? b.cd || 0 : 0, C.on ? C.cd || 0 : 0), hp: b.on ? b.hp : C.on ? C.hp : 99, bo: k.shk || 0 }; if (now.bo > (w.bo || 0) + .1) this.rumble(1, 1, 420); else if (now.hp < w.hp && w.hp < 99) this.rumble(.8, .5, 220); else if (now.sh > (w.sh || 0) + .12) this.rumble(now.sh, now.sh * .6, 160); else if (now.cd > (w.cd || 0) + .05) this.rumble(.25, .55, 80); this.was = now; }
   // ================= menus =================
   root() { return [...document.querySelectorAll('#shBig,.panel:not(.off),#talk:not(.off),#title:not(.off)')].filter(q => q.getClientRects().length).sort((a, b) => (+getComputedStyle(b).zIndex || 0) - (+getComputedStyle(a).zIndex || 0))[0]; }
