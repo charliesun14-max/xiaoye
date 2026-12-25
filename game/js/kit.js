@@ -13,17 +13,18 @@ export const FLOOR = 1, SHINY = 2, SCREEN = 3, TILE = 4, WOOD = 5;
 
 // ================= light =================
 const VERT = /* glsl */`
-attribute vec4 aCol; attribute vec2 aX; varying vec2 vUv; varying vec3 vP,vN,vW,vV; varying vec4 vC; flat varying vec2 vX; uniform float uTime,uSt,uDk; uniform vec3 uSz,uTk; uniform vec4 uPp[6],uPn[6];
+attribute vec4 aCol; attribute vec2 aX; varying vec2 vUv; varying vec3 vP,vN,vW,vV; varying vec4 vC; flat varying vec2 vX; uniform float uTime,uSt,uDk; uniform vec3 uSz,uTk; uniform vec4 uPp[6],uPn[6]; uniform float uMo[6];
 void main(){
   vUv=uv; vC=aCol; vX=aX; vec3 p=position,n=normal;
-  if(aX.x!=1.){ float k=floor(aX.y+.001),f=fract(aX.y),t=uTime;
+  if(aX.x!=1.){ float k=floor(aX.y+.001),f=fract(aX.y),t=uTime,jw=0.;
+    if(k>8.5&&k<13.){ k-=8.; if(uv.y>.5){ float bt=fract(t*.19+f*31.); p.y-=(uv.y-.55)*.1*smoothstep(0.,.012,bt)*(1.-smoothstep(.02,.034,bt)); } else jw=(uv.y-.25)*.1; vUv=vec2(.0625); } // customers blink, and their mouths move while they talk
     if(k==8.){ float w=vUv.x; p.y+=smoothstep(.45,.95,sin(t*(.8+f*.5)+f*50.))*.21*w; p.z-=smoothstep(.45,.95,sin(t*(.8+f*.5)+f*50.))*.05*w; vUv=vec2(.0625); k=1.; } // the hand that's busy comes up to the mouth
     if(k==1.||k==2.){ p.x+=sin(t*1.1+f*40.)*.014*max(p.y-.4,0.); p.z+=cos(t*.83+f*70.)*.01*max(p.y-.4,0.); }
     if(k==2.) p.y+=smoothstep(.45,.95,sin(t*(.8+f*.5)+f*50.))*.2;
     if(k==3.){ float a=t*(f>.5?.7:5.); vec2 q=p.xz-uv; p.xz=uv+vec2(q.x*cos(a)-q.y*sin(a),q.x*sin(a)+q.y*cos(a)); vUv=vec2(.0625); }
     if(k==4.){ float w=1.-uDk; p.y+=abs(sin(t*4.2+f*20.))*.07*w; p.x+=sin(t*2.1+f*20.)*.06*max(p.y-.1,0.)*w; p.z+=sin(t*4.2+f*31.)*.03*max(p.y-.9,0.)*w; }
     if(k==1.||k==2.){ int b=-1; float e=.42; for(int i=0;i<6;i++) if(uPp[i].z>.1&&p.y<uPp[i].z+.3){ vec2 q=p.xz-uPp[i].xy-uPn[i].xy*.02; float d=dot(q,q); if(d<e){ e=d; b=i; } } // the six nearest customers can turn their heads, nod and lean. Each point goes with whoever it's nearest to
-      if(b>=0){ vec4 h=uPp[b],m=uPn[b]; if(e<.075&&p.y>h.z-.2){ vec2 q=p.xz-h.xy; float w=smoothstep(h.z-.2,h.z-.1,p.y),a=h.w*w,c=cos(a),s=sin(a); q=vec2(q.x*c+q.y*s,q.y*c-q.x*s); n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s); float u=dot(q,m.xy); p.xz=h.xy+q+m.xy*m.z*w*(p.y-h.z+.12); p.y-=m.z*w*u; }
+      if(b>=0){ vec4 h=uPp[b],m=uPn[b]; p.y-=jw*uMo[b]; if(e<.075&&p.y>h.z-.2){ vec2 q=p.xz-h.xy; float w=smoothstep(h.z-.2,h.z-.1,p.y),a=h.w*w,c=cos(a),s=sin(a); q=vec2(q.x*c+q.y*s,q.y*c-q.x*s); n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s); float u=dot(q,m.xy); p.xz=h.xy+q+m.xy*m.z*w*(p.y-h.z+.12); p.y-=m.z*w*u; }
         p.xz+=m.xy*m.w*max(p.y-h.z+.7,0.); } }
     if((k==1.||k==2.)&&uTk.z>.001&&distance(p.xz,uTk.xy)<.62){ float h=max(p.y-.7,0.)*uTk.z; p.x+=sin(t*2.7)*.05*h; p.z+=sin(t*5.1)*.035*h; if(k==2.)p.y+=(.5+.5*sin(t*3.3))*.12*uTk.z; }
     if(uDk>.001&&(k==1.||k==2.||k==4.)){ float h=smoothstep(.3,.95,p.y); p.y-=h*uDk*(.44+.05*f); p.x+=sin(uTime*19.+f*50.)*.006*h*uDk; } // shots: everybody gets down
@@ -87,7 +88,7 @@ void main(){
   gl_FragColor=vec4(c,k==1.?1.-.5*gl*(.3+.7*uOn):1.);
 }`;
 let smap = null; export const setRoomMap = t => { smap = t; };
-const roomMat = R => new THREE.ShaderMaterial({ polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -12, vertexShader: VERT, fragmentShader: FRAG, uniforms: { map: { value: smap }, uLM: U.uLM, uLMR: U.uLMR, uTime: U.uTime, uNight: U.uNight, uSz: { value: new THREE.Vector3(R.w, R.D, R.H || H) }, uLc: { value: new THREE.Vector3(1, 1, 1) }, uAm: { value: new THREE.Vector3(.3, .3, .3) }, uWc: { value: new THREE.Vector3(1, 1, 1) }, uNa: { value: new THREE.Vector3() }, uNb: { value: new THREE.Vector3() }, uNk: { value: new THREE.Vector3() }, uLn: { value: new THREE.Vector4(2, 2, 1, .25) }, uBx: { value: Array.from({ length: MAXB }, () => new THREE.Vector4()) }, uBn: { value: 0 }, uOn: { value: 1 }, uOp: { value: new THREE.Vector4() }, uSt: { value: R.street || R.big ? 1 : 0 }, uDk: { value: 0 }, uTk: { value: new THREE.Vector3() }, uPp: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uPn: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) } } });
+const roomMat = R => new THREE.ShaderMaterial({ polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -12, vertexShader: VERT, fragmentShader: FRAG, uniforms: { map: { value: smap }, uLM: U.uLM, uLMR: U.uLMR, uTime: U.uTime, uMo: { value: [0, 0, 0, 0, 0, 0] }, uNight: U.uNight, uSz: { value: new THREE.Vector3(R.w, R.D, R.H || H) }, uLc: { value: new THREE.Vector3(1, 1, 1) }, uAm: { value: new THREE.Vector3(.3, .3, .3) }, uWc: { value: new THREE.Vector3(1, 1, 1) }, uNa: { value: new THREE.Vector3() }, uNb: { value: new THREE.Vector3() }, uNk: { value: new THREE.Vector3() }, uLn: { value: new THREE.Vector4(2, 2, 1, .25) }, uBx: { value: Array.from({ length: MAXB }, () => new THREE.Vector4()) }, uBn: { value: 0 }, uOn: { value: 1 }, uOp: { value: new THREE.Vector4() }, uSt: { value: R.street || R.big ? 1 : 0 }, uDk: { value: 0 }, uTk: { value: new THREE.Vector3() }, uPp: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uPn: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) } } });
 let gmat; const glassMat = () => gmat ||= new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, uniforms: { uHor: U.uHor, uZen: U.uZen, uNight: U.uNight, uLM: U.uLM, uLMR: U.uLMR },
   vertexShader: 'varying vec3 vW,vN,vP;void main(){vP=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*w;}',
