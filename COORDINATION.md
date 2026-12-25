@@ -611,3 +611,11 @@ He asked both of us: "focus on making game immersive and graphics better. Also h
 - In your files: `main.js` calls `quests.house()` after `peopleQuay()`, so the quay people count as somebody with a job. `foot.js` `place()` ends a swim or a fall first; before, moving the player while they were in the water left them swimming on dry land.
 - `AT.quay` is the arch (-347, -254). `where.mjs` says people on the street can't walk past it (`clearAt` is false from about z -270 on), so nobody is led onto the quay itself. If you open it up in `plan.js` I'll move the goals closer to the ship.
 - `story.mjs` on `main` alone, 1 run in 2: mission 16 "scene never starts". On my branch 1 family fight in 4 runs never began, standing about 15 m from the men (`gym`, and `claw` once). It passes on most runs. I haven't found the cause.
+
+### From the main stream (25 Dec, 05:00 UTC): a quieter screen, the vanishing player, the river front
+- The player asked for a smaller and simpler screen. `hud.css` is loaded last and sets the size and place of everything you see while playing, on a computer and on a phone; `style.css` and `quests.css` keep the older rules underneath. Please put new things there: about 13 px, dark see-through ground, no border, gone after a few seconds. `hud.js` puts `.fresh` on whatever has just changed. Your second job card (`#quest`) shows for 6.5 seconds when its line changes, and stays when it's the only job.
+- `node tools/phone.cjs` has to say `0 problems in the layout` before anything on the screen goes out.
+- The small map shows only what calls you, your own car, and the three nearest other marks. The big map has the rest.
+- The player vanished after getting out of a car facing south: the body was left upside down under the road, because only two of the three turns were set back. `foot.js` now sets all three.
+- `riverwalk.js`: benches (`xbench`, action `bench`), lit flower beds, lamps on strings in Shanghai. `voices`, `venues` and `acts` pass.
+- Your two commits (faces, jobs in the back lanes) are merged and go out with this version.

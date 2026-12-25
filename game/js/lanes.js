@@ -84,7 +84,7 @@ const KEYS = ['xwash', 'xbreak', 'xcards', 'xbike', 'xcats', ...(SEOUL ? ['xjars
 
 // ---- things that hang and stand
 const CLOTH = ['#e8e6df', '#c8352c', '#2f5fa8', '#e0a83a', '#7fb2a0', '#d88f9a', '#33435c', '#b9c4cc', '#6a5a8a'];
-class Lane {
+export class Lane {
   constructor() { this.g = new GB(); }
   /** a cable or a string between two points, with its own weight in it. gives back the points along it */
   line(p, q, sag, t = .011, c = [.012, .012, .016], n = 8) { const P = []; for (let i = 0; i <= n; i++) { const k = i / n; P.push([lerp(p[0], q[0], k), lerp(p[1], q[1], k) - Math.sin(k * PI) * sag, lerp(p[2], q[2], k)]); if (i) this.g.tube(...P[i - 1], ...P[i], t, t, 3, c, 0, this.g.ax, 0); } return P; }
