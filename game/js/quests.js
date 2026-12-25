@@ -34,6 +34,7 @@ import { Voices } from './voices.js';
 import { Breath } from './breath.js';
 import { RoomTone } from './roomtone.js';
 import { NAMED, settle, TOWN } from './town.js';
+import './lanetext.js';
 
 const PI = Math.PI, KEY = 'xiaoye-quests' + (CITY === 'taipei' ? '' : '-' + CITY), pick = a => a[Math.random() * a.length | 0], hyp = Math.hypot, MAX = 6;
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -68,7 +69,7 @@ export class Quests {
   start() {
     settle(this.npcs); const { walk: w, ui, S, snd, crowd } = this, self = this; this.signs = new Signs(this.scene); this.mat = this.mats.c;
     // which shop each well-known person belongs to: the one in Yeguang City if there is one, or else the nearest
-    const H = this.homes = {}, L = this.inner.list; for (const R of L) { const k = w.who(R); if (!SIG['k:' + k] || HOME.includes(k)) continue; const d = R.b?.hub ? -1 : hyp(R.cx + 42, R.cz - 46); if (!H[k] || d < H[k].d) H[k] = { R, d }; } if (this.live.deck) H.deck = { R: this.live.deck, d: 0 }; const lan = L.find(R => R.key === 'lan' && !R.b?.hub); if (lan) H.lan = { R: lan, d: 0 };
+    this.house();
     const nameAt = w.nameAt.bind(w); w.nameAt = R => { const k = w.who(R), l = LIFE[k]; if (!l) return ''; if (R.b?.ship || R.land) return l.n || ''; if (HOME.includes(R.key)) return NAMES[(R.seed || 0) % NN]; if (k === 'roof') return R.built?.keep ? NAMES[(R.seed * 3 || 0) % NN] : ''; if (!l.n) return nameAt(R); return this.isHome(R, k) ? l.n : another(k, l, this.rid(R)); };
     const action = w.action.bind(w), text = w.text.bind(w), go = w.do.bind(w); w.action = () => this.action(action()); w.text = a => a.id === 'q' ? a.label : text(a); w.do = a => a.id === 'q' ? a.f() : go(a);
     const offer = w.offer.bind(w), choose = ui.choose.bind(ui); w.offer = (R, l, n, zh, t) => { this.at = { R, l, w: this.whoRoom(R) }; offer(R, l, n, zh, t); this.at = null; };
@@ -124,6 +125,10 @@ export class Quests {
   renown() { return this.rank(); }
   murmur() { const l = STREET.any, n = MURMUR[Math.min(5, this.renown()) - 1] || []; if (this.mur) for (const m of this.mur) { const i = l.indexOf(m); if (i >= 0) l.splice(i, 1); } const w = (this.news || []).flatMap(k => NEWS[k].say); this.mur = [...n, ...n, ...n, ...w, ...w, ...w.slice(-4)]; l.push(...this.mur); }
   rid(R) { return `${R.key}@${Math.round(R.cx)},${Math.round(R.cz)},${Math.round(R.fy)}`; }
+  /** again once the quay beside the ship is there: its people live out in the open too */
+  house() {
+    const w = this.walk, H = this.homes = {}, L = this.inner.list; for (const R of L) { const k = w.who(R); if (!SIG['k:' + k] || HOME.includes(k)) continue; const d = R.b?.hub ? -1 : hyp(R.cx + 42, R.cz - 46); if (!H[k] || d < H[k].d) H[k] = { R, d }; } if (this.live.deck) H.deck = { R: this.live.deck, d: 0 }; const lan = L.find(R => R.key === 'lan' && !R.b?.hub); if (lan) H.lan = { R: lan, d: 0 };
+  }
   isHome(R, k) { const h = this.homes[k]; if (h) return h.R === R; const s = this.sv.home[k]; return s ? s === this.rid(R) : !!SIG['k:' + k]; }
 
   // ================= who is who =================
@@ -250,7 +255,7 @@ export class Quests {
     else if (s.k === 'fight') { const c = Array.isArray(s.at) ? s.at : this.standing(s.at, seed + 5), armed = this.S.fam?.guns?.length; d.o = { x: c[0], z: c[1], n: s.n, guns: armed ? s.guns || 0 : 0, waves: s.waves || [], heavy: armed ? s.heavy : 0, who: s.who, say: s.say }; }
     else if (s.k === 'face') { if (!k.at) { const m = this.me(), g = this.outside(q.g), near = hyp(m.x - g.x, m.z - g.z) < 60; k.at = ['way', 'near'].includes(s.at) ? near ? kerb(g.x, g.z, 16, 42, seed) : kerb(m.x * .5 + g.x * .5, m.z * .5 + g.z * .5, 0, 30, seed) : this.standing(s.at, seed + 5); } if (k.bad) this.turnUgly(q, s); else { d.a = new Actor(sc, s.men ? tough(0, s.shirt) : { ...s.look }, k.at[0], k.at[1], seed % 6); d.m = []; for (let i = 1; i < (s.men || 1); i++) d.m.push(new Actor(sc, tough(i, s.shirt), k.at[0] + (i % 2 ? 1.1 : -1.1), k.at[1] + .5, seed % 6)); } this.quiet(); }
     else if (s.k === 'away') { k.c ??= 0; if (this.S.fam?.guns?.length) d.C = { n: s.n, who: s.who, say: s.say }; this.quiet(); }
-    else if (s.k === 'meet') { d.a = new Actor(sc, { ...s.look }, s.at[0], s.at[1], seed % 6); }
+    else if (s.k === 'meet') { const l = typeof s.at === 'string' ? this.loc(s.at, q) : null, p = l ? openSpot(l.x, l.z, 4, seed % 9973) : s.at; d.a = new Actor(sc, { ...s.look }, p[0], p[1], seed % 6); }
     else if (s.k === 'tail') { const g = s.from === 'giver' ? this.outside(this.giver(q)) : this.loc(s.from, q), f = spot(g.x, g.z, 13, 30, seed), b = this.loc(s.at, q), e = spot(b.x, b.z, 0, 22, seed + 3); d.a = new Actor(sc, { ...s.look }, f[0], f[1], seed % 6); d.path = walkway(f[0], f[1], e[0], e[1], seed % 2 ? 1 : -1); d.on = 0; d.seen = 0; }
     else if (s.k === 'chase') { const a = this.loc(s.from, q), b = this.loc(s.at, q); d.r = new Runaway(sc, this.mat, s.what, walkway(a.x, a.z, b.x, b.z, 1), s.sp); }
     else if (s.k === 'look') { k.v ??= this.S.look?.[s.w] || 0; } else if (['did', 'horn', 'slide', 'stay', 'fast'].includes(s.k)) { k.c ??= 0; }
