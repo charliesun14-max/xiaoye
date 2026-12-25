@@ -63,7 +63,7 @@ export class Street {
     const r = this.r, A = (...a) => this.add(...a), pl = Object.values(PLACES), clash = (x0, z0, x1, z1) => solids.some(s => s.x0 < x1 && s.x1 > x0 && s.z0 < z1 && s.z1 > z0) || pl.some(p => Math.hypot(p.npc[0] - (x0 + x1) / 2, p.npc[1] - (z0 + z1) / 2) < 7 || Math.hypot(p.ring[0] - (x0 + x1) / 2, p.ring[1] - (z0 + z1) / 2) < 6);
     if (STALLS) { for (const [k, x, z, a, w, D, o] of STALLS) { const c = Math.abs(Math.cos(a)) > .5, hw = (c ? w : D) / 2, hd = (c ? D : w) / 2; if (!solids.some(s => s.x0 < x + hw && s.x1 > x - hw && s.z0 < z + hd && s.z1 > z - hd && s.h > .3)) A(k, x, z, a, w, D, o); } } else {
     // the forecourt of Yeguang City
-    A('xcart', -57.5, 14.6, 0, 2.8, 2.4, { v: 0 }); A('xcart', -25, 14.6, 0, 2.8, 2.4, { v: 4 }); A('xdine', -30.6, 14.3, 0, 5.2, 2.2); A('xlotto', -53.5, 14.4, 0, 2.2, 1.7); A('xbusker', -16.2, 60, -PI / 2, 5, 3.6, { v: 1 });
+    A('xcart', -57.5, 14.6, 0, 2.8, 2.4, { v: 0 }); A('xcart', -25, 14.6, 0, 2.8, 2.4, { v: 4 }); A('xdine', -30.6, 14.3, 0, 5.2, 2.2); A('xlotto', -53.5, 14.4, 0, 2.2, 1.7); A('xbusker', -17, 48.5, -PI / 2, 5, 3.6, { v: 1 });
     // squares and open ground
     A('xdance', 53.5, 127, 0, 9, 8.5); A('xchess', 70.5, 143, 0, 3, 3, { gap: .9 }); A('xchess', 39, 121, 0, 3, 3); A('xbusker', 60, 106, 0, 5.5, 5, { v: 2 }); A('xcart', 46, 104, 0, 2.8, 2.4);
     A('xphoto', 224, -15.4, PI, 5, 4); A('xphoto', 246, -15.4, PI, 5, 4); A('xbusker', 266, -15, PI, 6, 4.6, { v: 0 }); A('xcart', 212, -15.4, PI, 2.8, 2.4); A('xcart', -205, 74, PI / 2, 2.8, 2.4, { v: 2 }); A('xwish', -175.5, 68, -PI / 2, 2.6, 2.2); A('xchess', -206, 66, PI / 2, 3, 3); A('xlotto', -175.5, 74, -PI / 2, 2.2, 1.8);

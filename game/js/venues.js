@@ -2,7 +2,7 @@
 // The main session puts the machine or table in. Until a room has one (an act with the game's id), quests.js lets you ask whoever runs the place.
 export const VENUES = {
   // out in the street, with the people who do it every night (openair.js)
-  fish: ['xfish'], aunties: ['xdance'], arm: ['xarm'], chess: ['xchess'], sky: ['xsky'],
+  fish: ['xfish'], aunties: ['xdance'], arm: ['xarm'], chess: ['xchess'], sky: ['xsky'], kick: ['xkick'], cups: ['xcups'], punch: ['xpunch'], busk: ['xbusker'],
   // kitchens and counters
   ramen: ['noodle', 'cnnoodle'], boba: ['tea'], fold: ['cookery', 'hotpot', 'wonton'], stack: ['breakfast', 'drumgrill'], sushi: ['sushi'], pour: ['teahouse'], roast: ['herb', 'teahouse'], bao: ['bakery', 'lanekitchen'], scent: ['boutique', 'incense', 'massage'],
   // fair and arcade

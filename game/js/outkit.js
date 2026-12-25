@@ -24,6 +24,9 @@ export class Out {
     ix.needsUpdate = true; B.people = B.people.filter(p => !p.F || !keep(p, p.F)); this.up = { ix, L: this.was.filter(p => p.F && keep(p, p.F)) }; return out;
   }
   sleep(L) { const { up, B } = this; if (up) { for (const p of up.L) { up.ix.array.set(p.F.all, p.F.i0); up.ix.addUpdateRange(p.F.i0, p.F.i2 - p.F.i0); } up.ix.needsUpdate = true; B.people = this.was; this.up = null; } for (const m of L || []) { this.g.remove(m); m.geometry.dispose(); } }
+  /** whoever runs the place, with a body you can move about */
+  host(R) { const K = R.built.keep; if (!K) return null; const m = this.hs = person({ hair: '#17141a', shirt: '#e8e4da', pants: '#2a2d38', ...K.look, detail: 1 }), p = V(K.x, R.fy, K.z).applyMatrix4(this.g.matrixWorld.clone().invert()); m.position.set(p.x, 0, p.z); m.rotation.y = K.yaw - R.yaw; m.walk(.06); this.g.add(m); if (K.m) K.m.visible = false; this.hk = K; return m; }
+  unhost() { if (!this.hs) return; this.g.remove(this.hs); this.hs.geometry.dispose(); if (this.hk?.m) this.hk.m.visible = true; this.hs = this.hk = null; }
   /** what to press, in the words of whatever is in your hands */
   key(touch, pad, keys) { const A = this.A; return A.inp.touch ? touch : A.pad()?.on ? A.pad().word(pad) : keys; }
   step() { }
