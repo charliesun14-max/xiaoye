@@ -1,0 +1,111 @@
+--- a/src/core/english.cpp
++++ b/src/core/english.cpp
+@@ -21,6 +21,17 @@
+ #include "core/item.hpp"
+ #include "core/english.hpp"
+ 
++#include <fstream>
++#include <map>
++#include <sstream>
++// Xiaoye: people and places, said the way they're said in the game. /d/names.txt: a word, then its sounds
++static const std::vector<std::string>* xy_own(const std::string& w)
++{
++  static std::map<std::string,std::vector<std::string> > m; static bool in=false;
++  if(!in) { in=true; std::ifstream f("/d/names.txt"); std::string l; while(std::getline(f,l)) { std::istringstream q(l); std::string k,x; q>>k; std::vector<std::string>& v=m[k]; while(q>>x) v.push_back(x); } }
++  std::map<std::string,std::vector<std::string> >::const_iterator i=m.find(w); return i==m.end()?0:&i->second;
++}
++
+ namespace RHVoice
+ {
+   namespace
+@@ -112,6 +123,7 @@
+     std::vector<std::string> transcription;
+     const std::string& name=word.get("name").as<std::string>();
+     std::vector<utf8::uint32_t> chars(str::utf8_string_begin(name),str::utf8_string_end(name));
++    { const std::vector<std::string>* own=xy_own(name); if(own) return *own; }
+     if(word.has_feature("lseq"))
+       lseq_fst.translate(chars.begin(),chars.end(),std::back_inserter(transcription));
+     else
+@@ -119,6 +131,7 @@
+         if(!cmulex_fst.translate(chars.begin(),chars.end(),std::back_inserter(transcription)))
+           cmulex_lts.apply(chars.begin(),chars.end(),std::back_inserter(transcription));
+       }
++
+     return transcription;
+   }
+ 
+--- a/src/core/std_hts_engine_impl.cpp
++++ b/src/core/std_hts_engine_impl.cpp
+@@ -23,7 +23,7 @@
+ 
+ extern "C"
+ {
+-  void HTS_Audio_initialize(HTS_Audio * audio, int sampling_rate, int max_buff_size)
++  void HTS_Audio_initialize(HTS_Audio * audio)
+   {
+   }
+ 
+@@ -50,6 +50,9 @@
+ HTS_Boolean HTS_PStreamSet_get_msd_flag(HTS_PStreamSet * pss, size_t stream_index, size_t frame_index);
+ }
+ 
++extern "C" { extern double xy_range,xy_shift,xy_alpha,xy_air,xy_rough,xy_shake,xy_mean; size_t HTS_PStreamSet_get_vector_length(HTS_PStreamSet * pss, size_t stream_index); }
++static double xy_t=0;
++
+ namespace RHVoice
+ {
+   std_hts_engine_impl::std_hts_engine_impl(const voice_info& info):
+@@ -99,8 +102,10 @@
+     if(!HTS_Engine_generate_parameter_sequence(engine.get()))
+       throw synthesis_error();
+     edit_pitch();
++    const double al=HTS_Engine_get_alpha(engine.get()); HTS_Engine_set_alpha(engine.get(),al+xy_alpha);
+     if(!HTS_Engine_generate_sample_sequence(engine.get()))
+       throw synthesis_error();
++    HTS_Engine_set_alpha(engine.get(),al);
+     output_debug_info();
+   }
+ 
+@@ -171,10 +176,12 @@
+ 
+   void std_hts_engine_impl::edit_pitch()
+   {
+-    if(!pitch_editor.has_work()&&pitch_shift==0)
+-      return;
++    // Xiaoye: always go through the pitch, everybody has a range of their own
+     std::size_t n=HTS_PStreamSet_get_total_frame(&engine->pss);
+     std::size_t m=0;
++    double mean=0; { std::size_t k=0; for(std::size_t i=0;i<n;++i) if(HTS_PStreamSet_get_msd_flag(&engine->pss,1,i)) mean+=HTS_PStreamSet_get_parameter(&engine->pss,1,k++,0); if(k) mean/=k; xy_mean=mean; }
++    { const std::size_t nb=HTS_PStreamSet_get_vector_length(&engine->pss,2); if(xy_air!=0) for(std::size_t i=0;i<n;++i) { double* b=HTS_PStreamSet_get_parameter_vector(&engine->pss,2,i); for(std::size_t k=0;k<nb;++k) b[k]=std::min(0.0,b[k]+xy_air); } }
++    { static double base=-1; (void)base; }
+     if(pitch_editor.has_work())
+       {
+         for(std::size_t i=0;i<n;++i)
+@@ -196,6 +203,7 @@
+           {
+             double v=pitch_editor.has_work()?pitch_editor.get_result(i):HTS_PStreamSet_get_parameter(&engine->pss,1,m,0);
+             v+=pitch_shift;
++            { static unsigned r=1; r=r*1103515245u+12345u; const double w=((r>>16)&32767)/16384.0-1; xy_t+=1; v=mean+(v-mean)*xy_range+xy_shift+w*xy_rough*0.03+std::sin(xy_t*0.16)*xy_shake*0.03; }
+             HTS_PStreamSet_get_parameter_vector(&engine->pss,1,m)[0]=v;
+             ++m;
+           }
+--- a/src/third-party/hts_engine/HTS_gstream.c
++++ b/src/third-party/hts_engine/HTS_gstream.c
+@@ -57,6 +57,8 @@
+ 
+ /* hts_engine libraries */
+ #include "HTS_hidden.h"
++
++extern double xy_hush; /* Xiaoye: whispering */
+ #include <math.h>
+ 
+ /* HTS_GStreamSet_initialize: initialize generated parameter stream set */
+@@ -155,7 +157,7 @@
+               bap[k]=1;
+ }
+       }
+-      HTS_Vocoder_synthesize(&v, gss->gstream[0].vector_length - 1, gss->gstream[1].par[i][0], &gss->gstream[0].par[i][0], bap, bpf, alpha, beta, volume, &gss->gspeech[j], audio);
++      HTS_Vocoder_synthesize(&v, gss->gstream[0].vector_length - 1, xy_hush > 0.5 ? LZERO : gss->gstream[1].par[i][0], &gss->gstream[0].par[i][0], bap, bpf, alpha, beta, volume, &gss->gspeech[j], audio);
+    }
+    HTS_Vocoder_clear(&v);
+    if (audio)

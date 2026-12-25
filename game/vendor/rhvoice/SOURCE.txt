@@ -1,0 +1,11 @@
+Where these files come from, and how to make them again.
+
+rhvoice.js and english.js   RHVoice 1.8.0 compiled for the browser with Emscripten, and its English language data
+alan.js bdl.js clb.js slt.js   four of its voices, 24 kHz
+
+Source: https://github.com/RHVoice/RHVoice, release 1.8.0, or "apt-get source rhvoice" on Ubuntu 24.04.
+Changes: xiaoye.patch, and xy.cpp, which is the door the game uses. Both are in tools/voices in the game's repository,
+https://github.com/charliesun14-max/xiaoye, with build.sh (compiles it) and pack.py (writes these files).
+What the changes do: a pitch range, a shift, a throat size, breath, roughness, an old person's shake and whispering for each speaker,
+and a list of names (names.txt) with how they are said.
+In the voice files the numbers were rounded to 16 or 24 bits to make them smaller. talker.js puts them back in their places.

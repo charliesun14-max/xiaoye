@@ -1,18 +1,23 @@
 // What a room sounds like when you're standing in it: the fridge, the wok, somebody's typing, a clock. A few quiet beds that are always there, and small things now and then.
-// All made here, like everything in audio.js. Quieter than anybody talking, and quieter still while they do.
+// Made here, like everything in audio.js, or recorded (takes.js). Quieter than anybody talking, and quieter still while they do.
+import { takes } from './takes.js';
 const rnd = (a, b) => a + Math.random() * (b - a), many = (n, f) => { for (let i = 0; i < n; i++) f(i); };
 // ---- small things: (Sound, time, where it goes)
 const tick = (S, t, to) => { S.noise(t, .012, .05, 'bandpass', 2600, 3, to); S.noise(t + 1, .012, .035, 'bandpass', 1900, 3, to); };
 const clink = (S, t, to) => many(1 + Math.random() * 3 | 0, i => { const f = rnd(2300, 3300), w = t + i * rnd(.09, .24); S.osc('sine', f, w, .02, .028, to, { d: .12, r: .09 }); S.osc('sine', f * 2.31, w, .02, .012, to, { d: .07, r: .05 }); });
 const chop = (S, t, to) => { const g = rnd(.13, .19); many(5 + Math.random() * 9 | 0, i => { S.noise(t + i * g, .03, .075, 'bandpass', 1100, 1.4, to); S.osc('triangle', 210, t + i * g, .015, .05, to, { d: .03, r: .02 }); }); };
 const wok = (S, t, to) => { many(4 + Math.random() * 4 | 0, i => { const w = t + i * .26 + rnd(0, .04); S.noise(w, .1, .06, 'bandpass', 3300, .9, to); S.osc('triangle', rnd(700, 900), w, .03, .03, to, { d: .08 }); }); S.noise(t, 1.4, .06, 'highpass', 4600, .4, to); };
-const typing = (S, t, to) => { let w = t; many(7 + Math.random() * 16 | 0, () => { S.noise(w, .014, rnd(.025, .05), 'bandpass', rnd(1700, 3100), 2.2, to); w += rnd(.07, .2); }); S.noise(w + .1, .03, .06, 'bandpass', 1100, 1.6, to); };
+const slurp = (S, t, to) => takes.play('slurp', { to, v: rnd(.05, .1), rate: rnd(.9, 1.15), at: t });
+const typing0 = (S, t, to) => { let w = t; many(7 + Math.random() * 16 | 0, () => { S.noise(w, .014, rnd(.025, .05), 'bandpass', rnd(1700, 3100), 2.2, to); w += rnd(.07, .2); }); S.noise(w + .1, .03, .06, 'bandpass', 1100, 1.6, to); };
+const typing = (S, t, to) => takes.play('typing', { to, v: rnd(.08, .14), rate: rnd(.85, 1.1), at: t }) || typing0(S, t, to);
 const page = (S, t, to) => S.noise(t, .3, .035, 'highpass', 3300, .5, to);
 const beep = f => (S, t, to) => S.osc('sine', f, t, .09, .03, to, { a: .004, d: .3, s: .8, r: .01 });
 const monitor = (S, t, to) => many(5, i => S.osc('sine', 960, t + i * .92, .07, .018, to, { a: .004, d: .3, s: .9, r: .01 }));
-const drip = (S, t, to) => { const q = S.osc('sine', rnd(620, 900), t, .03, .05, to, { d: .05, r: .03 }); q.frequency.exponentialRampToValueAtTime(1700, t + .06); };
+const drip0 = (S, t, to) => { const q = S.osc('sine', rnd(620, 900), t, .03, .05, to, { d: .05, r: .03 }); q.frequency.exponentialRampToValueAtTime(1700, t + .06); };
+const drip = (S, t, to) => takes.play('drip', { to, v: rnd(.05, .1), rate: rnd(.8, 1.5), at: t }) || drip0(S, t, to);
 const hiss = (S, t, to) => { S.noise(t, rnd(1.2, 2.2), .07, 'bandpass', 5200, .6, to); S.osc('sawtooth', 118, t, 1.1, .018, to, { a: .1, d: 1, s: .8, r: .2, cut: 500 }); };
-const pour = (S, t, to) => { const T = rnd(1.1, 1.9); many(T / .06 | 0, i => S.osc('sine', 420 + 520 * i * .06 / T + rnd(-90, 90), t + i * .06, .03, .018, to, { d: .04, r: .03 })); };
+const pour0 = (S, t, to) => { const T = rnd(1.1, 1.9); many(T / .06 | 0, i => S.osc('sine', 420 + 520 * i * .06 / T + rnd(-90, 90), t + i * .06, .03, .018, to, { d: .04, r: .03 })); };
+const pour = (S, t, to) => takes.play('tap', { to, v: rnd(.05, .09), rate: rnd(.85, 1.15), at: t, cut: 5200 }) || pour0(S, t, to);
 const tiles = (S, t, to) => many(10 + Math.random() * 20 | 0, () => { const w = t + rnd(0, 2.2); S.noise(w, .014, rnd(.03, .07), 'bandpass', rnd(2100, 3300), 3, to); S.osc('triangle', rnd(900, 1300), w, .01, .02, to, { d: .02, r: .01 }); });
 const bleeps = (S, t, to) => { const f = [330, 392, 494, 587, 659][Math.random() * 5 | 0], up = Math.random() < .6 ? 1 : -1; many(4 + Math.random() * 5 | 0, i => S.osc('square', f * 2 ** (up * i * [2, 3, 5][i % 3] / 12), t + i * .085, .05, .011, to, { d: .05, r: .02, cut: 3000 })); };
 const coins = (S, t, to) => many(3 + Math.random() * 5 | 0, i => S.osc('sine', rnd(3400, 5200), t + i * rnd(.04, .1), .012, .02, to, { d: .06, r: .05 }));
@@ -27,9 +32,12 @@ const pins = (S, t, to) => { S.noise(t, 1.5, .1, 'lowpass', 240, .7, to); many(9
 const bag = (S, t, to) => many(2 + Math.random() * 4 | 0, i => { const w = t + i * rnd(.28, .5); S.osc('triangle', 82, w, .05, .2, to, { d: .08 }); S.noise(w, .06, .12, 'lowpass', 900, .8, to); });
 const weights = (S, t, to) => { spanner(S, t, to); S.osc('triangle', 62, t + .05, .08, .2, to, { d: .12 }); };
 const chime = (S, t, to) => { S.osc('sine', 1319, t, .3, .025, to, { d: .4, r: .25 }); S.osc('sine', 1047, t + .32, .5, .025, to, { d: .6, r: .4 }); };
-const steps = (S, t, to) => many(4 + Math.random() * 4 | 0, i => S.noise(t + i * .52, .06, .05, 'lowpass', 340, .9, to));
-const door = (S, t, to) => { S.osc('sawtooth', 190, t, .5, .008, to, { a: .1, d: .5, s: .7, r: .1, cut: 1300, q: 6 }).frequency.linearRampToValueAtTime(250, t + .5); S.osc('triangle', 74, t + .75, .05, .16, to, { d: .09 }); S.noise(t + .75, .1, .07, 'lowpass', 600, .8, to); };
-const sew = (S, t, to) => { const n = 14 + Math.random() * 26 | 0; many(n, i => { S.noise(t + i * .062, .02, .05, 'bandpass', 1500, 1.6, to); S.osc('triangle', 150, t + i * .062, .01, .03, to, { d: .02, r: .01 }); }); };
+const steps0 = (S, t, to) => many(4 + Math.random() * 4 | 0, i => S.noise(t + i * .52, .06, .05, 'lowpass', 340, .9, to));
+const steps = (S, t, to) => takes.b.hard1 && !many(4 + Math.random() * 4 | 0, i => takes.play('hard', { to, v: rnd(.04, .07), rate: rnd(.88, 1), at: t + i * .52, cut: 1500 })) || steps0(S, t, to);
+const door0 = (S, t, to) => { S.osc('sawtooth', 190, t, .5, .008, to, { a: .1, d: .5, s: .7, r: .1, cut: 1300, q: 6 }).frequency.linearRampToValueAtTime(250, t + .5); S.osc('triangle', 74, t + .75, .05, .16, to, { d: .09 }); S.noise(t + .75, .1, .07, 'lowpass', 600, .8, to); };
+const door = (S, t, to) => takes.play(Math.random() < .5 ? 'slam' : 'door', { to, v: rnd(.1, .2), rate: rnd(.85, 1), at: t, cut: 2200 }) || door0(S, t, to);
+const sew0 = (S, t, to) => { const n = 14 + Math.random() * 26 | 0; many(n, i => { S.noise(t + i * .062, .02, .05, 'bandpass', 1500, 1.6, to); S.osc('triangle', 150, t + i * .062, .01, .03, to, { d: .02, r: .01 }); }); };
+const sew = (S, t, to) => takes.play('sew', { to, v: rnd(.16, .26), rate: rnd(.8, 1.05), at: t }) || sew0(S, t, to);
 const printing = (S, t, to) => many(6, i => { S.noise(t + i * .42, .16, .05, 'bandpass', 1300, .8, to); S.noise(t + i * .42 + .2, .08, .04, 'highpass', 3600, .7, to); });
 const needle = (S, t, to) => S.osc('sawtooth', 112, t, rnd(1.2, 3), .02, to, { a: .05, d: 3, s: .9, r: .08, cut: 1900, q: 2 });
 const bubbles = (S, t, to) => many(8 + Math.random() * 8 | 0, i => drip(S, t + i * rnd(.05, .13), to));
@@ -44,7 +52,7 @@ const flap = (S, t, to) => many(3 + Math.random() * 5 | 0, i => S.noise(t + i * 
 /** beds: sea (water along the side of a ship), hum (a fridge), fry (oil), drum (a big machine turning), room (people and pipes behind the wall), flow (water), buzz (tubes), wind
  *  then [the gap between, up to, what] */
 const KIND = {
-  shop: { hum: 1, buzz: .7, now: [[6, 18, beep(1960)], [14, 40, chime], [10, 30, coins], [9, 26, page]] }, kitchen: { hum: .6, fry: 1, now: [[4, 11, wok], [6, 16, chop], [3, 9, clink], [12, 30, pour]] }, cafe: { hum: .5, room: .5, now: [[5, 14, clink], [13, 34, hiss], [11, 28, pour], [16, 40, page]] }, tea: { hum: .3, room: .3, now: [[9, 24, pour], [8, 20, clink], [1.9, 2.1, tick]] },
+  shop: { hum: 1, buzz: .7, now: [[6, 18, beep(1960)], [14, 40, chime], [10, 30, coins], [9, 26, page]] }, kitchen: { hum: .6, fry: 1, now: [[4, 11, wok], [6, 16, chop], [3, 9, clink], [12, 30, pour], [9, 26, slurp]] }, cafe: { hum: .5, room: .5, now: [[5, 14, clink], [13, 34, hiss], [11, 28, pour], [16, 40, page]] }, tea: { hum: .3, room: .3, now: [[9, 24, pour], [8, 20, clink], [1.9, 2.1, tick]] },
   office: { hum: .5, buzz: 1, now: [[3, 10, typing], [18, 50, ring], [8, 22, page], [14, 34, stamp]] }, net: { hum: 1.3, buzz: .4, now: [[2, 6, typing], [3, 9, typing], [9, 24, bleeps]] }, arcade: { hum: .7, room: .5, now: [[1.4, 4, bleeps], [2, 7, bleeps], [6, 16, coins]] }, clinic: { hum: .5, buzz: .8, now: [[6, 14, monitor], [10, 30, page], [20, 46, chime], [12, 30, steps]] },
   garage: { hum: .4, drum: .25, now: [[5, 14, spanner], [7, 18, ratchet], [22, 50, steps]] }, press: { drum: .8, buzz: .6, now: [[4, 9, printing], [14, 34, spanner]] }, cloth: { hum: .2, now: [[5, 13, sew], [8, 20, snips], [2, 2.02, tick]] }, hair: { hum: .3, now: [[4, 11, snips], [18, 44, pour]] }, wash: { drum: 1, flow: .3, now: [[13, 30, coins], [16, 40, door]] },
   temple: { room: .4, now: [[12, 30, bowl], [14, 34, fish], [16, 44, coins]] }, quiet: { hum: .15, now: [[1.99, 2.01, tick], [9, 26, page], [20, 60, steps]] }, home: { hum: .8, room: .5, now: [[1.99, 2.01, tick], [14, 40, drip], [22, 60, steps], [30, 80, door]] }, bar: { hum: .5, room: 1, now: [[3, 10, clink], [10, 26, pour], [22, 60, steps]] }, tiles: { room: .5, now: [[3, 9, tiles], [9, 22, clink]] },
