@@ -7,6 +7,7 @@ import { act, base, struck } from './acts.js';
 import { Actor, Prop, spot, walkway, randomLook, clearAt, ground, along, lengthOf } from './actors.js';
 import { Auto, outset, onward } from './auto.js';
 import { heightAt } from './plan.js';
+import { Moments, MOMENTS } from './moments.js';
 
 const { sin, cos, PI, hypot: hyp, random, atan2 } = Math, pick = a => a[random() * a.length | 0], rnd = (a, b) => a + random() * (b - a), r0 = rng(Date.now() & 65535), look = o => ({ ...randomLook(r0), ...o }), by = o => o[CITY];
 const COP = { hair: '#17141a', shirt: '#2a3a5c', pants: '#1c222c', cap: '#1c2a48', sleeve: 1 };
@@ -53,7 +54,7 @@ export class Events {
   calm() { const S = this.S, f = this.walk.foot; return S.mode === 'ride' && !this.world.frozen && !(S.film > 0) && !this.jobs.fighting && !this.law.heat && !this.chaser.on && !this.runs?.on && !this.jobs.job?.('op') && !this.taxi?.on && !(S.foot && f.room && !f.room.street) && !(this.rider.car && !S.foot && this.rider.car.q.med !== 'road'); }
   clear() { const g = this.goal?.(), m = this.me; return this.calm() && !(g && hyp(g.x - m.x, g.z - m.z) < 55) && !this.jobs.riot; }
   start(k) {
-    const F = Math.abs(this.me.v) < 7 && this.S.foot, L = k ? [k] : (F ? ['snatch', 'lifted', 'stall', 'bout', 'photo', 'drunk', 'pursuit', 'racers', 'parade'] : ['pursuit', 'racers', 'parade', 'stall', 'bout', 'snatch']).filter(q => !this.last.includes(q) && (q !== 'lifted' || this.S.money > 260)); const n = pick(L); this.last = [...this.last, n].slice(-5); this.k = n; this.g = this[n](this); this.age = 0;
+    const F = Math.abs(this.me.v) < 7 && this.S.foot, L = k ? [k] : (F ? ['snatch', 'lifted', 'stall', 'bout', 'photo', 'drunk', 'pursuit', 'racers', 'parade', ...MOMENTS] : ['pursuit', 'racers', 'parade', 'stall', 'bout', 'snatch']).filter(q => !this.last.includes(q) && (q !== 'lifted' || this.S.money > 260)); const n = pick(L); this.last = [...this.last, n].slice(-8); this.k = n; this.g = this[n](this); this.age = 0;
   }
   finish() { this.act = null; for (const a of this.A) { a.lt = 0; this.out.push(a); if (!a.stay) { base(a.m, null); this.leave(a); } } this.A = []; for (const V of this.V) if (!V.gone1) { V.job = V.auto ? 1 : 0; V.lt = 0; this.outV.push(V); } this.V = []; for (const p of this.P) p.off?.(); this.P = []; this.g = null; this.k = null; this.t = rnd(34, 62); }
   outV = [];
@@ -171,3 +172,4 @@ export class Events {
     }
   }
 }
+Object.assign(Events.prototype, Moments);

@@ -32,10 +32,14 @@ import { $, money } from './ui.js';
 import { CITY } from './where.js';
 import { Around } from './sounds.js';
 import { Voices } from './voices.js';
+import { Air } from './air.js';
 import { Breath } from './breath.js';
 import { RoomTone } from './roomtone.js';
 import { NAMED, settle, TOWN } from './town.js';
 import './lanetext.js';
+import './halltext.js';
+import './playtext.js';
+import './playtext2.js';
 
 const PI = Math.PI, KEY = 'xiaoye-quests' + (CITY === 'taipei' ? '' : '-' + CITY), pick = a => a[Math.random() * a.length | 0], hyp = Math.hypot, MAX = 6;
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -49,7 +53,7 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 const SUR = ['Chen', 'Lin', 'Huang', 'Wu', 'Tsai', 'Yang', 'Hsu', 'Cheng', 'Hsieh', 'Kuo', 'Hung', 'Chiu', 'Tseng', 'Liao', 'Lai', 'Su', 'Chuang', 'Lu', 'Peng', 'Yu', 'Pan', 'Tu', 'Fang', 'Shih', 'Kao', 'Tang', 'Chien', 'Yeh', 'Ko', 'Wen'], TI = ['Mr', 'Mrs', 'Miss', 'Uncle', 'Auntie', 'Old', 'Little', 'Teacher', 'Doctor', 'Cousin'];
 const GIV = ['Ah-Ming', 'Yi-Ting', 'Wei-Wei', 'Hsin-Yi', 'Chia-Hao', 'Mei-Ling', 'Ah-Lun', 'Pei-Shan', 'Tzu-Han', 'Kai-Kai', 'Yu-Chen', 'Ah-Hsiang', 'Ting-Ting', 'Jun-Jie', 'Hsiao-Man', 'Bo-Wen', 'Shu-Fen', 'Ah-Hung', 'Ching-Ching', 'Zi-Xuan', 'Ya-Wen', 'Ah-Tu', 'Chun-Hua', 'Li-Li', 'Ping-Ping', 'Hao-Hao', 'Ru-Yi', 'Ah-Fa', 'Yun-Yun', 'Shan-Shan'];
 const NAMES = []; { let i = 0; for (const t of TI) for (const s of SUR) { NAMES.push(`${t} ${s}`); if (i % 5 === 0) NAMES.push(`${GIV[(i / 5 | 0) % 30]} ${SUR[(i * 7 / 5 | 0) % 30]}`); i++; } } if (NAMED) { NAMES.length = 0; NAMES.push(...NAMED); } const NN = NAMES.length; { const r = rng(42); for (let i = NN - 1; i > 0; i--) { const j = r.int(0, i); [NAMES[i], NAMES[j]] = [NAMES[j], NAMES[i]]; } }
-const ROLE = { xwash: 'Dishwasher', xbreak: 'Line cook', xcards: 'Card player', xbike: 'Bicycle repairman', xjars: 'Kimchi maker', xlilong: 'Neighbor', conv: 'Night clerk', xcart: 'Cart boss', xblanket: 'Street seller', xfish: 'Angler', xdine: 'Table of regulars', xbus: 'Bus stop regular', xphoto: 'Tourists', xbusker: 'Busker', claw: 'Arcade attendant', roof: 'Neighbour' }, WORD = /^(Boss|Auntie|Pharmacist|Stylist|Mechanic|Uncle|Master|Doctor|Manager|Teller|Doorman|Miss|Barista|Optician|Old|Bartender|Teacher|Painter|Mr|Mrs|Producer|Photographer|Host|Coach|Baker|Clerk|Night porter|Shift manager|DJ)\b/;
+const ROLE = { xsky: 'Bystander', xkick: 'Bystander', xcups: 'Bystander', xpunch: 'Bystander', xarm: 'Bystander', xwash: 'Dishwasher', xbreak: 'Line cook', xcards: 'Card player', xbike: 'Bicycle repairman', xjars: 'Kimchi maker', xlilong: 'Neighbor', conv: 'Night clerk', xcart: 'Cart boss', xblanket: 'Street seller', xfish: 'Angler', xdine: 'Table of regulars', xbus: 'Bus stop regular', xphoto: 'Tourists', xbusker: 'Busker', claw: 'Arcade attendant', roof: 'Neighbour' }, WORD = /^(Boss|Auntie|Pharmacist|Stylist|Mechanic|Uncle|Master|Doctor|Manager|Teller|Doorman|Miss|Barista|Optician|Old|Bartender|Teacher|Painter|Mr|Mrs|Producer|Photographer|Host|Coach|Baker|Clerk|Night porter|Shift manager|DJ)\b/;
 /** the second noodle boss is not Boss Tsai */
 const another = (key, L, id) => { const h = hash(id), G = TOWN?.GIVEN || GIV, s = (TOWN?.SURNAMES || SUR)[h % 30], r = ROLE[key]; if (TOWN) return r ? `${r} ${G[(h >>> 5) % 30]}` : `${s} ${G[(h >>> 5) % 30]}`; if (r) return `${r} ${GIV[(h >>> 5) % 30]}`; const m = L.n?.match(WORD); return m ? `${m[1]} ${s}` : `${GIV[(h >>> 5) % 30]} ${s}`; };
 
@@ -160,7 +164,7 @@ export class Quests {
       for (const k in this.npcs) { const m = this.npcs[k]; if (!m.visible || this.tgt()?.who === k) continue; const st = PLACES[PEOPLE[k].at]?.stall; near(m.position.x, m.position.z, st ? 3.3 : 2.5, st ? 1.4 : .5, () => ({ id: 'q', label: `Talk to ${PEOPLE[k].name}`, f: () => this.chat(this.whoStory(k)) })); }
       for (const q of this.act) if (q.a) near(q.a.x, q.a.z, 1.9, .6, () => ({ id: 'q', label: `Talk to ${q.g.n}`, f: () => { q.a.face = Math.atan2(f.x - q.a.x, f.z - q.a.z); this.chat({ id: q.id, n: q.g.n, zh: '', c: q.c, g: { x: q.a.x, z: q.a.z }, h: q.a.h }); } }));
       this.crowd.p.forEach((p, i) => { if (p.vis && !p.jog && !p.kn && Math.abs(p.x - f.x) < 2 && Math.abs(p.z - f.z) < 2) near(p.x, p.z, 1.75, 0, () => ({ id: 'q', label: `Talk to ${this.whoCrowd(i).n}`, f: () => this.stop(i) })); });
-      for (const S2 of this.inner.live) if (S2.street && Math.abs(S2.cx - f.x) + Math.abs(S2.cz - f.z) < 12) (S2.built?.people || []).forEach((p, i) => near(p.x, p.z, 1.45, -.1, () => { const o = this.whoFolk(S2, i); return { id: 'q', label: `Talk to ${o.n}`, f: () => this.chat(o) }; }));
+      for (const S2 of this.inner.live) if (S2.street && Math.abs(S2.cx - f.x) + Math.abs(S2.cz - f.z) < 12) (S2.built?.people || []).forEach((p, i) => S2.key === 'xbusker' && i < (S2.v % 3 === 1 ? 2 : 1) ? near(p.x, p.z, 4.8, 3.3, () => ({ id: 'q', label: 'Talk to the busker', f: () => this.chat(this.whoRoom(S2)) })) : near(p.x, p.z, S2.key === 'xbusker' ? 1 : 1.45, -.1, () => { const o = this.whoFolk(S2, i); return { id: 'q', label: `Talk to ${o.n}`, f: () => this.chat(o) }; }));
       const c = this.live.cats[0]; if (c) near(c.position.x, c.position.z, 2, .3, () => ({ id: 'q', label: 'Crouch down to the ginger cat', f: () => { this.snd.meow(); w.did('cat'); this.chat({ id: 'cat', key: 'cat', n: 'The ginger cat', zh: '', g: { x: c.position.x, z: c.position.z }, h: .28, cat: 1 }); } }));
     }
     return b ? b() : null;
@@ -205,8 +209,8 @@ export class Quests {
   }
   /** the newer activities in this person's room, if there is no machine or table for them yet */
   goes(o) {
-    const R = o.R; if (!R?.built) return []; const want = new Set(this.act.map(q => q.def.steps[q.i]).filter(s => s?.k === 'play').map(s => s.g));
-    return gamesIn(R.key).filter(g => !R.built.acts.some(a => a.id === g)).map(g => { const G = GAMES[g]; return { hot: want.has(g) ? 1 : 0, go: 1, t: `Try:${G.name[0].toLowerCase() + G.name.slice(1)}${G.cost ? `, ${money(G.cost)}` : ''}`, f: () => { this.close(o); this.walk.play(g); } }; });
+    const R = o.R; if (!R?.built) return []; const more = this.walk.sport?.open?.offers(o, R, t => this.close(t)); if (more?.length) return more; const want = new Set(this.act.map(q => q.def.steps[q.i]).filter(s => s?.k === 'play').map(s => s.g));
+    return gamesIn(R.key).filter(g => GAMES[g] && !R.built.acts.some(a => a.id === g)).map(g => { const G = GAMES[g]; return { hot: want.has(g) ? 1 : 0, go: 1, t: `Try:${G.name[0].toLowerCase() + G.name.slice(1)}${G.cost ? `, ${money(G.cost)}` : ''}`, f: () => { this.close(o); this.walk.play(g); } }; });
   }
   told(q, s, o) {
     const go = () => { const m = this.named(o.n); this.close(o); if (s.give) { this.body('give'); act(m, 'take', { wait: .35 }); } if (s.got) { act(m, 'give', { after: s.give ? 1 : 0 }); this.body('take', { wait: .4, after: s.give ? 1 : 0 }); } this.item(q, s); this.advance(q); }, Q = s.q, askit = () => this.ask(o, Q.t, Q.o, i => { if (i === Q.a) { s.after ? this.lines(o, s.after, go) : go(); } else this.lines(o, [Q.no], askit); }); this.lines(o, s.say, Q ? askit : go);
@@ -287,6 +291,8 @@ export class Quests {
     if (s.k === 'lead' && d.a && !d.met) out.push({ x: d.a.x, z: d.a.z, r: 2.1, label: `Talk to ${s.n}`, f: () => { const o = { id: '-', n: s.n, zh: '', g: { x: d.a.x, z: d.a.z }, h: s.look.h }; d.a.face = Math.atan2(this.walk.foot.x - d.a.x, this.walk.foot.z - d.a.z); this.lines(o, [s.hi || 'Lead on.'], () => { this.close(o); d.met = 1; q.keep.met = [d.a.x, d.a.z]; d.a.crumbs = []; this.help('They\'re following you. They can keep up with a run, but not with a scooter.', 'They\'re following you. They can keep up with a run, but not with a scooter.'); this.tk = 0; }); } });
     return out;
   }
+  /** one of the games out in the street is over, and you did well enough to count. fish: kilos. arm, chess: how good he was. aunties, sky: out of a hundred */
+  played(id, n) { this.score(id, n); }
   score(id, n) { this.hearts?.score(id, n); const b = this.sv.best; if (!(b[id] >= n)) { b[id] = n; this.save(); } for (const q of [...this.act]) { const s = q.def.steps[q.i]; if (s?.k === 'play' && (s.g === id || s.g === 'beat' && id === 'dance')) { if (n >= s.min) setTimeout(() => this.act.includes(q) && q.def.steps[q.i] === s && this.advance(q), 300); else setTimeout(() => this.ui.toast(q.def.t, `${n}. You need ${s.min}. Have another go.`, 4000), 400); } } }
   emit(k, v) {
     if (k === 'hit') this.hearts?.hit(v);
@@ -362,7 +368,7 @@ export class Quests {
   }
   step(dt, playing) {
     this.bodies(dt);
-    this.t += dt; const S = this.S, m = this.me(), foot = S.foot; this.gifts.step(dt, m); this.trace.step(dt, this.cam.position); this.board?.step(this.cam.position); { const e = this.cam.matrixWorld.elements, c = this.cam.position; (this.tone ||= new RoomTone(this.snd)).step(dt, playing && foot && m.room && S.mode !== 'game' ? m.room : null, !!this.voices.main, (x, z) => { const dx = x - c.x, dz = z - c.z; return (dx * e[0] + dz * e[2]) / (Math.hypot(dx, dz) + 1.5); }); } if (playing && !(foot && m.room && !m.room.street) && CITY !== 'taipei') (this.breath ||= new Breath(this.street, this.cam)).step(dt, foot ? this.walk.foot.m : null, this.crowd, this.voices.on.filter(u => u.m && u.k !== 'c').map(u => [u.m, this.voices.mouth(u)]), Math.abs(this.walk.foot.v || 0) > 3.2 ? 1 : 0); this.voices.step(dt, { says: this.walk.street?.says || this.street?.says, room: foot && m.room && !m.room.street ? 1 : 0, playing }); if (CITY !== 'taipei') { const v = this.cam.getWorldDirection(this.lv ||= new THREE.Vector3()); (this.around ||= new Around(this.snd, S)).step(dt, m, Math.atan2(v.x, v.z), foot && m.room && !m.room.street, this.env?.hour); } const live = S.mode === 'ride', my = m.y ?? 0, out = !(foot && m.room); if (!playing || S.mode === 'end') { this.signs.begin(); this.signs.end(); this.signs.hide(); this.arrows(null); this.ui.show('quest', false); return; }
+    this.t += dt; const S = this.S, m = this.me(), foot = S.foot; this.gifts.step(dt, m); this.trace.step(dt, this.cam.position); this.board?.step(this.cam.position); { const e = this.cam.matrixWorld.elements, c = this.cam.position; (this.tone ||= new RoomTone(this.snd)).step(dt, playing && foot && m.room && S.mode !== 'game' ? m.room : null, !!this.voices.main, (x, z) => { const dx = x - c.x, dz = z - c.z; return (dx * e[0] + dz * e[2]) / (Math.hypot(dx, dz) + 1.5); }); } if (playing && !(foot && m.room && !m.room.street) && CITY !== 'taipei') (this.breath ||= new Breath(this.street, this.cam)).step(dt, foot ? this.walk.foot.m : null, this.crowd, this.voices.on.filter(u => u.m && u.k !== 'c').map(u => [u.m, this.voices.mouth(u)]), Math.abs(this.walk.foot.v || 0) > 3.2 ? 1 : 0); (this.air ||= new Air({ snd: this.snd, voices: this.voices, inner: this.inner, crowd: this.crowd, env: this.env, cam: this.cam, foot: this.walk.foot, lookOf })).step(dt, { me: m, playing, foot, car: this.walk.rider?.car && this.walk.rider.car.q.med === 'road' ? 1 : 0 }); this.voices.step(dt, { says: this.walk.street?.says || this.street?.says, room: foot && m.room && !m.room.street ? 1 : 0, playing }); if (CITY !== 'taipei') { const v = this.cam.getWorldDirection(this.lv ||= new THREE.Vector3()); (this.around ||= new Around(this.snd, S)).step(dt, m, Math.atan2(v.x, v.z), foot && m.room && !m.room.street, this.env?.hour); } const live = S.mode === 'ride', my = m.y ?? 0, out = !(foot && m.room); if (!playing || S.mode === 'end') { this.signs.begin(); this.signs.end(); this.signs.hide(); this.arrows(null); this.ui.show('quest', false); return; }
     this.detail(dt, foot && m.room, live); this.hears(dt);
     this.rider.zip += this.rank() * .5; const cam = this.cam.position, to = { x: m.x, y: my, z: m.z };
     for (const a of this.actors) { const d = hyp(a.x - cam.x, a.z - cam.z); a.m.visible = d < 75; if (a.waiting && live && d < 9 && !a.hi) { a.hi = 1; act(a.m, 'wave'); } else if (d > 26) a.hi = 0; if (a.waiting && live && d < 7) a.face = Math.atan2(m.x - a.x, m.z - a.z); if (d < 80) a.step(dt); }

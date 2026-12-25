@@ -2,7 +2,7 @@
 export function bot(G, D, W) {
   const Q = G.quests(), w = G.walk(), f = w.foot, S = G.S, inner = G.inner(), rider = G.rider(); w.instant = 1; const hyp = Math.hypot; const o = {};
   o.st = (n = 10, d = 1 / 30) => { for (let i = 0; i < n; i++) G.step(d); };
-  o.skip = () => { let i = 0; while (S.mode === 'talk' && !G.ui.opts && i++ < 90) G.ui.next(); };
+  o.skip = () => { let i = 0; while (S.mode === 'talk' && !G.ui.opts && i++ < 90) G.ui.next?.(); };
   o.foot = () => { if (!S.foot) { rider.v = 0; w.dismount(); } };
   o.at = (x, z, R = null, h = 0) => { o.foot(); f.place(x, z, h, R); inner.floor = null; if (R?.up && R !== G.live().deck) { const F = w.floors(R)?.find(q => q.rooms.includes(R)); inner.floor = F || null; } else if (R === G.live().deck) inner.floor = { rooms: [R] }; w.entered(R, null); o.st(3); };
   o.seek = (re, tries) => { for (const [x, z, R, h] of tries) { o.at(x, z, R, h); const a = w.action(); if (a && re(a)) return a; } return null; };
@@ -14,7 +14,7 @@ export function bot(G, D, W) {
     let a = null, t; if (id.startsWith('p:')) { const m = G.npcsOf()[id.slice(2)]; m.visible = true; const p = m.position; t = o.around(p.x, p.z, null, [1.5, 2, 2.4, 3]); a = o.seek(q => q.label?.includes(o.name(id)), t); }
     else if (id === 'cat') { const c = G.live().cats[0].position; a = o.seek(q => /cat/.test(q.label || ''), o.around(c.x, c.z, null)); }
     else if (id.startsWith('c:')) { const A = Q.act.find(q => q.id === id)?.a; if (!A) return 0; a = o.seek(q => q.label, o.around(A.x, A.z, null)); }
-    else { const R = o.room(id); if (!R) return 0; const B = inner.build(R), m = B.acts.filter(q => ['main', 'home', 'desk'].includes(q.id)), K = B.keep; const T = []; const S2 = R.street ? null : R; for (const q of m) T.push([q.x, q.z, S2, Math.atan2((K?.x ?? R.cx - R.nx) - q.x, (K?.z ?? R.cz - R.nz) - q.z)], ...o.around(q.x, q.z, S2, [.4, .9])); if (K) T.push(...o.around(K.x, K.z, S2, [1.4, 2, 2.3])); a = o.seek(q => m.length ? ['main', 'home', 'desk'].includes(q.id) : q.id === 'who' || q.label && q.label.includes(w.nameAt(R)), T); }
+    else { const R = o.room(id); if (!R) return 0; const B = inner.build(R), m = B.acts.filter(q => ['main', 'home', 'desk'].includes(q.id)), K = B.keep; const T = []; const S2 = R.street ? null : R; for (const q of m) T.push([q.x, q.z, S2, Math.atan2((K?.x ?? R.cx - R.nx) - q.x, (K?.z ?? R.cz - R.nz) - q.z)], ...o.around(q.x, q.z, S2, [.4, .9])); if (K) T.push(...o.around(K.x, K.z, S2, [1.4, 2, 2.3])); a = o.seek(q => m.length ? ['main', 'home', 'desk'].includes(q.id) : q.id === 'who' || q.label && q.label.includes(w.nameAt(R)), T); if (!a && R.key === 'xbusker') { const T2 = []; for (let x = -.7; x <= R.w + .7; x += .4) { const p = inner.world(R, x, .5); T2.push(...o.around(p[0], p[1], null, [.1])); } a = o.seek(q => q.label === 'Talk to the busker', T2); } }
     if (!a) return 0; w.do(a); return S.mode === 'talk'; };
   o.name = id => Q.whoStory(id.slice(2)).n;
   o.room = id => { if (id.startsWith('k:')) { const h = Q.homes[id.slice(2)]; if (h) return h.R; return o.up[id.slice(2)]; } return null; };

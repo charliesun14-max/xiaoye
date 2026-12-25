@@ -25,7 +25,7 @@ export const MIRROR = 6;
 /** in puddles, draw a plainer shape in the same places. Call it once the list has its colors; keep `m.dim.count` in step with `m.count` */
 export function dim(m, geo) { const d = new m.constructor(geo, m.material, 1); d.instanceMatrix = m.instanceMatrix; d.instanceColor = m.instanceColor; d.count = 0; d.frustumCulled = false; d.layers.set(MIRROR); m.layers.set(1); m.parent.add(d); return m.dim = d; }
 
-const ONE = new THREE.Matrix4(), gone = function () { this.array = new this.array.constructor(0); };
+const ONE = new THREE.Matrix4(), gone = function () { if (!globalThis.KEEPGEO) this.array = new this.array.constructor(0); };
 /** smaller numbers: directions in bytes, colors in half floats. keep: leave them in the page as well, for what still gets changed */
 export function pack(g, keep) {
   const A = g.attributes, n = A.normal, c = A.aCol, x = A.aX; if (!n || !c || n.isLean) return g;

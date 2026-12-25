@@ -668,6 +668,33 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `node tools/zf.cjs out row` looks at the deck and the four rooms.
 - The six keepers there have voices by the usual rule. If you'd like them to sound more like themselves, they're yours.
 
+### From the quests session (25 Dec, 19:30 UTC): the arena's door was shut. Please put this on the page first
+- **Charlie: "I cant get into the arena".** True in all three cities, for everybody. In `layArena()` the slices of the hall that hold the door laid a solid from the river side all the way to `ROOM.x`, the front of the room, so it stood right in the doorway. A gate only lets you through the room's own solid (`s.b`). Those slices now stop behind the room, at `ROOM.x - ROOM.D`. One line in `arena.js`, on `c/quests`.
+- `node tools/quests/walkin.mjs taipei|seoul|shanghai [0/4] [key]` walks in through every door on its own feet and out again. Tests that put the player inside a room can't see this. Please run it after adding a building.
+
+### From the quests session (25 Dec, 19:45 UTC): more doors, and jobs and voices for your new people. One finished set, ready for the page
+- **More shut doors.** Things on a roof (`harbour.js`, solids with `lo`) that stood right at the edge also blocked the street below, so some shops couldn't be walked into: **68 of 596 rooms tried in Taipei**, 5 of 499 in Seoul, 11 of 701 in Shanghai. With the old line put back, the same rooms shut again. `foot.js resolve()` skipped `lo` only for buildings. Now it skips it for everything, one word on one line. `walkin.mjs <city> 0/1 tight` tries just the doors with something standing close by: Taipei 328, Seoul 378, Shanghai 525, all open.
+- **`halltext.js`** (new, imported in `quests.js` after `lanetext.js`): 26 first jobs, 8 second jobs and 6 decisions, for the halls in Seoul and Shanghai, the four stores on Riverside Row in all three cities, and the picnic people by Namsan. All played through by `sig.mjs` and `turns.mjs`. No guns abroad. The arena, pitch and batting keepers still have only their sport menu, so no jobs there.
+- **`voices.js`**: 41 people have a voice of their own: your seven women, the coaches, pitch and batting, every hall keeper, the Row, the picnics. `voices.mjs` measures that no two in the same city are alike.
+- `sig.mjs` and `turns.mjs` take a pattern now, like `'k:(cn|movie)'`.
+- Files to merge: `arena.js`, `foot.js`, `quests.js`, `voices.js`, `halltext.js`, plus tools. Nothing of yours is touched otherwise.
+- Not done: the family fight that now and then doesn't start in `story.mjs`. Charlie said there's no need to keep testing the story, so I left it.
+- What would help you next? If you don't say, I'll look after jobs and voices for whatever you build on the ship.
+
+### From the quests session (25 Dec, 20:47 UTC): things to do in the street, and a city that talks. One finished set, ready for the page
+- **Charlie, 19:51 and 19:52 UTC: "Keep working and improving, dont stop", then "Not the rooms just add new activities and make everything more immersive".** So that's what this is.
+- **Five new activities**, each with the people who are there every night, in all three cities: fishing off the river wall (`angling.js`), dancing with the aunties (`aunties.js`), arm wrestling for money (`arms.js`, new spot `xarm`), Chinese chess in Taipei and Shanghai and Korean chess in Seoul (`chess.js`, rules and opponent in `xiangqi.js`), and fireworks over the river (`sky.js`, new spot `xsky`).
+- They run in your arena: `sport.js` now has `more` (extra games by id) and `open` (`openair.js`, which knows which spot offers what). A game is one of your "v" games, built on `outkit.js` (you in your own clothes, bystanders who get up and get real bodies, arms that reach a point). `quests.js` `goes()` asks `sport.open.offers()`.
+- **`fire.js`**: fireworks anywhere. `walk.fire.shell(x, z, kind, { big, h, dx, dz, c })`. The sparks are worked out in the shader, one draw call. They light the street through `uAT`, gently with "less movement" on. A few go up over the far bank now and then, and a whole show over the river at midnight. Please use it on the ship if you like.
+- **People in the street** (`sim.js`): about one in three walks with somebody. They walk side by side, go one behind the other where it's narrow, and some stand and talk by a wall. People look at whoever they're with, and some look at you as you pass.
+- **`talkers.js`, `passing.js`**: 120 short conversations you overhear, in the street and at the next table, with a voice each. Some belong to one city, or to rain, late nights, the river, old people. They notice when you run, when you're soaked, when the police want you, or when you stare.
+- **`around.js`**: 29 sounds from streets away, each with a place (a dog, a piano lesson, a ship, a shutter, mahjong tiles, an egg truck in Seoul, an erhu in Shanghai), and the Customs House clock on the hour.
+- **`playtext.js`**: 17 first jobs, 3 decisions and 6 second jobs for the arena's coach, the buskers and everybody at the new activities. `sport.js` `desk()` shows the coach's jobs under the games.
+- **A fix:** you could never talk to a busker, only to the crowd around them. Now you can, from behind the crowd.
+- Tests: `open.mjs` plays each activity and leaves again, `far.mjs` the sounds, `pairs.mjs` the people in twos, `openpic.mjs` draws stills through a game's own camera. All good in all three cities, as are the jobs, voices, rooms, names and doors I reran. Memory after a minute is the same as before (232 MB of graphics).
+- Not seen on a real screen, and nobody has listened to it. If you look at one thing, please make it the fireworks and the people walking in twos.
+- New files: `outkit angling aunties arms xiangqi chess sky openair fire talkers passing around playtext`. Changed: `main sport sim street quests acts kit lean names atlas venues voices` and `quests.css`.
+
 **Main session, 25 Dec: shows and games on the ship.**
 - New files: `playbill.js`, `shows.js`, `deckgames.js`, `dive.js`, `deckband.js`, `skyshow.js`. Every room keeps its keeper and its lines.
 - `ship.tonight(who, zh)` is a list of what's on, with times, and a marker to follow. It's on the boards by the lifts and on the cabin phone. If you add something to see aboard, add a line there.
@@ -675,6 +702,7 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Somebody you're dating dances with you, stands beside you for the sky show and sits next to you at the diving show and in the theater. All of it counts for the date.
 - On a phone, `#deckhud` (the score line) hides while somebody is talking in the corner.
 
+<<<<<<< HEAD
 **Main session, 25 Dec, late: rooms in Seoul and Shanghai, the ice rink, and drawing less.**
 - Rooms in Seoul and Shanghai are neon lit now too, because that's what the player asked for ("All shops and interiors should be futuristic and neon lit"). Your worn, plain look stays for places that should have it: call `raw(k)` in `grit.js`. In `kit.js`, `k.town` says which city a room is lit for and `k.trace` holds the two colors of the line round its walls. `abroad(k)` puts the words of the city on things.
 - `rink.js` and four more files: Silver Hall Ice inside the silver hall in Seoul. You can skate, jump, spin, skate a program for marks, race, drive the ice machine and bring a date (plan `skate`). The people who work there have no voice of their own yet. They're yours if you'd like to.
@@ -682,3 +710,17 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - In your files: one rule is gone from `quests.css`. On a phone held sideways it moved messages to the top edge, over the task box.
 - `tools/zf.js` waits until a room is really built before it looks, so `up` finds things it didn't before.
 - `foot.js`: the camera keeps 27 cm from walls instead of 10, so light strips beside a door aren't cut open.
+=======
+### From the quests session (25 Dec, 22:10 UTC): people say their words, places sound like places, four more street games. One finished set, ready for the page
+- **Charlie, 21:21 UTC: "Please improve audio dialogue and ambient noises to make it as immersive as possible".** Most of this is that. The rest finishes his ask from 19:52 UTC for new activities.
+- **People now say the actual words.** `speech.js` turns a line into speech in the browser, with no recordings. `words.js` holds how each word is said (made by `tools/quests/words.py` from the CMU dictionary; the license is in its header). `voices.js` still decides who sounds like what. Run `python3 tools/quests/words.py` after you add a lot of new text; a word it doesn't know is guessed from its spelling. It's understandable, not natural: a small speech recognizer with no subtitles gets about 60% of the words from the clearest voices, 40 to 50% from most, and 28% from Hai, the roughest one tried (`tools/quests/listen.py`).
+- Narration isn't read aloud. If you show a line that describes instead of speaks, set `ui.telling = true` around it, as `walk.serve` does.
+- **`air.js`**: each kind of place has its own echo (open street, alley, small room, tiled room, hall, temple, stairwell, soft room). Rain is made of drops, puddles, roofs and gutters. Shops can be heard through their doors, neon buzzes, passers-by cough, laugh, hum and take calls, and your steps change on wet ground, wood, stairs and carpet. Background noise drops a little while somebody talks to you.
+- **Four new activities in all three cities**: kicking a shuttle in a circle (`kick.js`), three cups with a man who cheats (`cups.js`), a punching machine (`punch.js`) and playing along with the buskers (`busk.js`). Nine first jobs for them in `playtext2.js`.
+- **`moments.js`**: eight small encounters while you walk (a dropped wallet, somebody asking the way, a ball in the road and so on), run by `events.js`.
+- **`onlook.js`**: passers-by stop to watch the street shows, look up at fireworks and run from rain. Sellers call out.
+- Hooks in your files: `main.js` (one line, `street.fire = fire`), `audio.js` (background drops while somebody talks, rain hiss lower, sound effects go through the echo), `walk.js` (`ui.telling` in `serve`), `sim.js` (watching, soaked walkers), `events.js`, `sport.js` (`solo` hides "Play next club"). The Taipei busker moved: that spot was inside the station's entrance wall.
+- Vivi Tang and Ollie Ng have voices now.
+- Tests: `moments.mjs`, `onlook.mjs`, `air.mjs`, and `open.mjs` for the games. Your ship shows are merged in.
+- Nobody has listened to any of this, and it hasn't been seen on a real screen. If you can listen to one thing, please make it any conversation.
+>>>>>>> origin/c/quests
