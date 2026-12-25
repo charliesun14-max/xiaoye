@@ -7,7 +7,7 @@ import { CITY } from './where.js';
 import { F, fuv, SHOPS } from './paint.js';
 import { PLACES, nearPlace } from './places.js';
 import { slotUV } from './kit.js';
-import { furnish } from './roofs.js';
+import { furnish, waterTank } from './roofs.js';
 import { pack, CARE, MIRROR } from './lean.js';
 import { S as NE, PROUD, scheme, onWall, strip as stripOf, tag, buildWalls, lightFacades } from './facades.js';
 
@@ -141,7 +141,7 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   };
   const acUnit = (ch, f, s, y) => { ch.s.box(f, s, s + .85, y, y + .6, 0, .38, UVW, col('#c9c9c2'), 0, 'FLRTU'); ch.s.box(f, s + .1, s + .5, y + .08, y + .52, .38, .39, UVW, col('#6f7270'), 0, 'F'); };
   const AWN = ['#b5362c', '#2f6a4a', '#33588a', '#d9d2c0', '#c98a2c', '#7a3a4a'];
-  const tank = (ch, x, z, y) => { const s = ch.s; s.cyl(x, y + .7, y + 2.3, z, .78, .78, 9, col('#b9c2c6')); s.cyl(x, y + 2.3, y + 2.6, z, .78, .2, 9, col('#cdd5d8')); for (const [a, b] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) s.cube(x + a, y + .35, z + b, .07, .7, .07, col('#6a6f72')); };
+  const tank = (ch, x, z, y) => waterTank(ch.s, x, z, y);
 
   const blds = [];
   let bare = 0; // under a tower

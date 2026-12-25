@@ -1,8 +1,20 @@
 // What people keep on their roofs: chillers, stair heads, dishes, solar panels, washing, tomatoes.
 import { THREE, M, rng, col, mul, UVW, TAU } from './core.js';
 import { PADS } from './plan.js';
+import { CITY } from './where.js';
 
-const DULL = [0, 2], MET = [0, 1], K = col('#1a1c21'), GR = col('#8f979c'), ST = col('#b9c0c4'), CONC = ['#a39a8c', '#8f8b84', '#b0a896', '#7f8790'].map(col), LEAF = ['#4a7a3e', '#376a38', '#6a8f3f', '#558a4c'].map(col), CLOTH = ['#e8e4da', '#8fb0c8', '#d88f9a', '#33435c', '#d8a13a', '#5f7f6a', '#c8352c'].map(col), NE = ['#14dcff', '#ff1f9e', '#1effa8', '#ffa414', '#8440ff'].map(col), BULB = ['#ffc27a', '#ffe0a8', '#ff9a6a'].map(col);
+const DULL = [0, 2], MET = [0, 1], K = col('#1a1c21'), GR = col('#8f979c'), ST = col('#9ba4aa'), CONC = ['#a39a8c', '#8f8b84', '#b0a896', '#7f8790'].map(col), LEAF = ['#4a7a3e', '#376a38', '#6a8f3f', '#558a4c'].map(col), CLOTH = ['#e8e4da', '#8fb0c8', '#d88f9a', '#33435c', '#d8a13a', '#5f7f6a', '#c8352c'].map(col), NE = ['#14dcff', '#ff1f9e', '#1effa8', '#ffa414', '#8440ff'].map(col), BULB = ['#ffc27a', '#ffe0a8', '#ff9a6a'].map(col);
+
+/** a water tank on its stand: ribbed steel, or the colored plastic ones of Seoul. y is the roof; it stands 2.6 high */
+export function waterTank(g, x, z, y) {
+  const h = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1, plastic = CITY === 'seoul' && h < .7, c = plastic ? col(['#c79a2a', '#2f5f9a', '#2f6f58'][h * 10 % 3 | 0]) : mul(col('#98a3aa'), .82 + h * .3), dk = mul(c, .62), ax = plastic ? DULL : MET, N = 16, a0 = (h * 40 | 0) * Math.PI / 8, sx = Math.sin(a0), sz = Math.cos(a0), T = (y0, y1, r0, r1, k) => g.tube(x, y + y0, z, x, y + y1, z, r0, r1, N, k, 0, ax, 0);
+  for (const [a, b] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) { g.cube(x + a, y + .34, z + b, .08, .68, .08, K); const [p, q] = [-b, a]; g.tube(x + a, y + .08, z + b, x + p, y + .56, z + q, .018, .018, 4, K, 0, DULL, 0); }
+  g.cyl(x, y + .64, y + .72, z, .82, .82, N, K, 0, DULL); T(.72, .86, .74, .78, dk); let yy = .86; for (let i = 0; i < 4; i++) { const e = yy + .3; T(yy, e, .78, .78, i & 1 ? c : mul(c, .93)); if (i < 3) { T(e, e + .035, .78, .815, c); T(e + .035, e + .07, .815, .78, dk); } yy = e + (i < 3 ? .07 : 0); }
+  T(yy, yy + .05, .78, .83, c); T(yy + .05, yy + .09, .83, .8, dk); T(yy + .09, yy + .27, .8, .24, mul(c, 1.08)); g.cyl(x, y + yy + .25, y + yy + .33, z, .25, .23, 10, dk, 0, ax); g.cube(x, y + yy + .345, z, .1, .03, .03, K);
+  // up one side goes the ladder, down the other the pipe
+  const ox = sz, oz = -sx, R = .87; for (const q of [-.17, .17]) g.tube(x + sx * R + ox * q, y + .1, z + sz * R + oz * q, x + sx * R + ox * q, y + yy + .12, z + sz * R + oz * q, .016, .016, 4, GR, 0, MET, 0); for (let i = 0; i < 6; i++) g.tube(x + sx * R - ox * .17, y + .42 + i * .3, z + sz * R - oz * .17, x + sx * R + ox * .17, y + .42 + i * .3, z + sz * R + oz * .17, .012, .012, 3, GR, 0, MET, 0);
+  g.tube(x - sx * .86, y + .02, z - sz * .86, x - sx * .86, y + yy - .1, z - sz * .86, .034, .034, 6, plastic ? K : GR, 0, MET, 1); g.tube(x - sx * .86, y + yy - .12, z - sz * .86, x - sx * .7, y + yy - .12, z - sz * .7, .034, .034, 6, plastic ? K : GR, 0, MET, 0); g.tube(x - sx * .5, y + .3, z - sz * .5, x - sx * .5, y + .7, z - sz * .5, .05, .05, 6, GR, 0, MET, 0); g.tube(x - sx * .5, y + .3, z - sz * .5, x - sx * .86, y + .3, z - sz * .86, .034, .034, 6, GR, 0, MET, 0); g.cube(x - sx * .68, y + .38, z - sz * .68, .1, .05, .1, col('#b0302a'));
+}
 
 /** things stand in a local frame: u along, w across, turned by quarter turns */
 export function furnish(g, x0, z0, x1, z1, y, kind, RB = [], big = 0) {
