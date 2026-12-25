@@ -26,3 +26,5 @@ export function beam(s, y) {
   const f = Math.min(1, Math.max(0, y / 11.3)) ** .7; if (s < 12) { const q = 1 - s / 12; return 20 - q * q * (2.6 + 2.4 * (1 - f)); }
   const top = s <= 196 ? 20 : 20 * Math.max(0, 1 - ((s - 196) / 54) ** 2.1), low = s <= 172 ? 20 : 20 * Math.max(0, 1 - ((s - 172) / 68.5) ** 1.75); return low + (top - low) * f;
 }
+/** the two diving towers: how far out, how far from the stern, and which way their boards point (inwards and towards the bow) */
+export const DIVE = { x: 5.6, s: 4.6, u: .64, v: .768 };
