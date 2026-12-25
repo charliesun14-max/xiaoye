@@ -4,6 +4,7 @@ import { THREE, M, col, mul } from './core.js';
 import { SHINY, WOOD, STEEL, TILE } from './kit.js';
 import { TENANT, EN, MIX } from './upstairs.js';
 import { LIFE } from './life.js';
+import { CITY } from './where.js';
 
 export const PI = Math.PI;
 export const spread = (a, b, step) => { const n = Math.max(1, Math.round((b - a) / step)); return Array.from({ length: n }, (_, i) => a + (b - a) * (i + .5) / n); };
@@ -16,7 +17,8 @@ export const disc = (k, x, y, z, r, d, c, em = 0, seg = 20) => k.geo(new THREE.C
 export const roll = (k, x, y, z, r, L, c, em = 0, seg = 12) => k.geo(new THREE.CylinderGeometry(r, r, L, seg), M(x, y, z, 0, 0, PI / 2), col(c), em);
 
 /** no neon, no projector, no pictures on the walls, and nothing added afterwards */
-export function raw(k, a = '#26272a', b = '#2c2a27') { k.neo = 0; k.plain = 1; k.R.bare = 1; k.P = { ...k.P, a, b }; }
+const TRACE = new Set('lathe printshop drumgrill wonton bathhouse lanekitchen cnnoodle cleaner freight'.split(' ')); // these are bare, but somebody has put a neon up
+export function raw(k, a = '#26272a', b = '#2c2a27') { if (k.town && TRACE.has(k.R.key)) k.trace = k.P; k.neo = 0; k.town = 0; k.plain = 1; if (CITY !== 'taipei') k.dull = 1; k.R.bare = 1; k.P = { ...k.P, a, b }; }
 
 /** a bare tube on two hooks. dead: it has stopped working, and nobody has changed it */
 export function tube(k, x, z, L = 1.2, yaw = 0, { y = k.H - .32, c = '#f2fff4', dead = 0 } = {}) { k.at(x, 0, z, yaw, () => { for (const s of [-1, 1]) k.limb([s * L * .38, k.H, 0], [s * L * .38, y + .05, 0], .006, .006, col('#3a3a3a'), 0, undefined, 4); k.b(0, y + .02, 0, L, .045, .09, '#b9b6aa'); roll(k, 0, y, 0, .017, L - .08, dead ? '#a8aaa4' : c, dead ? .05 : 5, 8); for (const s of [-1, 1]) k.b(s * (L / 2 - .02), y - .02, 0, .035, .05, .05, '#8d8a80'); }); }
