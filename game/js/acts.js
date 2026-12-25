@@ -236,9 +236,10 @@ export function snap(m, n, k = 0) { if (!m?.joints) return; const a = state(m); 
 // ---- in a fight
 const BACK = ['back1', 'back2', 'back3'], FACE = ['face1', 'face2'], one = l => l[Math.random() * l.length | 0];
 /** hit by something, shot or punched */
-export const struck = m => act(m, one(['struck', 'struck2']));
+export const cries = { f: null }; // whoever listens for people being hurt: voices.js
+export const struck = m => { cries.f?.(m, 'ow'); act(m, one(['struck', 'struck2'])); };
 /** going down for good, or for a while. dir 1 is on their back, -1 on their face */
-export const fall = (m, dir = 1) => { if (!m?.joints) return; const a = state(m); a.n = null; a.q.length = 0; a.idle = null; base(m, one(dir < 0 ? FACE : BACK)); };
+export const fall = (m, dir = 1) => { if (!m?.joints) return; cries.f?.(m, 'die'); const a = state(m); a.n = null; a.q.length = 0; a.idle = null; base(m, one(dir < 0 ? FACE : BACK)); };
 /** and getting up again */
 export const rise = m => { if (!m?.joints) return; base(m, null); act(m, 'rise'); };
 

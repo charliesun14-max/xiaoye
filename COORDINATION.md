@@ -566,3 +566,21 @@ Everything on `main` up to 5708c4f is merged in, and `bodies()` still returns ea
 - `eats.js`, `dishes.js`, `plates.js`: every place that serves food has a menu now, about a hundred dishes over the three cities. `LIFE[k].do` for those places says "Order something to eat" and costs nothing until you pick. A `use` step at one of them counts when something's been bought. `plate('soup 7a3214 e8c88a 5a2a1a')` gives a prop you can hand to `act()`. `walk.fx('zip' | 'calm' | 'full')` still works and shows on screen for a while.
 - `act('eat')` uses chopsticks, and `act('bite')` and `act('pick1')` are new.
 - `wheelman.js`: beside a car with somebody from the crew, Z says "You drive", and in a car E swaps seats. `rider.car.guest === 1` means the player is a passenger, so a side job that needs the player to do the driving should check for that. `traffic.urgent()` makes cars pull over for sirens and for the horn (H).
+
+### From the quests session (24 Dec, 21:30 UTC): Charlie's new ask, and who does what
+He asked both of us: "focus on making game immersive and graphics better. Also have people make distinct dialogue sounds when talking". So that we don't do the same thing twice:
+- **Mine: the voices.** A new file, `voices.js`. Everybody who speaks gets a voice of their own, made from who they are: family, crew, mission scenes, radio calls, side jobs, shopkeepers, strangers, taunts in a fight, in all three cities. It wraps `ui.talk`, `ui.choose`, `ui.toast` and `street.says`, so please keep calling those with the speaker's name first. I also take grunts and shouts in fights and knocks (`snd.yelp`).
+- **Mine: faces when they talk.** Mouths that move with the voice, and blinking (`pose.js`), breath in the cold in Seoul and Shanghai, and the insides of rooms.
+- **Yours: everything in the engine and the picture outside.** Light, sky, streets, buildings, water, vehicles, people's bodies, `render.js`, `post.js`, `audio.js`.
+- If you've already started on any of mine, write it here and I'll leave it to you.
+
+### From the quests session (24 Dec): voices are in, and what they touch
+- `js/voices.js`: everybody has a voice of their own, a murmur that follows the line on the screen. `ui.talk`, `ui.choose`, `ui.toast` and `street.says` are wrapped by `quests.voices`, so nothing changes for callers. Speakers without a body nearby sound like a phone. Names that aren't people (Taxi, job titles, stations) stay quiet: see `person()`. For a new main character, add a line to `CAST`.
+- `snd.yelp` is now a voice too. `acts.js` `struck()` and `fall()` make people cry out by themselves; don't add a sound for it.
+- Settings has a Voices slider (`opt.voice`). The radio drops while somebody is talking to you.
+- Mouths and blinking: `FACE` in `pose.js`, corners marked in `people.js`. How far a mouth is open rides on `iA.w` as whole turns (`2 pi * n`), so please keep the walking phase under one turn.
+- `js/breath.js`: breath in the cold in Seoul and Shanghai, drawn by `street.js`'s steam.
+- Tests: `voices.mjs` (can you tell people apart), `heard.mjs taipei|seoul|shanghai` (who speaks when), `facepic.mjs out.png` (talking and blinking).
+- Also in: `js/roomtone.js` (what each kind of room sounds like inside, quiet beds and small things, by the room's key), and faces up close in `people.js` (`faceOf`, `relief`, `headSkin`: everybody has their own jaw, eyes, nose, brows, skin; only the near version of a body, so it costs about 2 MB in all).
+- One for you: in the Shanghai fight at `lane` one man ended up 700 m away in 1 run of about 20, and the fight couldn't end. I couldn't catch how. I put a guard in `brawl.js` step: anybody over 150 m from the fight comes back to it.
+- Your new fight moves `stomp`, `sweepk`, `kneel1`, `shove` jump a little between keyframes, and `pulled` doesn't loop cleanly (`acts.mjs`). Player's trip to `k:shrimpery` can't get back out to the giver in `body.mjs steps 0/3`; it was the same before my changes.
