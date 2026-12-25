@@ -1,6 +1,6 @@
 // Printed matter for the rooms: menus, posters, calendars, book spines, goods on shelves. One 2048 sheet.
 import { THREE, rng } from './core.js';
-import { fit as fit0, canvasTex } from './paint.js';
+import { fit as fit0, canvasTex, FONT } from './paint.js';
 import { print, cost } from './print.js';
 import { MENU } from './dishes.js';
 import { CITY } from './where.js';
@@ -93,6 +93,15 @@ const PICS = {
   prize: [256, 64, (g, w, h) => { R(g, '#ff4f9a', 0, 0, w, h); fit(g, '保夾 300元', w / 2, 33, 230, 44, 'round', '#fff', '#8a1450', 6); }],
   tray: [192, 192, (g, w, h, r) => { R(g, '#eae4d4', 0, 0, w, h); for (let i = 0; i < 150; i++) { g.fillStyle = ['#c9882f', '#e8d2a0', '#5a8a3a', '#d8553a'][i & 3]; g.fillRect(12 + r() * 160, 12 + r() * 160, 8, 8); } }],
 };
+// what ends up on a shutter: spray paint, and the little stickers of people who open locks and clear drains
+const WALLS = { taipei: [['夜貓', 'NO SLEEP', '火'], ['開鎖', '通水管', '搬家', '收舊貨']], seoul: [['밤', 'NO SLEEP', '달'], ['열쇠', '하수구', '이사', '고물']], shanghai: [['夜', 'NO SLEEP', '火'], ['开锁', '通下水道', '搬家', '收旧货']] }[CITY];
+const tag = (i, c1, c2, c3) => [384, 176, (g, w, h) => {
+  const t = WALLS[0][i], n = [...t], q = (a, b) => ((Math.sin(a * 91.7 + b * 47.3 + i * 13.1) * 43758.5) % 1 + 1) % 1; g.lineJoin = g.lineCap = 'round'; for (let j = 0; j < 9; j++) { const x = w * (.1 + .8 * q(j, 1)), y = h * (.25 + .5 * q(j, 2)), a = 24 + 34 * q(j, 3), G = g.createRadialGradient(x, y, 0, x, y, a); G.addColorStop(0, c3 + 'cc'); G.addColorStop(.7, c3 + '99'); G.addColorStop(1, c3 + '00'); g.fillStyle = G; g.fillRect(x - a, y - a, a * 2, a * 2); }
+  const S = Math.min(h * .74, w * .86 / (n.length * (n.length > 4 ? .56 : .98))), W = n.length > 4 ? S * .56 : S * .98; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = FONT[CITY === 'seoul' ? 'sans' : 'lub'].replace('{}', S | 0); n.forEach((s, j) => { const x = w / 2 + (j - (n.length - 1) / 2) * W, y = h * .5 + (j % 2 ? 6 : -5); g.save(); g.translate(x, y); g.rotate((q(j, 4) - .5) * .3); g.lineWidth = S * .24; g.strokeStyle = '#14141c'; g.strokeText(s, 3, 4); g.lineWidth = S * .13; g.strokeStyle = c2; g.strokeText(s, 0, 0); g.fillStyle = c1; g.fillText(s, 0, 0); g.restore(); });
+  for (let j = 0; j < 8; j++) { const x = w * (.12 + .76 * q(j, 5)), l = 14 + 38 * q(j, 6); R(g, j % 2 ? c2 : '#14141c', x, h * .74, 3, l); g.beginPath(); g.arc(x + 1.5, h * .74 + l, 2.6, 0, 7); g.fill(); }
+}];
+const stickers = [320, 128, (g, w, h) => { [...WALLS[1], ...WALLS[1]].forEach((t, i) => { const x = 6 + (i % 4) * 78 + (i * 37 % 9), y = 6 + (i / 4 | 0) * 62 + (i * 53 % 11), [a, b] = [['#f7f3e6', '#c4161c'], ['#f7d417', '#1b1b1b'], ['#e8f0f8', '#1a4a9a'], ['#f4c4d0', '#7a1230']][(i * 3 + (i >> 2)) % 4]; if (i === 6) return; g.save(); g.translate(x + 33, y + 24); g.rotate(Math.sin(i * 7.3) * .09); R(g, a, -33, -22, 66, 44); fit(g, t, 0, -8, 58, 22, 'sans', b); for (let j = 0; j < 7; j++) R(g, b, -27 + j * 8, 8, 5, 8); if (i % 3 === 1) { g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.moveTo(34, 23); g.lineTo(6, 23); g.lineTo(34, -4); g.fill(); } g.restore(); }); }];
+Object.assign(PICS, { tag0: tag(0, '#ffd21f', '#ff3d8a', '#2a6cff'), tag1: tag(1, '#e8f4ff', '#1f9aff', '#ff4a2a'), tag2: tag(2, '#ff5a2a', '#ffe14a', '#6a2aff'), stickers });
 function hills2(g) { g.fillStyle = '#3f7a4a'; g.beginPath(); g.moveTo(140, 88); g.lineTo(164, 48); g.lineTo(184, 74); g.lineTo(208, 40); g.lineTo(236, 88); g.fill(); }
 
 /** { tex, uv: {name: [u0,v0,u1,v1]}, asp: {name: w/h} } */

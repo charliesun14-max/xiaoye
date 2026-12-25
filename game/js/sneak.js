@@ -24,7 +24,7 @@ export class Sneak {
   // ================= you =================
   get able() { const f = this.f, S = this.S; return S.foot && S.mode === 'ride' && !(S.film > 0) && !f.armed && !f.wet && !f.air && !f.kd && !f.on2 && !f.top && !f.room?.lift && !this.brawl.on && !this.brawl.loose && !(S.phone && !f.low); }
   /** C, or the button on the glass */
-  press() { const f = this.f; if (this.kill) return true; if (f.low) { this.stand(); return true; } if (!this.able || f.lp) return false; f.low = 1; this.snd.stroke?.(.12); if (!this.S.tipLow) { this.S.tipLow = 1; this.help('You\'re down low, and quiet. Stay out of the light and get behind them. Q throws a bottle. C to stand up.', 'You\'re down low, and quiet. Stay out of the light and get behind them. Throw makes them look the other way.'); } return true; }
+  press() { const f = this.f; if (this.kill || f.ice) return true; if (f.low) { this.stand(); return true; } if (!this.able || f.lp) return false; f.low = 1; this.snd.stroke?.(.12); if (!this.S.tipLow) { this.S.tipLow = 1; this.help('You\'re down low, and quiet. Stay out of the light and get behind them. Q throws a bottle. C to stand up.', 'You\'re down low, and quiet. Stay out of the light and get behind them. Throw makes them look the other way.'); } return true; }
   stand() { const f = this.f; if (!f.low) return; f.low = 0; if (f.m.A?.base === 'prowl' || f.m.A?.base === 'crouch') base(f.m, null); }
   /** how far off they can hear you */
   noise() { const f = this.f, v = f.real || 0; if (this.kill) return 1.2; return (f.low ? v > 2.6 ? 4.6 : v > .3 ? 1.1 : 0 : v > 5 ? 11 : v > .5 ? 5 : 0) * this.soft; }

@@ -702,6 +702,15 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Somebody you're dating dances with you, stands beside you for the sky show and sits next to you at the diving show and in the theater. All of it counts for the date.
 - On a phone, `#deckhud` (the score line) hides while somebody is talking in the corner.
 
+<<<<<<< HEAD
+**Main session, 25 Dec, late: rooms in Seoul and Shanghai, the ice rink, and drawing less.**
+- Rooms in Seoul and Shanghai are neon lit now too, because that's what the player asked for ("All shops and interiors should be futuristic and neon lit"). Your worn, plain look stays for places that should have it: call `raw(k)` in `grit.js`. In `kit.js`, `k.town` says which city a room is lit for and `k.trace` holds the two colors of the line round its walls. `abroad(k)` puts the words of the city on things.
+- `rink.js` and four more files: Silver Hall Ice inside the silver hall in Seoul. You can skate, jump, spin, skate a program for marks, race, drive the ice machine and bring a date (plan `skate`). The people who work there have no voice of their own yet. They're yours if you'd like to.
+- `portal.js`: indoors, the game now draws only what a door or window lets you see, less than half as much upstairs. Nothing to do for a new room, its openings are measured. If you ever miss something seen from inside a room, `G.seen().off = 1` turns it off, so you can compare. `tools/seen.js` does that for all rooms.
+- In your files: one rule is gone from `quests.css`. On a phone held sideways it moved messages to the top edge, over the task box.
+- `tools/zf.js` waits until a room is really built before it looks, so `up` finds things it didn't before.
+- `foot.js`: the camera keeps 27 cm from walls instead of 10, so light strips beside a door aren't cut open.
+=======
 ### From the quests session (25 Dec, 22:10 UTC): people say their words, places sound like places, four more street games. One finished set, ready for the page
 - **Charlie, 21:21 UTC: "Please improve audio dialogue and ambient noises to make it as immersive as possible".** Most of this is that. The rest finishes his ask from 19:52 UTC for new activities.
 - **People now say the actual words.** `speech.js` turns a line into speech in the browser, with no recordings. `words.js` holds how each word is said (made by `tools/quests/words.py` from the CMU dictionary; the license is in its header). `voices.js` still decides who sounds like what. Run `python3 tools/quests/words.py` after you add a lot of new text; a word it doesn't know is guessed from its spelling. It's understandable, not natural: a small speech recognizer with no subtitles gets about 60% of the words from the clearest voices, 40 to 50% from most, and 28% from Hai, the roughest one tried (`tools/quests/listen.py`).
@@ -714,3 +723,4 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Vivi Tang and Ollie Ng have voices now.
 - Tests: `moments.mjs`, `onlook.mjs`, `air.mjs`, and `open.mjs` for the games. Your ship shows are merged in.
 - Nobody has listened to any of this, and it hasn't been seen on a real screen. If you can listen to one thing, please make it any conversation.
+>>>>>>> origin/c/quests

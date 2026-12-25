@@ -78,11 +78,13 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `hub.js` | the mall and its roof |
 | `kit.js` `furnish.js` `rooms.js` `upstairs.js` `places.js` `dens.js` `fill.js` | building rooms. `DESIGN[key](k)` furnishes one |
 | `interiors.js` | shows and hides rooms round the player |
+| `portal.js` | while you're indoors, leaves out everything of the city that no door or window lets you see. The openings are measured from a room's own walls when it's built; a room without straight walls gives them itself (`R.look`, `R.holes3`) |
 | `apart.js` | the last step of building a room: flat things that share a plane are moved a hair apart, so they can't flicker |
 | `patrons.js` `stations.js` `venues.js` `names.js` | customers, machines, which room has which activity, what each room is called |
 | `foot.js` `walk.js` `lifts.js` | walking, escalators, what E does, lifts |
 | `games.js` `games2.js` `games3.js` `arcade.js` | the activities |
 | `sport.js` `hoops.js` `soccer.js` `batting.js` `pitch.js` `arena.js` | the arena on the river: the matches you play, and the hall and deck they're in |
+| `rink.js` `rinkice.js` `rinkplan.js` `rinktext.js` `rooms_rink.js` | Silver Hall Ice in Seoul: skating, jumps, spins, a program with marks, races, the ice machine, the other skaters, a date on the ice. `G.rink()` |
 | `row.js` `rowplan.js` `rooms_row.js` `rooms_movie.js` | Riverside Row on the deck south of the arena, in every city: outside, where everything is, and the four rooms (cars, clothes, guns, movies) |
 | `store.js` `wardrobe.js` `range.js` `guns.js` `gunshapes.js` | what you can buy there: cars to drive out, clothes and haircuts you wear, guns with finishes and a range to try them |
 | `theater.js` `reel.js` `films_a.js` `films_b.js` `films_c.js` | the movies: one picture shown in the hall you're nearest (`movie`, `cinema`, `s_cinema`), seats, curtain, posters, trailers over the door. A film is `film({...})` with scenes that draw at a time `t`, lines and a score. `node tools/films.cjs films_a.js out.png ferry` makes a sheet of its pictures without the game |
@@ -123,6 +125,7 @@ They need Node and Playwright with Chromium.
 | `CITY=seoul bash tools/s.sh mk "a\|$(sed '1,3d' tools/monkey.js);MONKEY(7,70)"` (one `|`, no backslash) | somebody pressing everything at random for 70 seconds: what throws, what gets stuck, whether you can still see yourself. Seed 7; try others |
 | `CITY=taipei node tools/hang.cjs 7 45` | the same random player (seed, seconds). If the game locks up it stops the page and prints the function it was stuck in |
 | `node tools/clash.cjs` | that nothing stored on the player hides one of the player's own methods. A second, no browser |
+| `tools/seen.js` (after `hit.js` and `zf.js`) | `SEEN('up', 0, .2)`: draws every view with and without `portal.js`; the two pictures have to be the same. Also says how much is drawn |
 | `MODES=move node tools/flick.cjs out` | shimmer as the camera creeps forward |
 | `tools/story.js` (`window.FT_OPEN=1`, `FT_END=0..2`) | the whole family story, from the wharf to an ending |
 | `tools/trouble.js` | how often trouble finds you in fifteen minutes, and whether it ends |
