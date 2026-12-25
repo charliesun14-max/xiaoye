@@ -20,10 +20,10 @@ export class Out {
   mine() { const A = this.A, f = A.walk.foot, l = { ...f.m.look, detail: 1 }, m = A.body('ox', l, 1); if (m.parent !== this.g) this.g.add(m); m.visible = true; m.position.set(0, 0, 0); m.rotation.y = 0; m.walk(.06); return this.me = m; }
   /** the people who belong to this spot get up and get bodies of their own for as long as you play */
   wake(R, keep = () => 1) {
-    const B = R.built, ix = B.g.children[0].geometry.index, out = []; this.B = B; this.was = B.people; for (const p of B.people) { const F = p.F; if (!F || !keep(p, F)) continue; F.keep ||= ix.array.slice(F.i0, F.i1); ix.array.fill(0, F.i0, F.i1); ix.addUpdateRange(F.i0, F.i1 - F.i0); for (const k of [1, 2]) if (p.ms?.[k]) p.ms[k].visible = false; p.lv = 0; const m = person({ ...F.look, h: F.s, detail: 1 }); m.position.set(F.x - this.o[0], 0, F.z - this.o[1]); m.rotation.y = F.yaw; m.walk(.06); this.g.add(m); out.push(m); }
+    const B = R.built, ix = B.g.children[0].geometry.index, out = []; this.B = B; this.was = B.people; for (const p of B.people) { const F = p.F; if (!F || !keep(p, F)) continue; if (p.lv && F.keep) ix.array.set(F.keep, F.i0); F.all ||= ix.array.slice(F.i0, F.i2); ix.array.fill(0, F.i0, F.i2); ix.addUpdateRange(F.i0, F.i2 - F.i0); for (const k of [1, 2]) if (p.ms?.[k]) p.ms[k].visible = false; p.lv = 0; const m = person({ ...F.look, h: F.s, detail: 1 }); m.position.set(F.x - this.o[0], 0, F.z - this.o[1]); m.rotation.y = F.yaw; m.walk(.06); this.g.add(m); out.push(m); }
     ix.needsUpdate = true; B.people = B.people.filter(p => !p.F || !keep(p, p.F)); this.up = { ix, L: this.was.filter(p => p.F && keep(p, p.F)) }; return out;
   }
-  sleep(L) { const { up, B } = this; if (up) { for (const p of up.L) { up.ix.array.set(p.F.keep, p.F.i0); up.ix.addUpdateRange(p.F.i0, p.F.i1 - p.F.i0); } up.ix.needsUpdate = true; B.people = this.was; this.up = null; } for (const m of L || []) { this.g.remove(m); m.geometry.dispose(); } }
+  sleep(L) { const { up, B } = this; if (up) { for (const p of up.L) { up.ix.array.set(p.F.all, p.F.i0); up.ix.addUpdateRange(p.F.i0, p.F.i2 - p.F.i0); } up.ix.needsUpdate = true; B.people = this.was; this.up = null; } for (const m of L || []) { this.g.remove(m); m.geometry.dispose(); } }
   /** what to press, in the words of whatever is in your hands */
   key(touch, pad, keys) { const A = this.A; return A.inp.touch ? touch : A.pad()?.on ? A.pad().word(pad) : keys; }
   step() { }

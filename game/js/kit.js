@@ -226,7 +226,7 @@ export class Kit extends GB {
     const F = { look: looks({ skin, hair, shirt: top, pants: leg, long: long ? 1 : 0, apron: o.apron, cap: o.cap, bald: o.bald }, f), V, s: k, an: (o.dance ? 4 : 1) + ph, en: (o.dance ? 4 : 8) + ph, side }, [hd, ln] = headOf(V, k); F.hd = hd;
     this.at(x, o.y || 0, z, yaw, () => { this.people.push({ x: 0, z: 0, y: hd, fy: 0, ln, yaw: 0, F }); F.i0 = this.ni; add(this, model(F, 0), V, k, F.an, F.en, side); F.i1 = this.ni;
       if (pose === 'phone' || pose === 'sing') { const h = handOf(V, k), ax = this.ax; this.ax = [0, F.an]; if (pose === 'sing') this.limb([h[0] * .7, h[1] - .02, h[2] + .02], [h[0] * .4, h[1] + .09, h[2] - .01], .016, .026, col('#222'), 0, this.ax, 6); else { const X = h[0] + .02, Y = h[1] + .05, Z = h[2] + .035, u = [.0375, .069, .034], q = (a, b, d) => [X + a, Y + b, Z + b * .55 + d]; this.quad(q(u[0], -u[1], 0), q(-u[0], -u[1], 0), q(-u[0], u[1], 0), q(u[0], u[1], 0), undefined, col('#8fd0ff'), 1.4); this.quad(q(-u[0], -u[1], .012), q(u[0], -u[1], .012), q(u[0], u[1], .012), q(-u[0], u[1], .012), undefined, col('#17181c')); } this.ax = ax; }
-      if (!o.free) this.sol(0, sit ? .1 : 0, .2, sit ? .26 : .18, 1.2); }); this.skip.push([v0, this.v]);
+      F.i2 = this.ni; /* and what they're holding */ if (!o.free) this.sol(0, sit ? .1 : 0, .2, sit ? .26 : .18, 1.2); }); this.skip.push([v0, this.v]);
   }
   keeper(x, z, yaw, look = {}) { if (this.R.empty && !this.R.mem) return; this.keep = { x, z, yaw, look }; }
 

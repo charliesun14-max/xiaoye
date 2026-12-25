@@ -2,7 +2,7 @@
 export function bot(G, D, W) {
   const Q = G.quests(), w = G.walk(), f = w.foot, S = G.S, inner = G.inner(), rider = G.rider(); w.instant = 1; const hyp = Math.hypot; const o = {};
   o.st = (n = 10, d = 1 / 30) => { for (let i = 0; i < n; i++) G.step(d); };
-  o.skip = () => { let i = 0; while (S.mode === 'talk' && !G.ui.opts && i++ < 90) G.ui.next(); };
+  o.skip = () => { let i = 0; while (S.mode === 'talk' && !G.ui.opts && i++ < 90) G.ui.next?.(); };
   o.foot = () => { if (!S.foot) { rider.v = 0; w.dismount(); } };
   o.at = (x, z, R = null, h = 0) => { o.foot(); f.place(x, z, h, R); inner.floor = null; if (R?.up && R !== G.live().deck) { const F = w.floors(R)?.find(q => q.rooms.includes(R)); inner.floor = F || null; } else if (R === G.live().deck) inner.floor = { rooms: [R] }; w.entered(R, null); o.st(3); };
   o.seek = (re, tries) => { for (const [x, z, R, h] of tries) { o.at(x, z, R, h); const a = w.action(); if (a && re(a)) return a; } return null; };
