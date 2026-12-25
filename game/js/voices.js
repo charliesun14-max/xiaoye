@@ -8,6 +8,7 @@ import { clamp } from './core.js';
 import { cries } from './acts.js';
 import { RATE, sounds, speak, cry } from './speech.js';
 import { talker } from './talking.js';
+import { takes } from './takes.js';
 
 /** a line as sentences for the talker, most: how many syllables at the most. What's in brackets isn't said */
 const PAUSE = { '?': .3, '!': .24, '~': .5, '.': .3, ',': .12 };
@@ -137,7 +138,7 @@ export class Voices {
   way(phone) { const c = this.snd.c, g = c.createGain(), p = c.createStereoPanner?.(), f = c.createBiquadFilter(), w = c.createGain(); g.gain.value = 0; f.type = 'lowpass'; f.frequency.value = 9000; f.Q.value = .4; w.gain.value = 0; g.connect(f); if (p) { f.connect(p); p.connect(phone ? this.line1 : this.near); } else f.connect(phone ? this.line1 : this.near); if (!phone) { f.connect(w); w.connect(this.snd.rev); } return { g, p, f, w }; }
   pump(u) {
     const c = this.snd.c, now = c.currentTime; if (u.i < u.P.length && u.t < now + .3) { let P = u.P[u.i], o; if (P.job) { o = P.job.r; if (o === undefined) { P.at ||= now; if (now - P.at < (talker.up ? 4 : u.k === 'ui' ? 1.6 : .4)) { u.t = Math.max(u.t, now + .03); return; } } if (!o) { talker.drop(P.job); u.P.splice(u.i, 1, ...phrases(P.t, 170)); P = u.P[u.i]; if (!P) return; o = null; } }
-      u.i++; o ||= P.cry ? cry(u.v, P.cry) : speak(u.v, P, u.how); const { d, m } = o, SR = o.sr || RATE, b = c.createBuffer(1, d.length, SR), s = c.createBufferSource(); (b.copyToChannel ? b.copyToChannel(d, 0) : b.getChannelData(0).set(d)); s.buffer = b; s.connect(u.g); const t = Math.max(now + .02, u.t); s.start(t); s.onended = () => { s.disconnect(); u.src = u.src.filter(q => q !== s); }; u.src.push(s); u.open.push({ t, m, e: t + d.length / SR }); u.t = t + d.length / SR + (P.gap || .1) * (5.2 / (u.v.ra || 5.2)) ** 1.8; this.n++; }
+      u.i++; o ||= P.cry ? takes.cry(P.cry, u.v) || cry(u.v, P.cry) : speak(u.v, P, u.how); const { d, m } = o, SR = o.sr || RATE, b = c.createBuffer(1, d.length, SR), s = c.createBufferSource(); (b.copyToChannel ? b.copyToChannel(d, 0) : b.getChannelData(0).set(d)); s.buffer = b; s.connect(u.g); const t = Math.max(now + .02, u.t); s.start(t); s.onended = () => { s.disconnect(); u.src = u.src.filter(q => q !== s); }; u.src.push(s); u.open.push({ t, m, e: t + d.length / SR }); u.t = t + d.length / SR + (P.gap || .1) * (5.2 / (u.v.ra || 5.2)) ** 1.8; this.n++; }
     while (u.open.length && u.open[0].e < now) u.open.shift(); if (u.i >= u.P.length && now > u.t) this.end(u);
   }
   /** how open their mouth is right now */

@@ -1,0 +1,18 @@
+The recordings in this folder were shortened, evened out in loudness and saved again as MP3 (tools/takes/make.py). They are free to use under the licenses named here.
+
+From Minetest Game, https://github.com/minetest/minetest_game
+hard1-3          Erdie, https://freesound.org/people/Erdie/sounds/41579/ (CC BY 3.0)
+wood1-2, grit1-4 Mito551 (CC BY-SA 3.0)
+metal1-3         mypantsfelldown, https://freesound.org/people/mypantsfelldown/sounds/398937/ (CC0 1.0)
+wet1-3           AGFX, https://www.freesound.org/people/AGFX/packs/1253/ (CC BY 3.0)
+glass1-3         cmusounddesign (71947), Tomlija (97669) and lsprice (88808) at freesound.org (CC BY 3.0)
+door1            CGEffex, changed by BlockMen (CC BY 3.0)
+door2            bennstir (CC BY 3.0)
+shopdoor1-2      SkeetMasterFunk69, https://www.freesound.org/people/SkeetMasterFunk69/sounds/235546/ (CC0 1.0)
+steeldoor1-2     HazMatt, http://www.freesound.org/people/HazMattt/sounds/187283/ (CC BY 3.0)
+river1-4         Yuval, https://freesound.org/people/Yuval/sounds/197023/ (CC0 1.0)
+
+From Scratch 1.4, https://scratch.mit.edu, Lifelong Kindergarten Group, MIT Media Lab (CC BY-SA 3.0)
+cough, sneeze, laugh, baby, slurp, dog, cat, car, bike, sew, typing, tap, drip, slam
+
+CC BY 3.0: https://creativecommons.org/licenses/by/3.0/   CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/   CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
