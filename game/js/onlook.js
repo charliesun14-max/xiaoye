@@ -1,6 +1,8 @@
 // The city notices what's going on in it. People stop for a song, look up at fireworks, and run for a doorway when it rains, and whoever's selling something tells you so.
 import { ACTS, motion, act } from './acts.js';
 import { CITY } from './where.js';
+import { clearAt } from './actors.js';
+import { kerbAt } from './plan.js';
 
 const hyp = Math.hypot, rnd = (a, b) => a + Math.random() * (b - a), pick = l => l[Math.random() * l.length | 0];
 const EAT = {
@@ -21,15 +23,26 @@ ACTS.skyward = motion(4, [[0, { n: -.62, b: -.06, oe: -.2, de: -.2 }], [.5, { n:
 export class Onlook {
   constructor(s) { this.s = s; this.t = 2; this.ct = 7; this.last = []; }
   step(dt, f) {
-    const S = this.s, C = S.crowd, clk = C.clk || 0; if ((this.t -= dt) < 0) { this.t = .8; this.stop(clk, f); } if ((this.ct -= dt) < 0) { this.ct = this.call(f) ? rnd(9, 17) : 2; }
+    const S = this.s, C = S.crowd, clk = C.clk || 0; if ((this.t -= dt) < 0) { this.t = .8; this.stop(clk, f); if (!f.in || f.in.street || f.in.open) this.stroll(f, clk); } if ((this.ct -= dt) < 0) { this.ct = this.call(f) ? rnd(9, 17) : 2; }
   }
   /** passers-by slow down, look, and stay a while */
   stop(clk) {
-    const S = this.s, L = []; for (const R of S.inner.live) { const q = SHOW[R.key]; if (q) L.push([R.cx - R.nx * R.D * .6, R.cz - R.nz * R.D * .6, q]); } const F = S.fire, up = F && (F.up.length || F.end > F.t + .4); if (up) this.sky = clk + 4; if (!L.length && !(this.sky > clk)) return;
+    const S = this.s, L = []; for (const R of S.inner.live) { const q = SHOW[R.key]; if (q) L.push([R.cx - R.nx * R.D * .6, R.cz - R.nz * R.D * .6, q, R]); } const F = S.fire, up = F && (F.up.length || F.end > F.t + .4); if (up) this.sky = clk + 4; if (!L.length && !(this.sky > clk)) return;
     let n = 0; for (const p of S.crowd.p) if (p.wat) n++; for (const p of S.crowd.p) {
       if (p.wat || p.jog || p.mk || p.cr || p.kn || p.lead || p.hd || !p.ready || p.on > 1 || p.done > clk || n > 16) continue; if (this.sky > clk && p.vis && Math.random() < .16) { p.wat = { up: 1, t: clk + rnd(5, 13) }; p.done = p.wat.t + 30; n++; continue; }
-      for (const [x, z, [r, k]] of L) { const d = hyp(p.x - x, p.z - z); if (d < r && d > 2.2) { p.done = clk + 45; if (Math.random() < k) { p.wat = { x, z, t: clk + rnd(18, 50), c: 1 }; n++; } break; } }
+      for (const [x, z, [r, k], R] of L) { const d = hyp(p.x - x, p.z - z); if (d < r + 7 && d > 2.2) { p.done = clk + 40; if (Math.random() < k) { const g = this.stand(R, p); if (!g) break; p.wat = { x, z, t: clk + rnd(26, 70), c: 1, gx: g[0], gz: g[1] }; n++; } break; } }
     }
+  }
+  /** squares and the river walk have no pavement for anybody to walk along, so somebody comes by in front of the show: from out of sight, along a line that's clear, and on again */
+  stroll(f, clk) {
+    const S = this.s, P = S.crowd.p; let R = null, bd = 34; for (const q of S.inner.live) if (SHOW[q.key]) { const d = hyp(q.cx - f.x, q.cz - f.z); if (d < bd) { bd = d; R = q; } } if (!R) return; let n = 0; for (const p of P) if (!p.mk && !p.jog && p.ready && p.on <= 1 && hyp(p.x - R.cx, p.z - R.cz) < 26) n++; if (n > 7) return;
+    const hz = Math.abs(R.nx) < .5 ? 1 : 0, s = hz ? Math.sign(R.nz) : Math.sign(R.nx), o = R.D * .5 + rnd(2.4, 5), c = (hz ? R.cz : R.cx) + s * (o - R.D * .5), m = hz ? R.cx : R.cz, ok = t => { const x = hz ? t : c, z = hz ? c : t; return kerbAt(x, z) > .05 && clearAt(x, z, .45); }; if (!ok(m)) return; let a = m, b = m; while (m - a < 34 && ok(a - .8)) a -= .8; while (b - m < 34 && ok(b + .8)) b += .8; if (b - a < 12) return;
+    const e = Math.random() < .5 ? a : b, x = hz ? e : c, z = hz ? c : e, C = S.cam, D = C.getWorldDirection(this.dv ||= C.position.clone()), dx = x - C.position.x, dz = z - C.position.z, l = hyp(dx, dz) || 1; if (l < 12 || l < 30 && (dx * D.x + dz * D.z) / l > .35) return;
+    const p = P.find(p => !p.mk && !p.jog && !p.cr && !p.lead && !p.kn && !p.wat && !p.hd && p.on <= 1 && !p.vis && (!p.ready || hyp(p.x - f.x, p.z - f.z) > 48)); if (!p) return; Object.assign(p, { hz, a, b, c, t: e, d: e === a ? 1 : -1, ox: 0, oz: 0, ready: 1, out: 0, hd: 0, x, z, yaw: hz ? (e === a ? Math.PI / 2 : -Math.PI / 2) : e === a ? 0 : Math.PI, done: 0 });
+  }
+  /** a free place in the half circle in front, with pavement all the way there */
+  stand(R, p) {
+    const T = this.s.crowd.p.filter(q => q.wat?.gx !== undefined), h = Math.atan2(R.nx, R.nz), x0 = R.cx - R.nx * R.D * .5, z0 = R.cz - R.nz * R.D * .5; for (let i = 0; i < 7; i++) { const a = h + rnd(-1.25, 1.25), r = R.D / 2 + Math.abs(Math.sin(a - h)) * Math.max(0, (R.w - R.D) / 2) + rnd(.7, 2), x = x0 + Math.sin(a) * r, z = z0 + Math.cos(a) * r; if (T.some(q => hyp(q.wat.gx - x, q.wat.gz - z) < .75) || !clearAt(x, z, .35)) continue; let ok = 1; for (let k = 1; k < 9 && ok; k++) { const u = k / 9, X = p.x + (x - p.x) * u, Z = p.z + (z - p.z) * u; if (kerbAt(X, Z) < .05 || !clearAt(X, Z, .3)) ok = 0; } if (ok) return [x, z]; } return null;
   }
   /** somebody behind a stall wants you to know about it */
   call(f) {
