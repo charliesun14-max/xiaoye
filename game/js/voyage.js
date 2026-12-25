@@ -86,6 +86,8 @@ export class Voyage {
   get far() { return this.at !== 'dock' && Math.hypot(this.x, this.z) > 420; }
   /** a line that says how long */
   sign() { let e = this.el; if (!e) { e = this.el = document.createElement('p'); e.id = 'sail'; e.innerHTML = '<b></b><i><u></u></i><span></span>'; document.getElementById('hud').append(e); } const on = this.at !== 'dock' && this.at !== 'cast'; e.classList.toggle('on', on); if (!on) return; const inn = this.at === 'in', T = IN.at(-1)[0], l = inn ? T - this.t : this.left, k = inn ? .72 + .28 * clamp(this.t / T, 0, 1) : .72 * (1 - clamp(this.left / (SEA + 95), 0, 1)); e.children[0].textContent = inn ? `Coming in to ${CITIES[CITY].n}` : `To ${CITIES[this.to].n}`; e.children[1].firstChild.style.width = (k * 100).toFixed(1) + '%'; e.children[2].textContent = l < 45 ? (inn ? 'Almost alongside' : 'Any minute') : `${Math.max(1, Math.round(l / 60))} min`; }
+  /** out at sea there's no traffic, no trains and nobody selling anything on a corner */
+  quiet(o) { const k = this.at === 'dock' ? 0 : smooth(120, 520, Math.hypot(this.x, this.z)), n = 1 - k; o.sea = k; if (!k) return o; o.cars = o.cars?.map(c => c && { ...c, v: c.v * n }); o.train *= n; o.jet *= n; o.park *= n; o.fur *= n; if (o.siren) o.siren = { ...o.siren, v: o.siren.v * n }; if (!o.inside) o.market *= n; return o; }
   // ================= what belongs to the ship =================
   /** true for whatever stays with her, false for whatever stays ashore */
   aboard(o) { const u = o.userData; return u.sea === 1 || o === this.foot.m || this.with.has(o); }

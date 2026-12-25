@@ -50,6 +50,13 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `hijack.js` | jumping from a moving scooter, car or boat onto the one beside it, the driver thrown out, and what you left rolling on by itself |
 | `sneak.js` | crouching (C), who can see and hear you, taking somebody down from behind, throwing a bottle |
 | `yards.js` `yardtext.js` | three guarded yards by the river in each city: the plans, the guards and their torches, the strongbox. `yardAt(x, z)` says whether a spot is inside one |
+| `ship.js` `shipplan.js` | the cruise ship: which rooms are on which deck, doors between them, lifts, and building only what is near you. Every room aboard has `R.b.ship`; the terminal has `R.land`; open decks have `R.sky` |
+| `hull.js` | the ship from outside: hull, balconies, slides, pools, lifeboats, and glass that shows a lit room behind it until you are close enough for the real one (`K.pane`) |
+| `shiprooms.js` `shiptext.js` `shipnotes.js` `shipjobs.js` | what each kind of room aboard looks like, who is in it, one detail to notice in every room, and the 124 errands people have for you |
+| `shiplife.js` | what you can do aboard: beds, showers, room service, television, pools, hot tubs, the carousel, the slides, and carrying the errands |
+| `voyage.js` | tickets, casting off, the crossing, tying up. The ship never moves in the world: the shore and the sea move round her (`render.js` draws both), so the foot code works aboard as it does on land. `ship.voyage.far` is true out at sea |
+| `pier.js` `quay.js` | the quay, the terminal and the gangway; the stalls, lanterns, travelers and waiting taxis on it. The same place in all three cities, x −376 to −336, z −604 to −266 |
+| `games4.js` | the casino aboard: twenty-one, the lantern wheel, the slot machine |
 | `chute.js` `hunt.js` | off roofs and out of helicopters: wing suit, parachute, landing rings, walking on roofs (`foot.air`, `foot.top`); the 24 hidden things in each city |
 | `photo.js` | the camera on P: looks, poses, lens, the album, and `WANT`, the pictures a newspaper pays for |
 | `pad.js` | controllers. Every button becomes a key; `SAY` turns keyboard hints into controller ones, so write hints for the keyboard |
@@ -111,6 +118,10 @@ They need Node and Playwright with Chromium.
 | `bash tools/scenes.sh` | a picture of every family scene, on contact sheets: faces hidden, dark or out of the frame |
 | `bash tools/ride.sh` | lifts and escalators, and the biggest jump in any one frame |
 | `node tools/travel.cjs menu` (or `free:seoul` `free:shanghai` `free:taipei` `bus` `back` `again`) | the free roam choice, and going from city to city, with real page loads |
+| `CITY=seoul bash tools/s.sh sh_ "\|$(cat tools/ship.js)" "bar\|SH('s_bar')"` | stand in any room aboard: by who is in it, cabin number or `deck/key`; `SH(room, x, z, yaw, {eye, pit, fov, third})` with x and z measured from the front left corner. Leave the vehicle first |
+| `tools/aboard.js` | `ALL(0, 4)`: does everything there is to do in every kind of room aboard, one part of four |
+| `node tools/voyage.cjs taipei seoul` | buys a ticket, sails, changes pages and arrives, with a real page load |
+| `PART=0/9 node tools/zf.cjs out ship` (or `quay`) | surfaces fighting for one plane aboard. `ONLY=regex` does only the views with such a name |
 | `CITY=seoul PART=0/3 node tools/zf.cjs out land` | the same check of surfaces abroad (`land` is their streets), one third of it. `flick.cjs`, `mem.cjs` and `s.sh` take `CITY` too |
 | `node town.mjs seoul 0/2`, `node talesab.mjs shanghai`, in `tools/quests` | side jobs and long stories in the other cities |
 | `tools/missions.js` | one mission at a time: `MS('truck')` |

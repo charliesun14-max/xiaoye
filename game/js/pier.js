@@ -4,6 +4,7 @@ import { LAMPS } from './city.js';
 import { solid, PROM } from './plan.js';
 import { K, TXT } from './hull.js';
 import { SX, SZ, DOOR, deckY } from './shipplan.js';
+import { strings, lightQuay } from './quay.js';
 
 const PI = Math.PI, Z0 = -300;
 /** how far north you can go on the quay, and the opening you come through */
@@ -14,6 +15,7 @@ export function layPier(city) {
   A(X0, N, X1, Z0, .14, '#9a958c', 5); A(X1, -1000, 620, Z0, 0, '#34363b', 0); A(X0, -1000, X1, N, 0, '#34363b', 0); g.quad([X1, 0, Z0], [X1, 0, N], [X1, .14, N], [X1, .14, Z0], UVW, col('#a8a59c'), 0, [1, 0]); g.quad([X0, -.5, -1000], [X0, -.5, Z0], [X0, .14, Z0], [X0, .14, -1000], UVW, col('#8a877f'), 0, [1, 0]);
   A(-3200, -9600, 3200, -1000, -.02, W, 3); A(-3200, -1000, X0, -700, -.02, W, 3); A(-3200, -700, -900, 700, -.02, W, 3); A(-3200, 700, X0, 3200, -.02, W, 3);
   for (let z = -314; z > N + 8; z -= 22) { city.lamps.add(X1 - 5, .14, z, PI); LAMPS.push([X1 - 6.9, 6.9, z]); solid(X1 - 5.15, z - .15, X1 - 4.85, z + .15, 1.5); if (z - 11 > N + 6) { city.trees.add(X1 - 3.4, .14, z - 11, z * 7 % 6, 1.15 + Math.abs(z * .37 % .4)); solid(X1 - 3.6, z - 11.2, X1 - 3.2, z - 10.8, 1.5); } }
+  lightQuay();
   // nobody wanders off behind the quay, or over the end of it
   solid(X1 - .5, N - 2, X1 - .1, -264.4, 3); solid(X0 - 1, N - 2, X1, N + .3, 3); solid(X0 - .6, N, X0 + .5, Z0, 1.2); { const s = solid(-371.3, SZ - 92.2, -352.7, SZ - 61.9, 6); if (s) s.door = 1; } solid(-376, SZ - DOOR.s - 1.75, -371, SZ - DOOR.s + 1.75, 3.7);
 }
@@ -38,6 +40,7 @@ export function buildPier(scene, mat) {
   // bollards, a trolley or two, and somewhere to queue
   const poles = [-316, -334, -352, -412, -440, -470, -500, -530, -556]; for (const z of poles) { g.cyl(X0 + 1.15, .14, .62, z, .2, .17, 12, col('#e8b81c'), .1, K.paint); g.cyl(X0 + 1.15, .62, .74, z, .28, .28, 12, col('#1c2028'), 0, K.paint); solid(X0 + .9, z - .25, X0 + 1.4, z + .25, .8); }
   for (const [x, z, h] of [[-350.4, -372, 0], [-349.8, -383, 1], [-350.6, -388, 2]]) { b(x - .5, .3, z - .8, x + .5, .36, z + .8, '#8f979c'); for (const e of [-.7, .7]) for (const f of [-.4, .4]) g.ball(x + f, .22, z + e, .08, col('#111'), 0, K.paint, 1, 6); b(x - .5, .36, z - .82, x + .5, 1.3, z - .78, '#8f979c', 0, 'FB'); for (let i = 0; i < 4; i++) b(x - .42 + (i % 2) * .44, .36 + (i > 1 ? .42 : 0), z - .5, x - .06 + (i % 2) * .44, .74 + (i > 1 ? .36 : 0), z + .3, ['#c8352c', '#2a3a5a', '#d8a13a', '#2a8a6a'][(i + h) % 4]); solid(x - .55, z - .85, x + .55, z + .85, 1.2); }
+  strings(g);
   const shore = new THREE.Mesh(g.build(), mat); shore.name = 'pier'; scene.add(shore);
   // ---- the ropes that hold her, and the bridge you walk aboard on
   const l = new GB(), rope = (z, s, y = 6.4) => { const p = i => { const t = i / 9; return [lerp(X0 + 1.15, SX + 20.05, t), lerp(.68, y, t) - Math.sin(t * PI) * .55, lerp(z, SZ - s, t)]; }; for (let i = 0; i < 9; i++) l.limb(p(i), p(i + 1), .035, .035, col('#d8c8a0'), .12, K.paint, 5); }; rope(-316, 30); rope(-334, 16); rope(-352, 60); rope(-412, 96); rope(-440, 148); rope(-470, 150); rope(-500, 176); rope(-530, 208); rope(-556, 190);

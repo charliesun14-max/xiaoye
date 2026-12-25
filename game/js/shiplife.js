@@ -22,6 +22,8 @@ const MENU = [['Beef noodles', 160, 'full'], ['Rice porridge and pickles', 90, '
 const VIEW = { sea: ['Nothing out there but one light, and it\'s going the other way.', 'The water folds over itself along the side of the ship, white and then blue.', 'Somebody a few balconies down is looking at the same thing.'], port: ['The city\'s all lit up, and from up here you can\'t hear any of it.', 'Scooters go by along the river, small as fireflies.', 'You can see your own street from here. You could be somebody else, looking at it.'] };
 
 export const LIFEABOARD = {
+  /** everybody aboard who has a name */
+  known(n) { const k = Object.keys(LIFE), S = this.kn ||= new Set(); if (k.length !== this.knN) { this.knN = k.length; for (const q of k) if (q.startsWith('s_') && LIFE[q].n) S.add(LIFE[q].n); } return S.has(n); },
   // ---------------- what E says
   text(a) {
     const R = a.R, L = LIFE[R.who]; if (a.id.startsWith('slide:')) { const s = SLIDES.find(q => q.id === a.id.slice(6)); return `Take the slide: ${s.n}`; }

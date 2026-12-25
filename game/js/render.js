@@ -416,22 +416,22 @@ export function makeNoise(r) {
 
 // ---- rain streaks that wrap around the camera
 export function makeRain() {
-  const N = 2600, g = new THREE.InstancedBufferGeometry();
+  const N = 8400, g = new THREE.InstancedBufferGeometry(); // every other drop belongs to the far curtain, which fills a box twice the size
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
-  const s = new Float32Array(N * 4); for (let i = 0; i < N * 4; i++) s[i] = Math.random();
+  const s = new Float32Array(N * 4); for (let i = 0; i < N * 4; i++) s[i] = Math.random(); for (let i = 0; i < N; i += 2) s[i * 4 + 3] += 2;
   g.setAttribute('s', new THREE.InstancedBufferAttribute(s, 4)); g.instanceCount = N;
   const m = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { ...U, uVel: { value: V3() } },
-    vertexShader: /* glsl */`attribute vec4 s; varying float vA; varying vec3 vW; uniform float uTime,uRain; uniform vec3 uVel; uniform vec4 uWind; uniform vec2 uDrift;
-      void main(){vec3 B=vec3(34.,17.,34.); vec3 o=s.xyz*B; o.y-=uTime*(15.+s.w*5.); o.xz+=uDrift;
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { ...U, uVel: { value: V3() }, uPx: { value: .00082 } },
+    vertexShader: /* glsl */`attribute vec4 s; varying float vA,vL; varying vec3 vW; uniform float uTime,uRain,uPx; uniform vec3 uVel; uniform vec4 uWind; uniform vec2 uDrift;
+      void main(){float far=step(1.5,s.w),w=s.w-far*2.; vec3 B=mix(vec3(30.,17.,30.),vec3(84.,34.,84.),far); vec3 o=s.xyz*B; o.y-=uTime*(15.+w*5.); o.xz+=uDrift;
         vec3 c=cameraPosition-B*.5; vec3 p=mod(o-c,B)+c;
         vec3 dir=normalize(vec3(uWind.x*(1.2+uWind.w*7.),-17.,uWind.z*(1.2+uWind.w*7.))-uVel*.55); vec3 side=normalize(cross(dir,cameraPosition-p));
-        p+=side*position.x*.007-dir*position.y*.55; vW=p; vA=step(s.w,uRain)*(1.-position.y)*smoothstep(1.2,3.5,length(p-cameraPosition));
+        float d=length(p-cameraPosition),wd=mix(.0026,.0085,far),W=max(wd,d*uPx); p+=side*position.x*W-dir*position.y*mix(.7,1.5,far); vW=p; vL=.55+.9*fract(w*37.7); vA=step(w,uRain*uRain*.75+uRain*.25)*(1.-position.y)*smoothstep(1.2,3.5,d)*sqrt(wd/W)*mix(1.,smoothstep(10.,22.,d)*smoothstep(44.,30.,d)*.8,far);
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-    fragmentShader: /* glsl */`varying float vA; varying vec3 vW; ${COMMON}
-      void main(){ if(vA<.01)discard; vec3 c=uAT*1.3+lamp(vW.xz)*.7*exp(-max(vW.y-3.,0.)/9.)*uNight; gl_FragColor=vec4(c+.05,vA*.36);}`,
+    fragmentShader: /* glsl */`varying float vA,vL; varying vec3 vW; ${COMMON}
+      void main(){ if(vA<.01)discard; vec3 l=lamp(vW.xz)*exp(-max(vW.y-3.,0.)/11.)*uNight; vec3 c=uAT*1.5+vec3(.10,.115,.16)*uNight+l*1.5; gl_FragColor=vec4(c*vA*vL*.58,vA*.13);}`,
   });
-  const r = new THREE.Mesh(g, m); r.frustumCulled = false; r.renderOrder = 20; return r;
+  const r = new THREE.Mesh(g, m); r.frustumCulled = false; r.renderOrder = 20; r.name = 'rain'; r.most = N; return r;
 }
 
 // ---- renderer with mirrored pass, bloom and grade
