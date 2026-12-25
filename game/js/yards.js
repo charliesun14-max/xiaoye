@@ -166,7 +166,7 @@ export class Yards {
   }
   /** as time goes by: Swallow tells you about them, and one you've cleared doesn't stay empty for ever */
   clock(dt) {
-    const S = this.S; if (S.mode !== 'ride' || S.film > 0 || this.jobs.fighting) return; const met = S.free || S.fam?.met?.swallow; if (met && !S.yards.told && (this.tell -= dt) < 0) { S.yards.told = { }; store({ yards: S.yards }); this.ui.toast('Swallow', TELL[0], 9500); this.snd.msg?.(); this.walk.wait(() => this.ui.toast('Swallow', TELL[1], 9000), 10500); }
+    const S = this.S; if (S.mode !== 'ride' || S.film > 0 || this.jobs.fighting || this.walk.foot.room?.b?.ship) return; const met = S.free || S.fam?.met?.swallow; if (met && !S.yards.told && (this.tell -= dt) < 0) { S.yards.told = { }; store({ yards: S.yards }); this.ui.toast('Swallow', TELL[0], 9500); this.snd.msg?.(); this.walk.wait(() => this.ui.toast('Swallow', TELL[1], 9000), 10500); }
     if (S.free || met) for (const Y of this.list) { const y = this.of(Y); if (!y || Y === this.Y) continue; if ((y.t += dt) > 2400) { y.back = 1; y.t = 0; paint(Y, Y.c); store({ yards: S.yards }); this.ui.toast('Swallow', `${AGAIN} ${Y.n}. They don't learn, do they?`, 6500); } }
   }
   marks() { const w = this.S.foot ? this.walk.foot : this.rider, l = []; for (const Y of this.list) if (hyp(w.x - Y.at[0], w.z - Y.at[1]) < 240 && Y !== this.Y) l.push([...Y.at, this.of(Y) ? '#3affa0' : Y.c, '箱']); if (this.Y && !this.of(this.Y)) { if (!this.got) l.push([...this.Y.safe, '#ffd97a', '箱']); if (!this.fight) for (const q of this.men) if (!q.out) l.push([q.x, q.z, q.eye > .45 ? '#ff4a3a' : '#e8e4da', '•']); } return l; }

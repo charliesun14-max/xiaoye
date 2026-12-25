@@ -1,5 +1,7 @@
 // The cruise ship, on paper: where she lies, how high every deck is, and which cabin is where.
 // X runs across her, + towards the quay. s runs forward from the stern. World: x = SX + X, z = SZ - s. She never moves: when she sails, the city does (see voyage.js).
+/** the stage of the Lotus Theater: how deep, how high, half the width you look through, how high that is, and the row and seat that's yours */
+export const STAGE = { d: 7, y: 1, hw: 8.4, hi: 5.5, row: -11.2, seat: 1.56 };
 export const SX = -400, SZ = -306, W = 20, LEN = 250, PITCH = 3.6;
 /** the floor of a deck. 1 is under the water, 2 is where you come aboard, 12 is open to the sky */
 export const deckY = d => d <= 1 ? -3.2 : d === 2 ? .42 : 4.1 + (d - 3) * PITCH;
@@ -24,3 +26,7 @@ export function beam(s, y) {
   const f = Math.min(1, Math.max(0, y / 11.3)) ** .7; if (s < 12) { const q = 1 - s / 12; return 20 - q * q * (2.6 + 2.4 * (1 - f)); }
   const top = s <= 196 ? 20 : 20 * Math.max(0, 1 - ((s - 196) / 54) ** 2.1), low = s <= 172 ? 20 : 20 * Math.max(0, 1 - ((s - 172) / 68.5) ** 1.75); return low + (top - low) * f;
 }
+/** the two diving towers: how far out, how far from the stern, and which way their boards point (inwards and towards the bow) */
+export const DIVE = { x: 5.6, s: 4.6, u: .64, v: .768 };
+/** the pool deck after dark (deckband.js): the floor that lights up, your place on it, where everybody else dances, and the drum kit */
+export const PARTY = { x: 4.4, s0: 140, s1: 147.6, me: [0, 143.9], kit: [0, 153.6], spots: [[-2.7, 141.6], [2.7, 141.8], [-3.3, 144.6], [3.4, 144.9], [-1.7, 146.6], [1.9, 146.7]] };

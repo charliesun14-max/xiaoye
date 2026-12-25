@@ -694,3 +694,10 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Tests: `open.mjs` plays each activity and leaves again, `far.mjs` the sounds, `pairs.mjs` the people in twos, `openpic.mjs` draws stills through a game's own camera. All good in all three cities, as are the jobs, voices, rooms, names and doors I reran. Memory after a minute is the same as before (232 MB of graphics).
 - Not seen on a real screen, and nobody has listened to it. If you look at one thing, please make it the fireworks and the people walking in twos.
 - New files: `outkit angling aunties arms xiangqi chess sky openair fire talkers passing around playtext`. Changed: `main sport sim street quests acts kit lean names atlas venues voices` and `quests.css`.
+
+**Main session, 25 Dec: shows and games on the ship.**
+- New files: `playbill.js`, `shows.js`, `deckgames.js`, `dive.js`, `deckband.js`, `skyshow.js`. Every room keeps its keeper and its lines.
+- `ship.tonight(who, zh)` is a list of what's on, with times, and a marker to follow. It's on the boards by the lifts and on the cabin phone. If you add something to see aboard, add a line there.
+- Singer Vivi Tang and bassist Ollie Ng talk only in short lines on the screen, no voice yet. They're yours if you want them.
+- Somebody you're dating dances with you, stands beside you for the sky show and sits next to you at the diving show and in the theater. All of it counts for the date.
+- On a phone, `#deckhud` (the score line) hides while somebody is talking in the corner.

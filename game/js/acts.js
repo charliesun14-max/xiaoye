@@ -5,7 +5,6 @@ import { hand, dropOf } from './pose.js';
 
 const K = ['d', 'de', 'do', 'b', 'o', 'oe', 'oo', 'n', 'h1', 'k1', 'h2', 'k2', '_', 'tw', 't', 'm'], clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ez = t => t * t * (3 - 2 * t);
 /** make a movement: seconds, [[when, pose]], more */
-export const motion = (...a) => A(...a);
 const P = o => { const V = K.map(k => o[k] || 0); V[12] = dropOf(V[8], V[9], V[10], V[11]); V[15] = o.bare ? 0 : 1; return V; };
 /** T seconds; f: [[when from 0 to 1, pose]]; loop: goes round until told to stop; prop in the hand (side 0 right, 1 left) from..to; feet: 1 if the legs are needed, so that walking off ends it */
 const A = (T, f, o = {}) => ({ T, f: f.map(([t, p]) => [t, P(o.bare ? { ...p, bare: 1 } : p)]), ...o });
@@ -220,6 +219,8 @@ Object.assign(ACTS, {
   hSwing: A(.62, [[0, { d: -1.35, de: -1.5, do: -.5, o: -1.25, oe: -.95, oo: -.75, tw: -.55, b: .16, h1: -.25, k1: .5, h2: -.3, k2: .5, t: .55 }], [.3, { d: -1.3, de: -1.4, do: -.35, o: -1.25, oe: -.8, oo: -.7, tw: -.75, b: .14, h1: -.2, k1: .45, h2: -.5, k2: .5, t: .6 }], [.55, { d: -1.35, de: -.3, do: -.35, o: -1.35, oe: -.3, oo: -.3, tw: .35, b: .12, h1: -.1, k1: .35, h2: -.35, k2: .3 }], [1, { d: -1.7, de: -.9, do: -.85, o: -1.9, oe: -1.3, oo: .3, tw: 1.05, b: -.04, h1: .1, k1: .4, h2: -.3, k2: .25 }]], { war: 1 }),
   hStance: A(1.6, [[0, { d: -1.35, de: -1.5, do: -.5, o: -1.25, oe: -.95, oo: -.75, tw: -.55, b: .16, h1: -.25, k1: .5, h2: -.3, k2: .5, t: .55 }], [.5, { d: -1.42, de: -1.52, do: -.48, o: -1.3, oe: -1.0, oo: -.75, tw: -.6, b: .16, h1: -.28, k1: .54, h2: -.32, k2: .54, t: .6 }], [1, { d: -1.35, de: -1.5, do: -.5, o: -1.25, oe: -.95, oo: -.75, tw: -.55, b: .16, h1: -.25, k1: .5, h2: -.3, k2: .5, t: .55 }]], { war: 1, loop: 1 }),
 });
+/** for whoever writes more of them somewhere else (shows.js) */
+export { A as motion, both };
 /** how far through each of these the ball leaves the hand */
 export const LET = { bShoot: .74, bLay: .68, bDunk: .54, bPass: .5, kKick: .4 };
 /** the same in a low car: the legs go straight out in front, or the feet would come through the floor */
