@@ -10,7 +10,7 @@ import { Out, V, pick, PI, clear } from './outkit.js';
 import { HUES } from './fire.js';
 
 const W = 6, D = 5.2, TUBES = 7, GAP = .5;
-const WHO = { taipei: ['Uncle Pao', '炮叔'], seoul: ['Mr. Ma', '마 씨'], shanghai: ['Old Xu', '老徐'] }[CITY];
+const WHO = { taipei: ['Uncle Hsin', '新叔'], seoul: ['Mr. Bok', '복 씨'], shanghai: ['Old Cao', '老曹'] }[CITY];
 /** name, price, shells, how many of those are for the end */
 const BOX = [['A small box', 120, 12, 4], ['A good box', 400, 24, 8], ['The big one', 1000, 40, 14]];
 const LINE = { taipei: ['My brother makes them in Yanshui. He\'s got nine fingers, so he\'s careful now.', 'Light it, take one step back, look up. In that order.'], seoul: ['The man from the park office goes home at ten. I set up at five past.', 'People propose here. I\'ve seen eleven of them. Nine said yes.'], shanghai: ['You can\'t set these off inside the ring road any more. So I never unpack the van.', 'When I was a boy the whole street was red paper the next morning. You couldn\'t see the ground.'] }[CITY];

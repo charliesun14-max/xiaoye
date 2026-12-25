@@ -37,6 +37,7 @@ import { RoomTone } from './roomtone.js';
 import { NAMED, settle, TOWN } from './town.js';
 import './lanetext.js';
 import './halltext.js';
+import './playtext.js';
 
 const PI = Math.PI, KEY = 'xiaoye-quests' + (CITY === 'taipei' ? '' : '-' + CITY), pick = a => a[Math.random() * a.length | 0], hyp = Math.hypot, MAX = 6;
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -161,7 +162,7 @@ export class Quests {
       for (const k in this.npcs) { const m = this.npcs[k]; if (!m.visible || this.tgt()?.who === k) continue; const st = PLACES[PEOPLE[k].at]?.stall; near(m.position.x, m.position.z, st ? 3.3 : 2.5, st ? 1.4 : .5, () => ({ id: 'q', label: `Talk to ${PEOPLE[k].name}`, f: () => this.chat(this.whoStory(k)) })); }
       for (const q of this.act) if (q.a) near(q.a.x, q.a.z, 1.9, .6, () => ({ id: 'q', label: `Talk to ${q.g.n}`, f: () => { q.a.face = Math.atan2(f.x - q.a.x, f.z - q.a.z); this.chat({ id: q.id, n: q.g.n, zh: '', c: q.c, g: { x: q.a.x, z: q.a.z }, h: q.a.h }); } }));
       this.crowd.p.forEach((p, i) => { if (p.vis && !p.jog && !p.kn && Math.abs(p.x - f.x) < 2 && Math.abs(p.z - f.z) < 2) near(p.x, p.z, 1.75, 0, () => ({ id: 'q', label: `Talk to ${this.whoCrowd(i).n}`, f: () => this.stop(i) })); });
-      for (const S2 of this.inner.live) if (S2.street && Math.abs(S2.cx - f.x) + Math.abs(S2.cz - f.z) < 12) (S2.built?.people || []).forEach((p, i) => near(p.x, p.z, 1.45, -.1, () => { const o = this.whoFolk(S2, i); return { id: 'q', label: `Talk to ${o.n}`, f: () => this.chat(o) }; }));
+      for (const S2 of this.inner.live) if (S2.street && Math.abs(S2.cx - f.x) + Math.abs(S2.cz - f.z) < 12) (S2.built?.people || []).forEach((p, i) => S2.key === 'xbusker' && i < (S2.v % 3 === 1 ? 2 : 1) ? near(p.x, p.z, 4.8, 3.3, () => ({ id: 'q', label: 'Talk to the busker', f: () => this.chat(this.whoRoom(S2)) })) : near(p.x, p.z, S2.key === 'xbusker' ? 1 : 1.45, -.1, () => { const o = this.whoFolk(S2, i); return { id: 'q', label: `Talk to ${o.n}`, f: () => this.chat(o) }; }));
       const c = this.live.cats[0]; if (c) near(c.position.x, c.position.z, 2, .3, () => ({ id: 'q', label: 'Crouch down to the ginger cat', f: () => { this.snd.meow(); w.did('cat'); this.chat({ id: 'cat', key: 'cat', n: 'The ginger cat', zh: '', g: { x: c.position.x, z: c.position.z }, h: .28, cat: 1 }); } }));
     }
     return b ? b() : null;
@@ -207,7 +208,7 @@ export class Quests {
   /** the newer activities in this person's room, if there is no machine or table for them yet */
   goes(o) {
     const R = o.R; if (!R?.built) return []; const more = this.walk.sport?.open?.offers(o, R, t => this.close(t)); if (more?.length) return more; const want = new Set(this.act.map(q => q.def.steps[q.i]).filter(s => s?.k === 'play').map(s => s.g));
-    return gamesIn(R.key).filter(g => !R.built.acts.some(a => a.id === g)).map(g => { const G = GAMES[g]; return { hot: want.has(g) ? 1 : 0, go: 1, t: `Try:${G.name[0].toLowerCase() + G.name.slice(1)}${G.cost ? `, ${money(G.cost)}` : ''}`, f: () => { this.close(o); this.walk.play(g); } }; });
+    return gamesIn(R.key).filter(g => GAMES[g] && !R.built.acts.some(a => a.id === g)).map(g => { const G = GAMES[g]; return { hot: want.has(g) ? 1 : 0, go: 1, t: `Try:${G.name[0].toLowerCase() + G.name.slice(1)}${G.cost ? `, ${money(G.cost)}` : ''}`, f: () => { this.close(o); this.walk.play(g); } }; });
   }
   told(q, s, o) {
     const go = () => { const m = this.named(o.n); this.close(o); if (s.give) { this.body('give'); act(m, 'take', { wait: .35 }); } if (s.got) { act(m, 'give', { after: s.give ? 1 : 0 }); this.body('take', { wait: .4, after: s.give ? 1 : 0 }); } this.item(q, s); this.advance(q); }, Q = s.q, askit = () => this.ask(o, Q.t, Q.o, i => { if (i === Q.a) { s.after ? this.lines(o, s.after, go) : go(); } else this.lines(o, [Q.no], askit); }); this.lines(o, s.say, Q ? askit : go);
@@ -288,6 +289,8 @@ export class Quests {
     if (s.k === 'lead' && d.a && !d.met) out.push({ x: d.a.x, z: d.a.z, r: 2.1, label: `Talk to ${s.n}`, f: () => { const o = { id: '-', n: s.n, zh: '', g: { x: d.a.x, z: d.a.z }, h: s.look.h }; d.a.face = Math.atan2(this.walk.foot.x - d.a.x, this.walk.foot.z - d.a.z); this.lines(o, [s.hi || 'Lead on.'], () => { this.close(o); d.met = 1; q.keep.met = [d.a.x, d.a.z]; d.a.crumbs = []; this.help('They\'re following you. They can keep up with a run, but not with a scooter.', 'They\'re following you. They can keep up with a run, but not with a scooter.'); this.tk = 0; }); } });
     return out;
   }
+  /** one of the games out in the street is over, and you did well enough to count. fish: kilos. arm, chess: how good he was. aunties, sky: out of a hundred */
+  played(id, n) { this.score(id, n); }
   score(id, n) { this.hearts?.score(id, n); const b = this.sv.best; if (!(b[id] >= n)) { b[id] = n; this.save(); } for (const q of [...this.act]) { const s = q.def.steps[q.i]; if (s?.k === 'play' && (s.g === id || s.g === 'beat' && id === 'dance')) { if (n >= s.min) setTimeout(() => this.act.includes(q) && q.def.steps[q.i] === s && this.advance(q), 300); else setTimeout(() => this.ui.toast(q.def.t, `${n}. You need ${s.min}. Have another go.`, 4000), 400); } } }
   emit(k, v) {
     if (k === 'hit') this.hearts?.hit(v);
