@@ -1,4 +1,5 @@
 // What gets in the camera's way that isn't a wall: parasols, awnings, crates on a roof. The bigger triangles over waist height are sorted into 8 m squares, a few thousand a frame, and the camera tests only the ones round about.
+import { UP, under } from './brolly.js';
 const CS = 8, key = (i, j) => i * 8192 + j;
 /** the city is in a few big pieces. Anything smaller might walk off */
 const wide = m => { const g = m.geometry; if (!g?.attributes.position) return false; if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox, w = b.max.x - b.min.x, d = b.max.z - b.min.z; return Math.max(w, d) > 100 && Math.max(w, d) < 1500; };
@@ -27,7 +28,7 @@ export class Lens {
   }
   /** how far you can see from o along d, up to max */
   ray(sets, ox, oy, oz, dx, dy, dz, max) {
-    let t = max; const i0 = Math.floor(Math.min(ox, ox + dx * max) / CS), i1 = Math.floor(Math.max(ox, ox + dx * max) / CS), j0 = Math.floor(Math.min(oz, oz + dz * max) / CS), j1 = Math.floor(Math.max(oz, oz + dz * max) / CS);
+    if (UP.length) max = under(ox, oy, oz, dx, dy, dz, max); let t = max; const i0 = Math.floor(Math.min(ox, ox + dx * max) / CS), i1 = Math.floor(Math.max(ox, ox + dx * max) / CS), j0 = Math.floor(Math.min(oz, oz + dz * max) / CS), j1 = Math.floor(Math.max(oz, oz + dz * max) / CS);
     for (const s of sets) for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const q = s.cells.get(key(i + 4096, j + 4096)); if (!q) continue; for (let n = 0; n < q.length; n += 9) {
       const ax = q[n + 3], ay = q[n + 4], az = q[n + 5], bx = q[n + 6], by = q[n + 7], bz = q[n + 8], px = dy * bz - dz * by, py = dz * bx - dx * bz, pz = dx * by - dy * bx, D = ax * px + ay * py + az * pz; if (D > -1e-7 && D < 1e-7) continue; const sx = ox - q[n], sy = oy - q[n + 1], sz = oz - q[n + 2], u = (sx * px + sy * py + sz * pz) / D; if (u < 0 || u > 1) continue;
       const cx = sy * az - sz * ay, cy = sz * ax - sx * az, cz = sx * ay - sy * ax, v = (dx * cx + dy * cy + dz * cz) / D; if (v < 0 || u + v > 1) continue; const h = (bx * cx + by * cy + bz * cz) / D; if (h > .3 && h < t) t = h; } } return t;
