@@ -59,7 +59,7 @@ export class Brawl {
   }
   /** you got where you were going: whoever's left gives up on you */
   scatter() { const o = this.o; if (!o) return; o.waves = []; o.done = null; this.wt = 0; for (const p of this.up) { p.hp = 0; p.st = 'run'; p.t = 6; p.ra = Math.atan2(p.x - this.foot.x, p.z - this.foot.z); if (p.m.gun) p.m.gun.visible = false; } this.won = .5; }
-  max() { return 6 + (this.bonus || 0) + (this.S.fam.vest ? 2 : 0) + (this.S.fam.rest ? 1 : 0) + (this.o?.guns ? 2 : 0) + (this.gunfight ? 0 : (this.tough1 || 0) + (this.eats?.has('f') ? 2 : 0)); }
+  max() { return 6 + (this.bonus || 0) + (this.S.fam.vest || this.S.arms?.vest ? 2 : 0) + (this.S.fam.rest ? 1 : 0) + (this.o?.guns ? 2 : 0) + (this.gunfight ? 0 : (this.tough1 || 0) + (this.eats?.has('f') ? 2 : 0)); }
   clean(q) { this.scene.remove(q.m); q.m.geometry.dispose(); }
   end() { for (const q of this.e) q.dead ? this.old.push(q) : this.clean(q); this.e = []; this.on = false; this.o = null; this.rest(); }
   /** put the guns away */
@@ -77,7 +77,7 @@ export class Brawl {
   trigger(dt, live, f) { const G1 = GUNS[this.kind]; if (this.re > 0 && (this.re -= dt) <= 0) { this.mag[this.kind] = G1.mag; this.hud(1); } const k = this.inp?.k, tr = this.inp?.trig; if (live && tr && !this.tr0) this.punch(); this.tr0 = tr; if (live && this.held1(k) && (G1.hold || (this.hot = (this.hot || 0) + dt) > .32 && this.cd < -G1.cd * .25)) this.punch(); if (!this.held1(k)) this.hot = 0; hold(f.m, !f.fp || f.fk < .5, f.dk, this.kick); }
   /** is the trigger held? On keys, the mouse, a pad or the button on the glass */
   held1(k = this.inp?.k) { return !!(k?.KeyE || k?.Enter || this.down || this.inp?.trigX || this.S.foot && this.inp?.trig); }
-  equip(k) { this.kind = k; this.mag[k] ??= GUNS[k].mag; this.re = 0; const m = this.foot.m; if (m.gun?.k !== k) give(m, k, this.mats); if (this.armed) act(m, 'draw'); this.snd.rack?.(); this.hud(1); }
+  equip(k) { this.kind = k; this.mag[k] ??= GUNS[k].mag; this.re = 0; const m = this.foot.m; if (m.gun?.k !== k) give(m, k, this.mats, this.S.arms?.fin?.[k]); if (this.armed) act(m, 'draw'); this.snd.rack?.(); this.hud(1); }
   swap() { if (this.melee.on) { this.melee.throw(); return; } const l = this.S.fam.guns || []; if (!this.armed || l.length < 2 || this.re > 0) return; this.equip(l[(l.indexOf(this.kind) + 1) % l.length]); this.ui.pop(GUNS[this.kind].n); }
   reload() { const G = GUNS[this.kind]; if (!this.armed || this.re > 0 || this.mag[this.kind] >= G.mag) return; this.re = G.re; act(this.foot.m, this.kind === 'shotgun' ? 'shells' : 'reload', { T: G.re }); this.snd.rack?.(); this.snd.rack?.(G.re - .2); this.hud(1); }
   toggleDuck() { if (this.melee.on) { this.melee.guard(); return; } if (this.armed) this.duck = this.duck ? 0 : 1; }

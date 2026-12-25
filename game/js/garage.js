@@ -51,7 +51,7 @@ export function build(scene, mats, city) {
 }
 
 /** what a car costs, what he gives you for one, and what it costs to have it brought back from the dead */
-const WORTH = { sedan: 3000, taxi: 3400, van: 2600, coupe: 11000, bus: 9000, truck: 5200, police: 6500 }, KEEP = .45, SELL = .22;
+const WORTH = { sedan: 3000, taxi: 3400, van: 2600, coupe: 11000, bus: 9000, truck: 5200, police: 6500, ultra: 48000, roadster: 16000, limo: 26000, jeep: 14000, mini: 3600 }, KEEP = .45, SELL = .22;
 const STOCK = { taipei: [
   { k: 'sedan', n: 'A gray sedan nobody looks at', c: '#8d959c', p: 2800 }, { k: 'van', n: 'A blue delivery truck', c: '#3f6f9f', p: 2400 }, { k: 'taxi', n: 'A retired taxi', c: '#f5b81a', p: 3200 }, { k: 'sedan', n: 'A lawyer\'s black sedan, with steel in the doors', c: '#17191d', p: 8800, u: { arm: 2, eng: 1 } }, { k: 'coupe', n: 'A red sports car', c: '#c81e3a', p: 11000 }, { k: 'coupe', n: 'A mountain racer, already tuned', c: '#e8ecf0', p: 19500, u: { eng: 2, grip: 2, glow: '#ff3f7a' } }, { k: 'bus', n: 'A city bus. Don\'t ask', c: '#c9dbe6', p: 9500 }],
 seoul: [

@@ -8,6 +8,7 @@ import { put, AT } from './patrons.js';
 import { crafts } from './craft.js';
 import { Shell, skin, pane, wheel, carGlass, mirror } from './bodywork.js';
 import { FLEET, plateOf } from './fleet.js';
+import { MORE, FORMS, DOORS, showcars } from './showcars.js';
 
 const RUB = '#17171a', CHR = '#b9c0c4', DRK = '#14171c', P = [1, 0], W1 = [1, 1, 1], PI = Math.PI;
 /** w l: size. max m/s, acc, turn: how quickly it comes round, grip: how soon a slide ends. s: seats, as where somebody's feet would be if they were standing (x is to the left), driver first. cam: distance, height, where it looks */
@@ -19,6 +20,7 @@ export const SPEC = {
   van: { n: 'a delivery truck', zh: '小貨車', med: 'road', w: 1.5, l: 3.5, max: 20, acc: 6.4, turn: 1.1, grip: 6, R: .29, ax: [-1.05, 1.08], door: [.34, 1.42, .5], s: [[.34, -.2, .74], [-.34, -.2, .74]], cam: [6, 2.7, 1.4], eng: .8, hp: 9 },
   bus: { n: 'a bus', zh: '公車', med: 'road', w: 2.45, l: 10.9, max: 18, acc: 4.2, turn: .55, grip: 6, R: .48, ax: [-3.3, 3.4], door: [.7, 5.1, 4.2], s: [[.66, .3, 4.72], [-.66, .3, 4.72]], cam: [12.5, 4.8, 2.2], eng: 1.3, hp: 22, legs: 'up' },
   truck: { n: 'the garbage truck', zh: '垃圾車', med: 'road', w: 2.2, l: 7.6, max: 17, acc: 4.4, turn: .66, grip: 6, R: .46, ax: [-2.1, 2.6], door: [.6, 3.3, 2.3], s: [[.56, .34, 2.5], [-.56, .34, 2.5]], cam: [10, 4.2, 2], eng: 1.2, hp: 20 },
+  ...MORE,
   scoot: { n: 'a scooter', zh: '機車', med: 'road', w: .7, l: 1.9, max: 18, acc: 10.5, turn: 1.5, grip: 10, R: .25, s: [[0, .37, -.32]], cam: [4.3, 2, 1.35], eng: 1, hp: 5, two: 1 },
   speed: { n: 'a speedboat', zh: '快艇', med: 'water', w: 2.1, l: 6.4, max: 24, acc: 8, turn: .9, grip: 1.5, s: [[.42, -.02, -.5], [-.42, -.02, -.5], [.42, -.02, -1.7], [-.42, -.02, -1.7]], cam: [8.4, 3.1, 1.4], eng: .85, hp: 10 },
   patrol: { n: 'a police launch', zh: '巡邏艇', med: 'water', w: 2.7, l: 8.4, max: 22, acc: 7, turn: .8, grip: 1.6, s: [[.5, .34, .3], [-.5, .34, .3], [.5, .3, -2], [-.5, .3, -2]], cam: [10.5, 4, 1.8], eng: 1, hp: 14, legs: 'up' },
@@ -42,7 +44,7 @@ const lights = (g, S, f, r, x0 = .36, bar = 1) => {
   if (bar) S.face(g, -1, -v * .52, v * .52, (r[0] + r[1]) / 2 - .012, (r[0] + r[1]) / 2 + .012, .014, col('#ff1e12'), 1.8);
 };
 /** registration numbers, in letters three dots wide and five high */
-const REG = { sedan: 'BKH604', taxi: 'TDA382', van: 'RCE175', coupe: 'AYE808', bus: 'KKA290', truck: 'HZL513', police: 'PLC027' }, PX = { A: [2, 5, 7, 5, 5], B: [6, 5, 6, 5, 6], C: [3, 4, 4, 4, 3], D: [6, 5, 5, 5, 6], E: [7, 4, 6, 4, 7], H: [5, 5, 7, 5, 5], K: [5, 5, 6, 5, 5], L: [4, 4, 4, 4, 7], P: [6, 5, 6, 4, 4], R: [6, 5, 6, 5, 5], T: [7, 2, 2, 2, 2], Y: [5, 5, 2, 2, 2], Z: [7, 1, 2, 4, 7], 0: [7, 5, 5, 5, 7], 1: [2, 6, 2, 2, 7], 2: [7, 1, 7, 4, 7], 3: [7, 1, 3, 1, 7], 4: [5, 5, 7, 1, 1], 5: [7, 4, 7, 1, 7], 6: [7, 4, 7, 5, 7], 7: [7, 1, 1, 2, 2], 8: [7, 5, 7, 5, 7], 9: [7, 5, 7, 1, 7] };
+const REG = { sedan: 'BKH604', taxi: 'TDA382', van: 'RCE175', coupe: 'AYE808', bus: 'KKA290', truck: 'HZL513', police: 'PLC027', ultra: 'AYA001', roadster: 'BRE717', limo: 'AAA888', jeep: 'RCK440', mini: 'BEE203' }, PX = { A: [2, 5, 7, 5, 5], B: [6, 5, 6, 5, 6], C: [3, 4, 4, 4, 3], D: [6, 5, 5, 5, 6], E: [7, 4, 6, 4, 7], H: [5, 5, 7, 5, 5], K: [5, 5, 6, 5, 5], L: [4, 4, 4, 4, 7], P: [6, 5, 6, 4, 4], R: [6, 5, 6, 5, 5], T: [7, 2, 2, 2, 2], Y: [5, 5, 2, 2, 2], Z: [7, 1, 2, 4, 7], 0: [7, 5, 5, 5, 7], 1: [2, 6, 2, 2, 7], 2: [7, 1, 7, 4, 7], 3: [7, 1, 3, 1, 7], 4: [5, 5, 7, 1, 1], 5: [7, 4, 7, 1, 7], 6: [7, 4, 7, 5, 7], 7: [7, 1, 1, 2, 2], 8: [7, 5, 7, 5, 7], 9: [7, 5, 7, 1, 7] };
 const plates = (g, S, yf, yr, only, k) => { const [pb, pi] = plateOf(k); for (const [e, y] of [[1, yf], [-1, yr]]) { if (only && e !== only) continue; S.face(g, e, -.225, .225, y - .022, y + .132, .015, col('#101216'), 0, DULL); S.face(g, e, -.2, .2, y, y + .11, .02, col(pb), .1, DULL); [...(REG[k] || REG.sedan)].forEach((ch, i) => { const x0 = (-.166 + i * .056 + (i > 2 ? .012 : 0)); (PX[ch] || []).forEach((row, r) => { for (let a = 0; a < 3; a++) if (row >> (2 - a) & 1) { let b = a; while (b < 2 && row >> (1 - b) & 1) b++; const u0 = x0 + a * .013, u1 = x0 + (b + 1) * .013, v = y + .082 - r * .0125; S.face(g, e, e > 0 ? u0 : -u1, e > 0 ? u1 : -u0, v, v + .0125, .023, col(pi), 0, DULL, 1); a = b; } }); }); } };
 /** a smooth roof from z0 to z1 at height y, half as wide as x */
 const roofing = (g, x, z0, z1, y, c, ax, dr = .05) => { const R = []; for (let i = 0; i <= 10; i++) { const t = i / 10, u = Math.abs(2 * t - 1) ** 3, h = x - .02 * u, v = y - dr * u, H = [[h, v - .05], [h + .006, v - .022], [h * .94, v + .006], [h * .5, v + .028], [0, v + .034]], z = z0 + (z1 - z0) * t; R.push([...H.map(p => [p[0], p[1], z]), ...H.slice(0, -1).reverse().map(p => [-p[0], p[1], z])]); } skin(g, R, c, 0, ax, [0, y - .4]); g.cube(0, y - .062, (z0 + z1) / 2, x * 2 - .03, .02, z1 - z0 - .04, col('#1b1d22'), 0, DULL); };
@@ -52,15 +54,15 @@ const plate = (g, A, B, C, D, co, ax) => { const o = A[0] < 0 ? -1 : 1; skin(g, 
 /** a cabin with windows, seats and a dashboard. screen from za (bottom) to zb (top), back window from zc (top) to zd (bottom) */
 function cabin(g, o, G) {
   const { w, belt, za, zb, zc, zd, top } = o, x = w / 2 - .13, xt = w / 2 - .27, D = col(DRK), mid = o.mid ?? null, yt = top - .045, cp = o.cp ?? .38;
-  g.cube(0, belt - .02, (za + zd) / 2, w - .44, .025, za - zd - .1, col(BLK), 0, DULL); roofing(g, xt + .035, zc - .1, zb + .1, top + .01, o.roof || W1, o.roof ? undefined : P);
+  g.cube(0, belt - .02, (za + zd) / 2, w - .44, .025, za - zd - .1, col(BLK), 0, DULL); if (!o.open) roofing(g, xt + .035, zc - .1, zb + .1, top + .01, o.roof || W1, o.roof ? undefined : P);
   for (const s of [-1, 1]) {
-    g.limb([s * x, belt - .02, za + .02], [s * xt, yt, zb], .036, .028, D, 0, DULL, 6); g.limb([s * xt, yt, zb], [s * xt, yt, zc], .026, .026, D, 0, DULL, 5); if (mid !== null) g.limb([s * x, belt - .02, mid], [s * xt, yt, mid - .02], .032, .028, D, 0, DULL, 5);
+    g.limb([s * x, belt - .02, za + .02], [s * xt, yt, zb], .036, .028, D, 0, DULL, 6); if (o.open) { g.limb([0, yt + .02, zb + .015], [s * xt, yt, zb], .026, .028, D, 0, DULL, 6); mirror(g, s, s * (w / 2 - .015), belt + .1, za - .2, W1, P); g.limb([s * (x + .01), belt + .015, za - .17], [s * (w / 2 + .05), belt + .06, za - .185], .017, .022, D, 0, DULL, 5); continue; } g.limb([s * xt, yt, zb], [s * xt, yt, zc], .026, .026, D, 0, DULL, 5); if (mid !== null) g.limb([s * x, belt - .02, mid], [s * xt, yt, mid - .02], .032, .028, D, 0, DULL, 5);
     plate(g, [s * x, belt - .02, zd - .03], [s * x, belt - .02, zd + cp], [s * xt, yt + .01, zc + .1], [s * xt, yt + .01, zc - .06], W1, P); g.limb([s * (x + .012), belt + .005, zd + cp], [s * (x + .012), belt + .005, za - .02], .011, .011, col(CHR), 0, MET, 4);
     mirror(g, s, s * (w / 2 - .015), belt + .1, za - .2, W1, P); g.limb([s * (x + .01), belt + .015, za - .17], [s * (w / 2 + .05), belt + .06, za - .185], .017, .022, D, 0, DULL, 5);
   }
   g.cube(0, belt + .02, za - .2, w - .42, .07, .3, col('#15171c'), 0, DULL); g.cube(o.sx, belt + .05, za - .28, .26, .055, .02, col('#8fe8ff'), 1.4); g.cube(0, belt + .045, za - .33, .2, .085, .02, col('#4a8aff'), 1.1); // dashboard, still on
   g.geo(new THREE.TorusGeometry(.17, .017, 5, 16), M(o.sx, belt + .05, za - .44, -.45), col('#0b0c0f'), 0, DULL); for (const s of o.seats) { const c = col('#26292f'); g.geo(new THREE.CapsuleGeometry(.09, .28, 2, 8), M(s[0], belt + .02, s[2] - .22, 0, 0, Math.PI / 2, 1, 1, .8), c, 0, DULL); g.cube(s[0], belt - .05, s[2] - .2, .42, .2, .11, c, 0, DULL); g.geo(new THREE.SphereGeometry(.1, 8, 6), M(s[0], belt + .22, s[2] - .22, 0, 0, 0, 1.2, .85, .5), c, 0, DULL); }
-  if (G) { const X = x + .004, T = xt + .004; pane(G, [-X, belt, za + .02], [X, belt, za + .02], [T, yt, zb + .02], [-T, yt, zb + .02], .06, 6); pane(G, [X, belt, zd], [-X, belt, zd], [-T, yt, zc - .02], [T, yt, zc - .02], .05, 6);
+  if (G) { const X = x + .004, T = xt + .004; pane(G, [-X, belt, za + .02], [X, belt, za + .02], [T, yt, zb + .02], [-T, yt, zb + .02], .06, 6); if (o.open) return; pane(G, [X, belt, zd], [-X, belt, zd], [-T, yt, zc - .02], [T, yt, zc - .02], .05, 6);
     for (const s of [-1, 1]) { const m = mid ?? zd + cp, q = mid ?? zc + .1; if (s < 0) pane(G, [s * X, belt, za - .02], [s * X, belt, m], [s * T, yt, q - .02], [s * T, yt, zb], .01, 2); if (mid !== null) pane(G, [s * X, belt, mid - .02], [s * X, belt, zd + cp], [s * T, yt, zc + .1], [s * T, yt, mid - .04], .01, 2); } } // the driver's window is down
 }
 const SH = {
@@ -71,9 +73,10 @@ const SH = {
   cab: new Shell({ w: 2.45, R: .48, ax: [-9, 9], z0: 4.3, z1: 5.46, sq: -1, sill: .36, nose: .06, bow: .16, flare: 0, tuck: .04, crown: .03, tops: [[4.3, 1.36], [5, 1.36], [5.46, 1.34]], cab: [4, 5.2] }),
   truck: new Shell({ w: 2.14, R: .46, ax: [-9, 2.6], z0: 1.66, z1: 3.68, sq: -1, sill: .46, nose: .06, bow: .1, flare: .02, tuck: .05, crown: .02, tops: [[1.66, 1.42], [2.4, 1.42], [3.4, 1.42], [3.68, 1.36]], cab: [1.4, 3.4] }),
 };
+for (const k in FORMS) SH[k] = new Shell(FORMS[k]);
 SH.taxi = SH.police = SH.sedan;
-for (const k in SH) if (SPEC[k]?.door) { const [, a, b] = SPEC[k].door; (k === 'bus' ? SH.cab : SH[k]).cuts = [a, b, ...k === 'sedan' ? [b - .95] : []]; } // a rib in the bodywork at every door edge, so that the gap lies flat on it
-const DOORY = { sedan: [.33, .93], coupe: [.3, .75], van: [.4, .88], bus: [.5, 1.3], truck: [.6, 1.36] };
+for (const k in SH) if (SPEC[k]?.door) { const [, a, b] = SPEC[k].door; (k === 'bus' ? SH.cab : SH[k]).cuts = [a, b, ...k === 'sedan' || k === 'limo' || k === 'jeep' ? [b - .95] : []]; } // a rib in the bodywork at every door edge, so that the gap lies flat on it
+const DOORY = { sedan: [.33, .93], coupe: [.3, .75], van: [.4, .88], bus: [.5, 1.3], truck: [.6, 1.36], ...DOORS };
 /** where the doors shut, and the hole behind the one that opens */
 const doors = (g, k, S, live, two) => { const [, a, b] = SPEC[k].door, [y0, y1] = DOORY[k] || DOORY.sedan, D = col('#08090b'), cut = (s, z, u = y0, v = y1) => S.side(g, s, z - .006, z + .006, u, v, .004, D, 0, DULL, 1), hd = (s, z) => g.cube(s * (S.x(z, y1 - .1) + .014), y1 - .1, z, .024, .028, .15, col(CHR), 0, MET);
   for (const s of [-1, 1]) { if (live && s > 0) {
@@ -120,7 +123,7 @@ const BODY = {
     S.face(g, 1, -.7, .7, .62, .95, .012, col('#15171b'), 0, DULL); for (let i = 0; i < 4; i++) S.face(g, 1, -.66, .66, .67 + i * .07, .69 + i * .07, .018, col(CHR), 0, MET); plates(g, S, .52, 9, 1, 'van'); const w = S.hw(S.z1) - .06; for (const s of [-1, 1]) { S.face(g, 1, s * .72, s * w, .7, .86, .014, col('#fff6e0'), 6); g.cube(s * .9, .8, -3.99, .2, .14, .04, col('#ff1e12'), 3); g.cyl(s * .7, 2.45, 2.68, 2.5, .12, .12, 10, col('#ff9a1a'), 5); g.cyl(s * .8, 2.75, 2.95, -3.1, .1, .1, 10, col('#ff3a1a'), 5); g.cube(s * .98, .53, 0, .05, .36, 2.6, col('#3a3e44'), 0, DULL); } if (!live) { rims(g, 'truck'); if (who) bust(g, SPEC.truck.s[0], { ...who, cap: '#ff8a1a', shirt: '#ff8a1a' }); }
   },
 };
-Object.assign(BODY, crafts({ SPEC, bust }));
+Object.assign(BODY, crafts({ SPEC, bust }), showcars({ SH, FOUR, lights, plates, ends }));
 
 /** who drives what, when it's traffic */
 const WHO = { sedan: { hair: '#17141a', shirt: '#4a5468' }, taxi: { hair: '#8d8784', shirt: '#d8d2c0' }, police: { hair: '#17141a', shirt: '#2a4a8a', cap: '#1c2a4a', two: { shirt: '#2a4a8a', cap: '#1c2a4a' } }, coupe: { hair: '#c8a25a', shirt: '#1f2126' }, van: { hair: '#2a1c18', shirt: '#7a4a3a' }, bus: { shirt: '#dfe6ea' }, truck: {}, speed: { hair: '#17141a', shirt: '#23262e' }, patrol: {}, fish: { shirt: '#5a6a5a' }, ferry: {}, heli: { shirt: '#3a4454' }, pheli: { shirt: '#2a4a8a', two: { shirt: '#2a4a8a' } } };

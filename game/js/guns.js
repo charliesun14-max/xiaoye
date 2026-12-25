@@ -2,32 +2,44 @@
 import { THREE, GB, col, clamp } from './core.js';
 import { hand } from './pose.js';
 import { base } from './acts.js';
+import { SHAPES } from './gunshapes.js';
 import { solidsNear, heightAt, kerbAt, PROM, onPier, FLOOR, afoot, SHORE } from './plan.js';
 
 /** mag rounds, cd seconds between shots, dmg, re reload, far metres, pel pellets */
 export const GUNS = {
   pistol: { n: 'Your mother\'s pistol', s: 'Pistol', mag: 8, cd: .3, dmg: 1, re: 1.15, far: 34 },
-  shotgun: { n: 'Mama Lin\'s shotgun', s: 'Shotgun', mag: 5, cd: .82, dmg: 3, re: 1.8, far: 13 },
+  shotgun: { n: 'Mama Lin\'s shotgun', s: 'Shotgun', mag: 5, cd: .82, dmg: 3, re: 1.8, far: 13, long: 1 },
   auto: { n: 'Ruby\'s machine pistol', s: 'Machine pistol', mag: 24, cd: .1, dmg: .5, re: 1.6, far: 26, hold: 1 },
+  // what Steel Crane Models keeps behind the wall. long: held with both hands, at the shoulder. low: how loud it is
+  revolver: { n: 'A six-shot revolver', s: 'Revolver', mag: 6, cd: .48, dmg: 2, re: 1.9, far: 38 },
+  quiet: { n: 'A pistol with a silencer', s: 'Silenced', mag: 10, cd: .28, dmg: 1, re: 1.15, far: 32, low: .3 },
+  heavy: { n: 'A heavy pistol', s: 'Heavy pistol', mag: 7, cd: .38, dmg: 1.6, re: 1.35, far: 36 },
+  smg: { n: 'A submachine gun', s: 'Submachine gun', mag: 32, cd: .085, dmg: .5, re: 1.7, far: 30, hold: 1, long: 1 },
+  carbine: { n: 'A short carbine', s: 'Carbine', mag: 24, cd: .13, dmg: .8, re: 1.7, far: 42, hold: 1, long: 1 },
+  rifle: { n: 'An assault rifle', s: 'Rifle', mag: 30, cd: .11, dmg: .9, re: 1.9, far: 52, hold: 1, long: 1 },
+  marksman: { n: 'A marksman\'s rifle', s: 'Long rifle', mag: 5, cd: .95, dmg: 4, re: 2.2, far: 90, long: 1 },
 };
+/** the guns you have on you: what the story has given you and what you've bought, less what you've left behind */
+export const carried = (S, had) => { const A = S.arms || {}, l = [...new Set([...had, ...(A.own || [])])], q = l.filter(k => !A.left?.includes(k)); return q.length ? q : had.slice(0, 1); };
 const geo = {};
-export function gunGeo(k) {
+/** fin: a color it's been plated in */
+export function gunGeo(k, fin) {
+  if (fin) { const n = k + fin; if (geo[n]) return geo[n]; const q = geo[n] = gunGeo(k).clone(), a = q.attributes.aCol, c = col(fin); for (let i = 0; i < a.count; i++) { if (a.getW(i) > 1) continue; const l = .16 + 1.5 * Math.max(a.getX(i), a.getY(i), a.getZ(i)); a.setXYZW(i, Math.min(1.2, c[0] * l), Math.min(1.2, c[1] * l), Math.min(1.2, c[2] * l), Math.max(a.getW(i), .22)); } return q; }
   if (geo[k]) return geo[k]; const g = new GB(), m = col('#23252c'), s = col('#8f98a6'), w = col('#5a3420');
-  if (k === 'shotgun') { g.cube(0, 0, .16, .035, .045, .62, m, .12); g.cube(0, -.03, .2, .045, .035, .2, w, .1); g.cube(0, -.05, -.2, .04, .1, .2, w, .1); g.cube(0, .026, .46, .01, .012, .012, col('#ffb347'), 2); }
+  if (SHAPES[k]) SHAPES[k](g);
   else if (k === 'bat') { g.cyl(0, -.1, .2, 0, .017, .015, 8, w, .05); g.cyl(0, .2, .74, 0, .034, .017, 9, col('#a87a4a'), .1); g.cyl(0, -.12, -.1, 0, .024, .024, 8, w, .05); g.cyl(0, -.08, .1, 0, .0185, .0185, 8, col('#1b1c20')); }
   else if (k === 'pipe') { g.cyl(0, -.12, .66, 0, .017, .017, 8, s, .2); g.cyl(0, .6, .69, 0, .025, .025, 8, s, .2); g.cyl(0, -.1, .06, 0, .0195, .0195, 8, col('#23242a')); }
   else if (k === 'knife') { g.cube(0, -.01, 0, .02, .12, .03, col('#17181c'), .05); g.cube(0, .125, .004, .005, .16, .032, s, .3); g.cube(0, .22, .009, .004, .05, .02, s, .3); }
   else if (k === 'bottle') { const c = col('#2f7a4a'); g.cyl(0, -.09, .02, 0, .013, .015, 8, c, .25); g.cyl(0, .02, .06, 0, .015, .034, 10, c, .25); g.cyl(0, .06, .2, 0, .034, .034, 12, c, .25); g.cyl(0, .08, .16, 0, .0352, .0352, 12, col('#e8dcc0'), .15); g.cyl(0, -.1, -.085, 0, .015, .015, 8, col('#c8a03a'), .2); }
   else if (k === 'plank') { g.cube(0, .3, 0, .085, .92, .024, col('#8a6a44'), .06); g.cube(0, .62, 0, .087, .03, .027, col('#5a4028'), .04); g.cube(0, .1, 0, .087, .02, .027, col('#5a4028'), .04); }
-  else if (k === 'auto') { g.cube(0, 0, .06, .045, .075, .3, m, .12); g.cube(0, -.12, .04, .035, .18, .05, m, .1); g.cube(0, -.08, -.05, .036, .12, .05, m, .1); g.cube(0, 0, .25, .02, .02, .1, s, .2); g.cube(.024, .015, .05, .004, .012, .12, col('#46e0ff'), 1.6); }
-  else { g.cube(0, 0, .06, .034, .05, .2, s, .16); g.cube(0, -.065, -.015, .032, .1, .05, w, .1); g.cube(0, -.01, .165, .014, .014, .012, col('#15161a')); g.cube(0, .029, .15, .006, .008, .008, col('#ffb347'), 2); }
+  else SHAPES.pistol(g);
   return geo[k] = g.build();
 }
 /** a gun in the right hand of somebody whose arms are up */
-export function give(m, k, mats) { if (m.gun) m.remove(m.gun); if (!k) { m.gun = null; return; } const q = m.gun = new THREE.Mesh(gunGeo(k), mats.c); q.frustumCulled = false; q.position.set(-.232, 1.43, .62); q.k = k; q.visible = false; m.add(q); return q; }
+export function give(m, k, mats, fin) { if (m.gun) m.remove(m.gun); if (!k) { m.gun = null; return; } const q = m.gun = new THREE.Mesh(gunGeo(k, fin), mats.c); q.frustumCulled = false; q.position.set(-.232, 1.43, .62); q.k = k; q.visible = false; m.add(q); return q; }
 /** put it where the hands are: d is how far down on one knee, r the kick of the last shot */
 export function hold(m, on, d = 0, r = 0) {
-  const q = m.gun; if (!q) return; q.visible = on; const b0 = m.A?.base, two = b0 === 'grip' || b0 === 'gripl'; if (on && m.code >= 16) { const n = q.k === 'shotgun' ? 'gripl' : 'grip'; if (b0 !== n && (!b0 || two)) base(m, n); } else if (!on && two) base(m, null);
+  const q = m.gun; if (!q) return; q.visible = on; const b0 = m.A?.base, two = b0 === 'grip' || b0 === 'gripl'; if (on && m.code >= 16) { const n = GUNS[q.k]?.long ? 'gripl' : 'grip'; if (b0 !== n && (!b0 || two)) base(m, n); } else if (!on && two) base(m, null);
   let y = 1.43 - .38 * d + r * .05, z = .62 - r * .09, x = -.232, t = -r * .5; const V = m.A?.V, w = V && V[15];
   if (w > .02) { const h = hand(V, 0, 1), p = two && !m.A.n ? 0 : V[0] + V[1] + 1.5 - V[3]; x += (h[0] + (two ? .035 : 0) - x) * w; y += (h[1] - .38 * d + .03 - y) * w; z += (h[2] + .06 - z) * w; t += p * w; } // the hand is doing something else: the gun goes with it
   const u = m.A?.hip || 0; if (u) { const c = Math.cos(u), s = Math.sin(u), n = x * c - z * s; z = z * c + x * s; x = n; } q.position.set(x, y, z); q.rotation.set(t, -u, 0, 'YXZ');

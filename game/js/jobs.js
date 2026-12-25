@@ -19,7 +19,7 @@ import { MISSIONS, FOLK, SPOTS as PLACES2, AT, FLOOR1, SEVEN, past, actOf, migra
 import { SAGA, isNew } from './saga.js';
 import { onTop } from './steps.js';
 import { FISH, YARD } from './fishmarket.js';
-import { seen, open, clearTo } from './guns.js';
+import { seen, open, clearTo, carried } from './guns.js';
 
 const PI = Math.PI, hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) % 2147483000 + 1; }, pick = a => a[Math.random() * a.length | 0], D = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
@@ -292,7 +292,7 @@ export class Jobs {
   get lostKun() { return this.fam.sold && !(this.fam.soon > 0); }
   /** who could be with you by now */
   mates() { const V = this.fam; return V.ph < 1 ? V.op ? ['kun'] : [] : V.ph > 4 ? [] : ['kun', 'swallow', 'hai'].filter((k, i) => V.x >= [0, AT.padlocks, AT.envelopes][i] && !(k === 'kun' && this.lostKun)); }
-  arm() { const V = this.fam; if (V.ph >= 1) { V.x ??= 0; V.guns = ['pistol', ...(past(V, 'envelopes') ? ['shotgun'] : []), ...(past(V, 'families') || this.job('x')?.x === AT.families ? ['auto'] : [])]; } }
+  arm() { const V = this.fam; if (V.ph >= 1) { V.x ??= 0; V.guns = ['pistol', ...(past(V, 'envelopes') ? ['shotgun'] : []), ...(past(V, 'families') || this.job('x')?.x === AT.families ? ['auto'] : [])]; V.had = [...V.guns]; V.guns = carried(this.S, V.had); } }
   /** who is with you right now: whoever knows this floor's people, or everybody a mission needs */
   party(w) {
     const V = this.fam, l = this.mates(), X = this.job('x'), Q = this.quests, O = this.job('op'); if (O) return O.with ? [...O.with] : []; if (!(l.length || V.free || V.ph > 4) || V.ph === 1 && this.due() && this.gao.at && D(this.gao, w) < 190) return []; if (Q?.act.some(q => q === Q.track && ['lead', 'tail'].includes(q.def.steps[q.i]?.k))) return []; if ((V.free || V.ph > 4) && !(X && this.track === 'x')) return this.posse?.list() || []; if (V.ph === 3 || V.ph === 4) return l; if (X && this.track === 'x') return l.filter(k => X.cast.includes(k)); if (V.mate && l.includes(V.mate)) return [V.mate]; const d = ['kun', 'swallow', 'hai', 'kun', 'hai'][Math.min(4, V.rank)]; return [l.includes(d) ? d : l.at(-1)];
@@ -353,7 +353,7 @@ export class Jobs {
   aunt() { this.snd.msg?.(); const p = PEOPLE.lan; this.talk({ name: p.name + ', on the phone', zh: p.zh }, F.CALL); }
   /** straight past it, for somebody who has seen it before */
   skip() { this.bye('shen'); this.shot = 0; const j = this.job('op'); if (!j) return false; this.brawl.end(); this.chase.end(); this.crew.want([]); for (const q of this.crew.on) q.shown = false; const V = this.fam; V.guns = ['pistol']; this.list = this.list.filter(q => q !== j); this.clearThings(j); this.track = 'main'; V.op = 1; this.keepSave(); return true; }
-  mission(i) { const V = this.fam, M = MISSIONS[i]; if (!M) return; const who = M.who ? { id: 'm:' + M.who, mem: M.who, name: F.byKey[M.who].n, zh: F.byKey[M.who].zh } : { name: M.call[0], zh: '' }; if (this.told0) this.told0 = 0; else { this.snd.msg?.(); this.ui.toast(M.call[0], M.call[1], 11000); } if (M.gun === 'auto' && !V.guns.includes('auto')) { V.guns.push('auto'); this.brawl.kind = 'auto'; } this.walk.wait(() => this.ui.card(M.zh, M.t, ''), 1200); const l = M.do(V), i0 = Math.min(V.xi || 0, l.length - 1), j = { id: 'x', x: i, zh: M.zh, t: M.t, c: M.c, cast: M.cast, do: l, pay: M.pay, end: M.end || [''], who }; this.lay(j, i0); this.take(j, i0); }
+  mission(i) { const V = this.fam, M = MISSIONS[i]; if (!M) return; const who = M.who ? { id: 'm:' + M.who, mem: M.who, name: F.byKey[M.who].n, zh: F.byKey[M.who].zh } : { name: M.call[0], zh: '' }; if (this.told0) this.told0 = 0; else { this.snd.msg?.(); this.ui.toast(M.call[0], M.call[1], 11000); } if (M.gun === 'auto' && !V.guns.includes('auto')) { V.guns.push('auto'); V.had?.push('auto'); this.brawl.kind = 'auto'; } this.walk.wait(() => this.ui.card(M.zh, M.t, ''), 1200); const l = M.do(V), i0 = Math.min(V.xi || 0, l.length - 1), j = { id: 'x', x: i, zh: M.zh, t: M.t, c: M.c, cast: M.cast, do: l, pay: M.pay, end: M.end || [''], who }; this.lay(j, i0); this.take(j, i0); }
   /** a mission is over */
   told(j) { const V = this.fam, M = MISSIONS[j.x]; V.x = j.x + 1; V.xi = 0; V.mate = null; rejoin(V); this.unlay(j); this.xt = 9; if (M.id === 'nightboat' && this.member('fruit').s < 2) { this.member('fruit').s = 3; this.walk.wait(() => this.ui.toast('The family', 'Auntie Fang will speak for you.'), 17000); } if (M.gun === 'shotgun' && !V.guns.includes('shotgun')) { V.guns.push('shotgun'); this.brawl.kind = 'shotgun'; this.walk.wait(() => this.ui.pop('Mama Lin\'s shotgun'), 1800); } this.track = 'main'; this.keepSave(); if (M.after) this.walk.wait(() => { this.snd.msg?.(); const a = typeof M.after === 'function' ? M.after(V) : M.after; this.ui.toast(a[0], a[1], 7500); }, 9000); this.at0 = Math.max(this.at0, 60); }
   /** on the same floor as somewhere that isn't at street level */

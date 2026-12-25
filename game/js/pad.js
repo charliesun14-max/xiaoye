@@ -14,7 +14,7 @@ const MAP = {
   photo: { [A]: 'KeyE', [X]: 'KeyX', [Y]: 'KeyF', [B]: 'Escape', [LB]: 'Comma', [RB]: 'Period', [START]: 'Escape', ...ARROWS },
   game: { [A]: 'KeyE', [X]: 'KeyE', [B]: 'Escape', [START]: 'Escape', ...ARROWS },
   sport: { [A]: 'KeyE', [X]: 'Space', [B]: 'KeyF', [Y]: 'Space', [LB]: 'KeyQ', [BACK]: 'Escape', [START]: 'Escape' },
-  talk: { [A]: 'KeyE', [X]: 'KeyE', [B]: 'KeyE' }, sit: { [A]: 'KeyE', [B]: 'KeyE', [X]: 'KeyE', [START]: 'Escape' }, menu: { [B]: 'Escape', [START]: 'Escape' },
+  talk: { [A]: 'KeyE', [X]: 'KeyE', [B]: 'KeyE' }, sit: { [A]: 'KeyE', [B]: 'KeyE', [X]: 'KeyE', [START]: 'Escape' }, menu: { [B]: 'Escape', [START]: 'Escape' }, range: { [A]: 'KeyE', [X]: 'KeyR', [RB]: 'KeyR', [B]: 'KeyF', [START]: 'Escape' },
 };
 /** what's printed on the buttons */
 const WORDS = { xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT'], ps: ['Cross', 'Circle', 'Square', 'Triangle', 'L1', 'R1', 'L2', 'R2'] }, MARKS = { xbox: ['A', 'X'], ps: ['✕', '□'] };
@@ -36,7 +36,7 @@ export class Pad {
   /** a hint written for the keyboard, said for the controller */
   say(s) { let t = ` ${s}`; for (const [a, b] of SAY) t = t.split(a).join(b); t = this.word(t).trim(); return t[0].toUpperCase() + t.slice(1); }
   get ctx() {
-    const S = this.S, m = S.mode; if ($('shBig')) return 'menu'; if (this.atlas.on) return 'map'; if (this.phone.on) return 'phone'; if (m === 'ride') return S.foot ? 'foot' : this.rider.car?.q.med === 'air' ? 'air' : 'ride'; if (m === 'talk') return this.ui.opts ? 'menu' : 'talk'; return MAP[m] ? m : 'menu';
+    const S = this.S, m = S.mode; if ($('shBig')) return 'menu'; if (this.atlas.on) return 'map'; if (this.phone.on) return 'phone'; if (m === 'ride') return S.foot ? 'foot' : this.rider.car?.q.med === 'air' ? 'air' : 'ride'; if (m === 'sit' && this.walk.seat?.fire) return 'range'; if (m === 'talk') return this.ui.opts ? 'menu' : 'talk'; return MAP[m] ? m : 'menu';
   }
   key(c, down) { const t = this.phone.on && document.activeElement || document.body; t.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code: c, key: c === 'Escape' ? 'Escape' : c.replace(/^Key/, '').toLowerCase(), bubbles: true, cancelable: true })); }
   press(c) { if (this.held[c]) return; this.held[c] = 1; this.key(c, 1); }
