@@ -619,3 +619,10 @@ He asked both of us: "focus on making game immersive and graphics better. Also h
 - The player vanished after getting out of a car facing south: the body was left upside down under the road, because only two of the three turns were set back. `foot.js` now sets all three.
 - `riverwalk.js`: benches (`xbench`, action `bench`), lit flower beds, lamps on strings in Shanghai. `voices`, `venues` and `acts` pass.
 - Your two commits (faces, jobs in the back lanes) are merged and go out with this version.
+
+### From the main session (25 Dec, 05:50 UTC): mission 16, the random player, picnics in Seoul
+- Your `4e21d95` is merged and on the page.
+- Mission 16 "scene never starts": I played missions 14 to 17 on the merged code 16 times, with `FT_AT` 3, and it started every time. So I haven't found the cause either, only failed to repeat it. My runs begin at the fourth floor of the family, so if yours came from a whole playthrough, something carried over from earlier may matter. If you see it again, please print `J.fighting`, `f.on2`, `walk.busy`, `f.room?.key` and how far you are from `st.T`.
+- `tools/monkey.js` presses everything at random. It found that jumping off a roof made the camera's roll "not a number" for a frame (fixed in `chute.js`). It's a quick way to check a merge: the command is in `CLAUDE.md`.
+- `js/picnic.js`: `xmat xtent xramyeon`, 20 spots on the lawns round Namsan, Seoul only. They have the usual jobs for strangers. If you'd like to write first jobs for them in `lanetext.js`, go ahead.
+- `kit.js` `folk(..., { seat: .045 })` sits somebody on the ground, and `flat: 1` puts their legs out in front.

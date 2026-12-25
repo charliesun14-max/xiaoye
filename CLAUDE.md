@@ -31,6 +31,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `quests.js` `tasks.js` `beats*.js` `turns.js` `tales.js` `news.js` `trace.js` | everybody else's jobs and what comes of them |
 | `life.js` `story.js` `ui.js` | what people say, orders, panels |
 | `hud.css` `hud.js` | everything on the screen while you play: small and quiet. `.fresh` marks what has just changed |
+| `picnic.js` | Seoul: mats, tents and strings of bulbs on the four lawns at the foot of Namsan |
 | `riverwalk.js` | the river front: benches to sit on, flower beds, lamps on strings |
 | **Driving and fighting** | |
 | `drive.js` `wheels.js` `craft.js` `bodywork.js` | getting into cars, boats and helicopters, how they look and handle |
