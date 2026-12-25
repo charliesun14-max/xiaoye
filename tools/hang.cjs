@@ -1,0 +1,13 @@
+// CITY=taipei node tools/hang.cjs SEED [SECS]: play at random (monkey.js) and, if nothing has moved for 12 seconds, stop the page and say where it is
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '../game'), T = { html: 'text/html', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2' }, seed = +(process.argv[2] || 1), secs = +(process.argv[3] || 45);
+(async () => {
+  const srv = http.createServer((q, r) => { const f = path.join(root, q.url.split('?')[0] === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream' }); r.end(d); }); }).listen(0);
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1100, height: 620 } }); let at = Date.now(), last = [];
+  p.on('console', m => { const t = m.text(); if (t.startsWith('mk ')) { at = Date.now(); last.push(t.slice(3)); if (last.length > 6) last.shift(); } }); p.on('framenavigated', f => { if (f === p.mainFrame()) console.log('page opened', f.url().replace(/.*\?/, '?')); }); p.on('dialog', d => { console.log('dialog', d.message()); d.dismiss(); });
+  const c = await p.context().newCDPSession(p); await c.send('Debugger.enable'); await p.goto(`http://localhost:${srv.address().port}/?dev&city=${process.env.CITY || 'taipei'}`); await p.waitForFunction(() => document.body.dataset.ready, null, { timeout: 90000 });
+  await p.evaluate(() => { G.kill(); G.opt.auto = false; G.opt.q = 1; G.applyOpt(); }); at = Date.now(); let end = 0;
+  const src = fs.readFileSync(path.join(__dirname, 'monkey.js'), 'utf8').split('\n').slice(3).join('\n'); p.evaluate(`${src};MONKEY(${seed},${secs},1)`).then(v => { end = 1; console.log(v); }).catch(e => { end = 1; console.log('ERR', e.message.slice(0, 300)); });
+  while (!end) { await new Promise(q => setTimeout(q, 500)); if (Date.now() - at < 12000) continue; const st = new Promise(q => c.once('Debugger.paused', q)); c.send('Debugger.pause').catch(() => { }); const s = await Promise.race([st, new Promise(q => setTimeout(q, 8000))]); console.log('STUCK after', last.join(' > ')); if (s) for (const f of s.callFrames.slice(0, 14)) console.log('  ', f.functionName || '(anonymous)', f.url.split('/').pop() + ':' + (f.location.lineNumber + 1) + ':' + f.location.columnNumber); else console.log('  the page does not even answer'); break; }
+  setTimeout(() => process.exit(0), 3000).unref(); await b.close(); srv.close(); process.exit(0);
+})();
