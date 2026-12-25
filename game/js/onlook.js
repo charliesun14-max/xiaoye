@@ -14,7 +14,7 @@ const CALL = {
   xsky: ['Rockets! Fountains! Nothing under a hundred!', 'Light it and walk away! Don\'t run! ...All right, run!'], xkick: ['We need one more! Can you kick?', 'Come on! It\'s good for the knees!'], xdance: ['Back row, wake up! And one, and two!', 'Join in! Nobody\'s looking! ...Everybody\'s looking!'],
 };
 /** what makes people stop, how far off they'll stop, and how likely it is */
-const SHOW = { xbusker: [10, .7], xcups: [7.5, .65], xpunch: [8, .6], xdance: [12, .5], xkick: [9, .55], xarm: [8, .6], xsky: [10, .5] };
+const SHOW = { xbusker: [12, .9], xcups: [9, .85], xpunch: [9, .8], xdance: [14, .7], xkick: [11, .75], xarm: [9, .8], xsky: [12, .7] };
 // an arm over your head, for all the good it does; and a head tipped back, with a mouth open
 ACTS.cover = motion(1.2, [[0, { d: -2.75, de: -1.55, do: .15, o: -.35, oe: -1.1, oo: .05, b: .2, n: .22 }], [.5, { d: -2.7, de: -1.6, do: .18, o: -.4, oe: -1.15, oo: .05, b: .23, n: .25 }], [1, { d: -2.75, de: -1.55, do: .15, o: -.35, oe: -1.1, oo: .05, b: .2, n: .22 }]], { loop: 1 });
 ACTS.skyward = motion(4, [[0, { n: -.62, b: -.06, oe: -.2, de: -.2 }], [.5, { n: -.68, b: -.08, oe: -.2, de: -.2, t: .15 }], [1, { n: -.62, b: -.06, oe: -.2, de: -.2 }]], { loop: 1 });
@@ -28,7 +28,7 @@ export class Onlook {
     const S = this.s, L = []; for (const R of S.inner.live) { const q = SHOW[R.key]; if (q) L.push([R.cx - R.nx * R.D * .6, R.cz - R.nz * R.D * .6, q]); } const F = S.fire, up = F && (F.up.length || F.end > F.t + .4); if (up) this.sky = clk + 4; if (!L.length && !(this.sky > clk)) return;
     let n = 0; for (const p of S.crowd.p) if (p.wat) n++; for (const p of S.crowd.p) {
       if (p.wat || p.jog || p.mk || p.cr || p.kn || p.lead || p.hd || !p.ready || p.on > 1 || p.done > clk || n > 16) continue; if (this.sky > clk && p.vis && Math.random() < .16) { p.wat = { up: 1, t: clk + rnd(5, 13) }; p.done = p.wat.t + 30; n++; continue; }
-      for (const [x, z, [r, k]] of L) { const d = hyp(p.x - x, p.z - z); if (d < r && d > 2.2) { p.done = clk + 45; if (Math.random() < k) { p.wat = { x, z, t: clk + rnd(14, 38), c: 1 }; n++; } break; } }
+      for (const [x, z, [r, k]] of L) { const d = hyp(p.x - x, p.z - z); if (d < r && d > 2.2) { p.done = clk + 45; if (Math.random() < k) { p.wat = { x, z, t: clk + rnd(18, 50), c: 1 }; n++; } break; } }
     }
   }
   /** somebody behind a stall wants you to know about it */
