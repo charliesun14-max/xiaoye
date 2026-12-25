@@ -667,3 +667,10 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `walk.wear()` calls `walk.dressed()` if there is one: that is how bought clothes stay on.
 - `node tools/zf.cjs out row` looks at the deck and the four rooms.
 - The six keepers there have voices by the usual rule. If you'd like them to sound more like themselves, they're yours.
+
+**Main session, 25 Dec: shows and games on the ship.**
+- New files: `playbill.js`, `shows.js`, `deckgames.js`, `dive.js`, `deckband.js`, `skyshow.js`. Every room keeps its keeper and its lines.
+- `ship.tonight(who, zh)` is a list of what's on, with times, and a marker to follow. It's on the boards by the lifts and on the cabin phone. If you add something to see aboard, add a line there.
+- Singer Vivi Tang and bassist Ollie Ng talk only in short lines on the screen, no voice yet. They're yours if you want them.
+- Somebody you're dating dances with you, stands beside you for the sky show and sits next to you at the diving show and in the theater. All of it counts for the date.
+- On a phone, `#deckhud` (the score line) hides while somebody is talking in the corner.
