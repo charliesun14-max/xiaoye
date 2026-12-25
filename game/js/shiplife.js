@@ -51,15 +51,30 @@ export const LIFEABOARD = {
   dark(ms, f) { const e = document.getElementById('fade'); e.classList.add('on'); this.walk.wait(() => { f?.(); e.classList.remove('on'); }, ms); },
   chair(a, R) { const sea = R.kind === 0 || R.aft || R.key === 'suite'; this.look(R, a.v || (R.kind === 0 ? [a.lx + .55, 1.2, a.lz - .1, PI] : [a.lx, 1.3, a.lz - .1, PI])); this.walk.wait(() => this.S.mode === 'sit' && this.ui.toast('You', sea ? pick(VIEW[this.voyage?.at === 'sea' || R.X0 < -10 ? 'sea' : 'port']) : R.kind === 1 ? pick(['Down in the court the carousel goes round, and nobody seems to be in a hurry.', 'Across the way somebody is watering a plant in their pajamas.']) : 'It isn\'t a window. It\'s a picture of the sea from the bow, live. You forget after a minute.', 5200), 1800); },
   phone(a, R) {
-    const S = this.S, V = this.voyage, W = this.walk; W.body('call'); const o = ['Room service', 'Ask the purser when we get in', 'Good night']; this.open(); this.choose('Ship\'s operator', '總機', pick(['Good evening. How can I help you?', 'Operator. Is it about the noise?', 'Yes? You\'re the first one tonight who hasn\'t asked about the soup.']), o, i => {
-      if (i === 2) return this.shut1(); if (i === 1) return this.lines('Ship\'s operator', '總機', [V?.when?.() || 'We\'re in port. We sail when somebody has a reason to, she says. Come down to the desk on Deck 2.']);
+    const S = this.S, V = this.voyage, W = this.walk; W.body('call'); const o = ['Room service', 'What\'s on tonight?', 'Ask the purser when we get in', 'Good night']; this.open(); this.choose('Ship\'s operator', '總機', pick(['Good evening. How can I help you?', 'Operator. Is it about the noise?', 'Yes? You\'re the first one tonight who hasn\'t asked about the soup.']), o, i => {
+      if (i === 3) return this.shut1(); if (i === 1) return this.tonight('Ship\'s operator', '總機'); if (i === 2) return this.lines('Ship\'s operator', '總機', [V?.when?.() || 'We\'re in port. We sail when somebody has a reason to, she says. Come down to the desk on Deck 2.']);
       const m = MENU.map(q => `${q[0]}, ${money(q[1])}`); this.choose('Room service', '客房服務', 'We\'ll bring it up. It\'s hot, or it\'s free.', [...m, 'Nothing, thank you'], j => { this.shut1(); const q = MENU[j]; if (!q || !W.pay(q[1])) return; this.ui.pop('On its way'); W.wait(() => this.serve(R, q), 9000); }); }); void S;
   },
   /** a tray by the door */
   serve(R, q) { if (!R.built) return; this.snd.knock?.(); this.snd.thud(.16); setTimeout(() => this.snd.thud(.16), 230); this.ui.toast('At the door', `"Room service." ${q[0]}, under a silver lid.`); const g = new GB(), b = (x, y, z, sx, sy, sz, c, em = 0) => g.cube(x, y + sy / 2, z, sx, sy, sz, col(c), em, K.paint); b(0, 0, 0, .5, .62, .36, '#6a4a34'); b(0, .62, 0, .56, .02, .42, '#d8dce4', .1); g.ball(0, .64, 0, .15, col('#e8ecf0'), .2, K.paint, .9, 12); b(.2, .64, .1, .05, .12, .05, '#ffb35a', .3); b(-.2, .64, .1, .1, .01, .16, '#fffdf4', .3); const m = new THREE.Mesh(g.build(), this.hull.mat), [x, z] = this.spot(R, .85, -1.7); m.position.set(x, R.fy, z); m.rotation.y = R.yaw; this.root.parent.add(m); R.tray = { m, q }; const [ax, az] = this.spot(R, .85, -1.9); R.built.acts.push({ id: 'cabtray', x: ax, z: az, r: .9, R, lx: .85, lz: -1.9 }); },
   tray(a, R) { const T = R.tray; if (!T) return; T.m.parent.remove(T.m); T.m.geometry.dispose(); R.tray = null; R.built.acts.splice(R.built.acts.indexOf(a), 1); this.walk.body('eat'); this.walk.fx(T.q[2]); this.ui.pop(T.q[0]); },
   // ---------------- in the halls
-  map() { this.walk.body('read'); this.walk.say('Deck plan', '甲板圖', Object.entries(DECKS).map(([d, t]) => `${d === '16' ? 'Slide tower' : 'Deck ' + d}. By the stern lifts: ${t[0]}.${t[1] ? ` By the bow lifts: ${t[1]}.` : ''}`)); },
+  map() { this.walk.body('read'); this.open(); this.choose('Deck plan', '甲板圖', 'What are you looking for?', ['What\'s on tonight?', 'Where is everything?', 'Nothing, thanks'], i => { if (i === 0) return this.tonight('Deck plan', '甲板圖'); this.shut1(); if (i === 1) this.walk.say('Deck plan', '甲板圖', Object.entries(DECKS).map(([d, t]) => `${d === '16' ? 'Slide tower' : 'Deck ' + d}. By the stern lifts: ${t[0]}.${t[1] ? ` By the bow lifts: ${t[1]}.` : ''}`)); }); },
+  /** what there is to see tonight, how long until it starts, and the way there */
+  tonight(who, zh) {
+    const B = this.walk.bill, [f, , n] = B?.shows ? B.now() : [], mins = s => s < 45 ? 'starting now' : s < 100 ? 'in about a minute' : `in about ${Math.round(s / 60)} minutes`, by = k => this.rooms.find(R => R.key === k);
+    const L = [
+      ['Stage show', f ? `${B.title(f)} is on` : n ? `${B.title(n)} is next` : 'four of them, all night', by('s_theater'), 'Lotus Theater, Deck 3. It\'s by the bow lifts, or at the far end of Lantern Street if you\'d rather walk. Sit anywhere.'],
+      ['Diving show', this.aqua1.busy ? 'the divers are up' : 'every few minutes', by('s_aqua'), 'Water theater, Deck 5, all the way back at the stern. Between shows, they let you up the tower.'],
+      ['Live band and dancing', 'on now', this.lido, 'Pool deck, Deck 12, in front of the open-air stage. If you can keep time, they\'ll let you sit in on the drums.'],
+      ['Sky show', this.sky.on ? 'on now' : mins(this.sky.due), this.lido, 'Drones and fireworks, off the sea side. Stand at the rail on the pool deck, Deck 12.', [-18.9, 155]],
+      ['Movies', 'six short ones, round and round', by('s_cinema'), 'Midnight Cinema. Real film.'],
+      ['Mini golf and shuffleboard', 'open all night', this.rooms.find(R => R.key === 's_sun' && R.X1 < 0) || this.rooms.find(R => R.key === 's_sun'), 'Sun deck, Deck 12, behind the slides. If a judge asks you to play shuffleboard, he means for money.'],
+    ];
+    this.open(); this.choose(who, zh, 'Tonight on board:', [...L.map(q => `${q[0]}: ${q[1]}`), 'Nothing, thanks'], i => {
+      this.shut1(); const q = L[i]; if (!q) return; const [, , R, how, p] = q, m = R && (p ? { x: SX + p[0], z: SZ - p[1] } : { x: SX + (R.X0 + R.X1) / 2, z: SZ - (R.s0 + R.s1) / 2 }); this.walk.say(who, zh, [R && !how.includes('Deck') ? `${how} Deck ${R.deck}.` : how]); if (R && this.foot.room !== R) this.atlas?.set({ ...m, name: q[0], R });
+    });
+  },
   show(a, R) { this.walk.bill?.pick(R, 0); },
   drink() { const W = this.walk; if (!W.pay(90)) return; W.body('drink'); this.ui.pop(pick(['Something blue with a lantern in it', 'Rum and pomelo', 'Plum soda, no questions', 'A Sea Fog, stirred', 'Gin and cold tea'])); W.fx('calm'); },
   food() { const W = this.walk; if (!W.pay(50)) return; W.body('eat'); this.ui.pop(pick(['One slice, folded in half', 'It burns the roof of your mouth', 'Extra basil. They don\'t ask'])); W.fx('full'); },
