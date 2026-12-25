@@ -331,7 +331,8 @@ export function groundMaterial(decals) {
           if(uRain>.05&&D<38.) dist+=(ripple(p*2.2,uTime*1.3)+ripple(p*3.1+9.,uTime*1.7+.4))*.022*uRain*(.35+puddle);
           rs=wet*(.16+.07*uRain+.84*sqrt(F))*mix(.62+.18*uRain,1.,puddle); lod=mix(4.2-uWet*1.3,1.1,puddle);
         }
-        vec3 base=a*mix(1.,.55-.17*uRain,wet)*lightAt(vW,N,1.); /* rain soaks in: stone and tar go dark, and what's left is shine */
+        vec3 lg=lightAt(vW,N,1.); { float b=dot(a*lg,vec3(.3,.6,.1)); lg/=1.+max(b-.4,0.)*1.75; } /* pale stone in the headlights keeps its joints and doesn't burn out */
+        vec3 base=a*mix(1.,.55-.17*uRain,wet)*lg; /* rain soaks in: stone and tar go dark, and what's left is shine */
         vec3 refl=vec3(0.);
         float pln=uPlan*step(-1.2,vW.y); if(pln<.99){ vec3 r=reflect(-V,N); r.y=abs(r.y); refl=mix(uHor,uZen,smoothstep(0.,.5,r.y))+lamp(p+r.xz*7.)*uNight*.4+pano(r,vW,2.)*uNight*.5*(k>2.5&&k<3.5?smoothstep(-1500.,-700.,p.y):1.); }
         #ifdef REFLECT
