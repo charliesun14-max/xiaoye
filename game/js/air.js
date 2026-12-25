@@ -7,6 +7,7 @@ import { CITY } from './where.js';
 import { solidsNear, kerbAt } from './plan.js';
 import { RATE, sounds, speak } from './speech.js';
 import { voiceOf } from './voices.js';
+import { talker } from './talking.js';
 import { RoomTone, kindOf } from './roomtone.js';
 
 const { PI, sin, cos, hypot: hyp, random, max, min, abs } = Math, rnd = (a, b) => a + random() * (b - a), pick = l => l[random() * l.length | 0], COLD = CITY !== 'taipei';
@@ -31,11 +32,13 @@ export function outdoors(x, z) { let n = 0, near = 0; for (let k = 0; k < 8; k++
 const WALLA = ['No, no, I told her yesterday, she wasn\'t even listening.', 'So he says to me, where\'s the car, and I said, what car?', 'Two more here, please, and the bill when you\'ve got a minute.', 'It\'s not the money, it\'s the way he asked for it.', 'You should\'ve seen it, it went right over the wall.', 'Are you coming on Sunday or not? My mother wants to know.', 'I\'ve been standing here for half an hour.', 'That\'s what I said! That\'s exactly what I said!'];
 const PEOPLE = [['crowd a', { hair: '#17141a' }], ['crowd b', { hair: '#17141a', long: 1 }], ['crowd c', { hair: '#8d8784' }], ['crowd d', { hair: '#6a3a28', long: 1, perm: 1 }]];
 /** six seconds of a full room. Four people saying two things each, and every one of them is heard three times over from different chairs */
-export function walla() {
-  const sr = 16000, N = sr * 6, A = new Float32Array(N), B = new Float32Array(N); PEOPLE.forEach(([n, look], i) => { const v = voiceOf('', look, n), d = []; for (const l of [WALLA[i * 2], WALLA[i * 2 + 1]]) for (const p of sounds(l)) { const o = speak(v, p).d; for (let j = 0; j < o.length; j += RATE / sr) d.push(o[j | 0]); for (let j = 0; j < p.gap * sr; j++) d.push(0); } [[0, 1, .2 + i * .2], [2.1 + i * .37, .62, .9 - i * .22], [4.2 - i * .5, .42, .5 + (i % 2 ? .4 : -.4)]].forEach(([w, g, p]) => { const o = w * sr | 0, L = g * cos(p * 1.57), R = g * sin(p * 1.57); let y = 0; const c = .25 + g * .7; for (let j = 0; j < d.length; j++) { y += (d[j] - y) * c; const k = (o + j) % N; A[k] += y * L; B[k] += y * R; } }); });
+export function walla(told) {
+  const sr = 16000, N = sr * 6, A = new Float32Array(N), B = new Float32Array(N); PEOPLE.forEach(([n, look], i) => { const v = voiceOf('', look, n), d = []; if (told) { for (const { d: o, sr: r } of told[i]) { for (let j = 0; j < o.length; j += r / sr) d.push(o[j | 0]); for (let j = 0; j < sr * .25; j++) d.push(0); } } else for (const l of [WALLA[i * 2], WALLA[i * 2 + 1]]) for (const p of sounds(l)) { const o = speak(v, p).d; for (let j = 0; j < o.length; j += RATE / sr) d.push(o[j | 0]); for (let j = 0; j < p.gap * sr; j++) d.push(0); } [[0, 1, .2 + i * .2], [2.1 + i * .37, .62, .9 - i * .22], [4.2 - i * .5, .42, .5 + (i % 2 ? .4 : -.4)]].forEach(([w, g, p]) => { const o = w * sr | 0, L = g * cos(p * 1.57), R = g * sin(p * 1.57); let y = 0; const c = .25 + g * .7; for (let j = 0; j < d.length; j++) { y += (d[j] - y) * c; const k = (o + j) % N; A[k] += y * L; B[k] += y * R; } }); });
   let m = 1e-6; for (let i = 0; i < N; i++) m = max(m, abs(A[i]), abs(B[i])); for (let i = 0; i < N; i++) { A[i] *= .85 / m; B[i] *= .85 / m; } return [A, B];
 }
 Sound.voices = walla;
+/** and once the talker's there, the same room with real words in it */
+if (!talker.off) talker.then.push(() => { const J = PEOPLE.map(([n, look], i) => [WALLA[i * 2], WALLA[i * 2 + 1]].map(l => talker.ask(l, voiceOf('', look, n), {}, 9))); let left = 8; for (const j of J.flat()) j.done = () => { if (--left) return; const T = J.map(a => a.map(q => q.r).filter(Boolean)); if (T.every(a => a.length)) { Sound.talk = walla(T); Sound.fresh = 1; } }; });
 const LSR = 22050;
 /** drops. n a second, from how high to how low they ring, how long each one lasts, and how unequal they are */
 export function drops(T, n, lo, hi, ms, pow, plink = 0) {
