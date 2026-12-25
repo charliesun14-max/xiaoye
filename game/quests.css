@@ -11,7 +11,7 @@
 #hud #odd{width:min(520px,100%);margin:0;display:grid;gap:3px;text-align:center;text-wrap:balance;font-size:16px;font-weight:500;line-height:1.4;color:var(--paper);text-shadow:0 1px 2px #000,0 0 10px rgba(0,0,0,.9),0 0 22px rgba(0,0,0,.7);opacity:0;transition:opacity .9s ease;pointer-events:none}#hud #odd.on{opacity:1}#odd b{font-size:14px;font-weight:700;color:#e8c27a}#odd b:empty{display:none}.photo #odd{display:none}
 .tabs{flex-wrap:wrap}
 @media(max-width:720px){#hud #quest{width:min(300px,calc(100vw - 156px));padding:7px 11px 8px 10px}#quest span{font-size:14px}}
-@media(max-height:480px){#hud #quest{padding:5px 10px 6px;min-height:0}#quest b{display:none}#quest span{font-size:13px}#hud #toasts{top:calc(16px + var(--st))}}
+@media(max-height:480px){#hud #quest{padding:5px 10px 6px;min-height:0}#quest b{display:none}#quest span{font-size:13px}}
 @media(max-width:900px){#hud #odd{font-size:15px}}@media(max-height:480px){#hud #odd{font-size:14px}#hud #quest{grid-template-columns:1fr auto;gap:8px;align-items:center}#quest span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.touch #hud #quest{width:min(300px,calc(100vw - 250px));min-height:36px}}
 /* the story so far, on the family page */
 #tree .st{font-size:16.5px;line-height:1.45;color:#3a2a24;max-width:62ch}#tree .cl{gap:0;max-width:68ch}#tree .cl li{font-size:15px;line-height:1.4;color:#3a2a24;padding:8px 2px;border-top:1px solid #d9c6a4}#tree .cl li:first-child{border-top:0}
