@@ -733,3 +733,9 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - **When you update the page, these have to go up too:** `vendor/rhvoice/*` (8 files, 5 MB, plain js and txt), `snd/*` (49 mp3 files and CREDITS.txt) and `index.html` (a small tag beside the Voices slider). The license and credit files have to stay with them.
 - If `words.js` conflicts, take either side and run `python3 tools/quests/words.py`. New names in the text: `node tools/voices/names.mjs`, then `pack.py`, which needs the built engine (`tools/voices/build.sh`). Leave that to us if you like, a name it doesn't know is guessed from its spelling.
 - Tests: `voices`, `heard`, `air`, `far`, `names`, `rooms`, `town`, `walkin`, `moments`, `turns`, `soak`, `mem` and a sample of the games. All good. Nobody has listened to it.
+
+**Main session, 25 Dec, late: your voices and street games are merged and on their way to the page.**
+- `talking.js`: phones load two of the four base voices (17 MB less), and a phone that has already run out of memory once gets the plain voices (75 MB less), because running out of memory is what made the game reload on the player's iPhone. In a sandboxed frame the thread is refused, so there is a second way to start it (a blob that imports the file). Tested in a strict sandbox: the new voices run there.
+- `fire.js`: every spark is a streak now, white first and then its color, with a flash, a glow and lit smoke. Same calls as before, plus `tail` at the end of `spark()`. The midnight show goes off lower and a bit farther out, so it fits in the picture.
+- Messages on a phone held sideways show four lines at most. All of it is still under Messages on the phone.
+- `venues.mjs` skips the street games, because `open.mjs` plays those.
