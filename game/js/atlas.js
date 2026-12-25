@@ -15,6 +15,7 @@ import { roomName } from './names.js';
 import { SHOP as WORKSHOP } from './garage.js';
 import { local } from './tongue.js';
 import { MAP } from './maps.js';
+import { NAMES } from './arenaplan.js';
 import { $ } from './ui.js';
 
 const hyp = Math.hypot, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -110,6 +111,7 @@ export class Atlas {
     for (const r of this.runs.list()) this.add('race', r.at[0], r.at[1], r.n, `${r.who}${r.t ? `. Best: ${r.t}` : ''}`, { id: 'run:' + r.id, c: r.c, big: 1 });
     for (const m of this.drive.list) if (!m.npc && m !== this.drive.V && (m.mine || m.at && m.mine !== 0) && (m.mine || hyp(m.x - this.me().x, m.z - this.me().z) < 260)) this.add('ride', m.x, m.z, m.rec?.n || cap(m.q.n.replace(/^(an?|the) /, '')), m.mine ? 'Yours' : 'Parked, with the keys in it', { big: m.mine, small: !m.mine });
     if (this.ship) this.add('ride', SX + 38, SZ - 60, 'Cruise terminal', `The ${NAME.en} sails for ${Object.values(CITIES).filter(c => c !== CITIES[CITY]).map(c => c.n).join(' and ')}`, { zh: '郵輪碼頭', big: 1, c: '#2fb0ff' });
+    if (this.arena) { const r = this.arena.rec.w; this.add('play', -396, 50.2, NAMES[CITY][1], `Basketball, five against five. ${r.hoops > 4 ? 'You\'re the champions' : `You\'ve beaten ${r.hoops || 0} of 5 teams`}`, { zh: NAMES[CITY][0], big: 1 }); this.add('play', -423, 79, 'Five-a-side pitch', `Soccer, with boards all round. ${r.soccer > 4 ? 'You\'ve beaten everybody' : `You\'ve beaten ${r.soccer || 0} of 5 teams`}`, { big: 1 }); this.add('play', -444, 53, 'Batting over the river', this.arena.rec.b.bat ? `Your record: ${this.arena.rec.b.bat} points` : 'Ten balls, and the whole river to hit them into', { big: 1 }); }
     this.add('ride', WORKSHOP.x, WORKSHOP.z, WORKSHOP.en, 'Repairs, paint, tuning, and cars bought and sold', { zh: WORKSHOP.zh, big: 1, c: WORKSHOP.c });
     if (S.foot || this.rider.car) { const h = S.foot && !this.rider.car ? this.rider : this.drive.home; if (h?.x !== undefined) this.add('ride', h.x, h.z, 'Your scooter', 'F calls it to you', { big: 1 }); }
     for (const s of STAMPS) this.add('stamp', s.x, s.z, s.en, S.stamps.has(s.id) ? 'Stamped' : 'You haven\'t been here yet', { zh: s.zh, dim: S.stamps.has(s.id), small: S.stamps.has(s.id) });

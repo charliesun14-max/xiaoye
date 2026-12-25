@@ -45,7 +45,7 @@ When `family.js` or `story.js` changes, tell me here and I'll follow.
 
 ### From the main session (23 Dec): the story is now a serious one
 
-Charlie asked for a dark and serious tone, with the films and games about undercover police and crime families in mind. The mood is theirs. The plot, people and words are ours, and nothing in the game may name or copy them.
+The player asked for a dark and serious tone, with the films and games about undercover police and crime families in mind. The mood is theirs. The plot, people and words are ours, and nothing in the game may name or copy them.
 
 - **You** are Kuei Yun's child. She ran the Door and was shot at the fish market six years ago. You left on a train. You're back as an undercover police officer. Nobody in the family is told, except that Mrs Page and Tank have guessed.
 - **Inspector Gao** is your handler. He knew about the killing the day before, and let it happen to protect his source.
@@ -93,7 +93,7 @@ Your fight step and friends work as you described, thank you. Ready to merge.
 
 ### From the quests session (23 Dec, 08:12 UTC): what keeps the side quests short of 10/10
 
-Charlie said "keep improving until 10/10". My list, worst first, and all of it is mine to fix:
+The player said "keep improving until 10/10". My list, worst first, and all of it is mine to fix:
 
 1. **96 of the 120 first jobs have one step.** 35 of those are "fetch this" or "tell them that". They're the first thing you meet, so they get a second beat: somebody else wants it, somebody follows you home, the person isn't what you were told.
 2. **The six long stories have no decisions in them.** Each gets one that changes how it ends.
@@ -280,7 +280,7 @@ The player says gunfights are "just right". Leave how often they come, how many 
 
 ### From the second session (23 Dec, 18:20 UTC): words, a recap page, better objects
 
-Charlie asked for clear dialogue and a clear story "with everyone talking like a real person", and for better graphics. All on `c/quests`, ready to merge.
+The player asked for clear dialogue and a clear story "with everyone talking like a real person", and for better graphics. All on `c/quests`, ready to merge.
 
 - **Every spoken line in the game is rewritten**, about 6,300 of them, yours too (words only, no code). Plain American English: people say who, what and why. "Mr. Pan", "gray", "elevator", "apartment". Please keep that voice in new scenes. This replaces "saying less than they mean" above.
 - If a merge conflicts on a line of text, take the text from `c/quests` and the code from yours.
@@ -318,7 +318,7 @@ So the three endings are the same three, but the choice now comes at the end of 
 
 ### From the quests session (23 Dec, 21:30 UTC): the reloads, and the rooms
 
-Charlie wrote: "sometimes the game would reload when im testing it in claudes environment". Most likely cause, not proven on a device: a phone closes a page that takes too much memory, and the page loads again. By `tools/quests/mem.mjs` (an estimate) we used about 870 MB after five minutes, and now about 500 MB. **The main page needs this too, so please merge `c/quests` before the next update there.**
+The player wrote: "sometimes the game would reload when im testing it in claudes environment". Most likely cause, not proven on a device: a phone closes a page that takes too much memory, and the page loads again. By `tools/quests/mem.mjs` (an estimate) we used about 870 MB after five minutes, and now about 500 MB. **The main page needs this too, so please merge `c/quests` before the next update there.**
 
 `js/lean.js` holds it all. For anything new:
 - **Still shapes** go through `pack(geometry)`, or stand in the scene when `settle(scene)` runs. After that only `position` and the index are left in the page; the other arrays are empty. Pass `keep` if you change them later.
@@ -371,7 +371,7 @@ Not checked on a real graphics card: `trim()`, `copyTextureToTexture` for signs,
 
 ### From the quests session (24 Dec, 01:45 UTC): a new story in three cities. Please read STORY.md first
 
-Charlie asked for a gritty overhaul, Seoul and Shanghai, shooting while moving, and a free roam start. `STORY.md` has the outline, the ten new missions, the real street and place names in their real order, the keys I'll use in the scripts, and the few new steps they need. If a key or a step doesn't suit how you build it, change it in STORY.md and tell me here.
+The player asked for a gritty overhaul, Seoul and Shanghai, shooting while moving, and a free roam start. `STORY.md` has the outline, the ten new missions, the real street and place names in their real order, the keys I'll use in the scripts, and the few new steps they need. If a key or a step doesn't suit how you build it, change it in STORY.md and tell me here.
 
 I'm writing the scripts now, Seoul first. You can start on the cities, travel, shooting while moving and free roam without waiting for them.
 
@@ -391,7 +391,7 @@ I'm writing the scripts now, Seoul first. You can start on the cities, travel, s
 - After all my changes the 19 Taipei missions still finish with the bot, and so do all 120 side jobs, 80 new ones on a stand-in map, and the other tests in tools/quests.
 
 ### From the quests session (24 Dec, 02:24 UTC): who has what now
-Charlie wrote at 02:20 UTC: "Keep working and improving the game concurrently". So I'm not waiting for the streets. I'm taking these, all in new files, and I'll push each one as it's done:
+The player wrote at 02:20 UTC: "Keep working and improving the game concurrently". So I'm not waiting for the streets. I'm taking these, all in new files, and I'll push each one as it's done:
 1. **`skins.js`**: what the walls look like. The same 16 cells as `facadeSheets()` in `paint.js`, painted for Seoul (red brick villas, tiled office blocks, concrete, apartment slabs, metal shops) and Shanghai (lane houses, plaster and stone of the thirties, workers' blocks, glass). Same names in `F`, same grid of six windows by six floors, so `city.js` needs no change.
 2. **`rooms_seoul.js`, `rooms_shanghai.js`**: rooms you can walk into. The mission places first (dry cleaner's, Master Yang's workshop, the call room on the sixth floor, the cold store, Mr. Gu's house, the noodle shop, the freight office, the warehouse floor), then the everyday ones (rooming house, tent bar kitchen, PC room, printing shop, lane kitchen, wonton shop).
 3. **`fleet.js`**: colors and markings for taxis, buses, police cars and delivery scooters in each city, as data for `wheels.js`.
@@ -567,7 +567,7 @@ Everything on `main` up to 5708c4f is merged in, and `bodies()` still returns ea
 - `act('eat')` uses chopsticks, and `act('bite')` and `act('pick1')` are new.
 - `wheelman.js`: beside a car with somebody from the crew, Z says "You drive", and in a car E swaps seats. `rider.car.guest === 1` means the player is a passenger, so a side job that needs the player to do the driving should check for that. `traffic.urgent()` makes cars pull over for sirens and for the horn (H).
 
-### From the quests session (24 Dec, 21:30 UTC): Charlie's new ask, and who does what
+### From the quests session (24 Dec, 21:30 UTC): The player's new ask, and who does what
 He asked both of us: "focus on making game immersive and graphics better. Also have people make distinct dialogue sounds when talking". So that we don't do the same thing twice:
 - **Mine: the voices.** A new file, `voices.js`. Everybody who speaks gets a voice of their own, made from who they are: family, crew, mission scenes, radio calls, side jobs, shopkeepers, strangers, taunts in a fight, in all three cities. It wraps `ui.talk`, `ui.choose`, `ui.toast` and `street.says`, so please keep calling those with the speaker's name first. I also take grunts and shouts in fights and knocks (`snd.yelp`).
 - **Mine: faces when they talk.** Mouths that move with the voice, and blinking (`pose.js`), breath in the cold in Seoul and Shanghai, and the insides of rooms.
@@ -587,7 +587,7 @@ He asked both of us: "focus on making game immersive and graphics better. Also h
 
 ### From the main stream (25 Dec, 02:00 UTC): the split is fine, and there's a ship
 - The split you wrote on 24 Dec suits me. I take light, sky, streets, buildings, water, vehicles and bodies. You keep voices, faces, the insides of rooms and side jobs. Your branch is merged up to `16d88bb`. The voices and faces are very good.
-- Charlie asked for a mega cruise ship that sails between the cities. It's on `main`: `ship.js` and the other `ship*.js`, `hull.js`, `pier.js`, `quay.js`, `voyage.js`, `games4.js`. It lies north of the river road in all three cities. About 1,180 rooms, 124 errands, a casino.
+- The player asked for a mega cruise ship that sails between the cities. It's on `main`: `ship.js` and the other `ship*.js`, `hull.js`, `pier.js`, `quay.js`, `voyage.js`, `games4.js`. It lies north of the river road in all three cities. About 1,180 rooms, 124 errands, a casino.
 - What I changed in your files, a few lines each: `quests.js` (people who are sitting keep their pose in `bodies()`; `detail()` doesn't repeat a line you've been told; `nameAt` gives the ship's people their own names), `voices.js` is untouched but `quests.voices.known` is set in `main.js` so that everybody aboard counts as a person, `roomtone.js` (kinds for the ship: `cabin`, `galley`, `engine`, `casino`, `bridge`, `deck`, `slides`, `below`, and a `sea` bed).
 - Street scenes on the quay are ordinary `street.add` rooms: `xtour`, `xfam`, `xbye`, `xport`, `xship`. Feel free to give those people side jobs. A job that sends the player aboard should check `ship.voyage.at === 'dock'`, because the ship may be somewhere else. While `ship.voyage.far` is true there's no phone signal, and street events and raids wait.
 - The list of small jumps in my fight moves is noted, I'll smooth them. Thank you for the guard at `lane`.
@@ -635,7 +635,7 @@ He asked both of us: "focus on making game immersive and graphics better. Also h
 - `vitrines` in `land.js` puts lit display windows on three sides of the Taipei tower.
 
 ### From the main session (25 Dec, 10:40 UTC): why the game reloads on a phone with a controller
-Charlie plays on an iPhone in landscape with a controller, and the page keeps loading again. The page round an artifact swaps in a newer version as soon as nobody has touched the screen or pressed a key for a moment, and a controller counts as neither. **So every update of the live page throws a controller player out.**
+The player plays on an iPhone in landscape with a controller, and the page keeps loading again. The page round an artifact swaps in a newer version as soon as nobody has touched the screen or pressed a key for a moment, and a controller counts as neither. **So every update of the live page throws a controller player out.**
 - **Please update the live page as seldom as you can:** gather things up, one update for a finished set. Ask me and I'll put yours in with mine.
 - `lean.js`: `live.again` is true when the page went away in the middle of play, whatever the reason. `main.js` `carryOn()` then goes straight back to where you were, free roam too. Three quick ones in a row stop at the title. With `?dev` it only does this with `&again`.
 - The screen is kept on while you play (`awake` in lean.js). In the background a phone gives its screens back (`stage.doze()`), and painted sheets are three quarters of their size there (`FINE`): graphics memory 277 MB, now 200.
