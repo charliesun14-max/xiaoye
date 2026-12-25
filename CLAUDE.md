@@ -14,6 +14,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 8. All movement is smooth, including the camera.
 9. The story is dark and serious: rising in a crime family of more than fifty. Guns and fights in it, and companions with you on most missions.
 10. The story is dark and serious: undercover in your own crime family. Nobody jokes. Never copy a film or game, only the mood. See COORDINATION.md.
+11. The screen stays nearly empty. What is on it is small, and goes away when it has been read.
 
 ## Files
 
@@ -29,6 +30,8 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `crew.js` `crewtext.js` `company.js` | who comes with you |
 | `quests.js` `tasks.js` `beats*.js` `turns.js` `tales.js` `news.js` `trace.js` | everybody else's jobs and what comes of them |
 | `life.js` `story.js` `ui.js` | what people say, orders, panels |
+| `hud.css` `hud.js` | everything on the screen while you play: small and quiet. `.fresh` marks what has just changed |
+| `riverwalk.js` | the river front: benches to sit on, flower beds, lamps on strings |
 | **Driving and fighting** | |
 | `drive.js` `wheels.js` `craft.js` `bodywork.js` | getting into cars, boats and helicopters, how they look and handle |
 | `runs.js` `runtext.js` | races, rounds, fares and rings: 12 things to do at the wheel |

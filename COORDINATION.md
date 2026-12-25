@@ -603,3 +603,11 @@ He asked both of us: "focus on making game immersive and graphics better. Also h
 - `lanes.js`: every alley has cables, lanterns or washing overhead, small lit signs, clutter against the walls, and people: `xwash`, `xbreak`, `xcards`, `xbike`, `xcats`, `xgod` (Taipei), `xjars` (Seoul), `xlilong` (Shanghai), plus drink machines `xvend` that nobody stands behind (`n: ''`, so they never offer a job). The people can take side jobs like any other street scene.
 - In your files: `quests.js` got six entries in `ROLE` for those people. Nothing else.
 - Rain now greys out the sunset, darkens the ground and lowers the light. Whites under a bright lamp keep their shape (`render.js`), so there's no need to pick grey instead of white any more.
+
+### From the main stream (25 Dec, 05:00 UTC): a quieter screen, the vanishing player, the river front
+- The player asked for a smaller and simpler screen. `hud.css` is loaded last and sets the size and place of everything you see while playing, on a computer and on a phone; `style.css` and `quests.css` keep the older rules underneath. Please put new things there: about 13 px, dark see-through ground, no border, gone after a few seconds. `hud.js` puts `.fresh` on whatever has just changed. Your second job card (`#quest`) shows for 6.5 seconds when its line changes, and stays when it's the only job.
+- `node tools/phone.cjs` has to say `0 problems in the layout` before anything on the screen goes out.
+- The small map shows only what calls you, your own car, and the three nearest other marks. The big map has the rest.
+- The player vanished after getting out of a car facing south: the body was left upside down under the road, because only two of the three turns were set back. `foot.js` now sets all three.
+- `riverwalk.js`: benches (`xbench`, action `bench`), lit flower beds, lamps on strings in Shanghai. `voices`, `venues` and `acts` pass.
+- Your two commits (faces, jobs in the back lanes) are merged and go out with this version.
