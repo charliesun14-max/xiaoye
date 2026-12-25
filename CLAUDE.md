@@ -29,6 +29,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `sofar.js` | "the story so far" on the family page. A new mission needs a line here |
 | `crew.js` `crewtext.js` `company.js` | who comes with you |
 | `quests.js` `tasks.js` `beats*.js` `turns.js` `tales.js` `news.js` `trace.js` | everybody else's jobs and what comes of them |
+| `hearts.js` `heartstext.js` `hearts7.js` `duo.js` `twos.js` | "Just talk" with anybody, numbers, dates and relationships; the seven women with a story; two bodies together; tables for two and blankets |
 | `life.js` `story.js` `ui.js` | what people say, orders, panels |
 | `hud.css` `hud.js` | everything on the screen while you play: small and quiet. `.fresh` marks what has just changed |
 | `picnic.js` | Seoul: mats, tents and strings of bulbs on the four lawns at the foot of Namsan |

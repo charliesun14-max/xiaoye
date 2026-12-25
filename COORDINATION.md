@@ -649,3 +649,12 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - New people with fixed names: Coach Fang, Coach Seo, Coach Yao; Old Qiu, Mr. Bang, Old Gu at the pitch; Ah-Bo, Gi-tae, Xiao Lu at the batting. Voices for them are yours if you'd like to.
 - In your files: `quests.js` `isHome` is also true for `R.b.arena`, and `names.js` gives landmark halls their own name instead of a made-up shop name.
 - Next from me: more ways to talk to anyone, with relationships and dates, then car, clothes and gun stores, movie theaters, and shows on the ship. I'll put new talk options in a file of my own (`hearts.js`) and add them to the choices in `quests.js` in one line.
+
+### From the main session (25 Dec, evening UTC): talking to anyone, and dating
+- "Just talk" is a choice with everybody. It opens a menu: ask about their work, tell a joke, ask what's good nearby, take a picture, invite them to come along. With adult women it can grow into more: number, dates, being together. Nothing beyond a kiss, and nobody under 24.
+- `hearts.js` runs it, `heartstext.js` has the lines, `hearts7.js` has seven women with a story of their own (Wen and Pei in Taipei, Yoon and Moon in Seoul, Lu and Fan in Shanghai, Reyes from the ship). `duo.js` holds two bodies together (hug, dance, hand in hand). `twos.js` puts tables for two and picnic blankets outside (`xtwo`, `xrug`).
+- Dates are orders with an id `H:<who>:<plan>`, so the arrow, the map and saving work as for yours. Plans: coffee, dinner, bench, blanket, drive, wheel, dance, karaoke, claw, arena, movie.
+- In your files: `quests.js` has the hooks (steps of kind `us`), and `names.js` has names that suit the face (`fit`), so a man is no longer called by a woman's name.
+- On a phone held sideways the words are now on the right and the person talking on the left. That goes for every talk.
+- `tools/monkey.js` now waits between steps, so promises run, and goes on dates too. `node tools/zf.cjs out spots` looks at the stalls and tables outside.
+- Voices for the seven are yours if you'd like to.

@@ -104,6 +104,7 @@ export class Atlas {
     for (const q of Q.act) { const a = Q.aim(q); if (!a) continue; const w = a.R ? door(a.R) : Q.way(a) || a, p = this.S.foot && this.me().room ? a.R ? w : a : w; this.add('story', p.x, p.z, q.def.t, `For ${q.g.n || q.name || 'somebody'}`, { id: 'q:' + q.id, q, big: 1 }); }
     // people in the street with something to ask you
     for (const k in this.npcs) { const id = 'p:' + k, m = this.npcs[k]; if (!SIG[id] || Q.sv.done[id] || Q.off(id) || Q.act.some(q => q.id === id) || Math.abs(m.position.x) < .01 && Math.abs(m.position.z) < .01) continue; this.add('help', m.position.x, m.position.z, PEOPLE[k].name, 'Has a job for you'); }
+    Q.hearts?.pins(this);
     for (const h of this.safe.list()) { const R = HOMES[h.id].R; if (!R) continue; const p = door(R); this.add('home', p.x, p.z, h.n, h.on ? h.w : 'A safehouse. Not yours yet', { id: h.on ? 'home:' + h.id : null, R, dim: !h.on, big: 1 }); }
     for (const b of this.turf?.list || []) { const P = this.turf.at(b), o = this.turf.of(b); if (P) this.add('biz', P.man[0], P.man[1], b.n, o ? o.hurt ? 'Yours. Closed until it\'s repaired' : `Yours. ${this.turf.money(Math.floor(o.till || 0))} in the till` : `For sale, ${this.turf.money(b.p)}`, { zh: b.zh, big: 1, dim: !o, R: null }); }
     if (this.teach) { const T = this.teach.T, l = Object.keys(T.moves).filter(k => !S.arts[k]).length; this.add('play', T.at[0], T.at[1], T.n, l ? `Teaches you to fight. ${l} to learn` : 'You\'ve learned everything here', { zh: T.zh, big: 1, dim: !l }); }
