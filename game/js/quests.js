@@ -39,6 +39,7 @@ import { NAMED, settle, TOWN } from './town.js';
 import './lanetext.js';
 import './halltext.js';
 import './playtext.js';
+import './playtext2.js';
 
 const PI = Math.PI, KEY = 'xiaoye-quests' + (CITY === 'taipei' ? '' : '-' + CITY), pick = a => a[Math.random() * a.length | 0], hyp = Math.hypot, MAX = 6;
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };

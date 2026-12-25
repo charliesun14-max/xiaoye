@@ -64,7 +64,7 @@ const CO = {
 };
 const NK = 14, MAX = 2600, T = Array.from({ length: NK }, () => new Float32Array(MAX)), [F1, F2, F3, AV, AH, AF, HF, HW, HG, F0, NZ, B1, OP, HD] = [...Array(NK).keys()]; // per 5 ms: resonances, voice, breath, hiss and where it is, pitch in half tones, nose, the first resonance's width, mouth, hardness
 /** the numbers that were settled by having a speech recognizer listen, over and over: tools/quests/listen.py */
-export const X = { join: .32, puff: 1, burst: 1, tail: .035, lp: .16, bw1: 55, bw2: 75, bw3: 120, hiss: .3, red: .28, un: .62, vol: .74, k0: 1.05, asp: .5, own: 5 }, PARTS = { VO, CO };
+export const X = { join: .32, puff: 1, burst: 1, tail: .035, lp: .28, bw1: 55, bw2: 75, bw3: 120, hiss: .3, red: .28, un: .62, vol: .74, k0: 1.05, asp: .5, own: 5 }, PARTS = { VO, CO };
 const STOP = 'bdgptkCJ', NAS = 'mnNM', unv = 'ptkfTsSCh', eas = (u) => u * u * (3 - 2 * u);
 export function speak(v, P, how = {}) {
   let R = (v.seed || 7) ^ P.s.length * 7919 ^ (P.n || 0) * 104729; const rnd = () => (R = Math.imul(R ^ R >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0, (R >>> 0) / 4294967296), mood = how.mood || 0, S = P.s, n = S.length, loud = P.end === '!' || how.up ? 1 : 0, sigh = P.end === '~', syl = S.filter(q => isV(q.p)).length;

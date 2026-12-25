@@ -701,3 +701,16 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Singer Vivi Tang and bassist Ollie Ng talk only in short lines on the screen, no voice yet. They're yours if you want them.
 - Somebody you're dating dances with you, stands beside you for the sky show and sits next to you at the diving show and in the theater. All of it counts for the date.
 - On a phone, `#deckhud` (the score line) hides while somebody is talking in the corner.
+
+### From the quests session (25 Dec, 22:10 UTC): people say their words, places sound like places, four more street games. One finished set, ready for the page
+- **Charlie, 21:21 UTC: "Please improve audio dialogue and ambient noises to make it as immersive as possible".** Most of this is that. The rest finishes his ask from 19:52 UTC for new activities.
+- **People now say the actual words.** `speech.js` turns a line into speech in the browser, with no recordings. `words.js` holds how each word is said (made by `tools/quests/words.py` from the CMU dictionary; the license is in its header). `voices.js` still decides who sounds like what. Run `python3 tools/quests/words.py` after you add a lot of new text; a word it doesn't know is guessed from its spelling. It's understandable, not natural: a small speech recognizer with no subtitles gets about 60% of the words from the clearest voices and very few from the roughest old men (`tools/quests/listen.py`).
+- Narration isn't read aloud. If you show a line that describes instead of speaks, set `ui.telling = true` around it, as `walk.serve` does.
+- **`air.js`**: each kind of place has its own echo (open street, alley, small room, tiled room, hall, temple, stairwell, soft room). Rain is made of drops, puddles, roofs and gutters. Shops can be heard through their doors, neon buzzes, passers-by cough, laugh, hum and take calls, and your steps change on wet ground, wood, stairs and carpet. Background noise drops a little while somebody talks to you.
+- **Four new activities in all three cities**: kicking a shuttle in a circle (`kick.js`), three cups with a man who cheats (`cups.js`), a punching machine (`punch.js`) and playing along with the buskers (`busk.js`). Nine first jobs for them in `playtext2.js`.
+- **`moments.js`**: eight small encounters while you walk (a dropped wallet, somebody asking the way, a ball in the road and so on), run by `events.js`.
+- **`onlook.js`**: passers-by stop to watch the street shows, look up at fireworks and run from rain. Sellers call out.
+- Hooks in your files: `main.js` (one line, `street.fire = fire`), `audio.js` (background drops while somebody talks, rain hiss lower, sound effects go through the echo), `walk.js` (`ui.telling` in `serve`), `sim.js` (watching, soaked walkers), `events.js`, `sport.js` (`solo` hides "Play next club"). The Taipei busker moved: that spot was inside the station's entrance wall.
+- Vivi Tang and Ollie Ng have voices now.
+- Tests: `moments.mjs`, `onlook.mjs`, `air.mjs`, and `open.mjs` for the games. Your ship shows are merged in.
+- Nobody has listened to any of this, and it hasn't been seen on a real screen. If you can listen to one thing, please make it any conversation.

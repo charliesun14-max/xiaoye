@@ -83,5 +83,5 @@ export class Kick extends Out {
   told(o) { const G = o.G, r = this.A.rec, n = G.best, old = r.b.kick || 0; o.prize = 0; if (n > old) r.b.kick = n; this.A.walk.jobs.quests?.played?.('kick', n); this.A.walk.fx?.('zip'); return `${n} in a row.${n > old && old ? ' That\'s the best you\'ve done.' : ''} ${n > 99 ? `${WHO[0]} catches it by the feathers and puts it in a pocket. "We stop there," they say. "I want to remember it."` : n > 59 ? 'They clap, all of them, and then they look embarrassed about it.' : n > 24 ? `${WHO[0]} hands you a cup of tea out of a flask. That's how you know.` : n > 9 ? 'Somebody gives you half a mandarin.' : '"Come tomorrow," says ' + WHO[0] + '. "It\'s only the first eleven years that are hard."'}`; }
   leave() { this.unhost(); this.keep = null; this.sleep(this.L); this.L = this.F = null; this.exit = [0, this.R.D / 2 + .2]; return super.leave(); }
 }
-const AT = { taipei: [[52.5, 119, 0], [-356, -88, -PI / 2]], seoul: [[55.5, 126.5, 0], [-356, 80, -PI / 2]], shanghai: [[-352.5, 111, -PI / 2], [-356, 144, -PI / 2]] }[CITY];
+const AT = { taipei: [[52.5, 119, 0], [-356, -88, -PI / 2]], seoul: [[55.5, 126.5, 0], [-356, 80, -PI / 2]], shanghai: [[-356, 64, -PI / 2], [-356, 144, -PI / 2]] }[CITY];
 export function kickRings(street) { for (const [x, z, a] of AT) street.add('xkick', x, z, a, S, S, { gap: .6 }); }
