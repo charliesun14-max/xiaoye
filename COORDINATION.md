@@ -626,3 +626,10 @@ He asked both of us: "focus on making game immersive and graphics better. Also h
 - `tools/monkey.js` presses everything at random. It found that jumping off a roof made the camera's roll "not a number" for a frame (fixed in `chute.js`). It's a quick way to check a merge: the command is in `CLAUDE.md`.
 - `js/picnic.js`: `xmat xtent xramyeon`, 20 spots on the lawns round Namsan, Seoul only. They have the usual jobs for strangers. If you'd like to write first jobs for them in `lanetext.js`, go ahead.
 - `kit.js` `folk(..., { seat: .045 })` sits somebody on the ground, and `flat: 1` puts their legs out in front.
+
+### From the main stream (25 Dec, evening UTC): eleven halls you can walk into
+- Shanghai, `rooms_bund.js`: `cncustoms cnbank cnhotel cnball cntelegraph cnauction cnships cngallery cntailor`. Seoul, `rooms_arcade.js`: `krhall krtape`. They are rooms inside landmarks, so I built them. Each has a named keeper, their lines and one thing to do.
+- Their activities are in `games5.js`: `xray morse bids lists cut waltz tune`. `krhall` borrows `racks`.
+- In your files: one line in `quests.js`. `isHome` is true for a room with `R.b.grand`, so these keepers use their own names and not a random one.
+- Yours if you want them: first jobs for the eleven keepers, and voices to suit them. I haven't written any.
+- `vitrines` in `land.js` puts lit display windows on three sides of the Taipei tower.

@@ -104,7 +104,7 @@ const GLOW = new Set('mall sky ktv claw arcade bar lounge netcafe dance bowling 
 export class Kit extends GB {
   constructor(R, sheet) {
     super(); Object.assign(this, { R, w: R.w, D: R.D, H: R.H || H, r: rng(R.seed), S: sheet, glass: new GB(), boxes: [], acts: [], doors: [], steam: [], keep: null, light: { nx: 2, nz: 2, k: 1.5, f: .25, c: '#fff' }, am: '#4a4640', wc: '#888', cats: [], people: [], bays: [] });
-    this.neo = !(R.street || R.open || R.bare) || !!R.neon; this.lux = !!R.b?.ship && this.neo; this.lit = !!R.b?.ship && !this.neo && !R.street && !R.sky; this.P = palette(R); if (this.neo && CITY !== 'taipei' && !GLOW.has(R.key) && !R.b?.hub && !R.b?.ship) { this.neo = false; this.dull = 1; this.P = { ...this.P, a: '#2b2a28', b: '#34312c' }; } this.skip = []; this.open = {}; for (const f of R.fronts) this.open[f.side] = 1;
+    this.neo = !(R.street || R.open || R.bare) || !!R.neon; this.lux = !!(R.b?.ship || R.b?.grand) && this.neo; this.lit = !!R.b?.ship && !this.neo && !R.street && !R.sky; this.P = palette(R); if (this.neo && CITY !== 'taipei' && !GLOW.has(R.key) && !R.b?.hub && !R.b?.ship && !R.b?.grand) { this.neo = false; this.dull = 1; this.P = { ...this.P, a: '#2b2a28', b: '#34312c' }; } this.skip = []; this.open = {}; for (const f of R.fronts) this.open[f.side] = 1;
   }
   // ---- placing things
   at(x, y, z, yaw, fn) {
@@ -145,7 +145,7 @@ export class Kit extends GB {
     const { w, D, H, P } = this, F = [FLOOR, pat]; this.flat(0, -D, w, 0, 0, UVW, col(floor), 0, F); this.quad([0, H, -D], [w, H, -D], [w, H, 0], [0, H, 0], UVW, mul(col(ceil), .55), 0, [0, 0]); this.wc = wall; this.shelled = 1; this.lowL = low ? 1 : 0;
     for (const s of ['L', 'B', 'R']) this.along(s, L => { const f = { x: 0, z: 0, tx: 1, tz: 0, nx: 0, nz: 1 }; const win = this.R.win?.includes(s); if (win) this.window(L, col(wall)); else { this.wall(f, 0, L, 0, H, 0, UVW, col(wall), 0, [6, 0]); if (low) { this.b(L / 2, .12, .012, L, lowH - .12, .024, low, 0, SHINY); this.b(L / 2, lowH, .02, L, .028, .03, P.a, 2.6); } }
       const tr = this.plain || this.dull ? mul(col(low || wall), .62) : '#14161f'; this.b(L / 2, 0, .02, L, .1, .04, tr); this.b(L / 2, .1, .022, L, .022, .03, P.a, 3.4); if (this.plain || this.dull && !this.R.up) { this.b(L / 2, H - .05, .02, L, .05, .04, mul(col(wall), .8)); return; } this.b(L / 2, H - .16, .05, L, .16, .1, '#14161f'); this.b(L / 2, H - .185, .06, L, .022, .05, P.b, 3.4); for (const x of [.03, L - .03]) { if (s !== 'B' && !this.open.B && (x > 1) === (s === 'L')) continue; this.b(x, .1, .03, .024, H - .28, .024, x < 1 ? P.a : P.b, 2.2); } // one tube to a corner, not two in the same place
-      if (!win && s !== 'B' && L > 2.4 && H > 3 && !this.R.bare && !this.dull) mural(this, L, 2.42, P, s); });
+      if (!win && s !== 'B' && L > 2.4 && H > 3 && !this.R.bare && !this.dull && !this.R.b?.grand) mural(this, L, 2.42, P, s); });
   }
   /** an outside wall with a run of windows in it: you look straight out at the city */
   window(L, wc, y0 = .85, y1 = Math.min(2.45, this.H - .3)) {
@@ -233,7 +233,7 @@ export class Kit extends GB {
   // ---- finished: turn it all into meshes
   /** the neon, and everybody's colours pulled towards it. Once */
   finish() {
-    if (this.fin) return; this.fin = 1; const R = this.R; if (this.neo) { const { P, w, D, H, light: L } = this; if (this.shelled && w > 3.3 && D > 3.6 && H > 3) { const x = L.nx % 2 ? w * .5 + w / L.nx * .5 * (L.nx > 1 ? 1 : .55) : w * .5, z = -D * (L.nz % 2 ? .5 + (L.nz > 1 ? .5 / L.nz : .22) : .5); if (R.key !== 'hallway' && !R.bare && x < w - .5) { this.c(x, H - .05, z, .16, .05, '#1a1d28', 0, 14); this.c(x, H - .056, z, .1, .008, P.b, 4, 12); holo(this, x, H - .62, z, P, .8); } if (R.seed % 5 < 2 && !R.bare) drone(this, w * .24, 2.35, -D * .62, P); } grade(this, P.a, this.lux); const g = [w, 0, 0]; this.wc = (typeof this.wc === 'string' ? col(this.wc) : this.wc).map((v, i) => v * (this.lux ? .7 : [.16, .18, .26][i])); }
+    if (this.fin) return; this.fin = 1; const R = this.R; if (this.neo) { const { P, w, D, H, light: L } = this; if (this.shelled && !this.plain && w > 3.3 && D > 3.6 && H > 3) { const x = L.nx % 2 ? w * .5 + w / L.nx * .5 * (L.nx > 1 ? 1 : .55) : w * .5, z = -D * (L.nz % 2 ? .5 + (L.nz > 1 ? .5 / L.nz : .22) : .5); if (R.key !== 'hallway' && !R.bare && x < w - .5) { this.c(x, H - .05, z, .16, .05, '#1a1d28', 0, 14); this.c(x, H - .056, z, .1, .008, P.b, 4, 12); holo(this, x, H - .62, z, P, .8); } if (R.seed % 5 < 2 && !R.bare) drone(this, w * .24, 2.35, -D * .62, P); } grade(this, P.a, this.lux); const g = [w, 0, 0]; this.wc = (typeof this.wc === 'string' ? col(this.wc) : this.wc).map((v, i) => v * (this.lux ? .7 : [.16, .18, .26][i])); }
   }
   done() {
     this.finish(); const R = this.R, m = roomMat(R), u = m.uniforms, L = this.light, v = (o, c, k = 1) => { const q = Array.isArray(c) ? c : col(c); o.value.set(q[0] * k, q[1] * k, q[2] * k); };

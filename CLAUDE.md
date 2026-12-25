@@ -62,6 +62,9 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `voyage.js` | tickets, casting off, the crossing, tying up. The ship never moves in the world: the shore and the sea move round her (`render.js` draws both), so the foot code works aboard as it does on land. `ship.voyage.far` is true out at sea |
 | `pier.js` `quay.js` | the quay, the terminal and the gangway; the stalls, lanterns, travelers and waiting taxis on it. The same place in all three cities, x −376 to −336, z −604 to −266 |
 | `games4.js` | the casino aboard: twenty-one, the lantern wheel, the slot machine |
+| `games5.js` | the riverfront and arcade activities: morse, suitcases, an auction, passenger lists, cutting cloth, a waltz, a radio dial |
+| `rooms_bund.js` `rooms_arcade.js` | the nine halls behind the old fronts in Shanghai; the two halls at the ends of the arcade in Seoul. `live.hall` in `cities.js` opens a hall behind a landmark's front |
+| `land.js` | parts for landmarks: `pierced` (a wall with holes), `ringstones`, `deepWindow`, `wallLamp`, `circuit` (neon like a circuit board), `vitrines` (lit shop windows) |
 | `chute.js` `hunt.js` | off roofs and out of helicopters: wing suit, parachute, landing rings, walking on roofs (`foot.air`, `foot.top`); the 24 hidden things in each city |
 | `photo.js` | the camera on P: looks, poses, lens, the album, and `WANT`, the pictures a newspaper pays for |
 | `pad.js` | controllers. Every button becomes a key; `SAY` turns keyboard hints into controller ones, so write hints for the keyboard |

@@ -6,7 +6,7 @@ import { bush } from './leaves.js';
 import { slabs, solid, solids, level, DECKS, FLOATS, HILL, PROM, SHORE, VR, HR, MARKET, heightAt } from './plan.js';
 import { block, band, bricks, rail, dome, loft, columns, ON } from './land.js';
 import { LAND_SEOUL } from './land_seoul.js';
-import { LAND_SHANGHAI } from './land_shanghai.js';
+import { LAND_SHANGHAI, haze } from './land_shanghai.js';
 import { lm, LAMPS } from './city.js';
 import { set, water } from './water.js';
 import { mountain, signals, ranges, airliner, cats, swallowRoof, lantern, wire } from './landmarks.js';
@@ -30,6 +30,8 @@ export function buildAway(scene, mats, city, sheets) {
   const r = rng(99), live = { update: [], cats: [], stalls: {}, trains: [], stations: [] }, put = g => { const m = new THREE.Mesh(g.build(), mats.s); scene.add(m); return m; };
   const near = (x, z) => solids.filter(q => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1);
   /** rooms inside a landmark. I: the walls people outside can't go through. rooms: one or more, [key, front left corner, yaw, width, depth, height, floor, more] */
+  /** the hall behind the front of a house on the Bund: a room, and something for its windows to show from far off. T: from at(), L: from the builder, a: how it's turned */
+  live.hall = (T, L, a) => { const q = L.hall, [x, z] = T.P(q.x, q.z), b = L.solids[0], u = T.P(b[0] - .4, b[1] - .4), v = T.P(b[2] + .4, b[3] + .4), B = live.open([Math.min(u[0], v[0]), Math.min(u[1], v[1]), Math.max(u[0], v[0]), Math.max(u[1], v[1])], [{ key: q.key, x, z, yaw: a, w: q.w, D: q.D, H: q.H, fy: .16, holes: q.holes, neon: 1, seed: 40 + q.key.length }]), R = B.rooms[0]; B.grand = 1; const g = haze(q); R.shut = new THREE.Mesh(g.build(), mats.s); R.shut.position.set(x, .16, z); R.shut.rotation.y = a; scene.add(R.shut); return R; };
   live.open = (I, rooms) => { const B = { I, pil: [], land: 1, d: 'mid', rooms: [] }; for (const o of rooms) { const R = Interiors.rec({ v: 0, seed: 7, ...o, b: B }); B.rooms.push(R); city.rooms.push(R); } for (const q of near((I[0] + I[2]) / 2, (I[1] + I[3]) / 2)) if (!q.low && !(q.y0 > 3)) q.b = B; return B; };
   water(scene, mats, city); const at = (L, x, z, a, o) => set(scene, mats, L, x, z, a, o);
   (CITY === 'seoul' ? seoul : shanghai)({ scene, mats, city, r, live, put, at });
@@ -47,7 +49,7 @@ function seoul({ scene, mats, city, r, live, put, at }) {
     for (const e of [-1, 1]) { const x = cx + e * 13; bricks(g, { x: x + (e > 0 ? 0 : -14), z: cz + 2.2, tx: 1, tz: 0, nx: 0, nz: 1 }, 0, 14, .14, 5.2, 0, '#8f887a', '#7a7468', .62); bricks(g, { x: x + (e > 0 ? 14 : 0), z: cz - 2.2, tx: -1, tz: 0, nx: 0, nz: -1 }, 0, 14, .14, 5.2, 0, '#8f887a', '#7a7468', .62); block(g, x + (e > 0 ? 0 : -14), cz - 2.4, x + (e > 0 ? 14 : 0), cz + 2.4, 5.2, 5.5, '#6f695e', 0, undefined, 'FBLRT'); for (let i = 0; i < 9; i++) block(g, x + e * (.5 + i * 1.55) - .5, cz - 2.4, x + e * (.5 + i * 1.55) + .5, cz - 1.8, 5.5, 6.3, '#7f796c'); block(g, x + e * 14 - .02, cz - 2.2, x + e * 14 + .02, cz + 2.2, .14, 5.2, '#8f887a'); solid(Math.min(x, x + e * 14), cz - 2.4, Math.max(x, x + e * 14), cz + 2.4, 6); }
     for (const [x, z] of [[-14, 16], [14, 16], [-14, -16], [14, -16], [-34, 22], [34, 22], [-34, -22], [34, -22]]) lampPost(g, cx + x, cz + z); for (let i = 0; i < 26; i++) { const x = cx + (r() < .5 ? -1 : 1) * (32 + r() * 14), z = s.z0 + 8 + r() * (s.z1 - s.z0 - 16); if (Math.abs(z - cz) > 5) city.trees.add(x, .14, z, r() * 6, .8 + r() * .5, [.95, 1.05, .9]); } }
   // the long concrete building, on both sides of the stream, and the walkways that join it up
-  { const L = 41, W = 5.6, h = 7.2, A = LAND_SEOUL.sewoon(L), a = at(A, 161, 127.5, H2), b = at(LAND_SEOUL.sewoon(L, [6.2, 13.4]), 83, 127.5, -H2), x0 = 62.5, x1 = 181.5; AT.sewoon = a; AT.sewoon2 = b; pave(city, 51, 108.5, 104, 146.5, '#7f7b72', 5); pave(city, 140, 108.5, 193, 146.5, '#7f7b72', 5);
+  { const L = 41, W = 5.6, h = 7.2, A = LAND_SEOUL.sewoon(L), a = at(A, 161, 127.5, H2), E = LAND_SEOUL.sewoon(L, [6.2, 13.4], 'hallB'), b = at(E, 83, 127.5, -H2), x0 = 62.5, x1 = 181.5; AT.sewoon = a; AT.sewoon2 = b; live.hall(a, A, H2); live.hall(b, E, -H2); pave(city, 51, 108.5, 104, 146.5, '#7f7b72', 5); pave(city, 140, 108.5, 193, 146.5, '#7f7b72', 5);
     for (const s of [-1, 1]) { const z0 = 127.5 + s * 10, z1 = z0 + s * W, lo = Math.min(z0, z1), hi = Math.max(z0, z1), m = (lo + hi) / 2; level(x0, lo, x1, hi, h, h, 1, 1); level(51, m - 1.4, x0, m + 1.4, 0, h, 1); level(x1, m - 1.4, 193, m + 1.4, h, 0, 1);
       DECKS.push({ x0, z0: lo, x1, z1: hi, y: h, ways: [[[50, m], [x0 + 1, m]], [[194, m], [x1 - 1, m]]], doors: [65, 79, 87, 95, 101, 143, 151, 159, 167, 175].map(x => [x, z0 + s * .8]) });
       // over the road and the stream
@@ -87,7 +89,7 @@ function palace(g, city, r, at) {
 function shanghai({ scene, mats, city, r, live, put, at }) {
   const g = new GB(), S = LAND_SHANGHAI;
   // the Bund: stone fronts looking at the river, all lit
-  { const x = -319.4; for (const s of slabs.filter(q => q.sp === 'bund')) pave(city, s.x0, s.z0, s.x1, s.z1, '#8d8981', 5); const F = (L, z, d) => at(L, x + d, z, -H2); // d: from the front of the pavement to the middle of the building
+  { const x = -319.4; for (const s of slabs.filter(q => q.sp === 'bund')) pave(city, s.x0, s.z0, s.x1, s.z1, '#8d8981', 5); const F = (L, z, d) => { const T = at(L, x + d, z, -H2); live.hall(T, L, -H2); return T; }; // d: from the front of the pavement to the middle of the building
     AT.customs = F(S.customs(), 82, 22); AT.bank = F(S.bank(), 128, 23); AT.hotel = F(S.hotel(), 193, 26); let i = 0; for (const [a, b] of [[-83, -13], [13, 50], [207, 253]]) { const n = Math.max(1, Math.round((b - a) / 27)), w = (b - a) / n; for (let k = 0; k < n; k++, i++) F(S.bund(i, w - 1.6, 30), a + w * (k + .5), 19.5); }
     for (let z = -80; z < 252; z += 16) if (!VR.length || HR.every(h => Math.abs(h.c - z) > h.w / 2 + 3)) lm.spot(-318, z, 15, '#ffcf94', .75); }
   // the river walk: planters, benches, lamps in threes

@@ -6,7 +6,7 @@ export const VENUES = {
   // fair and arcade
   ringt: ['toys', 'xblanket'], pachi: ['arcade'], puck: ['arcade'], darts: ['bar'], goldf: ['aquarium'], tiles: ['boardgame', 'mahjong', 'bathhouse'], lantern: ['sky', 'xwish'],
   // things that need fixing, sorting or sending
-  wires: ['moto', 'phone', 'lathe'], racks: ['netcafe', 'office', 'pcbang'], rails: ['station'], sort: ['cloth', 'laundry', 'cleaner', 'freight'], drone: ['dispatch', 'roof'],
+  wires: ['moto', 'phone', 'lathe'], racks: ['netcafe', 'office', 'pcbang', 'krhall'], rails: ['station'], sort: ['cloth', 'laundry', 'cleaner', 'freight'], drone: ['dispatch', 'roof'],
   // hands, eyes and ears
   stars: ['planet'], ink: ['paperie', 'school'], press: ['art', 'printshop'], piano: ['studio', 'ktv'], drum: ['dance', 'temple'], scratch: ['record', 'radio'], pet: ['catcafe'],
   // on your feet
