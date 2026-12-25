@@ -27,12 +27,12 @@ export const LIFEABOARD = {
   // ---------------- what E says
   text(a) {
     const R = a.R, L = LIFE[R.who]; if (a.id.startsWith('slide:')) { const s = SLIDES.find(q => q.id === a.id.slice(6)); return `Take the slide: ${s.n}`; }
-    const T = { cabtv: 'Watch television', cabshower: R.key === 'suite' ? 'Take a bath' : 'Take a shower', cabbar: 'Open the minibar', cabbed: 'Lie down', cabchair: 'Sit and look out', cabphone: 'Pick up the phone', cablight: R.dim ? 'Turn the lights up' : 'Turn the lights down', cabtray: 'Eat your dinner', cabmap: 'Look at the deck plan', cabshow: this.walk.bill?.text() || 'Take a seat', cabdive: this.aqua1.text(a), cabsee: this.aqua1.text(a), cabdrink: 'Order a drink, NT$90', cabfood: 'Get a slice of pizza, NT$50', cabview: 'Look out', cabswim: 'Go for a swim', cabtub: 'Get in the hot tub', cabride: 'Ride the carousel', cabgolf: 'Play mini golf, NT$80', cabpuck: 'Play shuffleboard, NT$100', cabdome: 'Turn the big globe', cabcell: 'Talk to the prisoner', cabwheel: 'Take the wheel', piano: 'Play the piano' }[a.id]; if (T) return a.id === 'cabchair' && R.kind === 2 ? 'Sit by the window' : T;
+    const T = { cabtv: 'Watch television', cabshower: R.key === 'suite' ? 'Take a bath' : 'Take a shower', cabbar: 'Open the minibar', cabbed: 'Lie down', cabchair: 'Sit and look out', cabphone: 'Pick up the phone', cablight: R.dim ? 'Turn the lights up' : 'Turn the lights down', cabtray: 'Eat your dinner', cabmap: 'Look at the deck plan', cabshow: this.walk.bill?.text() || 'Take a seat', cabdive: this.aqua1.text(a), cabfloor: this.party.text(a), cabsky: this.sky.text(a), cabdrum: this.party.text(a), cabsee: this.aqua1.text(a), cabdrink: 'Order a drink, NT$90', cabfood: 'Get a slice of pizza, NT$50', cabview: 'Look out', cabswim: 'Go for a swim', cabtub: 'Get in the hot tub', cabride: 'Ride the carousel', cabgolf: 'Play mini golf, NT$80', cabpuck: 'Play shuffleboard, NT$100', cabdome: 'Turn the big globe', cabcell: 'Talk to the prisoner', cabwheel: 'Take the wheel', piano: 'Play the piano' }[a.id]; if (T) return a.id === 'cabchair' && R.kind === 2 ? 'Sit by the window' : T;
     if (a.id === 'main') { const j = this.job; if (j && j.to === R.who) return `Give ${L?.n || 'them'} ${j.item}`; return L?.n ? `Talk to ${L.n}` : ''; } return '';
   },
   do(a) {
     const R = a.R, W = this.walk, S = this.S, ui = this.ui; if (a.id === 'main') { this.talk(R, a); return true; } if (a.id.startsWith('slide:')) { this.slide(SLIDES.findIndex(q => q.id === a.id.slice(6))); return true; }
-    const f = this[{ cabtv: 'tv', cabshower: 'shower', cabbar: 'bar', cabbed: 'bed', cabchair: 'chair', cabphone: 'phone', cablight: 'light', cabtray: 'tray', cabmap: 'map', cabshow: 'show', cabdrink: 'drink', cabfood: 'food', cabview: 'view', cabswim: 'swim', cabtub: 'tub', cabride: 'ride', cabgolf: 'golf', cabpuck: 'puck', cabdive: 'dive', cabsee: 'see', cabdome: 'globe', cabcell: 'cell', cabwheel: 'helm' }[a.id]]; if (!f) return false; void W; void S; void ui; f.call(this, a, R); return true;
+    const f = this[{ cabtv: 'tv', cabshower: 'shower', cabbar: 'bar', cabbed: 'bed', cabchair: 'chair', cabphone: 'phone', cablight: 'light', cabtray: 'tray', cabmap: 'map', cabshow: 'show', cabdrink: 'drink', cabfood: 'food', cabview: 'view', cabswim: 'swim', cabtub: 'tub', cabride: 'ride', cabgolf: 'golf', cabpuck: 'puck', cabdive: 'dive', cabsee: 'see', cabfloor: 'dance1', cabsky: 'sky1', cabdrum: 'drums1', cabdome: 'globe', cabcell: 'cell', cabwheel: 'helm' }[a.id]]; if (!f) return false; void W; void S; void ui; f.call(this, a, R); return true;
   },
   // ---------------- in a cabin
   /** a point in a room, from the wall you came in by */
@@ -70,6 +70,9 @@ export const LIFEABOARD = {
   puck() { this.games.puck(); },
   dive(a) { this.aqua1.ask(a); },
   see(a) { this.aqua1.watch(a); },
+  sky1(a) { this.sky.watch(a); },
+  dance1() { this.party.start('dance'); },
+  drums1() { this.party.start('drum'); },
   helm(a, R) { const V = this.voyage; if (V?.at === 'sea') { this.look(R, [a.lx, 1.62, a.lz + .1, PI], { fov: 70, tip: 'She does what she wants. E to give her back.', tick: s => { if (s.t > 2 && !s.said) { s.said = 1; this.ui.toast('Captain Shen', pick(['Both hands. She likes to be held.', 'You feel that? That\'s a quarter of a million tons saying hello.'])); } } }); return; } this.walk.say('Captain Shen', '沈船長', ['Not while we\'re tied up. If you turn that now, I\'ll have to explain it to the harbor.', 'Come back when there\'s nothing in front of us.']); },
   // ---------------- people
   open() { this.S.mode = 'talk'; this.world.frozen = true; this.inp.touchReset?.(); document.body.classList.add('talking'); },

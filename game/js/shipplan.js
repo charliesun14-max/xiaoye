@@ -28,3 +28,5 @@ export function beam(s, y) {
 }
 /** the two diving towers: how far out, how far from the stern, and which way their boards point (inwards and towards the bow) */
 export const DIVE = { x: 5.6, s: 4.6, u: .64, v: .768 };
+/** the pool deck after dark (deckband.js): the floor that lights up, your place on it, where everybody else dances, and the drum kit */
+export const PARTY = { x: 4.4, s0: 140, s1: 147.6, me: [0, 143.9], kit: [0, 153.6], spots: [[-2.7, 141.6], [2.7, 141.8], [-3.3, 144.6], [3.4, 144.9], [-1.7, 146.6], [1.9, 146.7]] };
