@@ -103,7 +103,7 @@ const GLOW = new Set('mall sky ktv claw arcade bar lounge netcafe dance bowling 
 export class Kit extends GB {
   constructor(R, sheet) {
     super(); Object.assign(this, { R, w: R.w, D: R.D, H: R.H || H, r: rng(R.seed), S: sheet, glass: new GB(), boxes: [], acts: [], doors: [], steam: [], keep: null, light: { nx: 2, nz: 2, k: 1.5, f: .25, c: '#fff' }, am: '#4a4640', wc: '#888', cats: [], people: [], bays: [] });
-    this.neo = !(R.street || R.open) || !!R.neon; this.P = palette(R); if (this.neo && CITY !== 'taipei' && !GLOW.has(R.key) && !R.b?.hub) { this.neo = false; this.dull = 1; this.P = { ...this.P, a: '#2b2a28', b: '#34312c' }; } this.skip = []; this.open = {}; for (const f of R.fronts) this.open[f.side] = 1;
+    this.neo = !(R.street || R.open || R.bare) || !!R.neon; this.lux = !!R.b?.ship && this.neo; this.lit = !!R.b?.ship && !this.neo && !R.street && !R.sky; this.P = palette(R); if (this.neo && CITY !== 'taipei' && !GLOW.has(R.key) && !R.b?.hub && !R.b?.ship) { this.neo = false; this.dull = 1; this.P = { ...this.P, a: '#2b2a28', b: '#34312c' }; } this.skip = []; this.open = {}; for (const f of R.fronts) this.open[f.side] = 1;
   }
   // ---- placing things
   at(x, y, z, yaw, fn) {
@@ -155,7 +155,7 @@ export class Kit extends GB {
   }
   lamps(nx, nz, k, c = '#fff8ec', am = '#5a564e', style = 'tube', f = .25) {
     nx = clamp(nx, 1, 3); nz = clamp(nz, 1, 4); const { w, D, H, P } = this, A = col(P.a), B = col(P.b), cc = typeof c === 'string' ? col(c) : c, mix3 = (p, q, t) => p.map((v, i) => lerp(v, q[i], t)); this.am = am;
-    if (this.neo) { c = mix3(cc, A, .22); k *= .66; const a = col(am), m = (a[0] + a[1] + a[2]) / 3; this.am = [m * .36 + .01, m * .38 + .012, m * .62 + .03]; } this.light = { nx, nz, k, c, f };
+    if (this.lit) { k *= 2; this.am = col(am).map(v => v * 1.9 + .07); } else if (this.lux) { c = mix3(cc, A, .05); k *= .92; this.am = mix3(col(am), A, .06).map(v => v * .8 + .02); } else if (this.neo) { c = mix3(cc, A, .22); k *= .66; const a = col(am), m = (a[0] + a[1] + a[2]) / 3; this.am = [m * .36 + .01, m * .38 + .012, m * .62 + .03]; } this.light = { nx, nz, k, c, f };
     const TG = r => new THREE.TorusGeometry(r, .018, 4, 26), on = (x, y, z, r, q, e) => this.geo(TG(r), M(x, y, z, PI / 2), q, e);
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = w * (i + .5) / nx, z = -D * (j + .5) / nz, alt = (i + j) % 2 ? P.a : P.b;
       if (this.dull && style !== 'none') { const e = '#8f8c82';
@@ -231,11 +231,11 @@ export class Kit extends GB {
   // ---- finished: turn it all into meshes
   /** the neon, and everybody's colours pulled towards it. Once */
   finish() {
-    if (this.fin) return; this.fin = 1; const R = this.R; if (this.neo) { const { P, w, D, H, light: L } = this; if (this.shelled && w > 3.3 && D > 3.6 && H > 3) { const x = L.nx % 2 ? w * .5 + w / L.nx * .5 * (L.nx > 1 ? 1 : .55) : w * .5, z = -D * (L.nz % 2 ? .5 + (L.nz > 1 ? .5 / L.nz : .22) : .5); if (R.key !== 'hallway' && x < w - .5) { this.c(x, H - .05, z, .16, .05, '#1a1d28', 0, 14); this.c(x, H - .056, z, .1, .008, P.b, 4, 12); holo(this, x, H - .62, z, P, .8); } if (R.seed % 5 < 2) drone(this, w * .24, 2.35, -D * .62, P); } grade(this, P.a); const g = [w, 0, 0]; this.wc = (typeof this.wc === 'string' ? col(this.wc) : this.wc).map((v, i) => v * [.16, .18, .26][i]); }
+    if (this.fin) return; this.fin = 1; const R = this.R; if (this.neo) { const { P, w, D, H, light: L } = this; if (this.shelled && w > 3.3 && D > 3.6 && H > 3) { const x = L.nx % 2 ? w * .5 + w / L.nx * .5 * (L.nx > 1 ? 1 : .55) : w * .5, z = -D * (L.nz % 2 ? .5 + (L.nz > 1 ? .5 / L.nz : .22) : .5); if (R.key !== 'hallway' && !R.bare && x < w - .5) { this.c(x, H - .05, z, .16, .05, '#1a1d28', 0, 14); this.c(x, H - .056, z, .1, .008, P.b, 4, 12); holo(this, x, H - .62, z, P, .8); } if (R.seed % 5 < 2 && !R.bare) drone(this, w * .24, 2.35, -D * .62, P); } grade(this, P.a, this.lux); const g = [w, 0, 0]; this.wc = (typeof this.wc === 'string' ? col(this.wc) : this.wc).map((v, i) => v * (this.lux ? .7 : [.16, .18, .26][i])); }
   }
   done() {
     this.finish(); const R = this.R, m = roomMat(R), u = m.uniforms, L = this.light, v = (o, c, k = 1) => { const q = Array.isArray(c) ? c : col(c); o.value.set(q[0] * k, q[1] * k, q[2] * k); };
-    v(u.uLc, L.c); v(u.uAm, this.am, .82); v(u.uWc, this.wc); u.uLn.value.set(L.nx, L.nz, L.k * 1.32 / Math.sqrt(L.nx * L.nz), L.f); const fl = this.boxes.filter(b => b.y < .1 && b.h < 2.9 && Math.max(b.hx, b.hz) > .1).slice(0, MAXB); fl.forEach((b, i) => u.uBx.value[i].set(b.x, b.z, Math.max(.02, b.hx - .04), Math.max(.02, b.hz - .04))); u.uBn.value = fl.length; if (this.neo) { v(u.uNa, this.P.a); v(u.uNb, this.P.b); const bg = clamp((Math.min(this.w, this.D) - 6) / 6, 0, 1); u.uNk.value.set(this.shelled ? 1.3 : 0, this.shelled ? .24 + bg * .16 : .5, this.lowL || 0); } const O = this.open; u.uOp.value.set(O.L ? 1 : 0, O.R ? 1 : 0, 1, O.B ? 1 : 0);
+    v(u.uLc, L.c); v(u.uAm, this.am, .82); v(u.uWc, this.wc); u.uLn.value.set(L.nx, L.nz, L.k * 1.32 / Math.sqrt(L.nx * L.nz), L.f); const fl = this.boxes.filter(b => b.y < .1 && b.h < 2.9 && Math.max(b.hx, b.hz) > .1).slice(0, MAXB); fl.forEach((b, i) => u.uBx.value[i].set(b.x, b.z, Math.max(.02, b.hx - .04), Math.max(.02, b.hz - .04))); u.uBn.value = fl.length; if (this.neo) { v(u.uNa, this.P.a); v(u.uNb, this.P.b); const bg = clamp((Math.min(this.w, this.D) - 6) / 6, 0, 1); u.uNk.value.set(this.shelled ? this.lux ? .5 : 1.3 : 0, this.lux ? .07 : this.shelled ? .24 + bg * .16 : .5, this.lowL || 0); } const O = this.open; u.uOp.value.set(O.L ? 1 : 0, O.R ? 1 : 0, 1, O.B ? 1 : 0);
     const g = new THREE.Group(), a = new THREE.Mesh(pack(this.build()), m); g.add(a); if (this.glass.v) { const q = new THREE.Mesh(pack(this.glass.build()), glassMat()); q.renderOrder = 4; q.layers.set(1); g.add(q); } g.userData.mat = m; return g;
   }
 }

@@ -51,7 +51,7 @@ export class Lifts {
   /** go. stop = { no, room, floor } */
   go(stop) { const c = this.inside; if (!c || c.ride) return false; c.ride = { stop, p: 0, t: 0, from: c.bay, n0: numOf(c.bay.R.no || '1F'), n1: numOf(stop.no) }; return true; }
   show(t) { if (t === this.shown) return; this.shown = t; const { g, cv } = this; g.fillStyle = '#05070d'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#ffb35a'; g.font = '700 44px ui-monospace, Menlo, Consolas, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, cv.width / 2, 35); this.tex.needsUpdate = true; }
-  label(n) { return n >= 99 ? 'RF' : Math.max(1, Math.round(n)) + 'F'; }
+  label(n) { if (this.foot.room?.b?.ship) return n > 12.5 ? 'TOWER' : 'DECK ' + Math.max(1, Math.round(n)); return n >= 99 ? 'RF' : Math.max(1, Math.round(n)) + 'F'; }
   step(dt) {
     const f = this.foot, want = this.near(), me = this.inside; let dark = false, sign = null;
     for (const c of this.cars) {

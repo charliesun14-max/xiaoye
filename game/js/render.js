@@ -22,7 +22,7 @@ export const SEAM = `
 float ln(float d,float w,float f){f=max(f,1e-4);return mix(clamp((min(d+f*.5,w)-max(d-f*.5,-w))/f,0.,1.),0.,smoothstep(8.,40.,f/w));}
 float seam(vec2 q,float w,vec2 f){f=max(f,vec2(1e-4));vec2 d=.5-abs(fract(q)-.5),c=clamp((min(d+f*.5,vec2(w))-max(d-f*.5,vec2(-w)))/f,0.,1.);c=mix(c,vec2(w*2.),smoothstep(.35,.9,f));return max(c.x,c.y);}
 float cel(vec2 f){return 1.-smoothstep(.2,.7,max(f.x,f.y));}`;
-const COMMON = /* glsl */`
+export const COMMON = /* glsl */`
 uniform sampler2D uLM; uniform vec4 uLMR;
 uniform vec4 uHill; uniform vec3 uAT,uAB,uSC,uSD,uFC,uGlow,uHP,uHD,uHor,uZen; uniform vec2 uShore;
 uniform float uNight,uLate,uWet,uRain,uTime,uFD,uHI,uMist;
@@ -290,8 +290,8 @@ export function groundMaterial(decals) {
         float F=.03+.97*pow(max(1.-c,0.),5.);
         float rs; float lod;
         if(k>2.5&&k<3.5){ // river
-          float t=uTime; vec2 g=vec2(0.),d1=vec2(.8,.6),d2=vec2(-.5,.866),d3=vec2(.966,-.259); float nr=exp(-D*.03),md=exp(-D*.006);
-          g+=d1*cos(dot(d1,p)*.42+t*.9)*.02+d2*cos(dot(d2,p)*.83+t*1.3)*.022*md+d3*cos(dot(d3,p)*1.7+t*1.9)*.02*nr;
+          float t=uTime; vec2 g=vec2(0.),d1=vec2(.8,.6),d2=vec2(-.5,.866),d3=vec2(.966,-.259); float nr=exp(-D*.03),md=exp(-D*.006),wl=dot(d1,p)*.42,wk=1.-smoothstep(.25,1.4,fwidth(wl));
+          g+=d1*cos(wl+t*.9)*.02*wk+d2*cos(dot(d2,p)*.83+t*1.3)*.022*md+d3*cos(dot(d3,p)*1.7+t*1.9)*.02*nr;
           g+=(texture2D(uNoise,p*.031+vec2(t*.009,t*.013)).rg-.5)*.13+(texture2D(uNoise,p*.09+vec2(-t*.017,t*.011)).gr-.5)*.17*md+(texture2D(uNoise,p*.19+vec2(t*.021,-t*.027)).rg-.5)*.2*nr;
           N=normalize(vec3(-g.x,1.,-g.y)); vec2 fw=normalize(V.xz+1e-4),rt=vec2(-fw.y,fw.x);
           dist=vec2(dot(g,rt)*.16,dot(g,fw)*(.10+.5*c)); F=.03+.97*pow(1.-clamp(dot(N,V),0.,1.),4.2); rs=.16+.84*F; lod=1.6;
@@ -304,7 +304,7 @@ export function groundMaterial(decals) {
         }
         vec3 base=a*mix(1.,.55,wet)*lightAt(vW,N,1.);
         vec3 refl=vec3(0.);
-        float pln=uPlan*step(-1.2,vW.y); if(pln<.99){ vec3 r=reflect(-V,N); r.y=abs(r.y); refl=mix(uHor,uZen,smoothstep(0.,.5,r.y))+lamp(p+r.xz*7.)*uNight*.4+pano(r,vW,2.)*uNight*.5; }
+        float pln=uPlan*step(-1.2,vW.y); if(pln<.99){ vec3 r=reflect(-V,N); r.y=abs(r.y); refl=mix(uHor,uZen,smoothstep(0.,.5,r.y))+lamp(p+r.xz*7.)*uNight*.4+pano(r,vW,2.)*uNight*.5*(k>2.5&&k<3.5?smoothstep(-1500.,-700.,p.y):1.); }
         #ifdef REFLECT
         if(rs>.01&&pln>.01){
           vec2 uv=vR.xy/vR.w+dist; float st=(1.-puddle)*.035/(1.+D*.05);if(k>2.5&&k<3.5)st=.016+.05*c;
@@ -441,7 +441,7 @@ export class Stage {
     r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.autoClear = true;
     r.info.autoReset = false;
     this.scale = 1; this.quality = 2;
-    this.mcam = new THREE.PerspectiveCamera();
+    this.mcam = new THREE.PerspectiveCamera(); this.m4 = new THREE.Matrix4(); this.rm0 = new THREE.Matrix4();
     this.fs = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)));
     this.fs.frustumCulled = false; this.fsc = new THREE.Scene(); this.fsc.add(this.fs); this.oc = new THREE.Camera();
     const pass = (frag, u) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: u, vertexShader: 'varying vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 v;' + frag });
@@ -481,13 +481,19 @@ export class Stage {
     U.uRM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(m.projectionMatrix).multiply(m.matrixWorldInverse);
     hide.forEach(o => o.visible = false); this.plain?.(1);
     const keep = U.uRT.value; U.uRT.value = null;
-    this.r.setRenderTarget(this.mir); this.r.render(scene, m);
+    this.r.setRenderTarget(this.mir); this.both(scene, m);
     U.uRT.value = keep; hide.forEach(o => o.visible = true); this.plain?.(0);
+  }
+  /** at sea the shore is drawn first, from where the ship really is, and then the ship itself over the top (voyage.js) */
+  both(scene, cam) {
+    const r = this.r, V = this.sail?.(); if (!V) { r.render(scene, cam); return; } const on = this.on2 ||= [], off = this.off2 ||= [], c = this.scam ||= new THREE.PerspectiveCamera(); on.length = off.length = 0; for (const o of scene.children) if (o.visible) (V.aboard(o) ? on : off).push(o);
+    c.copy(cam, false); c.matrixAutoUpdate = true; c.position.copy(cam.position).applyMatrix4(V.M); c.quaternion.setFromRotationMatrix(this.m4.extractRotation(V.M)).multiply(cam.quaternion); c.up.set(0, 1, 0); c.updateMatrixWorld(); const k = this.rm0.copy(U.uRM.value); U.uRM.value.multiply(V.I); V.sky.position.copy(c.position);
+    for (const o of on) o.visible = false; r.render(scene, c); U.uRM.value.copy(k); for (const o of on) o.visible = true; for (const o of off) o.visible = false; r.autoClear = false; r.render(scene, cam); r.autoClear = true; for (const o of off) o.visible = true;
   }
   render(scene, cam, hide, reflect) {
     this.r.info.reset();
     if (reflect) this.mirror(scene, cam, hide);
-    this.r.setRenderTarget(this.main); this.r.render(scene, cam);
+    this.r.setRenderTarget(this.main); this.both(scene, cam);
     let src = this.main.texture, w = this.W, h = this.H;
     this.mips.forEach((m, i) => { this.down.uniforms.t.value = src; this.down.uniforms.px.value.set(1 / w, 1 / h); this.down.uniforms.first.value = i ? 0 : 1; this.blit(this.down, m); src = m.texture; w = m.width; h = m.height; });
     let acc = this.mips[this.mips.length - 1];

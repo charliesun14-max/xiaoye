@@ -42,7 +42,7 @@ function drawBase() {
 }
 export function drawMap(cv, p, yaw, route, tgt, stamps, zoom = .62, marks = []) {
   if (!base) drawBase(); const g = cv.getContext('2d'), S = cv.width, k = S / 176 * zoom; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S); g.save(); g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 2, 0, TAU); g.clip(); g.fillStyle = '#2b2826'; g.fillRect(0, 0, S, S);
-  g.translate(S / 2, S * .62); g.scale(k, k); g.rotate(yaw + Math.PI); g.translate(-p.x, -p.z); g.fillStyle = '#17333f'; g.fillRect(-900, -900, 524, 1800); g.drawImage(base, -420, -300, 1010, 600);
+  g.translate(S / 2, S * .62); g.scale(k, k); g.rotate(yaw + Math.PI); g.translate(-p.x, -p.z); g.fillStyle = '#17333f'; g.fillRect(-900, -900, 524, 1800); g.drawImage(base, -420, -300, 1010, 600); if (p.x < -200) g.over?.();
   if (route) { g.strokeStyle = '#ffd31c'; g.lineWidth = 6.5; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(p.x, p.z); route.forEach(q => g.lineTo(...q)); g.stroke(); }
   for (const s of STAMPS) if (!stamps.has(s.id)) { g.fillStyle = '#c4161c'; g.strokeStyle = '#ffe9d8'; g.lineWidth = 2; g.beginPath(); g.arc(s.x, s.z, 5.5, 0, TAU); g.fill(); g.stroke(); }
   for (const [mx, mz, c, t] of marks) { if (t === '•') { g.fillStyle = c; g.strokeStyle = '#1d1715'; g.lineWidth = 1.5; g.beginPath(); g.arc(mx, mz, 3.4, 0, TAU); g.fill(); g.stroke(); continue; } g.save(); g.translate(mx, mz); g.rotate(-yaw - Math.PI); g.fillStyle = c; g.strokeStyle = '#1d1715'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 9, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#1d1715'; g.font = '700 12px NS'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 0, 1); g.restore(); }

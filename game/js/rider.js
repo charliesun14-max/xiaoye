@@ -46,10 +46,10 @@ export class Rider {
   bounds() {
     if (CITY !== 'taipei') {
       const c = Math.hypot(this.x - HILL.x, this.z - HILL.z), R = HILL.none ? 0 : HILL.R - 5; if (c < R && c > 11.2) { const q = nearPath(this.x, this.z); if (q.d > 3.7) { if (c < 14) { const k = c - 11.2, nx = (HILL.x - this.x) / c, nz = (HILL.z - this.z) / c; this.x += nx * k; this.z += nz * k; return { x: nx, z: nz }; } if (q.d < 7 || c < R - 4) { const k = Math.min(q.d - 3.7, 1.2), dx = (q.x - this.x) / q.d, dz = (q.z - this.z) / q.d; this.x += dx * k; this.z += dz * k; return { x: dx, z: dz }; } const nx = (this.x - HILL.x) / c, nz = (this.z - HILL.z) / c; this.x += nx * (R - c); this.z += nz * (R - c); return { x: nx, z: nz }; } }
-      for (const [k, a, b] of [['x', EDGE.x0, EDGE.x1], ['z', EDGE.z0, EDGE.z1]]) { const v = this[k], w = Math.min(Math.max(v, a + 1), b - 1); if (v !== w) { this[k] = w; const s = Math.sign(w - v); return k === 'x' ? { x: s, z: 0 } : { x: 0, z: s }; } } return null;
+      for (const [k, a, b] of [['x', EDGE.x0, EDGE.x1], ['z', this.x < -336.8 ? -603 : EDGE.z0, EDGE.z1]]) { const v = this[k], w = Math.min(Math.max(v, a + 1), b - 1); if (v !== w) { this[k] = w; const s = Math.sign(w - v); return k === 'x' ? { x: s, z: 0 } : { x: 0, z: s }; } } return null;
     }
     if (this.x > 298.5) { const c = Math.hypot(this.x - HILL.x, this.z - HILL.z); if (c < 11.2) return null; const q = nearPath(this.x, this.z); if (q.d > 3.7) { const dx = (q.x - this.x) / q.d, dz = (q.z - this.z) / q.d; if (c < 14) { const k = c - 11.2, nx = (HILL.x - this.x) / c, nz = (HILL.z - this.z) / c; this.x += nx * k; this.z += nz * k; return { x: nx, z: nz }; } this.x += dx * (q.d - 3.7); this.z += dz * (q.d - 3.7); return { x: dx, z: dz }; } }
-    if (this.z > 263.5) { this.z = 263.5; return { x: 0, z: -1 }; } if (this.z < -263.5) { this.z = -263.5; return { x: 0, z: 1 }; } return null;
+    if (this.z > 263.5) { this.z = 263.5; return { x: 0, z: -1 }; } if (this.z < (this.x < -336.8 ? -602 : -263.5)) { this.z = this.x < -336.8 ? -602 : -263.5; return { x: 0, z: 1 }; } return null;
   }
   bump(n, world, k) {
     const vx = Math.sin(this.va) * this.v, vz = Math.cos(this.va) * this.v, into = -(vx * n.x + vz * n.z); if (into <= 0) return; const sp = Math.abs(this.v) || 1, frac = into / sp;

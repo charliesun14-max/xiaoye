@@ -47,7 +47,7 @@ export class Arcade {
   release() { if (this.id && !this.over) this.G.release?.(this.s, this.C); }
   key(k) { if (!this.id) return; if (!this.over) this.G.key?.(this.s, k, this.C); else if (k === 'KeyA' && this.card?.t > .5) this.again(); }
   step(dt) { if (!this.id) return; if (this.over) { this.result(dt); return; } this.s.dt = dt; this.G.step(dt, this.s, this.C, this.g); }
-  close() { this.id = null; this.$('game').classList.add('off'); }
+  close() { if (this.id && !this.over) this.G.leave?.(this.s, this.C); this.id = null; this.$('game').classList.add('off'); }
   again() {
     const p = this.G.cost || 0;
     if (p && !this.ctx.pay(p)) { this.$('gMsg').textContent = `Another go is ${price(p)}. Deliver something first.`; return; }

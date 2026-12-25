@@ -1,0 +1,26 @@
+// The cruise ship, on paper: where she lies, how high every deck is, and which cabin is where.
+// X runs across her, + towards the quay. s runs forward from the stern. World: x = SX + X, z = SZ - s. She never moves: when she sails, the city does (see voyage.js).
+export const SX = -400, SZ = -306, W = 20, LEN = 250, PITCH = 3.6;
+/** the floor of a deck. 1 is under the water, 2 is where you come aboard, 12 is open to the sky */
+export const deckY = d => d <= 1 ? -3.2 : d === 2 ? .42 : 4.1 + (d - 3) * PITCH;
+export const at = (X, s) => [SX + X, SZ - s];
+export const NAME = { en: 'Ten Thousand Lanterns', zh: '萬燈號' };
+/** the two blocks of lifts: from, to. The shaft stands in the middle, with doors at both ends */
+export const CORE = [[98, 110], [158, 170]];
+/** what is solid round a shaft: half its width, and where it starts and ends */
+export const shaft = i => ({ hw: 2.7, a: CORE[i][0] + 3.4, b: CORE[i][1] - 3.4 });
+/** cabin decks, the two passages on each, and how far a cabin and its balcony reach out */
+export const CAB = { d0: 6, d1: 11, in: 11, out: 12.9, wall: 18.2, cell: 4 };
+/** how far aft each deck reaches: they step back one after the other */
+export const aft = d => d >= 12 ? 18.5 : 6 + (d - 6) * 2;
+/** the doors on the quay side */
+export const DOOR = { s: 84, hw: 1.9 };
+/** runs of cabins along one side: [from, to] */
+export const RUNS_OUT = [[26, 98], [98, 110], [110, 158], [158, 170], [170, 198]];
+export const RUNS_IN = [[26, 98], [110, 158], [170, 198]];
+export const cells = ([a, b]) => { const n = Math.round((b - a) / CAB.cell); return Array.from({ length: n }, (_, i) => [a + i * CAB.cell, a + (i + 1) * CAB.cell]); };
+/** half as wide as she is at s, at height y */
+export function beam(s, y) {
+  const f = Math.min(1, Math.max(0, y / 11.3)) ** .7; if (s < 12) { const q = 1 - s / 12; return 20 - q * q * (2.6 + 2.4 * (1 - f)); }
+  const top = s <= 196 ? 20 : 20 * Math.max(0, 1 - ((s - 196) / 54) ** 2.1), low = s <= 172 ? 20 : 20 * Math.max(0, 1 - ((s - 172) / 68.5) ** 1.75); return low + (top - low) * f;
+}

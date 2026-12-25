@@ -1,0 +1,20 @@
+// Every kind of thing there is to do aboard, tried once: stand at it, press E, see it through, and be back on your feet afterwards. ALL(part, parts, how) tries a share of them.
+// how: 'bye' says goodbye to everybody, 'yes' takes what they offer, and 'hand' runs each person's errand to the end.
+window.ALL = async (part = 0, parts = 1, how = 'bye') => {
+  const S = G.ship(), f = G.walk().foot, W = G.walk(), I = G.inner(), U = G.ui, st = G.stage(), rr = st.render, bad = [], ok = [], seen = new Set(); st.render = () => { }; G.S.money = 1e5; const kinds = new Map(); for (const R of S.rooms) { const k = R.leaf ? R.key + (R.kind || 0) : R.deck + R.key; if (!kinds.has(k)) kinds.set(k, R); } const L = [...kinds.values()].filter((_, i) => i % parts === part), t0 = performance.now(); let n = 0, runs = 0; const err = [], words = []; addEventListener('error', e => err.push(e.message));
+  const go = async (k, d = .05) => { for (let i = 0; i < k; i++) { G.step(d); if (i % 40 === 0) await new Promise(r => setTimeout(r)); } }, mode = () => G.S.mode;
+  for (const R of L) {
+    if (performance.now() - t0 > 62000) { bad.push('out of time'); break; } try { I.build(R, true); } catch (e) { bad.push(`${R.deck}/${R.key} does not build: ${e.message}`); continue; } n++;
+    for (const a of R.built.acts) {
+      const key = a.id + (a.id === 'main' ? R.who : ''); if (seen.has(key) || how !== 'bye' && a.id !== 'main') continue; seen.add(key); const tag = `${R.deck}/${R.key} ${a.id}`; let q = '';
+      try {
+        const w = [a.x, a.z]; f.place(w[0], w[1], R.yaw, R); f.onRoom?.(R, null); G.S.mode = 'ride'; await go(1); const at = { ...a, R }; let t = ''; try { t = W.text(at); } catch (e) { bad.push(tag + ' text: ' + e.message); } if (!t || t === 'Look' || /undefined|NaN/.test(t)) bad.push(`${tag} says "${t}"`); W.do(at); let i = 0, was = [];
+        for (; i < 60; i++) { const m = mode(); was.push(m); if (m === 'talk') { if (U.opts) { q ||= [...document.querySelectorAll('#tOpts button')].map(e => e.textContent).join('|'); const B = [...document.querySelectorAll('#tOpts button')].map(e => e.textContent), h = how === 'hand' ? B.findIndex(x => /hand with anything|take it/.test(x)) : -1; U.pick(how === 'bye' ? B.length - 1 : how === 'yes' ? 0 : h >= 0 ? h : B.length - 1); } else U.next?.(); } else if (m === 'game') W.closeGame(); else if (m === 'lift') W.closeLift(); else if (m === 'sit' && i > 14) { W.stand(); } await go(m === 'sit' ? 6 : 3); if (mode() === 'ride' && !W.busy && !W.seat && i > 3) break; }
+        if (how === 'hand' && S.job) { const j = S.job, T = S.find(j.to), m0 = G.S.money; runs++; if (!T) bad.push(`${tag} sends you to nobody: ${j.to}`); else { I.build(T, true); const d = T.built.acts.find(b => b.id === 'main'), [x, z] = S.spot(T, 1, -1); f.place(d?.x ?? x, d?.z ?? z, 0, T); f.onRoom?.(T, null); await go(2); if (!d) bad.push(`${tag}: nobody to hand it to in ${T.key}`); else { const at2 = { ...d, R: T }, t2 = W.text(at2); if (!/^Give /.test(t2)) bad.push(`${tag} at the other end it says "${t2}"`); W.do(at2); for (let k = 0; k < 40 && mode() !== 'ride'; k++) { if (U.opts) U.pick(0); else U.next?.(); await go(3); } await go(6); if (S.job) { bad.push(`${tag}: not handed over`); S.job = null; } else if (G.S.money <= m0) bad.push(`${tag}: no money for it`); words.push(j.ask + ' > ' + j.got); } } }
+        if (mode() !== 'ride') { bad.push(`${tag} stuck in ${mode()}`); G.S.mode = 'ride'; W.seat = null; W.busy = 0; } if (/undefined|NaN/.test(q)) bad.push(`${tag} offers ${q}`); if (![f.x, f.y, f.z].every(Number.isFinite)) bad.push(tag + ' lost the player'); if (f.room && !f.room.b?.ship) bad.push(tag + ' left the ship'); ok.push(`${a.id}:${t}`);
+      } catch (e) { bad.push(`${tag}: ${e.message} ${(e.stack || '').split('\n')[1]?.trim().slice(0, 90)}`); G.S.mode = 'ride'; }
+    }
+    if (n % 5 === 0) for (const Q of S.rooms) if (Q.built && Q !== f.room && !Q.shown) I.drop(Q);
+  }
+  st.render = rr; return JSON.stringify({ rooms: n, tried: ok.length, runs, bad, err: err.slice(0, 5), some: ok.slice(0, 90).join(' ; ') });
+};

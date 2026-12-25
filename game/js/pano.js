@@ -16,4 +16,4 @@ export function makePano() {
 }
 /** GLSL: what lies in direction r from place p, blurred by lod. The street slides along as you move */
 export const PANO = `uniform sampler2D uPan;
-vec3 pano(vec3 r,vec3 p,float lod){float a=atan(r.x,r.z)*.15915494+dot(p.xz,vec2(.0123,.0171)),y=clamp(.5+r.y*.62,.01,.99);vec2 q=vec2(a,y),d=vec2(length(fwidth(r.xz))*.16+.0008,fwidth(y)+.0008);vec3 c=textureGrad(uPan,q,vec2(d.x*exp2(lod),0.),vec2(0.,d.y*exp2(lod))).rgb;return c*c*2.6;}`;
+vec3 pano(vec3 r,vec3 p,float lod){float o=dot(p.xz,vec2(.0123,.0171)),a=atan(r.x,r.z)*.15915494+o,y=clamp(.5+r.y*.62,.01,.99);vec2 q=vec2(a,y),d=vec2(length(fwidth(r.xz))*.16+fwidth(o)*.5+.0008,fwidth(y)+.0008);vec3 c=textureGrad(uPan,q,vec2(d.x*exp2(lod),0.),vec2(0.,d.y*exp2(lod))).rgb;return c*c*2.6;}`;

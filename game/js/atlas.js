@@ -6,6 +6,8 @@ import { solids, VR, HR, HILL, PROM, MARKET, SINKS, SHORE, BRIDGE, RIVER, PIERS,
 import { LIFE } from './life.js';
 import { PEOPLE } from './story.js';
 import { STAMPS } from './places.js';
+import { PIER } from './pier.js';
+import { NAME, SX, SZ, LEN, beam } from './shipplan.js';
 import { SIG } from './tasks.js';
 import { HOMES } from './safe.js';
 import { GAMES } from './games.js';
@@ -66,7 +68,7 @@ export class Atlas {
     if (this.dirty) { this.dirty = 0; this.draw(); }
   }
   // ================= moving about =================
-  box() { return this.bx ||= rect(SHORE ? SHORE.x0 : PROM.x0 - 60, N0 - 30, HILL.none || HILL.rect ? E0 + 24 : HILL.x + HILL.R, Math.max(S0 + 30, SINKS.reduce((m, s) => Math.max(m, s.z1), 0))); }
+  box() { return this.bx ||= rect(SHORE ? SHORE.x0 : PROM.x0 - 60, Math.min(N0 - 30, PIER.z0 - 24), HILL.none || HILL.rect ? E0 + 24 : HILL.x + HILL.R, Math.max(S0 + 30, SINKS.reduce((m, s) => Math.max(m, s.z1), 0))); }
   /** the part of the screen that isn't under the list */
   pane() { const W = innerWidth, H = innerHeight, r = $('aSide').getBoundingClientRect(), tall = r.width > W * .7; return tall ? [0, 0, W, Math.max(80, r.top || H)] : [r.right, 0, W - r.right, H]; }
   fit() { const [, , w, h] = this.box(), p = this.pane(); return Math.min(p[2] / w, p[3] / h) * .96; }
@@ -107,6 +109,7 @@ export class Atlas {
     for (const Y of this.yards?.list || []) { const o = this.yards.of(Y); this.add('biz', ...Y.at, Y.n, o ? 'Ours now' : `Guarded. ${Y.men} men, and a strongbox`, { zh: Y.zh, big: 1, dim: !!o, c: Y.c }); }
     for (const r of this.runs.list()) this.add('race', r.at[0], r.at[1], r.n, `${r.who}${r.t ? `. Best: ${r.t}` : ''}`, { id: 'run:' + r.id, c: r.c, big: 1 });
     for (const m of this.drive.list) if (!m.npc && m !== this.drive.V && (m.mine || m.at && m.mine !== 0) && (m.mine || hyp(m.x - this.me().x, m.z - this.me().z) < 260)) this.add('ride', m.x, m.z, m.rec?.n || cap(m.q.n.replace(/^(an?|the) /, '')), m.mine ? 'Yours' : 'Parked, with the keys in it', { big: m.mine, small: !m.mine });
+    if (this.ship) this.add('ride', SX + 38, SZ - 60, 'Cruise terminal', `The ${NAME.en} sails for ${Object.values(CITIES).filter(c => c !== CITIES[CITY]).map(c => c.n).join(' and ')}`, { zh: '郵輪碼頭', big: 1, c: '#2fb0ff' });
     this.add('ride', WORKSHOP.x, WORKSHOP.z, WORKSHOP.en, 'Repairs, paint, tuning, and cars bought and sold', { zh: WORKSHOP.zh, big: 1, c: WORKSHOP.c });
     if (S.foot || this.rider.car) { const h = S.foot && !this.rider.car ? this.rider : this.drive.home; if (h?.x !== undefined) this.add('ride', h.x, h.z, 'Your scooter', 'F calls it to you', { big: 1 }); }
     for (const s of STAMPS) this.add('stamp', s.x, s.z, s.en, S.stamps.has(s.id) ? 'Stamped' : 'You haven\'t been here yet', { zh: s.zh, dim: S.stamps.has(s.id), small: S.stamps.has(s.id) });
@@ -161,7 +164,7 @@ export class Atlas {
     for (const r of VR) for (const [a, b] of r.on) box(r.c - r.w / 2, a, r.c + r.w / 2, b, r.w >= 18 ? '#6a5c52' : '#4c4550'); for (const r of HR) for (const [a, b] of r.on) box(a, r.c - r.w / 2, b, r.c + r.w / 2, r.w >= 18 ? '#6a5c52' : '#4c4550');
     if (k > 1.1) { for (const a of alleys) a.h ? box(a.a, a.c - a.w / 2, a.b, a.c + a.w / 2, '#3b3542') : box(a.c - a.w / 2, a.a, a.c + a.w / 2, a.b, '#3b3542'); }
     if (k > 1.8) for (const r of VR) for (const [a, b] of r.on) line([[r.c, a], [r.c, b]], 'rgba(255,214,130,.34)', Math.max(.6, k * .16), [k * 3, k * 4]); if (k > 1.8) for (const r of HR) for (const [a, b] of r.on) line([[a, r.c], [b, r.c]], 'rgba(255,214,130,.34)', Math.max(.6, k * .16), [k * 3, k * 4]);
-    for (const s of SINKS) box(s.x0, s.z0, s.x1, s.z1, '#10323f'); if (BRIDGE) box(RIVER.x0, BRIDGE.z - BRIDGE.w / 2, RIVER.x1, BRIDGE.z + BRIDGE.w / 2, '#6a5c52'); for (const p of PIERS) box(p.x0, p.z0, p.x1, p.z1, '#4c4550'); if (hillPath.length) line([...(HILL.from ? [[290, 85]] : []), ...hillPath], '#6a5c52', 7 * k);
+    for (const s of SINKS) box(s.x0, s.z0, s.x1, s.z1, '#10323f'); if (BRIDGE) box(RIVER.x0, BRIDGE.z - BRIDGE.w / 2, RIVER.x1, BRIDGE.z + BRIDGE.w / 2, '#6a5c52'); for (const p of PIERS) box(p.x0, p.z0, p.x1, p.z1, '#4c4550'); if (this.ship) { const P = (a, s) => { const x = SX + a, z = SZ - s; return [X(px(x, z)), Y(py(x, z))]; }, deck = (a0, s0, a1, s1, f) => box(SX + a0, SZ - s1, SX + a1, SZ - s0, f); box(PIER.x0, PIER.z0, PIER.x1, PROM.z0 + 1, '#2c2834'); box(SX + 29, SZ - 92, SX + 47, SZ - 62, '#54606e'); g.beginPath(); for (let i = 0; i <= 50; i++) g.lineTo(...P(beam(i * LEN / 50, 12), i * LEN / 50)); for (let i = 50; i >= 0; i--) g.lineTo(...P(-beam(i * LEN / 50, 12), i * LEN / 50)); g.closePath(); g.fillStyle = '#e4e9f1'; g.fill(); g.strokeStyle = '#2fb0ff'; g.lineWidth = Math.max(1.5, 1.1 * k); g.stroke(); for (const s of [-1, 1]) deck(s > 0 ? 7.5 : -18, 22, s > 0 ? 18 : -7.5, 110, '#a87848'); deck(-18, 110, 18, 176, '#a87848'); deck(-6.5, 22, 6.5, 97, '#5a3f5c'); deck(-6, 112, 6, 132, '#3fd0f0'); for (const s of [-1, 1]) deck(s * 13 - 3, 55, s * 13 + 3, 63, '#3fd0f0'); } if (hillPath.length) line([...(HILL.from ? [[290, 85]] : []), ...hillPath], '#6a5c52', 7 * k);
     if (MARKET.b > 1) { MARKET.h ? box(MARKET.a, MARKET.c - 7, MARKET.b, MARKET.c + 7, '#8a4a26') : box(MARKET.c - 7, MARKET.a, MARKET.c + 7, MARKET.b, '#8a4a26'); }
     // buildings, a little from the south, so that the tall ones stand up
     const up = .17 * k; for (const B of this.b) { const [a, b, w, h] = B.r, x = X(a), y = Y(b), e = Math.min(B.H, 150) * up; if (x > W || y - e > H || x + w * k < 0 || y + h * k < 0) continue; const t = clamp((B.n - 2) / 14, 0, 1), s = B.s % 5; g.fillStyle = '#1a1720'; g.fillRect(x, y + h * k - e, w * k, e); g.fillStyle = B.c || `rgb(${66 + t * 44 + s * 2 | 0},${55 + t * 38 + s | 0},${74 + t * 52 | 0})`; g.fillRect(x, y - e, w * k, h * k); if (k > 1.5) { g.fillStyle = NEON[B.s % NEON.length]; g.globalAlpha = .75; g.fillRect(x, y + h * k - e, w * k, Math.max(1, k * .22)); g.globalAlpha = 1; if (k > 3.2 && e > 5) { g.fillStyle = 'rgba(255,214,150,.4)'; for (let j = 0; j < w / 3.2 - .6; j++) if ((B.s >> j % 13) & 1) g.fillRect(x + (j * 3.2 + 1.2) * k, y + h * k - e * .72, 1.5 * k, e * .4); } } }
