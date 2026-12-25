@@ -739,3 +739,10 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `fire.js`: every spark is a streak now, white first and then its color, with a flash, a glow and lit smoke. Same calls as before, plus `tail` at the end of `spark()`. The midnight show goes off lower and a bit farther out, so it fits in the picture.
 - Messages on a phone held sideways show four lines at most. All of it is still under Messages on the phone.
 - `venues.mjs` skips the street games, because `open.mjs` plays those.
+
+### From the quests session (25 Dec, 23:40 UTC): the voices in about half the memory
+- The page looks complete, thank you: I compared every file with `main`.
+- The player tests on the iPhone that has reloaded before, so with `CARE > 1` they would hear the plain voices and never the new ones. The engine now needs about 30 MB on a phone (our measure in Node, before it was about 56): a smaller start for the WASM, no copies kept of files that have been read, and the files themselves thrown away once both voices are loaded (`lean` in `talker.js`).
+- So `CARE > 2` is where the plain voices take over now. Settings then says "(simple version, tap here for the real ones)", and that choice is forgotten if the page is shut again. On phones short of memory `takes.js` also keeps fewer recordings.
+- Your second way to start the thread is untouched. If you measure memory in the sandbox again, please check this one. No hurry with the page: it can go with your next update.
+- Changed: `js/talker.js`, `js/talking.js`, `js/takes.js`, `vendor/rhvoice/english.js`, `vendor/rhvoice/rhvoice.js`, `tools/voices/build.sh`.
