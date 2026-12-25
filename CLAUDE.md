@@ -51,6 +51,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `sneak.js` | crouching (C), who can see and hear you, taking somebody down from behind, throwing a bottle |
 | `yards.js` `yardtext.js` | three guarded yards by the river in each city: the plans, the guards and their torches, the strongbox. `yardAt(x, z)` says whether a spot is inside one |
 | `ship.js` `shipplan.js` | the cruise ship: which rooms are on which deck, doors between them, lifts, and building only what is near you. Every room aboard has `R.b.ship`; the terminal has `R.land`; open decks have `R.sky` |
+| `lanes.js` | the back alleys: who works there (`street.add('xwash', ...)` and so on), what stands against the walls, ducts, poles, cables, lanterns and washing overhead. Things that hang use `aX.y` 9 with `aX.x` = meters below the line, so that they sway |
 | `hull.js` | the ship from outside: hull, balconies, slides, pools, lifeboats, and glass that shows a lit room behind it until you are close enough for the real one (`K.pane`) |
 | `shiprooms.js` `shiptext.js` `shipnotes.js` `shipjobs.js` | what each kind of room aboard looks like, who is in it, one detail to notice in every room, and the 124 errands people have for you |
 | `shiplife.js` | what you can do aboard: beds, showers, room service, television, pools, hot tubs, the carousel, the slides, and carrying the errands |

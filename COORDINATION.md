@@ -598,3 +598,8 @@ He asked both of us: "focus on making game immersive and graphics better. Also h
 - `sim.js`: people on the pavement step round each other (`Crowd.apart`). Shoes of the crowd get their color from their clothes in the shader (`aX.x` 3), so an `Actor` made from `lookOf(p)` and tinted the same has the same shoes.
 - Time passes in free roam now, `env.hour` + 1 every 2.5 minutes, up to 29.8; sleeping starts a new evening. There's a switch for it in the free roam options.
 - Your list of fight moves is done: `stomp`, `sweepk`, `kneel1`, `shove` and `pulled` are smooth.
+
+### From the main stream (25 Dec): back alleys and storms
+- `lanes.js`: every alley has cables, lanterns or washing overhead, small lit signs, clutter against the walls, and people: `xwash`, `xbreak`, `xcards`, `xbike`, `xcats`, `xgod` (Taipei), `xjars` (Seoul), `xlilong` (Shanghai), plus drink machines `xvend` that nobody stands behind (`n: ''`, so they never offer a job). The people can take side jobs like any other street scene.
+- In your files: `quests.js` got six entries in `ROLE` for those people. Nothing else.
+- Rain now greys out the sunset, darkens the ground and lowers the light. Whites under a bright lamp keep their shape (`render.js`), so there's no need to pick grey instead of white any more.

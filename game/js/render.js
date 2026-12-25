@@ -117,6 +117,9 @@ ${POSE.glsl(POSE.POST)}
     #endif
     if(aX.x>.5&&aX.x<1.5)vC.rgb*=iA.rgb; else if(aX.x>2.5){float q=fract(sin(dot(iA.xyz,vec3(12.99,78.23,37.72))+dot(iB.xyz,vec3(26.65,49.38,64.17)))*43.7);vC.rgb=q<.24?vec3(.56,.55,.52):q<.5?vec3(.02,.02,.024):q<.64?vec3(.1,.11,.13):q<.75?vec3(.035,.05,.12):q<.86?vec3(.15,.075,.035):q<.94?vec3(.36,.29,.2):vec3(.3,.03,.035);} else if(aX.x>1.5)vC.rgb*=iB.rgb;
   #endif
+  #if defined(COLONLY)&&!defined(PERSON)&&!defined(USE_INSTANCING)
+    if(aX.y>8.5&&aX.y<9.5){ float q=uTime*1.35+p.x*.5+p.z*.5,k=aX.x*(.5+uWind.w*2.4); p.x+=(sin(q)*.055+sin(q*2.3+p.y)*.018+uWind.x*uWind.w*.14)*k; p.z+=(cos(q*.87)*.055+cos(q*2.1+p.y)*.018+uWind.z*uWind.w*.14)*k; } // lanterns and washing over the lanes, by how far they hang down
+  #endif
   #if (defined(COLONLY)||defined(LEAF))&&!defined(PERSON)&&defined(USE_INSTANCING)
     if(aX.y>6.5){ float q=uTime*1.25+instanceMatrix[3].x*.7+instanceMatrix[3].z*.3; float k=max(0.,p.y-1.8)*(.8+uWind.w*3.2); p.x+=(sin(q)*.02+sin(q*2.7+p.z*2.+p.y)*.012+uWind.x*uWind.w*.012)*k; p.z+=(cos(q*.83)*.018+sin(q*3.1+p.x*2.)*.012+uWind.z*uWind.w*.012)*k; } // leaves in the wind
   #endif
@@ -246,6 +249,9 @@ void main(){
     #ifdef PERSON
     c+=vec3(.42,.58,.85)*uRim*pow(1.-max(dot(n,normalize(cameraPosition-vW)),0.),2.2)*(.16+.84*smoothstep(5.,17.,distance(cameraPosition,vW))); // in a fight, an edge of light round everybody: black coats at night
     #endif
+    #if defined(COLONLY)&&!defined(PERSON)&&!defined(SHINE)
+      { float m=max(c.r,max(c.g,c.b)); if(m>.5)c*=(.5+(m-.5)/(1.+(m-.5)*1.7))/m; } // white things under a bright lamp keep their shape
+    #endif
     #ifndef COLONLY
       a=pow(a,vec3(1.12));
     #endif
@@ -323,9 +329,9 @@ export function groundMaterial(decals) {
         } else {
           dist=(vec2(n2,n3)-.5)*mix(.016,.004,puddle);
           if(uRain>.05&&D<38.) dist+=(ripple(p*2.2,uTime*1.3)+ripple(p*3.1+9.,uTime*1.7+.4))*.022*uRain*(.35+puddle);
-          rs=wet*(.16+.84*sqrt(F))*mix(.62,1.,puddle); lod=mix(4.2-uWet*1.3,1.1,puddle);
+          rs=wet*(.16+.07*uRain+.84*sqrt(F))*mix(.62+.18*uRain,1.,puddle); lod=mix(4.2-uWet*1.3,1.1,puddle);
         }
-        vec3 base=a*mix(1.,.55,wet)*lightAt(vW,N,1.);
+        vec3 base=a*mix(1.,.55-.17*uRain,wet)*lightAt(vW,N,1.); /* rain soaks in: stone and tar go dark, and what's left is shine */
         vec3 refl=vec3(0.);
         float pln=uPlan*step(-1.2,vW.y); if(pln<.99){ vec3 r=reflect(-V,N); r.y=abs(r.y); refl=mix(uHor,uZen,smoothstep(0.,.5,r.y))+lamp(p+r.xz*7.)*uNight*.4+pano(r,vW,2.)*uNight*.5*(k>2.5&&k<3.5?smoothstep(-1500.,-700.,p.y):1.); }
         #ifdef REFLECT
@@ -365,10 +371,10 @@ export function makeSky() {
         if(uStars>.01&&y>.05){vec2 g=d.xz/(d.y+.35)*70.;vec2 i=floor(g);float h=h21(i);vec2 f=fract(g)-.5;c+=uStars*step(.985,h)*smoothstep(.18,0.,length(f))*(.3+.7*fract(h*91.))*(.7+.3*sin(uTime*2.+h*90.))*smoothstep(.05,.3,y);}
         vec2 q=d.xz/(d.y+.16)*.13; float t=uTime*.0016;
         q+=(texture2D(uNoise,q*.9+t).rg-.5)*.09; float n=texture2D(uNoise,q*.5+t).r*.56+texture2D(uNoise,q*1.3-t*1.4).r*.27+texture2D(uNoise,q*3.1+t*2.).g*.12+texture2D(uNoise,q*7.3+t*3.).b*.07;
-        float cl=smoothstep(.62-uCloud*.36,.86-uCloud*.2,n)*smoothstep(.0,.16,y);
+        float cl=smoothstep(.62-uCloud*.36-uRain*.22,.86-uCloud*.2-uRain*.2,n)*smoothstep(.0,.16-uRain*.1,y);
         vec3 cc=mix(uHor*.7+uCityGlow*.9,uZen*.75+uCityGlow*.5,smoothstep(0.,.6,y))+uGlow*(pow(s,2.)*.8+.22)*(1.45-n*1.2);
         float n2=texture2D(uNoise,(q+vec2(.012,.02))*.5+t).r*.56+texture2D(uNoise,(q+vec2(.012,.02))*1.3-t*1.4).r*.27; cc*=.82+.9*clamp((n-n2-.12)*3.,0.,1.); cc+=lit*(.5*exp(-y*2.4)+.12)+vec3(.5,.55,.72)*pow(max(mo,0.),24.)*.16*up;
-        c=mix(c,cc,cl*.9);
+        cc*=1.-uRain*(.5-1.1*clamp(n-.38,0.,.4)); /* the bellies of rain clouds are dark, with paler rags between */ c=mix(c,cc,cl*(.9+uRain*.08));
         if(uNight>.5)for(int i=0;i<3;i++){ float fi=float(i),az=fi*2.2+.9,sw=sin(uTime*(.07+.02*fi)+fi*2.4); vec3 h=vec3(sin(az),0.,cos(az)),b=normalize(h*.8+vec3(0.,1.15,0.)+vec3(h.z,0.,-h.x)*sw*.8),nn=normalize(cross(h,b)); float qd=abs(dot(d,nn)),al=dot(d,h+b); if(al>.6)c+=(i==0?vec3(.35,.8,1.):i==1?vec3(1.,.45,.8):vec3(.8,.85,1.))*(exp(-qd*qd*14000.)*.55+exp(-qd*qd*1500.)*.18)*smoothstep(.02,.16,y)*exp(-y*3.2)*(.55+cl*.8)*uNight*.34; } // lights sweeping the clouds
         if(uFlash.w>.001)c+=vec3(.5,.6,.92)*uFlash.w*(pow(max(dot(d,normalize(uFlash.xyz)),0.),5.)*1.5+.14)*(.25+cl*1.1);
         c=mix(c,uFC,(1.-smoothstep(0.,.06+uRain*.12+uMist*28.,y))*(.75+min(uMist*18.,.22)));
@@ -401,16 +407,16 @@ export function applyEnv() {
   const h = clamp(env.hour, KEYS[0].h, KEYS[KEYS.length - 1].h - .001);
   let i = 0; while (KEYS[i + 1].h <= h) i++;
   const a = KEYS[i], b = KEYS[i + 1], t = (h - a.h) / (b.h - a.h), r = env.rain;
-  L3(U.uZen.value, a.zen, b.zen, t, .8); L3(U.uHor.value, a.hor, b.hor, t, .85); L3(U.uGlow.value, a.glow, b.glow, t, 1 - r * .8);
+  L3(U.uZen.value, a.zen, b.zen, t, .8); L3(U.uHor.value, a.hor, b.hor, t, .85); L3(U.uGlow.value, a.glow, b.glow, t, 1 - r * .94);
   L3(U.uSC.value, a.sunC, b.sunC, t, 2.2 * (1 - r * .9)); L3(U.uAT.value, a.at, b.at, t, 1.15); L3(U.uAB.value, a.ab, b.ab, t, .75);
   L3(U.uCityGlow.value, a.city, b.city, t, 1 + r * .8);
   const g = (v, k) => { const m = (v.x + v.y + v.z) / 3; grey.set(m * .9, m * .98, m * 1.12); v.lerp(grey, k); };
-  g(U.uZen.value, r * .5); g(U.uHor.value, r * .5);
+  g(U.uZen.value, r * .85); g(U.uHor.value, r * .85); { const d = 1 - r * .42 * clamp((20.5 - h) / 1.5 + (h > 27 ? 1 : 0) * (h - 27.5) + (h > 27 ? (h - 20.5) / 1.5 : 0), 0, 1); U.uZen.value.multiplyScalar(d); U.uHor.value.multiplyScalar(d); g(U.uAT.value, r * .7); g(U.uAB.value, r * .7); U.uAT.value.multiplyScalar(d * d); U.uAB.value.multiplyScalar(d * d); } // rain takes the color out of a sunset
   const el = lerp(a.sunE, b.sunE, t) + .02, west = h < 22 ? 1 : 0;
   U.uSD.value.set(west ? -1 : .95, el * 1.1, west ? -.22 : -.32).normalize();
   U.uNight.value = lerp(a.night, b.night, t); U.uLate.value = lerp(a.late, b.late, t);
   U.uStars.value = lerp(a.star, b.star, t) * (1 - r); U.uRain.value = r; U.uWet.value = env.wet; U.uCloud.value = clamp(env.cloud + r * .5, 0, 1);
-  U.uFC.value.copy(U.uHor.value).multiplyScalar(.62).addScaledVector(U.uZen.value, .25).addScaledVector(U.uCityGlow.value, .55);
+  U.uFC.value.copy(U.uHor.value).multiplyScalar(.62).addScaledVector(U.uZen.value, .25).addScaledVector(U.uCityGlow.value, .55).multiplyScalar(1 - r * .22);
   U.uFD.value = lerp(.0017, .0032, r);
 }
 

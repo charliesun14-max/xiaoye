@@ -49,15 +49,16 @@ export function clump(q, r, x, y, z, R, sy, c, n, s, tile, ax = L, det = 0, C = 
     const f = mul(c, (.8 + .3 * h) * (.85 + r() * .4) * 2.1), P = (o, t) => [p[0] + b[0] * o + u[0] * S * t, p[1] + b[1] * o + u[1] * S * t, p[2] + b[2] * o + u[2] * S * t]; v = q.v; q.quad(P(-1, 0), P(1, 0), P(1, 1), P(-1, 1), r() < .5 ? tile : [tile[2], tile[1], tile[0], tile[3]], f, 0, ax); from(q, v, ...C);
   }
 }
-const wood = (q, a, b, r0, r1, c, seg) => { const v = q.v; q.limb(a, b, r0, r1, c, 0, STILL, seg); const t = BARK, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; for (let i = v; i < q.v; i++) { const o = Math.atan2(q.n[i * 3 + 2], q.n[i * 3]) / TAU + .5, h = Math.min(1, Math.abs(q.p[i * 3 + 1] - a[1]) / l); q.u[i * 2] = t[0] + (t[2] - t[0]) * Math.abs(o * 2 - 1); q.u[i * 2 + 1] = t[3] + (t[1] - t[3]) * h; } };
+/** plain: from further off nobody sees that the joints of a branch have no ball in them */
+const wood = (q, a, b, r0, r1, c, seg, plain) => { const v = q.v; if (plain) q.tube(...a, ...b, r0, r1, seg, c, 0, STILL, false); else q.limb(a, b, r0, r1, c, 0, STILL, seg); const t = BARK, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; for (let i = v; i < q.v; i++) { const o = Math.atan2(q.n[i * 3 + 2], q.n[i * 3]) / TAU + .5, h = Math.min(1, Math.abs(q.p[i * 3 + 1] - a[1]) / l); q.u[i * 2] = t[0] + (t[2] - t[0]) * Math.abs(o * 2 - 1); q.u[i * 2 + 1] = t[3] + (t[1] - t[3]) * h; } };
 
 /** a street tree. near: the one you can walk up to */
 export function treeGeo(near, seed = 5, hill = 0) {
   const q = new GB(), r = rng(seed), K = KIND, bark = mul(col(K.bark), 1.25), seg = near ? 8 : 4, tall = K.leaf === 'ginkgo' && !hill, C = [0, 3.4, 0], tile = hill ? SPRAY : STREET, G = (hill ? KIND.c.slice(0, 2).concat('#2f5230') : KIND.c).map(col);
   if (near) for (let i = 0; i < 5; i++) { const a = i * 1.26 + .4; wood(q, [Math.cos(a) * .36, -.06, Math.sin(a) * .36], [Math.cos(a) * .1, .42, Math.sin(a) * .1], .05, .13, bark, 5); } // roots
-  wood(q, [0, -.1, 0], [.04, .7, .02], .25, .185, bark, seg); wood(q, [.04, .7, .02], tall ? [.05, 3, 0] : [.12, 2.2, .05], .185, .14, bark, seg); const top = tall ? [.05, 3, 0] : [.12, 2.2, .05];
+  wood(q, [0, -.1, 0], [.04, .7, .02], .25, .185, bark, seg, !near); wood(q, [.04, .7, .02], tall ? [.05, 3, 0] : [.12, 2.2, .05], .185, .14, bark, seg, !near); const top = tall ? [.05, 3, 0] : [.12, 2.2, .05];
   const B = tall ? [[0, 6.1, 0], [.75, 3.9, .3], [-.7, 4.1, -.3], [.1, 3.7, -.8], [-.15, 3.8, .8]] : [[1.05, 3.6, .4], [-.95, 3.5, -.45], [.15, 3.9, -.95], [-.35, 3.8, .95], [.1, 4.4, .05]];
-  for (const b of near ? B : B.slice(0, 3)) { const m = top.map((o, i) => o + (b[i] - o) * .5 + (i === 1 ? -.12 : 0)); wood(q, top, m, near ? .11 : .1, .075, bark, near ? 6 : 3); wood(q, m, b, .075, .03, bark, near ? 5 : 3); }
+  for (const b of near ? B : B.slice(0, 3)) { const m = top.map((o, i) => o + (b[i] - o) * .5 + (i === 1 ? -.12 : 0)); wood(q, top, m, near ? .11 : .1, .075, bark, near ? 6 : 3, !near); wood(q, m, b, .075, .03, bark, near ? 5 : 3, !near); }
   const n = hill ? 5 : near ? 9 : 6; for (let i = 0; i < n; i++) { const a = i * 2.4, f = i / (n - 1 || 1), y = tall ? 3.2 + f * 2.9 : 3.35 + (i ? r() * 1.35 : 1.3), d = i ? tall ? (1.05 - f * .75) : .95 + r() * .75 : 0, R = tall ? 1.12 - f * .36 : (near ? 1.05 : 1.2) + r() * .3; clump(q, r, Math.cos(a) * d, y, Math.sin(a) * d, R * (hill ? 1.25 : 1), .82, G[r.int(0, G.length - 1)], near ? hill ? 17 : 26 : hill ? 8 : 9, near ? hill ? .82 : 1.02 : hill ? 1.2 : 1.55, tile, L, near, C); }
   if (near && K.leaf === 'camphor') for (let i = 0; i < 9; i++) { const a = i * 2.1, d = .5 + r() * .9; q.limb([Math.cos(a) * d, 3.2 + r() * .4, Math.sin(a) * d], [Math.cos(a) * d * .92, 2.1 + r() * .7, Math.sin(a) * d * .92], .012, .006, mul(bark, .8), 0, L, 3); }
   return q.build();

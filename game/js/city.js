@@ -129,9 +129,13 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
     for (let k = 1; k < n; k++) { const y = (k + c) * FH, lo = y0 + y - hh, hi = y0 + y + hh; g.wall(f, A, Z, lo, hi, d, fuv(kind, 0, 2 + c - h * .94, nb, h * 1.88), tint, 0, [0, 0]); tag(g, N, kind, A, Z, y - hh, y + hh, L, n * FH, FH);
       g.quad(P(A, hi, d), P(Z, hi, d), P(i1, hi, 0), P(i0, hi, 0), plain, dk, 0, [0, 0]); g.quad(P(i0, lo, 0), P(i1, lo, 0), P(Z, lo, d), P(A, lo, d), plain, dk, 0, [0, 0]); if (!a) g.quad(P(A, lo, 0), P(A, lo, d), P(A, hi, d), P(A, hi, 0), plain, dk, 0, [0, 0]); if (!b) g.quad(P(Z, lo, d), P(Z, lo, 0), P(Z, hi, 0), P(Z, hi, d), plain, dk, 0, [0, 0]); }
   };
-  const vsign = (ch, f, s, y, w, k = 1, list = vs) => { // a lightbox standing out from the wall
-    const v = r.pick(list), t = { x: f.x + f.tx * s, z: f.z + f.tz * s, tx: f.nx, tz: f.nz, nx: -f.nz, nz: f.nx }, h = w * 4;
-    ch.s.box(t, .22, .22 + w, y, y + h, -.13, .13, v.uv, [1, 1, 1], .95 * k, 'FB', [r() < .5 ? 2 : .35 + r() * .6, 0]);
+  /** where the back lanes have room for something against the wall, and where they have signs. for lanes.js */
+  const nooks = [], lanesigns = [], ra = rng(8080), nookAt = (x, z) => { const h = Math.sin(Math.round(x * 4) * 12.9898 + Math.round(z * 4) * 78.233) * 43758.5453; return h - Math.floor(h); };
+  const MUTE = { box() { }, quad() { } }; MUTE.s = MUTE.d = MUTE; /** a pole may go up this far from where two shops meet */
+  const R_POLE = (U, s) => U.some(u => Math.abs(Math.abs(s - u.a) - 1.35) < .5);
+  const vsign = (ch, f, s, y, w, k = 1, list = vs, r1 = r) => { // a lightbox standing out from the wall
+    const v = r1.pick(list), t = { x: f.x + f.tx * s, z: f.z + f.tz * s, tx: f.nx, tz: f.nz, nx: -f.nz, nz: f.nx }, h = w * 4;
+    ch.s.box(t, .22, .22 + w, y, y + h, -.13, .13, v.uv, [1, 1, 1], .95 * k, 'FB', [r1() < .5 ? 2 : .35 + r1() * .6, 0]);
     ch.s.box(t, .22, .22 + w, y, y + h, -.13, .13, UVW, col('#3a3a3e'), 0, 'LRTU'); ch.s.box(t, 0, .24, y + h * .15, y + h * .15 + .08, -.04, .04, UVW, col('#555'), 0, 'FBTU'); ch.s.box(t, 0, .24, y + h * .85, y + h * .85 + .08, -.04, .04, UVW, col('#555'), 0, 'FBTU');
     lm.spot(f.x + f.tx * s + f.nx * 2, f.z + f.tz * s + f.nz * 2, 8, v.c, .26 * k); return h;
   };
@@ -214,7 +218,9 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
           ch.s.wall(f, a, b, GF - .3, GF, -R, UVW, col('#4a4744'), 0);
           if (!G) { ch.s.wall(f, a, b, .14, GF - .3, -R, UVW, col(r.pick(['#a89a84', '#9aa09a', '#b0a69a'])), 0); if (b - a > 1.4) { const v = r.pick(shopSigns), w = Math.min(b - a - .4, 3); ch.s.box(f, m - w / 2, m + w / 2, 1.5, 1.5 + w / 6.4, -R, -R + .05, v, [.8, .8, .8], .1, 'F'); } if (R && u.last !== undefined) pillar(ch, B, f, A, Bb, u); continue; }
           const sh = SHOPS[G.key] || SHOPS.door, late = G.late, em = .95; G.vi.push(fr.v); fr.wall(f, a, b, .14, GF - .3, -R, uvOf(G), [1, 1, 1], em, [late, 0]);
-          if (u.stair) { ch.s.box(f, a + .1, b - .1, 2.75, 3.15, -R, -R + .12, UVW, col('#f4f0e2'), .5, 'FLRTU', [2, 0]); continue; }
+          if (u.stair) { // who's upstairs: a lit board with a line for every floor
+            ch.s.box(f, a + .1, b - .1, 2.72, 3.2, -R, -R + .12, UVW, col('#161a28'), 0, 'FLRTU'); for (let q = 0; q < 4; q++) { const y = 2.765 + q * .105, h = nookAt(f.x + q * 7.3 + a, f.z - q * 3.1), c = col(['#ff5a4a', '#ffc24a', '#5ad8ff', '#7affb0', '#ff7ac0'][h * 5 | 0]); ch.s.box(f, a + .16, a + .26, y, y + .075, -R + .12, -R + .126, UVW, c, 1.7, 'F', [2, 0]); ch.s.box(f, a + .31, a + .31 + (b - a - .5) * (.45 + ((h * 37) % 1) * .55), y + .008, y + .067, -R + .12, -R + .126, UVW, col(q % 3 === 1 ? '#ffe9c0' : '#e8f0ff'), .8, 'F', [h > .75 ? .3 : 2, 0]); }
+            continue; }
           if (ty === 'street') {
             const fa = sh.fascia[G.fi % sh.fascia.length], se = sh.sg[3] ? .85 : .75; ch.s.box(f, A + .12, Bb - .12, GF - .28, GF + .92, 0, .2, fa, [1, 1, 1], sh.light ? se : .12, 'F', [late, 0]); ch.s.box(f, A + .12, Bb - .12, GF - .28, GF + .92, 0, .2, UVW, col('#4c4a48'), 0, 'LRTU');
             if (R) { pillar(ch, B, f, A, Bb, u); ch.s.box(f, m - 1, m + 1, GF - .1, GF - .05, -1.15, -.95, UVW, col(sh.light || '#cfd8e0'), sh.light ? 2.2 : .5, 'U', [2, 0]); }
@@ -223,7 +229,8 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
           } else {
             if (sh.light) lm.spot(wx + f.nx, wz + f.nz, 7, sh.light, .5); if (sh.light && b - a > 3) ch.s.box(f, m - 1.5, m + 1.5, GF - .3, GF + .2, 0, .14, sh.fascia[G.fi % sh.fascia.length], [1, 1, 1], .7, 'FLRTU', [late, 0]);
             if (r() < .6) { const s = a + (.05 + r() * .85) * (b - a); ch.s.box(f, s, s + .3, 3.2, 3.36, 0, .5, UVW, col('#555'), 0, 'FLRTU'); ch.s.box(f, s + .04, s + .26, 3.1, 3.2, .2, .48, UVW, col('#ffc27a'), 4, 'FLRU'); lm.spot(f.x + f.tx * s + f.nx * 1.6, f.z + f.tz * s + f.nz * 1.6, 9, '#ff9d4a', .5); }
-            if (r() < .75 && b - a > 3.4) for (const e of [a + .35, b - .35]) for (let q = 0; q < 2; q++) { const s = e + (r() - .5) * .4, w = .28 + r() * .16, h = .22 + r() * .1, o = .06 + q * .02 + w / 2; ch.s.box(f, s - w / 2, s + w / 2, 0, h, o - w / 2, o + w / 2, UVW, col(r.pick(['#a5552f', '#7d7f82', '#38684a', '#c9b48a'])), 0, 'FLRT'); shrub(ch.d, f.x + f.tx * s + f.nx * o, h, f.z + f.tz * s + f.nz * o, .5 + r() * .5); }
+            const j = U.indexOf(u), nk = [a, b].map((s, i) => U[j + i * 2 - 1]?.stair ? 1 : nookAt(f.x + f.tx * s, f.z + f.tz * s)); nk.forEach((k, i) => { if (k < .72) nooks.push({ x: f.x + f.tx * (i ? b : a), z: f.z + f.tz * (i ? b : a), nx: f.nx, nz: f.nz, k, i }); });
+            if (r() < .75 && b - a > 3.4) for (const e of [a + .35, b - .35]) for (let q = 0; q < 2; q++) { const s = e + (r() - .5) * .4, w = .28 + r() * .16, h = .22 + r() * .1, o = .06 + q * .02 + w / 2, to = nk[e > (a + b) / 2 ? 1 : 0] < .72 ? MUTE : ch; to.s.box(f, s - w / 2, s + w / 2, 0, h, o - w / 2, o + w / 2, UVW, col(r.pick(['#a5552f', '#7d7f82', '#38684a', '#c9b48a'])), 0, 'FLRT'); shrub(to.d, f.x + f.tx * s + f.nx * o, h, f.z + f.tz * s + f.nz * o, .5 + r() * .5); }
           }
         }
         if (ty === 'street') {
@@ -231,7 +238,11 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
           const dens = { old: .8, ximen: 2.4, mid: 1.4, res: .75, xinyi: .25 }[d] * Math.max(1, Math.round(f.L / 7.2)); let sn = Math.floor(dens + r());
           for (let q = 0; q < sn; q++) { const s = clamp(f.L * (q + .3 + r() * .4) / sn, .3, f.L - .3), w = d === 'ximen' ? 1.05 + r() * .75 : .8 + r() * .5; let y = GF + 1.25 + r() * .8; const mx = d === 'ximen' ? 3 : 1; for (let c = 0; c < mx && y + w * 4 < top + 1; c++) { y += vsign(ch, f, s, y, w) + .35; if (r() < .45) break; } }
           if (d === 'ximen' && r() < .5 && f.L > 9) { const v = r.pick(shopSigns), y = GF + 2 + r() * 2; if (y + 2 < top) { ch.s.box(f, 1, f.L - 1, y, y + (f.L - 2) / 6.4, 0, .25, v, [1, 1, 1], 1, 'FLRTU', [.8, 0]); } }
-        } else { for (let q = 0; q < f.L / 5; q++) { const fl = r.int(0, n - 1); acUnit({ s: ch.d }, f, r() * (f.L - 1), GF + fl * FH + .35); } for (let q = 0; q < f.L / 6; q++) if (r() < .5 && n > 1) laundry({ s: ch.d }, f, r() * Math.max(.1, f.L - 2.4), GF + r.int(0, Math.min(3, n - 1)) * FH + 1.9); }
+        } else {
+          const used = []; for (let q = 0; q < f.L / 5; q++) { const fl = r.int(0, n - 1), s = r() * (f.L - 1); if (fl < 2) used.push([s - .25, s + 1.1]); acUnit({ s: ch.d }, f, s, GF + fl * FH + .35); } for (let q = 0; q < f.L / 6; q++) if (r() < .5 && n > 1) { const s = r() * Math.max(.1, f.L - 2.4), fl = r.int(0, Math.min(3, n - 1)); if (fl < 2) used.push([s - .25, s + 2.45]); laundry({ s: ch.d }, f, s, GF + fl * FH + 1.9); }
+          // small signs over the lane: the mahjong room, the dentist, the man who does teeth
+          for (let q = 0, m = f.L > 4.5 && n > 1 ? Math.floor(f.L / 7.5 + ra()) : 0; q < m; q++) for (let i = 0; i < 6; i++) { const s = .5 + ra() * (f.L - 1), w = .5 + ra() * .34, y = GF + .4 + ra() * (3.4 - w * 4); if (used.some(p => s > p[0] && s < p[1]) || R_POLE(U, s)) continue; used.push([s - 1.6, s + 1.6]); vsign(ch, f, s, y, w, .85, vs, ra); const X = f.x + f.tx * s, Z = f.z + f.tz * s; lanesigns.push([X, Z]); break; }
+        }
       } else { // shared or blind wall: only the ground part between arcades
         ch.f.wall(f, rl, f.L - rr, 0, GF, 0, fuv(F.side, 0, 0, Math.min(6, Math.max(1, f.L / 3 | 0)), 1), mul(tint, .85), 0, [0, 0]);
         if (r() < .5) for (let q = 0; q < 3; q++) acUnit({ s: ch.d }, f, r() * (f.L - 1), GF + r.int(0, n - 1) * FH + .4);
@@ -306,5 +317,5 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   for (const a of alleys) for (let t = a.a + 16; t < a.b - 16; t += r.range(3, 11)) { const o = (r() < .5 ? -1 : 1) * (a.w / 2 - .45), x = a.h ? t : a.c + o, z = a.h ? a.c + o : t; const p = { x, z, y: 0, yaw: a.h ? Math.PI / 2 : 0, c: r.pick(PAINT), ax: 1, az: 0, fall: 0, dir: 0, i: 0, slim: 1 }; p.row = [p]; if (!nearPlace(x, z, 4)) parked.push(p); }
   // promenade
   for (let z = -240; z < S0 - 15; z += 22) { if (SINKS.some(s => s.x0 < PROM.x1 - 4 && z > s.z0 - 4 && z < s.z1 + 4 || s.x0 < PROM.x1 - 4 && z + 11 > s.z0 - 4 && z + 11 < s.z1 + 4)) continue; lamps.add(PROM.x1 - 5, .14, z, Math.PI); LAMPS.push([PROM.x1 - 6.9, 6.9, z]); lm.spot(PROM.x1 - 8, z, 15, '#ffd9a8', .58); trees.add(PROM.x1 - 4, .14, z + 11, r() * 6, 1.2 + r() * .4); solid(PROM.x1 - 5.15, z - .15, PROM.x1 - 4.85, z + .15, 1.5); solid(PROM.x1 - 4.2, z + 10.8, PROM.x1 - 3.8, z + 11.2, 1.5); }
-  return { small: m => { m.layers.set(0); small.push(m); }, rooms, blds, fr, ground: g, lamps, trees, wood, fairy, parked, lights, chunks, chunk, flush, roofs, face, vsign, building, r, alleyMouth, crossing };
+  return { nooks, lanesigns, small: m => { m.layers.set(0); small.push(m); }, rooms, blds, fr, ground: g, lamps, trees, wood, fairy, parked, lights, chunks, chunk, flush, roofs, face, vsign, building, r, alleyMouth, crossing };
 }

@@ -1,5 +1,6 @@
 // Eating and drinking: menus at every place that serves food, what each dish does for you and for how long, eating with your crew, and the Food page on the phone.
 // The dishes are in dishes.js. What they look like is in plates.js.
+import './lanes.js'; // its people and machines have to be known before the menus are dealt out
 import { CITY } from './where.js';
 import { MENU, LIKES, FAVE, TREAT, ASK, REG, SHORT } from './dishes.js';
 import { plate, howTo } from './plates.js';
@@ -19,7 +20,7 @@ export const DOES = {
 };
 const each = (p, n) => n ? `${money(p)} for ${n + 1}` : money(p);
 // a place with a menu has one thing to say about it: what would you like?
-for (const k in M) if (LIFE[k]) Object.assign(LIFE[k], { do: M[k][0][5] && ['cup', 'can', 'tea', 'glass'].includes(M[k][0][5].split(' ')[0]) ? 'Order something to drink' : 'Order something to eat', p: 0, fx: undefined, menu: 1 });
+for (const k in M) if (LIFE[k]) Object.assign(LIFE[k], { do: !LIFE[k].n && k === 'xvend' ? 'Buy a drink' : M[k][0][5] && ['cup', 'can', 'tea', 'glass'].includes(M[k][0][5].split(' ')[0]) ? 'Order something to drink' : 'Order something to eat', p: 0, fx: undefined, menu: 1 });
 
 export class Eats {
   /** c: S ui snd walk rider brawl sneak posse jobs quests atlas inner record() swim */
@@ -34,8 +35,8 @@ export class Eats {
   give(k, min) { const s = min * 60; this.on[k] = Math.max(this.on[k] || 0, s); this.top[k] = Math.max(this.top[k] || 0, s); if (k === 'f') this.S.buff.full = 1; this.apply(); this.draw(); }
   // ================= at the counter =================
   order(R, L, n, zh, end) {
-    const S = this.S, k = this.walk.who(R), l = M[k], reg = this.reg(k), P = this.near(), cost = d => Math.round(d[2] * (reg ? .5 : 1)), opts = l.map(d => `${d[0]}, ${each(cost(d) * (P.length + 1), P.length)}`), text = reg ? pick(REG) : pick(ASK), a = l.map(d => `${d[0]}: ${DOES[d[3]].n.toLowerCase()} for ${d[4]} min`).join('. ') + '.';
-    this.ui.choose(n, zh, `${text} (${a})`, [...opts, 'Nothing, thanks'], i => { const d = l[i]; if (!d) return end(); const c = cost(d) * (P.length + 1); if (S.money < c) { this.ui.talk(n, zh, [pick(SHORT)], end, () => this.snd.tick()); return; } S.money -= c; if (c) this.snd.cash(); end(); this.eat(R, k, d, P); });
+    const S = this.S, k = this.walk.who(R), l = M[k], reg = this.reg(k), P = this.near(), cost = d => Math.round(d[2] * (reg ? .5 : 1)), opts = l.map(d => `${d[0]}, ${each(cost(d) * (P.length + 1), P.length)}`), text = L.n ? reg ? pick(REG) : pick(ASK) : pick(L.hi) + (reg ? ' You know which button sticks, so it\'s half price.' : ''), a = l.map(d => `${d[0]}: ${DOES[d[3]].n.toLowerCase()} for ${d[4]} min`).join('. ') + '.';
+    this.ui.choose(n, zh, `${text} (${a})`, [...opts, 'Nothing, thanks'], i => { const d = l[i]; if (!d) return end(); const c = cost(d) * (P.length + 1); if (S.money < c) { this.ui.talk(n, zh, [L.n ? pick(SHORT) : 'You haven\'t got the coins for it.'], end, () => this.snd.tick()); return; } S.money -= c; if (c) this.snd.cash(); end(); this.eat(R, k, d, P); });
   }
   /** who's eating with you */
   near() { const f = this.walk.foot, p = this.posse; return p ? p.out.filter(q => q.st === 'foot' && q.act !== 'down' && !q.leave && !q.job && (q.R || null) === (f.room || null) && hyp(q.x - f.x, q.z - f.z) < 9) : []; }
@@ -72,4 +73,4 @@ export class Eats {
     }
   }
 }
-const PLACE = { conv: 'The night mart', noodle: 'Noodle shop', tea: 'Tea stand', breakfast: 'Breakfast shop', betel: 'Drinks stand', herb: 'Herb shop', hotpot: 'Hotpot restaurant', cafe: 'Coffee shop', fruit: 'Fruit shop', xcart: 'Food cart', bakery: 'Bakery', sushi: 'Sushi belt', icecream: 'Ice cream shop', teahouse: 'Teahouse', sky: 'Sky bar', bar: 'Bar', drumgrill: 'Grill', wonton: 'Wonton shop', cnnoodle: 'Lane noodle shop' };
+const PLACE = { conv: 'The night mart', noodle: 'Noodle shop', tea: 'Tea stand', breakfast: 'Breakfast shop', betel: 'Drinks stand', herb: 'Herb shop', hotpot: 'Hotpot restaurant', cafe: 'Coffee shop', fruit: 'Fruit shop', xcart: 'Food cart', xvend: 'Vending machine', bakery: 'Bakery', sushi: 'Sushi belt', icecream: 'Ice cream shop', teahouse: 'Teahouse', sky: 'Sky bar', bar: 'Bar', drumgrill: 'Grill', wonton: 'Wonton shop', cnnoodle: 'Lane noodle shop' };
