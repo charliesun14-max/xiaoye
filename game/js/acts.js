@@ -4,6 +4,8 @@ import { THREE } from './core.js';
 import { hand, dropOf } from './pose.js';
 
 const K = ['d', 'de', 'do', 'b', 'o', 'oe', 'oo', 'n', 'h1', 'k1', 'h2', 'k2', '_', 'tw', 't', 'm'], clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ez = t => t * t * (3 - 2 * t);
+/** make a movement: seconds, [[when, pose]], more */
+export const motion = (...a) => A(...a);
 const P = o => { const V = K.map(k => o[k] || 0); V[12] = dropOf(V[8], V[9], V[10], V[11]); V[15] = o.bare ? 0 : 1; return V; };
 /** T seconds; f: [[when from 0 to 1, pose]]; loop: goes round until told to stop; prop in the hand (side 0 right, 1 left) from..to; feet: 1 if the legs are needed, so that walking off ends it */
 const A = (T, f, o = {}) => ({ T, f: f.map(([t, p]) => [t, P(o.bare ? { ...p, bare: 1 } : p)]), ...o });
