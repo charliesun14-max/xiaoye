@@ -16,6 +16,7 @@ import { Interiors } from './interiors.js';
 import { CITY } from './where.js';
 import { canvasTex, FONT } from './paint.js';
 import { SHELL, skin, DOOR, ROOM as RINK } from './rinkplan.js';
+import { garden } from './garden.js';
 
 const PI = Math.PI, H2 = PI / 2, STEEL = '#7d868e';
 /** where a few things are, for the story: [x, z] */
@@ -123,7 +124,7 @@ function shanghai({ scene, mats, city, r, live, put, at }) {
     for (const [a, b] of [[-376, -300], [-300, -236]]) { bricks(g, { x: b, z: 440, tx: -1, tz: 0, nx: 0, nz: -1 }, 0, b - a, .14, 3.2, 0, '#6a4034', '#5c382e', .4); } solid(-376, 440, -236, 441, 4); solid(-236.6, 376, -236, 441, 4); block(g, -236.6, 376, -236, 441, .1, 3, '#5c6266', 0, undefined, 'L'); }
   // the lane, half of it bricked up
   { const L = at(S.lane(14, 4), 145, -177, 0); AT.lane = L.at; pave(city, 133, -250, 157, -176, '#5a5751', 5, .146); }
-  garden(g, city, floorOf('yuyuan'), r); nanjing(g, r); ranges(put, Math.PI, .18);
+  garden({ city, s: floorOf('yuyuan'), live, scene, mats, pave }); nanjing(g, r); ranges(put, Math.PI, .18);
   cats(scene, mats, live, [['#d8893a', 143.2, -196, 0], ['#3a3a3e', 146.8, -221, 2], ['#e8e2d6', -344, 300 - 14, .4], ['#8a7a68', -334, 382, 2.6]]); put(g);
 }
 /** a landing goes down to a pontoon: something to walk on */
@@ -134,21 +135,6 @@ function elevatedRoad(g, at, S) {
       const x0 = a + 9, x1 = b - 16, n = 18, W = 6.6, y = t => .02 + (Y + .88) * (t * t * (3 - 2 * t)); for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, p = lerp(x0, x1, t0), q = lerp(x0, x1, t1), y0 = y(t0), y1 = y(t1), Q = (v0, v1, h, c, e = 0) => g.quad([p, y0 + h, v1], [q, y1 + h, v1], [q, y1 + h, v0], [p, y0 + h, v0], UVW, col(c), e, e > 1 ? ON : undefined); Q(-W, W, 0, '#3a3d42'); for (const s of [-1, 1]) { const w = [[p, 0, s * W], [q, 0, s * W], [q, y1 + 1, s * W], [p, y0 + 1, s * W]], v = w.map(m => [m[0], m[1], s * (W - .3)]); s > 0 ? g.quad(...w, UVW, col('#7d8183')) : g.quad(w[1], w[0], w[3], w[2], UVW, col('#7d8183')); s > 0 ? g.quad(v[1], v[0], v[3], v[2], UVW, col('#8d9092')) : g.quad(...v, UVW, col('#8d9092')); Q(s > 0 ? W - .3 : -W, s > 0 ? W : -W + .3, 1, '#9a9ea0'); g.limb([p, y0 + 1.04, s * W], [q, y1 + 1.04, s * W], .05, .05, col('#3f7aff'), 1.6, ON, 4); } if (k % 2) for (const v of [-.12, .12]) Q(v - .05, v + .05, .015, '#e8b53a', .05); }
       solid(x0, -W, x1, W, 8.6); const L = b + 20 - x1; at(S.elevated(L), x1 + L / 2, 0, 0); continue; }
     const a0 = i === 3 ? a + 20 : a, L0 = b - a0 + (i === X.length - 1 ? 60 : 0), n = Math.max(1, Math.round(L0 / 38)), L = L0 / n; for (let k = 0; k < n; k++) at(S.elevated(L), a0 + L * (k + .5), 0, 0); }
-}
-/** the walled garden in the Old City: a pond with a crooked bridge, a teahouse standing in the water, tiled roofs with gold light under them */
-function garden(g, city, s, r) {
-  if (!s) return; const { x0, z0, x1, z1 } = s, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, px0 = cx - 17, px1 = cx + 17, pz0 = cz - 13, pz1 = cz + 13; pave(city, x0, z0, x1, z1, '#6f6a62', 5);
-  city.ground.flat(px0, pz0, px1, pz1, .16, UVW, col('#12211d'), 0, [3, 0]); band(g, px0, pz0, px1, pz1, 0, .1, 0, '#6f6a62'); for (const [a, b, c, d] of [[px0 - .4, pz0 - .4, px1 + .4, pz0], [px0 - .4, pz1, px1 + .4, pz1 + .4], [px0 - .4, pz0, px0, pz1], [px1, pz0, px1 + .4, pz1]]) block(g, a, b, c, d, .1, .62, '#8f8a80'); // the rim
-  const H = (x, z, w, d, h, y0 = .14, up = 2.6) => { const R = col('#7a2016'); block(g, x - w / 2, z - d / 2, x + w / 2, z + d / 2, y0, y0 + .4, '#8f8a80'); for (let i = 0; i <= Math.round(w / 3); i++) for (const e of [-1, 1]) g.cyl(x - w / 2 + .3 + i * (w - .6) / Math.round(w / 3), y0 + .4, y0 + h, z + e * (d / 2 - .3), .16, .16, 9, R, .05); block(g, x - w / 2 + 1, z - d / 2 + 1, x + w / 2 - 1, z + d / 2 - 1, y0 + .4, y0 + h, '#5a2a1c'); for (const [k, f] of Object.entries(sidesOf(x - w / 2 + 1, z - d / 2 + 1, x + w / 2 - 1, z + d / 2 - 1))) { const L = k === 'N' || k === 'S' ? w - 2 : d - 2, n = Math.max(1, Math.round(L / 1.5)); for (let i = 0; i < n; i++) { const a = i * L / n + .12, b = (i + 1) * L / n - .12; g.box(f, a, b, y0 + 1, y0 + h - .5, 0, .04, UVW, col('#ffcf8a'), .95, 'F', [2, -1]); for (let q = 1; q < 4; q++) g.box(f, lerp(a, b, q / 4) - .02, lerp(a, b, q / 4) + .02, y0 + 1, y0 + h - .5, .04, .07, UVW, col('#3a1a12'), 0, 'F', [0, -2]); for (const v of [.33, .66]) g.box(f, a, b, lerp(y0 + 1, y0 + h - .5, v) - .02, lerp(y0 + 1, y0 + h - .5, v) + .02, .04, .07, UVW, col('#3a1a12'), 0, 'F', [0, -2]); } }
-    swallowRoof(g, x, z, w + 2.6, d + 2.6, y0 + h, up, '#4a4f54', '#2b2f33'); const y = y0 + h - .06, e0 = w / 2 + 1.1, e1 = d / 2 + 1.1; for (const [a, b] of [[[x - e0, y, z - e1], [x + e0, y, z - e1]], [[x + e0, y, z - e1], [x + e0, y, z + e1]], [[x + e0, y, z + e1], [x - e0, y, z + e1]], [[x - e0, y, z + e1], [x - e0, y, z - e1]]]) g.limb(a, b, .06, .06, col('#ffc24a'), 2.6, ON, 4); solid(x - w / 2, z - d / 2, x + w / 2, z + d / 2, h + 3); lm.spot(x, z, Math.max(w, d) * .9 + 5, '#ffb45a', .85); };
-  H(cx, cz, 11, 9, 5.2, .3, 3); { const y = 5.5 + 2.2; block(g, cx - 3.4, cz - 2.6, cx + 3.4, cz + 2.6, 5.4, y + 1.6, '#6a2a1c'); for (const f of Object.values(sidesOf(cx - 3.4, cz - 2.6, cx + 3.4, cz + 2.6))) g.box(f, .3, (f.tz ? 5.2 : 6.8) - .3, y - .6, y + 1.2, 0, .04, UVW, col('#ffcf8a'), 1, 'F', [2, -1]); swallowRoof(g, cx, cz, 9, 7.4, y + 1.6, 2.6, '#4a4f54', '#2b2f33'); }
-  H(cx, z0 + 8.4, 40, 9, 6, .14, 3.2); H(cx - 23.5, cz + 2, 7, 25, 5.6); H(cx + 23.5, cz + 2, 7, 25, 5.6);
-  // the bridge: nine corners, so bad luck can't follow you over. It can only go straight
-  const Z = [[px0 - .6, cz + 9], [px0 + 5, cz + 9], [px0 + 5, cz + 5], [px0 + 10, cz + 5], [px0 + 10, cz + 9.4], [cx - 1, cz + 9.4], [cx - 1, cz + 6.6], [cx + 5, cz + 6.6], [cx + 5, cz + 9.8], [cx + 11, cz + 9.8], [cx + 11, cz + 6], [px1 + .6, cz + 6]]; for (let i = 0; i < Z.length - 1; i++) { const [a, b] = Z[i], [c, d] = Z[i + 1], h = a !== c, u0 = Math.min(a, c) - .9, u1 = Math.max(a, c) + .9, v0 = Math.min(b, d) - .9, v1 = Math.max(b, d) + .9; block(g, u0, v0, u1, v1, .3 + i * .002, .66 + i * .002, '#8f8a80', 0, undefined, 'FBLRT'); level(u0, v0, u1, v1, .67); g.cube((u0 + u1) / 2, .34, (v0 + v1) / 2, u1 - u0 + .06, .05, v1 - v0 + .06, col('#ffb46a'), 1.8, ON); }
-  // the pond is a pond: keep to the bridge
-  const free = (x, z) => Z.some((p, i) => i < Z.length - 1 && x > Math.min(p[0], Z[i + 1][0]) - .8 && x < Math.max(p[0], Z[i + 1][0]) + .8 && z > Math.min(p[1], Z[i + 1][1]) - .8 && z < Math.max(p[1], Z[i + 1][1]) + .8); for (let z = pz0; z < pz1 - .01; z += 1) { let a = null; for (let x = px0 - .4; x <= px1 + .4; x += .5) { const f = free(x + .25, z + .5) || x + .5 > px1 + .4; if (!f && a === null) a = x; if (f && a !== null) { solid(a, z, x, z + 1, .9); a = null; } } }
-  for (let i = 0; i < 26; i++) { const x = lerp(px0 + 1, px1 - 1, r()), z = lerp(pz0 + 1, cz - 5.6, r()); g.cyl(x, .165 + i * .0004, .17 + i * .0004, z, .3 + r() * .3, .3 + r() * .3, 10, col(i % 2 ? '#2f5a34' : '#3a6a3a')); if (i % 4 === 0) g.ball(x, .26, z, .1, col('#ff9ac0'), .5, ON, .8, 7); }
-  for (let k = 0; k < 4; k++) { const z = pz1 + 4 + k * 3.6; if (z > z1 - 2) break; wire(g, [x0 + 3, 6, z], [x1 - 3, 6, z], .9, 10); for (let i = 0; i < 17; i++) { const t = (i + .5) / 17; lantern(g, lerp(x0 + 3, x1 - 3, t), 6 - Math.sin(t * PI) * .9 - .5, z, .95, k % 2 ? '#f2a51e' : '#e8281a'); } for (const x of [x0 + 3, x1 - 3]) g.cyl(x, .14, 6.2, z, .08, .06, 6, col('#4a2018')); } for (const x of [-20, 0, 20]) lm.spot(cx + x, pz1 + 9, 15, '#ff7a4a', .7);
 }
 /** the walking street: lamps with four arms, benches, planters, a little train with nobody in it */
 function nanjing(g, r) {
