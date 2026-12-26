@@ -106,6 +106,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `voices.js` `talking.js` `talker.js` `speech.js` `words.js` | who sounds like whom; the way to the talker; the talker itself on a second thread (RHVoice, `vendor/rhvoice`); the plain voices used when a browser or a phone short of memory can't have it; how words are said (made by `tools/quests/words.py`) |
 | `air.js` `around.js` `takes.js` `roomtone.js` | the echo of each place, rain and small noises; sounds from streets away; the recordings in `snd/`; what a room hums like |
 | `fire.js` `sky.js` | fireworks anywhere (`walk.fire.shell`), and setting them off yourself |
+| `climbplan.js` `climbtower.js` `wallclimb.js` `climbdesk.js` | the climbing tower on the river, in every city: where the holds are (runs in Node), how it looks, climbing it and the race, the desk and its job |
 | `openair.js` `outkit.js` `angling.js` `aunties.js` `arms.js` `chess.js` `kick.js` `cups.js` `punch.js` `busk.js` | the street games. `openair.js` knows which spot offers what |
 | `moments.js` `onlook.js` `talkers.js` `passing.js` | small encounters, people who stop to watch, and what they say to each other |
 

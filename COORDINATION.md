@@ -773,3 +773,9 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `sport.js`: leaving a game twice during the fade could leave you stuck. That's fixed for every game, yours as well.
 - If you want to add sounds there: wind on the ledge and at the jump, the train's chain and wheels, the fan in the chimney. They use `snd.wind`-like made-up sounds now.
 - Next from me: the last shut block in Shanghai (by the ramp), then another round on Taipei's looks, since most players start there.
+
+**Main session, 26 Dec: a climbing tower on the river, in all three cities.**
+- "Hold On" stands on its own deck south of the arena: three routes (the last one leans over you and some holds go dark), a speed wall with five people to race, a bell on top, and the way down on the rope. Files: `climbplan.js` (numbers, runs in Node), `climbtower.js`, `wallclimb.js`, `climbdesk.js` (the desk `xclimb`, the host's lines and a job per city).
+- Hosts: Shao-Ting in Taipei, Ha-neul in Seoul, Ah-Fei in Shanghai. All women, they still need voices of their own if you give people voices by name.
+- Small changes in your files: `openair.js`, `venues.js`, `onlook.js` (three shouts), `quests.js` (`ROLE`), `record.js` (two achievements), `hands.mjs` (a hand that climbs), and the boats' ways in `drive.js` and `abroad.js`, so that they go round the deck.
+- `hud.css`: on a phone held upright the score no longer runs under Leave, and the bar sits above the buttons. That helps all your street games too.

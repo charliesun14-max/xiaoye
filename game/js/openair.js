@@ -8,16 +8,18 @@ import { Kick, kickRings } from './kick.js';
 import { Cups, cupMen } from './cups.js';
 import { Punch, punchers } from './punch.js';
 import { Busk } from './busk.js';
+import { Wall } from './wallclimb.js';
+import { deskAt } from './climbdesk.js';
 import { solids } from './plan.js';
 import { STANDS } from './pudongplan.js';
 import { CITY } from './where.js';
 
-export const openSpots = street => { armTables(street); skyStalls(street); kickRings(street); cupMen(street); punchers(street); if (CITY === 'shanghai') for (const [k, x, z, a, w, D, o] of STANDS) { const c = Math.abs(Math.cos(a)) > .5, hw = (c ? w : D) / 2, hd = (c ? D : w) / 2; if (!solids.some(s => s.x0 < x + hw && s.x1 > x - hw && s.z0 < z + hd && s.z1 > z - hd && s.h > .3)) street.add(k, x, z, a, w, D, o); } };
+export const openSpots = street => { armTables(street); skyStalls(street); kickRings(street); cupMen(street); punchers(street); deskAt(street); if (CITY === 'shanghai') for (const [k, x, z, a, w, D, o] of STANDS) { const c = Math.abs(Math.cos(a)) > .5, hw = (c ? w : D) / 2, hd = (c ? D : w) / 2; if (!solids.some(s => s.x0 < x + hw && s.x1 > x - hw && s.z0 < z + hd && s.z1 > z - hd && s.h > .3)) street.add(k, x, z, a, w, D, o); } };
 
 /** which spot offers what */
-const WHERE = { xfish: ['fish'], xdance: ['aunties'], xarm: ['arm'], xchess: ['chess'], xsky: ['sky'], xkick: ['kick'], xcups: ['cups'], xpunch: ['punch'], xbusker: ['busk'] };
+const WHERE = { xfish: ['fish'], xdance: ['aunties'], xarm: ['arm'], xchess: ['chess'], xsky: ['sky'], xkick: ['kick'], xcups: ['cups'], xpunch: ['punch'], xbusker: ['busk'], xclimb: ['wall'] };
 export class OpenAir {
-  constructor(A) { this.A = A; this.all = { fish: new Angling(A), aunties: new Aunties(A), arm: new Arms(A), chess: new Chess(A), sky: new Sky(A), kick: new Kick(A), cups: new Cups(A), punch: new Punch(A), busk: new Busk(A) }; Object.assign(A.more, this.all); }
+  constructor(A) { this.A = A; this.all = { fish: new Angling(A), aunties: new Aunties(A), arm: new Arms(A), chess: new Chess(A), sky: new Sky(A), kick: new Kick(A), cups: new Cups(A), punch: new Punch(A), busk: new Busk(A), wall: new Wall(A) }; Object.assign(A.more, this.all); }
   /** one more thing to say to people at a spot */
   offers(o, R, close) { return (WHERE[R.key] || []).map(k => { const q = this.all[k].offer(R); return q && { hot: this.A.walk.jobs?.quests?.act.some(j => { const s = j.def.steps[j.i]; return s?.k === 'play' && s.g === k; }) ? 1 : .3, t: q.t, f: () => { close(o); q.f(); } }; }).filter(Boolean); }
 }

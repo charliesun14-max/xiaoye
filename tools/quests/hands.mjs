@@ -1,7 +1,12 @@
 import { thinker } from '../../game/js/xiangqi.js';
 /** where each game is, and how somebody quite good would play it */
-export const SPOT = { fish: 'xfish', aunties: 'xdance', arm: 'xarm', chess: 'xchess', busk: 'xbusker', sky: 'xsky', kick: 'xkick', cups: 'xcups', punch: 'xpunch' };
-export const HANDS = { kick: (g, was) => { const c = { x: 0, z: 0, run: 0, shoot: 0, pass: 0, steal: 0 }; if (g.st === 'fly' && !g.to) { const x = g.tx - g.me.x, z = g.tz - g.me.z; if (Math.hypot(x, z) > .12) { c.x = x * 3; c.z = z * 3; } if (g.left < .04 + (g.jit ??= Math.random() * .06)) { const k = g.row % 7 === 6 ? 'pass' : 'shoot'; if (!was[k]) c[k] = 1; g.jit = undefined; } } return c; },
+export const SPOT = { fish: 'xfish', aunties: 'xdance', arm: 'xarm', chess: 'xchess', busk: 'xbusker', sky: 'xsky', kick: 'xkick', cups: 'xcups', punch: 'xpunch', wall: 'xclimb' };
+export const HANDS = { wall: ({ w }, was) => {
+    const c = { x: 0, z: 0, run: 0, shoot: 0, pass: 0, steal: 0 }, tap = k => { if (!was[k]) c[k] = 1; }, b = w.b; if (!b) return c;
+    if (w.st === 'up' && !b.busy && w.aim) { if (w.grip < 45 && w.canRest() || w.resting && w.grip < 92) c.pass = 1; else if (w.land > .26 && w.lit2(w.aim[0])) tap('shoot'); }
+    else if (w.st === 'leap') { const [lo, hi] = w.need(); c.shoot = w.pw < (lo + hi) / 2 ? 1 : 0; } else if (w.st === 'top') { if (w.t > 1 && !w.rang) tap('shoot'); if (w.rang && w.bow <= 0 && w.t > 4) tap('pass'); }
+    else if (w.st === 'down') { const h = w.hop; if (h && h.t > h.T - .05 && h.t < h.T + .02) tap('shoot'); } else if (w.st === 'run') { const h = w.n % 2, m = b.mv[1 - h] || b.mv[h]; if (!m || m.t > .8) tap(h ? 'pass' : 'shoot'); } return c;
+  }, kick: (g, was) => { const c = { x: 0, z: 0, run: 0, shoot: 0, pass: 0, steal: 0 }; if (g.st === 'fly' && !g.to) { const x = g.tx - g.me.x, z = g.tz - g.me.z; if (Math.hypot(x, z) > .12) { c.x = x * 3; c.z = z * 3; } if (g.left < .04 + (g.jit ??= Math.random() * .06)) { const k = g.row % 7 === 6 ? 'pass' : 'shoot'; if (!was[k]) c[k] = 1; g.jit = undefined; } } return c; },
   cups: (g, was) => { const c = { x: 0, z: 0, run: 0, shoot: 0, pass: 0, steal: 0 }; if (g.palm && g.clock - g.tell > .3 && !was.pass) c.pass = 1; if (g.st === 'pick') { const d = g.at[g.ball] - g.cur; if (d && !was.x) c.x = Math.sign(d); if (!d && g.t > .4 && !was.shoot) c.shoot = 1; } if (g.st === 'ask' && g.t > .5) c.shoot = !was.shoot; return c; },
   punch: (g, was) => { const c = { x: 0, z: 0, run: 0, shoot: 0, pass: 0, steal: 0 }; if (g.st === 'power' && g.p > .86) c.shoot = !was.shoot; if (g.st === 'aim' && g.t > .5 && Math.abs(g.a) < .12) c.shoot = !was.shoot; return c; },
   busk: (g, was) => { const c = { x: 0, z: 0, run: 0, shoot: 0, pass: 0, steal: 0 }; const q = g.L.find(q => !q.hit && q.t > g.t - .05); if (q && Math.abs(q.t - g.t) < .02) c[{ b: 'shoot', s: 'pass', x: 'steal' }[q.k]] = 1; else if (g.solo() && g.e % 2 === 0 && !was.shoot) c.shoot = 1; return c; },
