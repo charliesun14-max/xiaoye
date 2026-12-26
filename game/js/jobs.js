@@ -153,7 +153,7 @@ export class Jobs {
   /** E, a click or a tap while somebody is shooting at you */
   fire() { return this.brawl.on || this.brawl.loose ? this.brawl.punch() : this.chase.on ? this.chase.shoot() : false; }
   get fighting() { return this.brawl.on || this.chase.on || !!this.brawl.loose; }
-  text(a) { if (a.id === 'punch') return this.brawl.armed || !this.brawl.on ? 'Shoot' : 'Punch'; if (a.id === 'step') return a.t; const P = a.get(); return `Talk to ${P.name}`; }
+  text(a) { if (a.id === 'punch') return this.brawl.armed || !this.brawl.on ? 'Shoot' : this.brawl.o?.ring?.cnt?.me ? 'Get up' : 'Punch'; if (a.id === 'step') return a.t; const P = a.get(); return `Talk to ${P.name}`; }
   do(a) {
     if (a.id === 'punch') { this.fire(); return; } if (a.mate) { this.crew.talk(a.mate); return; } if (a.id === 'step') { const j = a.j, s = j.do[j.i]; if (s[0] === 'round') { a.p.done = 1; const say = s.slice(3); this.ui.pop(say[j.st.n % say.length]); j.st.n++; this.snd.note?.(660 + j.st.n * 90, .2, 0, 'triangle', .6); if (j.st.pts.every(p => p.done)) this.next(j); return; } if (/photo/i.test(s[2])) this.snd.shutter?.(); this.ui.toast(s[2], s[3], 5200); this.snd.tick?.(); const hot = s[0] === 'hot'; this.next(j); if (hot) this.law.call(clamp(1 + (F.byKey[j.mem]?.f ?? 0) * .5 + (F.BRANCH.some(q => q.cap === j.mem) ? 1 : 0) | 0, 1, 3)); return; }
     this.meet(a.get());

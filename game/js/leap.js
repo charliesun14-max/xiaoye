@@ -10,14 +10,14 @@ const roof = { sedan: 1.42, taxi: 1.42, police: 1.42, coupe: 1.18, scoot: 1 };
 export class Leap {
   constructor(c) { Object.assign(this, c); this.foot.leap = this; this.n = { jump: 0, vault: 0, slide: 0, roll: 0 }; } // foot drive traffic snd S
   /** the first time you walk up against something you could go over, say how */
-  hint(dt) { const S = this.S, f = this.foot; if (S.tipLeap || S.mode !== 'ride' || !S.foot || f.armed || f.v < 2 || (this.ht = (this.ht || 0) - dt) > 0 || this.busy) return; this.ht = .3; if (this.over(this.way())) { S.tipLeap = 1; this.help?.('Space to go over it.', 'Tap Jump to go over it.'); } }
+  hint(dt) { const S = this.S, f = this.foot; if (S.tipLeap || S.mode !== 'ride' || !S.foot || f.armed || f.v < 2 || (this.ht = (this.ht || 0) - dt) > 0 || this.busy || f.room?.key === 'cnmill') return; this.ht = .3; if (this.over(this.way())) { S.tipLeap = 1; this.help?.('Space to go over it.', 'Tap Jump to go over it.'); } }
   get busy() { const f = this.foot; return !!(f.air || f.ice || f.wet || f.lp || f.kd || f.on2 || f.hop || f.room?.lift || f.duckT); }
   /** which way: where you're pushing, or where you're facing */
   way() { const f = this.foot; return f.v > .6 ? f.va : f.lock ?? f.h; }
   /** Space on foot */
   press(k) {
     if (this.foot.air) return this.foot.chute.press(); if (this.foot.ice) return this.foot.ice.press(); if (this.foot.wet) return this.foot.swim.press(); if (this.S.mode === 'ride' && !this.off?.() && this.foot.swim?.action()) { this.foot.swim.do(); return true; } { const c = this.foot.chute; if (this.S.mode === 'ride' && !this.off?.() && c?.action()) { c.do(); return true; } }
-    if (this.melee?.dodge()) return true; const f = this.foot; if (!this.S.foot || this.S.mode !== 'ride' || this.busy || this.off?.()) return false; const a = this.way(), O = this.over(a);
+    if (this.melee?.dodge() || this.foot.boxing) return true; const f = this.foot; if (!this.S.foot || this.S.mode !== 'ride' || this.busy || this.off?.()) return false; const a = this.way(), O = this.over(a);
     if (O) { const L = hyp(O.x - f.x, O.z - f.z), car = !!O.car; f.lp = { k: car ? 'slide' : 'vault', t: 0, T: clamp(.34 + L * .15, .5, .82), x0: f.x, z0: f.z, y0: f.y, x1: O.x, z1: O.z, y1: O.y, top: O.top, a, v: Math.max(3.2, f.v), at: O.at }; act(f.m, car ? 'slide' : 'vault', { T: f.lp.T }); this.snd.whoosh?.(); this.snd.step?.(0); this.n[f.lp.k]++; this.on?.(f.lp.k); return true; }
     if (f.armed && this.S.mode === 'ride' && f.guard) { f.lp = { k: 'roll', t: 0, T: .62, a, y: 0 }; f.auto = null; act(f.m, 'tuck', { T: .62 }); this.snd.whoosh?.(); this.n.roll++; this.on?.('roll'); return true; }
     f.lp = { k: 'jump', t: 0, T: 2, vy: 4.35, y: 0 }; act(f.m, f.v > 1.5 ? 'jump' : 'hopup', { T: .72 }); this.snd.step?.(0); this.n.jump++; this.on?.('jump'); return true;

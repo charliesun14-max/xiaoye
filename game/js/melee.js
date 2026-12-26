@@ -15,11 +15,11 @@ const CATCH = .36; // how long before the blow lands you can still catch it, in 
 export class Melee {
   constructor(b) { this.b = b; this.items = []; this.w = null; this.gt = 0; this.dg = 0; this.gc = 0; this.tc = 0; this.hold = null; this.cues = null; this.n = { hits: 0, counter: 0, thrown: 0, dodge: 0, armed: 0 }; this.arts = new Arts(this); }
   /** a fist fight, and you're in it */
-  get on() { const b = this.b; return b.on && !b.gunfight && !b.loose && b.S.foot && b.S.mode === 'ride'; }
+  get on() { const b = this.b; return b.on && !b.o?.ring?.lying && !b.gunfight && !b.loose && b.S.foot && b.S.mode === 'ride'; }
   get S() { return this.b.S; }
   // ================= starting and stopping =================
   start() {
-    const b = this.b, o = b.o, R = o.R || null, f = b.foot; document.body.classList.add('fists'); this.label(1); b.up.forEach((q, i) => { q.blk = !o.spar && (i % 3 === 2 || (o.tough || 0) > 1 && i % 2); }); this.gt = this.dg = this.gc = this.tc = 0; this.hold = null; if (this.items.length) return;
+    const b = this.b, o = b.o, R = o.R || null, f = b.foot; document.body.classList.add('fists'); this.label(1); b.up.forEach((q, i) => { q.blk = !o.spar && (i % 3 === 2 || (o.tough || 0) > 1 && i % 2); }); this.gt = this.dg = this.gc = this.tc = 0; this.hold = null; if (this.items.length || o.ring) return;
     const n = Math.min(3, 1 + (b.up.length > 2 ? 1 : 0) + (random() < .5 ? 1 : 0)); for (let i = 0; i < n; i++) for (let t = 0; t < 9; t++) { const a = random() * 6.28, r = rnd(2.4, 5), q = { x: f.x + sin(a) * r, z: f.z + cos(a) * r }, x0 = q.x, z0 = q.z; push(q, .3, R); if (hyp(q.x - x0, q.z - z0) > .05 || Math.abs(floorAt(q.x, q.z, R, f.y) - f.y) > .3) continue; this.drop(pick(R ? ['bottle', 'bottle', 'plank', 'pipe'] : ['bottle', 'pipe', 'plank', 'bat']), q.x, q.z, f.y); break; }
   }
   stop() { this.arts.off(); document.body.classList.remove('fists'); this.label(0); for (const q of this.b.e) if (q.hp > 0 && (q.tilt > .05 || q.st === 'held')) { if (['fly', 'floor', 'up', 'held'].includes(q.st)) q.st = 'idle'; q.hop = 0; rise(q.m); } this.let(); this.gt = this.dg = 0; this.bin(); this.cue([]); for (const i of this.items) i.t = Math.min(i.t, 6); }
@@ -60,11 +60,11 @@ export class Melee {
   }
   /** out of the way: a quick step, the way you're going, or back from whoever is nearest */
   dodge() {
-    if (!this.on || this.dg > -.25 || this.hold) return this.on; const b = this.b, f = b.foot, q = this.near()?.q; let a = f.h; if (f.real < .8) a = q ? atan2(f.x - q.x, f.z - q.z) : f.h + PI; b.lx = sin(a) * 1.9; b.lz = cos(a) * 1.9; b.lt = .26; this.dg = .36; act(f.m, 'weave'); b.snd.whoosh?.(); this.n.dodge++; const nr = q && q.st === 'wind' && q.t < .3; if (nr) { q.t = .02; b.onDeed?.('dodge'); } this.arts.slipped(nr); return true;
+    if (!this.on || this.dg > -.25 || this.hold) return this.on; const b = this.b, f = b.foot, q = this.near()?.q; let a = f.h; if (f.real < .8) a = q ? atan2(f.x - q.x, f.z - q.z) : f.h + PI; a = b.o?.ring?.aside() ?? a; b.lx = sin(a) * 1.9; b.lz = cos(a) * 1.9; b.lt = .26; this.dg = .36; act(f.m, 'weave'); b.snd.whoosh?.(); this.n.dodge++; const nr = q && q.st === 'wind' && q.t < .3; if (nr) { q.t = .02; b.onDeed?.('dodge'); } this.arts.slipped(nr); return true;
   }
   // ================= throwing =================
   throw() {
-    if (!this.on || this.tc > 0 && !(this.arts.ctr > 0)) return false; if (this.hold) return true; const b = this.b, f = b.foot; let c = null, bd = 1.9; for (const q of b.up) { const dx = q.x - f.x, dz = q.z - f.z, d = hyp(dx, dz), a = Math.abs(angDiff(f.h, atan2(dx, dz))); if (q.st === 'fly' || q.st === 'floor' || q.boss && q.st !== 'hurt') continue; if (d + a * .4 < bd + .5 && d < 1.9) { bd = d + a * .4; c = q; } }
+    if (!this.on || this.tc > 0 && !(this.arts.ctr > 0)) return false; if (this.hold) return true; const b = this.b, f = b.foot; let c = null, bd = 1.9; for (const q of b.up) { const dx = q.x - f.x, dz = q.z - f.z, d = hyp(dx, dz), a = Math.abs(angDiff(f.h, atan2(dx, dz))); if (q.st === 'fly' || q.st === 'floor' || (q.boss || q.hvy) && q.st !== 'hurt') continue; if (d + a * .4 < bd + .5 && d < 1.9) { bd = d + a * .4; c = q; } }
     if (this.arts.throw(c && !(this.w && hyp(c.x - f.x, c.z - f.z) > 1.25) ? c : null)) return true; if (!c) { act(f.m, 'grab'); this.tc = .5; b.snd.note?.(150, .07, 0, 'triangle', .18); return true; } this.bin(); f.act = null; f.h = atan2(c.x - f.x, c.z - f.z); act(f.m, 'grab', { T: .5 }); c.st = 'held'; c.did = 1; act(c.m, 'pulled', { T: .5 }); this.hold = { q: c, t: .42 }; this.tc = 2.4; b.snd.thud?.(.4); return true;
   }
   let() { const h = this.hold; this.hold = null; if (h?.q.st === 'held') { h.q.st = 'move'; h.q.t = .5; } }
@@ -89,7 +89,7 @@ export class Melee {
   hurt(q, n, a) { if (q.hp <= 0) return; q.hp -= n; if (q.hp <= 0) { q.hp = 0; q.vx = sin(a) * .5; q.vz = cos(a) * .5; const t = q.tilt; this.b.drop(q); q.tilt = t; } }
   // ================= every frame =================
   step(dt) {
-    const b = this.b, f = b.foot; b.t9 = (b.t9 || 0) + dt; this.gt -= dt; this.gc -= dt; this.tc -= dt; this.dg -= dt; this.arts.step(dt); if (this.w) wield(f.m, !f.fp); if (this.nx > 0 && (this.nx -= dt) <= 0) { f.act = { k: 13, t: 0, T: .34 }; act(f.m, 'boot'); }
+    const b = this.b, f = b.foot; b.t9 = (b.t9 || 0) + dt; this.gt -= dt; this.gc -= dt; this.tc -= dt; this.dg -= dt; this.arts.step(dt); if (this.w) wield(f.m, !f.fp); if (this.nx > 0 && (this.nx -= dt) <= 0) { f.act = { k: 13, t: 0, T: .34 }; act(f.m, b.o?.ring ? 'rboot' : 'boot'); }
     for (const i of [...this.items]) { if (Math.abs(i.vx) + Math.abs(i.vz) > .02) { const q = { x: i.x + i.vx * dt, z: i.z + i.vz * dt }; push(q, .1, b.o?.R || null); i.x = q.x; i.z = q.z; const k = Math.exp(-5 * dt); i.vx *= k; i.vz *= k; } i.t -= dt; const y = Math.max(i.y ?? 0, heightAt(i.x, i.z, (i.y || 0) + .5) + kerbAt(i.x, i.z, (i.y || 0) + .5)); i.m.position.set(i.x, y + .035, i.z); i.r.position.set(i.x, y + .012, i.z); i.r.visible = this.on && !this.w; if (i.t < 0) { this.gone(i); continue; } if (this.on && !this.w && !this.hold && hyp(i.x - f.x, i.z - f.z) < .62 && Math.abs(y - f.y) < .6) this.take(i); }
     if (!this.on) { if (this.hold) this.let(); return; } if (this.hold && (this.hold.t -= dt) < 0) this.hurl(); const C = []; for (const q of b.up) if (q.tg?.me && (q.st === 'wind' || q.st === 'hit' && !q.did)) C.push(q); this.cue(C);
   }
