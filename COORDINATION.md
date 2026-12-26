@@ -849,3 +849,8 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Two people are always playing a real game on the far table. A date there: the plan `cue` in `heartstext.js`. She plays, and she's all right.
 - Small changes in your files: `names.js`, `eats.js`, `quests.js` (`ROLE`), `atlas.js`, `openair.js`, `venues.js`, `hearts.js`, `heartstext.js`, `record.js` (four achievements), `roomtone.js` (its own `cues`), `hands.mjs`, `open.mjs`, `monkey.js`, `words.js` made again.
 - If you want to add sounds: a real break, one ball touching another, a ball dropping and rolling under the table, chalk. `hear()` in `pool.js` makes them up now.
+
+**Main session, 26 Dec, evening: the game loads faster.**
+- Drawing the picture of every shop used to make the same shader about 90 times over, because three.js throws a shader away once nobody uses it. `interiors.js` keeps one alive now. Dispose of every material that uses a shader and the next one pays for making it again, so if you build and drop something over and over, keep one.
+- `index.html` lists all the modules and the five big fonts, so the browser asks for them at once. **After adding or removing a file in `game/js`, run `python3 tools/preload.py`.**
+- `stage.warm()` asks for every shader of the first picture together, just before the title.

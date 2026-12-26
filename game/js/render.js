@@ -327,7 +327,7 @@ export function groundMaterial(decals) {
             a*=1.+(smoothstep(.62,.95,g)*1.1-smoothstep(.45,.1,g)*.4)*exp(-D*.09); // stone in the tar
             for(int i=0;i<2;i++){ vec2 q=i<1?wp:wp.yx+7.3; float id=floor(q.x/7.+.5),l=q.y/9.+h21(vec2(id,3.+float(i)))*5.,h=h21(vec2(id,floor(l))+float(i)*31.),e=fract(l),b=mix(.010,.026,step(.8,h)); a*=1.-u*step(.5,h)*smoothstep(0.,.12,e)*smoothstep(1.,.8,e)*.6*(1.-smoothstep(b,b+w,abs(q.x-id*7.)))*min(1.,b*2./w); } // cracks across and along, the wide ones filled with tar
             { vec2 c=floor(p/vec2(19.,27.)),q=(fract(p/vec2(19.,27.))-.5)*vec2(19.,27.); float h=h21(c+5.); if(h>.5){ vec2 r=vec2(.45+h21(c+7.)*.8,1.+h21(c+9.)*2.4); if(h>.75)r=r.yx; q=abs(q-(vec2(h21(c+11.),h21(c+13.))-.5)*9.)-r; float o=max(q.x,q.y); a*=1.-u*.2*(1.-smoothstep(0.,w,o)); a*=1.-u*.5*(1.-smoothstep(.022,.022+w,abs(o)))*min(1.,.044/w); } } // where somebody dug it up and closed it again
-            a*=1.-.30*u*smoothstep(.62,.8,n2)*smoothstep(.5,.7,n1); } // oil, and years of tires
+            a*=1.-.17*u*smoothstep(.42,.86,texture2D(uNoise,p*.093+.41).g)*smoothstep(.34,.72,n1)*(.7+.6*n2); } // oil, and years of tires: wide and soft, or it looks like camouflage in the sun
           if(uSun>0.)a=mix(a,(a*.4+dot(a,vec3(.3,.55,.15))*vec3(.63,.6,.55))*1.42,uSun); // dry tar in daylight: paler than by night, and grey, not blue
           gloss=.55;
         } else if(k<1.5){ // paving slabs
@@ -567,6 +567,8 @@ export class Stage {
     c.copy(cam, false); c.matrixAutoUpdate = true; c.position.copy(cam.position).applyMatrix4(V.M); c.quaternion.setFromRotationMatrix(this.m4.extractRotation(V.M)).multiply(cam.quaternion); c.up.set(0, 1, 0); c.updateMatrixWorld(); const k = this.rm0.copy(U.uRM.value); U.uRM.value.multiply(V.I); V.sky.position.copy(c.position);
     for (const o of on) o.visible = false; r.render(scene, c); U.uRM.value.copy(k); for (const o of on) o.visible = true; for (const o of off) o.visible = false; r.autoClear = false; r.render(scene, cam); r.autoClear = true; for (const o of off) o.visible = true;
   }
+  /** ask for every shader the first picture needs in one go, so that the driver can make them side by side */
+  async warm(scene, cam) { const r = this.r; try { r.setRenderTarget(this.main); await Promise.race([r.compileAsync(scene, cam), new Promise(f => setTimeout(f, 6000))]); } catch { /* the first picture makes them itself */ } r.setRenderTarget(null); }
   render(scene, cam, hide, reflect) {
     this.r.info.reset();
     if (reflect) this.mirror(scene, cam, hide);

@@ -50,7 +50,7 @@ export class Interiors {
     const open = R.house !== undefined ? R.house : R.dim ? .3 : R.late > 1.5 || R.late <= 0 || R.lit ? 1 : 1 - clamp((late - R.late + .02) / .04, 0, 1) * .72; B.on += (open - B.on) * (R.fresh ? .06 : 1); B.mat.uniforms.uOn.value = B.on; return B;
   }
   hide(R) { if (!R.shown) return; R.shown = 0; const B = R.built; this.scene.remove(B.g); if (B.keep?.m) this.scene.remove(B.keep.m); this.live.delete(R); this.front(R, 1); this.hook?.(R, 0); }
-  drop(R) { this.hide(R); const B = R.built; if (!B) return; B.g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); B.mat.dispose(); B.keep?.m?.geometry.dispose(); R.built = null; }
+  drop(R) { this.hide(R); const B = R.built; if (!B) return; B.g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); if (this.held === null) this.held = B.mat; else B.mat.dispose(); B.keep?.m?.geometry.dispose(); R.built = null; }
   /** swap the picture on the wall for the room behind it, or back */
   front(R, on) { if (R.shut) R.shut.visible = !!on; if (!this.fr || !R.vi.length) return; const p = this.fr.geometry.attributes.position; for (const v of R.vi) { for (let i = 0; i < 4; i++) p.array[(v + i) * 3 + 1] = on ? this.fy[v + i] : -90; p.addUpdateRange((v) * 3, 12); } p.needsUpdate = true; }
   setFronts(m) { this.fr = m; this.fy = new Float32Array(m.geometry.attributes.position.count); for (let i = 0; i < this.fy.length; i++) this.fy[i] = m.geometry.attributes.position.getY(i); }
@@ -70,8 +70,9 @@ export class Interiors {
   bake(r, size) {
     const [cx, cy] = slotGrid, W = size, HH = size / 2, w = W / cx, h = HH / cy, rt = new THREE.WebGLRenderTarget(W, HH, { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthBuffer: true }); rt.texture.anisotropy = 8;
     const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(), E = 7.5, y0 = 0, y1 = 3.62, wid = 7.2; sc.matrixWorldAutoUpdate = true; r.setRenderTarget(rt); r.setClearColor(0x2a2624, 1); r.clear(); const ac = r.autoClear; r.autoClear = false;
+    this.held = null; // the first room's material stays until the last picture is taken: once nobody uses a shader three.js throws it away, and every room would make it again
     slots.forEach((s, i) => { const W2 = s.w || (s.key === 'stair' ? 1.6 : wid), R = Interiors.rec({ key: s.key, v: s.v, seed: 41 + i, x: -W2 / 2, z: 0, fy: 0, yaw: 0, w: W2, D: s.D || 6.4 }); const B = this.build(R); sc.add(B.g); let m; if (B.keep) { m = person({ hair: '#17141a', shirt: '#e8e4da', pants: '#2a2d38', ...B.keep.look }); m.material = person.indoor(B.mat.uniforms); m.position.set(B.keep.x, 0, B.keep.z); m.rotation.y = B.keep.yaw; sc.add(m); }
       const n = .2, k = n / E, cyy = 1.75; cam.position.set(0, cyy, E); cam.projectionMatrix.makePerspective(-W2 / 2 * k, W2 / 2 * k, (y1 - cyy) * k, (y0 - cyy) * k, n, 40); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.layers.enable(1); cam.updateMatrixWorld(); rt.viewport.set((i % cx) * w, (i / cx | 0) * h, w, h); r.setRenderTarget(rt); r.render(sc, cam); sc.remove(B.g); if (m) { sc.remove(m); m.geometry.dispose(); } R.shown = 0; this.live.delete(R); this.drop(R); });
-    r.autoClear = ac; r.setClearColor(0, 1); r.setRenderTarget(null); trim(r, rt); letGo(r, this.sheet.tex); this.rt = rt; return rt.texture;
+    this.held?.dispose(); this.held = undefined; r.autoClear = ac; r.setClearColor(0, 1); r.setRenderTarget(null); trim(r, rt); letGo(r, this.sheet.tex); this.rt = rt; return rt.texture;
   }
 }
