@@ -3,6 +3,7 @@ import { clearRun } from './yardtext.js';
 import { THREE, GB, M, rng, col, clamp, lerp, damp, TAU, angDiff, UVW } from './core.js';
 import { VR, HR, slabs, MARKET, heightAt, kerbAt, collide, exists, drivable, isMarket, W0, E0, S0, SINKS, BRIDGE, solidsNear } from './plan.js';
 import { MAP } from './maps.js';
+import { strolls } from './pudongplan.js';
 import { material, U } from './render.js';
 import { solidGeo, glassGeo } from './wheels.js';
 import { carGlass, coarse } from './bodywork.js';
@@ -110,6 +111,7 @@ const dogGeo = () => { const g = new GB(), w = [1, 1, 1], k = col('#1a1618'), S 
 const SHIRT = DRESS.shirts.map(col), PANTS = DRESS.pants.map(col);
 /** while somebody talks: is this in the picture, and nearer than they are? m is how wide it is, from its middle */
 const veiled = (V, x, z, m) => { const ex = x - V.x, ez = z - V.z, t = ex * V.ux + ez * V.uz, o = Math.abs(ex * V.uz - ez * V.ux); return t > -m && t < V.L - .25 + (m > 1 ? m * .5 : 0) && o < Math.max(0, t) * V.w + m; };
+const FAR = CITY === 'shanghai';
 export class Crowd {
   constructor(scene, nWalk = 150, nMarket = 90, nCross = 34, nJog = 10) {
     const looks = DRESS.looks;
@@ -130,6 +132,7 @@ export class Crowd {
     if (p.cr) { // someone waiting to cross
       const l = []; for (const v of VR) for (const h of HR) if (Math.hypot(v.c - px, h.c - pz) < 85 && !v.far && meets(v, h) && drivable(p.hz ? v : h, p.hz ? h.c + 20 : v.c + 20)) l.push([v, h]); if (!l.length) { p.ready = 0; return; } const [v, h] = r.pick(l); p.hz = r() < .5 ? 1 : 0; const A = p.hz ? v : h, B = p.hz ? h : v, side = r() < .5 ? -1 : 1; p.c = B.c + side * (B.w / 2 + 1.2 + r() * (A.mid > 8 ? 1.6 : 2.5)); p.a = A.c - A.w / 2 - .7 - r() * .9; p.b = A.c + A.w / 2 + .7 + r() * .9; if (p.hz ? p.b > E0 + 7 || p.a < W0 - 8 : Math.abs(p.c) > 460) { p.ready = 0; return; } p.d = r() < .5 ? -1 : 1; p.t = p.d > 0 ? p.a : p.b; p.go = 0; p.wt = r() * .9; p.cs = Math.max(1.25, (p.b - p.a) / 11.4); p.ready = 1; return; }
     if (p.mk) { p.stand = r() < .42; p.side = r() < .5 ? -1 : 1; p.d = r() < .5 ? -1 : 1; p.s = r.range(MARKET.a + 4, MARKET.b - 4); p.lane = MARKET.h ? p.stand ? r.range(.6, 6.4) : r.range(2.4, 6.6) : p.stand ? 4.75 : r.range(2.7, 4.4); if (p.stand) { const near = () => this.p.some(q => q !== p && q.mk && q.stand && q.ready && q.side === p.side && Math.abs(q.lane - p.lane) < .8 && Math.abs(q.s - p.s) < .8); for (let k = 0; k < 40 && near(); k++) { p.s += .85; if (p.s > MARKET.b - 4) p.s = MARKET.a + 4; } } p.ready = 1; return; }
+    if (px < -560 && FAR) { const L = strolls((x, z) => !solidsNear(x, z).some(s => s.h > .3 && !(s.lo > 2.2) && x > s.x0 - .5 && x < s.x1 + .5 && z > s.z0 - .5 && z < s.z1 + .5)); for (let q = 0; q < 10; q++) { const l = r.pick(L), t = r.range(l.a, l.b), x = l.hz ? t : l.c, z = l.hz ? l.c : t, d = Math.hypot(x - px, z - pz); if (d > 105 || !first && d < 40) continue; Object.assign(p, { hz: l.hz, a: l.a, b: l.b, c: l.c, t, d: r() < .5 ? -1 : 1, ready: 1, out: r() < .5 ? 1 : -1, hd: 0 }); return; } p.ready = 0; return; }
     for (let q = 0; q < 12; q++) { const s = r.pick(this.slabs), lane = q < 6 && r() < .2, E = ['S', 'E', 'N', 'W'].filter(k => s.edge[k] === (lane ? 'alley' : 'street')); if (!E.length) continue; const k = r.pick(E), sw = s.block.sw[k] || 3.6, inn = lane ? -1.4 - r() * 1.3 : sw - 1.05 + r() * .5; /* some of them cut through the back lanes */ const h = k === 'S' || k === 'N'; const a = h ? s.x0 : s.z0, b = h ? s.x1 : s.z1, t = r.range(a + 1, b - 1), c = k === 'S' ? s.z1 - inn : k === 'N' ? s.z0 + inn : k === 'E' ? s.x1 - inn : s.x0 + inn; const x = h ? t : c, z = h ? c : t, d = Math.hypot(x - px, z - pz); if (d > 105 || (!first && d < 45)) continue; Object.assign(p, { hz: h, a: a + .9, b: b - .9, c, t, d: r() < .5 ? -1 : 1, ready: 1, out: lane ? 0 : k === 'S' || k === 'E' ? 1 : -1, hd: p.mate && !lane && !p.dog && Math.random() < .3 ? 1 : 0 }); return; }
     p.ready = 0;
   }

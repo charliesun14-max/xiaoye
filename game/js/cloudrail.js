@@ -101,7 +101,7 @@ export class CloudRail extends Out {
   view() { return [V(0, 2, 0), V(0, 2, 1), 60]; }
   won(G) { return G.n >= G.all * .5; }
   told(o) {
-    const G = o.G, r = this.A.rec, old = r.b.rail || 0, w = this.A.walk, all = G.n === G.all, p = this.pic; o.prize = all ? 600 : G.n >= G.all * .75 ? PRICE : 0; if (G.pts > old) r.b.rail = G.pts; w.jobs.quests?.played?.('rail', G.pts); w.did('Cloud Rail'); if (all) w.did('every light on the Cloud Rail');
+    const G = o.G, r = this.A.rec, old = r.b.rail || 0, w = this.A.walk, all = G.n === G.all, p = this.pic; if (all) this.tw.record?.()?.add?.('rail', 1); o.prize = all ? 600 : G.n >= G.all * .75 ? PRICE : 0; if (G.pts > old) r.b.rail = G.pts; w.jobs.quests?.played?.('rail', G.pts); w.did('Cloud Rail'); if (all) w.did('every light on the Cloud Rail');
     const pic = p ? ` They took your picture on the way down: ${p.up ? 'both arms in the air' : abs(p.side) > .5 ? 'leaning out as if somebody had called you' : 'both hands on the bar'}, ${p.loud ? 'mouth wide open' : p.up ? 'hair straight up' : 'eyes shut'}.` : '';
     return `${G.pts} points, ${G.n} of ${G.all} lights, and ${Math.round(G.top * 3.6)} kilometers an hour at the bottom.${G.pts > old && old ? ` Your old best was ${old}.` : ''}${pic}${all ? ' Auntie Shen comes out from behind the desk to look at you.' : o.prize ? ' "Three out of four? That one\'s on the house," says Auntie Shen.' : ''}`;
   }

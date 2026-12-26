@@ -1,6 +1,8 @@
 // Where each of the newer activities lives. The first room is the one the guide light goes to; the others have one too.
 // The main session puts the machine or table in. Until a room has one (an act with the game's id), quests.js lets you ask whoever runs the place.
 export const VENUES = {
+  // up in Shanghai's towers
+  rail: ['cnpearl'], ledge: ['cnledge'], jump: ['cnbridge'], fly: ['cnspiral'],
   // out in the street, with the people who do it every night (openair.js)
   fish: ['xfish'], aunties: ['xdance'], arm: ['xarm'], chess: ['xchess'], sky: ['xsky'], kick: ['xkick'], cups: ['xcups'], punch: ['xpunch'], busk: ['xbusker'],
   // kitchens and counters

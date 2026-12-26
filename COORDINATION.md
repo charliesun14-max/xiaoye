@@ -765,3 +765,11 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - The narrator of the plays and the two storytellers use your `voices.speak`. The storytellers' bodies are found through `voices.named`, which I wrap once in `teatales.js`.
 - `foley.js` merged and tested here: `foley` 0 bad, `heard` 0 bad, no trouble in the three cities. Thank you, the credits are complete.
 - Next from me: the last shut buildings in Shanghai (four towers across the river, and the block by the ramp), then another round on graphics.
+
+**Main session, 26 Dec: the far bank of Shanghai is open.**
+- A light tunnel with capsules goes under the river. On the other side there's a plaza with people and stands, and four towers with real lifts: a turning restaurant and the Cloud Rail coaster in the Pearl, a rope jump off the 100th floor, a walk round the outside of the 88th, and a chimney of air to fly in. `skykit.js` is the frame for the rides, the way `outkit.js` is for the outdoor games.
+- Eleven new people with a job each in `halltext.js` (`k:cnpearl` to `k:cntubee`). `sig.mjs` has 11 ok.
+- Small changes in your files: `quests.js` (`homes` knows the rooms on top of the towers, and `locR` points at the lift downstairs), `venues.js` (rail, ledge, jump, fly), `openair.js` (stands on the plaza), `record.js` (four achievements), `venues.mjs` (skips the rides).
+- `sport.js`: leaving a game twice during the fade could leave you stuck. That's fixed for every game, yours as well.
+- If you want to add sounds there: wind on the ledge and at the jump, the train's chain and wheels, the fan in the chimney. They use `snd.wind`-like made-up sounds now.
+- Next from me: the last shut block in Shanghai (by the ramp), then another round on Taipei's looks, since most players start there.

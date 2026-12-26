@@ -30,3 +30,12 @@ export const TUBE = {
   west: { kiosk: { x: -646, z: 29, yaw: -H2, w: 10, D: 8, H: 3.6 }, deck: { x: -652, z: 34, w: 16, D: 8.6, H: 4.2 }, stop: -644 },
   east: { kiosk: { x: -357, z: 40, yaw: H2, w: 10, D: 7.4, H: 3.6 }, deck: { x: -368, z: 34, w: 16, D: 8.6, H: 4.2 }, stop: -360 },
 };
+
+/** where people walk about over there: straight lines with nothing in the way. free(x, z) says whether somebody could stand there */
+let runs = null;
+export function strolls(free) {
+  if (runs) return runs; runs = []; const go = (hz, c, a, b) => { let s = null; for (let t = a; t <= b + .01; t += .7) { const ok = t <= b - .7 && free(hz ? t : c, hz ? c : t); if (ok) s ??= t; else if (s !== null) { if (t - s > 15) runs.push({ hz, c, a: s, b: t - .7, n: t - s }); s = null; } } };
+  for (const [x0, z0, x1, z1] of OPEN) { for (let z = z0 + 3; z < z1 - 2; z += 4.3) go(1, z, x0 + 2.5, x1 - 3); for (let x = x0 + 3; x < x1 - 2; x += 4.3) go(0, x, z0 + 2.5, z1 - 2.5); } return runs;
+}
+/** and who has set up there: [what, x, z, which way, w, D, more] */
+export const STANDS = [['xcart', -622, -8, Math.PI / 2, 2.8, 2.4, { v: 0 }], ['xcart', -652, 74, Math.PI, 2.8, 2.4, { v: 1 }], ['xbusker', -606, 24, -Math.PI / 2, 6, 5, { v: 1 }], ['xphoto', -599, -30, -Math.PI / 2, 5, 4], ['xphoto', -599, 62, -Math.PI / 2, 5, 4], ['xwish', -650, -98, 0, 2.6, 2.2], ['xdance', -632, 152, Math.PI, 9, 8.5], ['xfish', -592.2, 96, -Math.PI / 2, 3.6, 2.6], ['xfish', -592.2, 172, -Math.PI / 2, 2.2, 2.6], ['xchess', -664, 128, Math.PI / 2, 3, 3, { gap: .9 }], ['xblanket', -752, -56, Math.PI / 2, 2.8, 2.2], ['xcart', -806, -92, 0, 2.8, 2.4, { v: 4 }], ['xlotto', -746, -96, -Math.PI / 2, 2.2, 1.8], ['xbusker', -822, -52, Math.PI / 2, 5.5, 5, { v: 0 }], ['xphoto', -752, -132, 0, 5, 4]];

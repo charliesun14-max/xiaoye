@@ -6,7 +6,7 @@
 // route: the way the blue truck goes from the ferry, along the creek, over it, back along Beijing Road and over the old steel bridge to the warehouse
 export const P = { arrive: [62, -251.4, 1.5708], truck: [-300, 373.4, 1.5708], creek: [157, -174.8, -1.5708], dock: [-345, 404, 0], ferry: [-399.2, 404, 3.1416], route: [[-75, 372], [-72, 364], [-72, 264], [-78, 257], [-320, 257], [-325, 264], [-325, 360], [-322, 372]] };
 export const SPOTS_SHANGHAI = {
-  arrive: [62, -247.6, 'The parking lot'], lane: [145.6, -244.4, 'The last house on the lane'], laneEnd: [145, -175, 'The mouth of the lane'], noodle: [162.2, -177.6, 'The noodle shop'], ferryW: [-354.4, 404, 'The Qinhuangdao Road ferry'], ferryE: [-590, 130, 'The Qichangzhan ferry'],
+  arrive: [62, -247.6, 'The parking lot'], lane: [145.6, -244.4, 'The last house on the lane'], laneEnd: [145, -175, 'The mouth of the lane'], noodle: [162.2, -177.6, 'The noodle shop'], ferryW: [-354.4, 404, 'The Qinhuangdao Road ferry'], pearl: [-673, 6, 'The Pearl'], plaza: [-756, -44, 'The plaza under the towers'], gate: [-767, -122, 'The Sky Gate'], farwalk: [-604, -62, 'The river walk by the Pearl'], ferryE: [-590, 130, 'The Qichangzhan ferry'],
   creek: [-100, 377.6, 'The warehouses on Suzhou Creek'], whouse: [-312, 380, 'The warehouse on Yangshupu Road'], dock: [-338, 414, 'The loading dock'], bund: [-352, 110, 'The river walk on the Bund'], customs: [-322.4, 82, 'The Customs House'], shiliupu: [-352, -236, 'The old docks at Shiliupu'], renmin: [-20, -246, 'Renmin Road'], office: [-222.6, -62.2, 'The freight company on Sichuan Road'],
 };
 export const FOLK_SHANGHAI = {

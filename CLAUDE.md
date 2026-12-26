@@ -86,6 +86,8 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `sport.js` `hoops.js` `soccer.js` `batting.js` `pitch.js` `arena.js` | the arena on the river: the matches you play, and the hall and deck they're in |
 | `rink.js` `rinkice.js` `rinkplan.js` `rinktext.js` `rooms_rink.js` | Silver Hall Ice in Seoul: skating, jumps, spins, a program with marks, races, the ice machine, the other skaters, a date on the ice. `G.rink()` |
 | `gardenplan.js` `garden.js` `rooms_garden.js` `gardenlife.js` | the Shanghai garden: pond, crooked bridge, teahouse and four halls, koi you can feed. `G.gardens()` reaches all of it (`.pots .riddles .bugs .shades .tales`) |
+| `pudong.js` `pudongplan.js` `towerlights.js` `rooms_pudong.js` `pudonglife.js` `tunnel.js` | the far bank of Shanghai: the plaza (who walks where: `strolls`, `STANDS`), the light on the towers, the rooms in and on top of them, their lifts, the capsules under the river |
+| `skykit.js` (`High`) with `railplan railtrack cloudrail` / `jumpplan skyjump` / `ledgeplan skyledge` / `skyfly` | the four rides in those towers: Cloud Rail, the rope jump, the walk round the 88th floor, the chimney of air. The `*plan.js` files are numbers only and run in Node |
 | `pitchpot.js` `riddles.js` `cricket.js` `bug.js` `teatales.js` | arrows into a pot, 24 lantern riddles and a duel, cricket fights with your own crickets, two storytellers with lutes |
 | `shadow.js` `shadowplays.js` `shadowsheet.js` `shadowart.js` | the shadow theater: three plays as lists of beats, the engine that runs them, and the leather puppets |
 | `millplan.js` `rooms_mill.js` `ringside.js` `ringtext.js` | The Iron Cloth, the boxing club in Shanghai's old cotton mill: bouts to watch and bet on, seven fighters to beat, defending the belt, the count, the camera in the ring. The fight itself is `brawl.js` and `melee.js` with `ring` set. How each fighter fights is `STY` and `CARD` in `ringtext.js`. `G.mill()` |
@@ -132,6 +134,7 @@ They need Node and Playwright with Chromium.
 | `node tools/moveshoot.cjs` | shooting while moving with real fingers, keys and mouse; the elevator panel; two things with one name in the page |
 | `node tools/zf.cjs out hub street rooms up shops tops story` | surfaces fighting for one plane, with pictures in `tools/shots` |
 | `tools/near.js` | things that stand between the camera and you: `NEAR(from, n)` goes through the rooms |
+| `CITY=shanghai PART=0/8 node tools/zf.cjs out towers` | surfaces fighting for one plane in the towers. `near.js` with `NEARONLY='^cn'` looks at the same rooms, `towers.js` rides their lifts, and `monkey.js` with `MONKEYS=['tower']` plays the four rides at random |
 | `CUT=60000 bash tools/s.sh pl_ "\|$(cat tools/planes.js)" 'a\|PLANES(1)'` | the exact list of indoor faces that share a plane and that a player could see, for every kind of room |
 | `CITY=seoul bash tools/s.sh mk "a\|$(sed '1,3d' tools/monkey.js);MONKEY(7,70)"` (one `|`, no backslash) | somebody pressing everything at random for 70 seconds: what throws, what gets stuck, whether you can still see yourself. Seed 7; try others |
 | `CITY=taipei node tools/hang.cjs 7 45` | the same random player (seed, seconds). If the game locks up it stops the page and prints the function it was stuck in |
