@@ -66,6 +66,7 @@ void main(){
   else if(k==9.){ vec2 q=vUv; float t=uTime*.25; vec2 g=q*vec2(3.,1.6); float w=sin(g.x*2.+t*3.+sin(g.y*3.-t*2.)*1.4)+sin(g.y*4.-t*2.3+g.x); vec3 m=.5+.5*cos(vec3(0.,1.9,3.8)+w*1.3+t); float gr=smoothstep(.0,.35,q.y)-.35*step(q.y,.18+.05*sin(q.x*40.+t*8.)); vec2 px=q*vec2(160.,90.),f=fwidth(px); c=m*m*(.35+.8*gr)*(1.-.25*seam(px,.1,f))*vC.a*nt; }
   else if(k==10.){ float q=texture2D(uNoise,vW.xz*.6).b; a*=.75+.5*q; c=a*(L+vec3(.7,.75,.7)*.5*nt); }
   else { c=a*(L+own*nt)+mix(uHor,uZen,.4)*F*.12; e=a*max(vC.a,0.)*nt; }
+  if(uSun>.001){ float m=max(c.r,max(c.g,c.b)); if(m>.62)c*=mix(1.,(.62+(m-.62)/(1.+(m-.62)*2.2))/m,uSun); } // a white ship in the sun is white, not a lamp
   gl_FragColor=vec4(fogged(c+e,vW),1.);
 }`;
 export const party = { value: 0 };

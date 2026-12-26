@@ -94,7 +94,7 @@ export class Air {
     // rain
     const set = (n, v) => { const q = this.L[n]; if (v > .002 || q) this.loop(n).g.setTargetAtTime(v, t, .4); }, out = !inn; this.wet = max(rain, (this.wet || 0) - dt / 90); const wall = this.k === 'alley' || this.k === 'street'; set('drop', out ? rain * (box ? .05 : .3) : rain * .035); set('puddle', out && !box ? max(rain * .16, (e.wet > .7 ? 1 : 0) * this.wet * .03) : 0); set('roof', box ? rain * .55 : out && wall ? rain * .2 : inn ? rain * (R.up ? .16 : .06) : 0); set('gutter', out && !box && wall ? min(.2, this.wet * .22) : 0);
     if (!takes.c) takes.start(s); this.leakStep(dt, inn); if (!playing) return; if (!inn) this.lap(me.x, me.y || 0); if (inn !== this.was) { if (this.was !== undefined && foot && !(inn ? R : this.wasR)?.up) this.door(inn ? R : this.wasR, inn); this.was = inn; } if (inn) this.wasR = R;
-    if (out && foot && (this.ft -= dt) < 0) this.ft = this.folk({ rain, hour: e.hour }) ? rnd(5, 13) : 1.5; if (out && (this.pt -= dt) < 0) { this.pt = rnd(5, 14); this.pass(); }
+    if (out && foot && (this.ft -= dt) < 0) this.ft = this.folk({ rain, hour: e.eve }) ? rnd(5, 13) : 1.5; if (out && (this.pt -= dt) < 0) { this.pt = rnd(5, 14); this.pass(); }
     // you, out of breath
     const v = foot ? abs(f.v || 0) : 0; this.run = clamp(this.run + (v > 4.6 ? dt : -dt * 1.5), 0, 16); if (this.run > 6 && (this.puff -= dt) < 0 && !V.main) { this.puff = v > 4.6 ? .62 : .9; V.wire(); if (V.vol > .01 && V.on.length < 4) V.crying(voiceOf('You'), 'pant', null, clamp((this.run - 5) / 9, 0, 1) * .34); }
   }

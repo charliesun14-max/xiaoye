@@ -141,17 +141,17 @@ export class Safe {
   do(a) {
     const id = a.R.safe, H = HOMES[id], S = this.S, V = this.V, B = this.brawl; if (!this.has(id)) { this.ui.pop('This isn\'t your place. Not yet.'); this.snd.tick?.(); return; } if (this.jobs.fighting) { this.ui.pop('Not while they\'re shooting at you'); return; }
     if (a.id === 'acts') { this.book(); return; }
-    if (a.id === 'bed') return this.sleep(id, H);
+    if (a.id === 'bed') { const h = this.env.hour; if (this.S.free && h > 21 && h < 31) return this.ask(H, 'It\'s ' + (h < 24 ? 'late' : h < 29 ? 'very late' : 'getting light') + '. How long do you want to sleep?', [['Till eight in the morning', () => this.sleep(id, H, 32)], ['All day, till it\'s dark again', () => this.sleep(id, H, 18.6)], ['Just stay up']]); return this.sleep(id, H); }
     if (a.id === 'closet') return this.ask(H, 'Your clothes. Some of these were hers.', [['Another jacket', () => { this.walk.body('take'); this.walk.fx('jacket'); this.walk.wait(() => this.do(a), 900); }], ['Different hair', () => { this.walk.fx('hair'); this.walk.wait(() => this.do(a), 900); }], ['Paint the scooter', () => { this.walk.fx('paint'); this.walk.wait(() => this.do(a), 900); }], ['That\'s fine', null]]);
     const g = V.guns || ['pistol'], load = k => { for (const q of g) B.mag[q] = this.full(q); if (k) B.kind = k; this.snd.rack?.(); this.snd.tick?.(); this.walk.body('take'); this.ui.pop(`${GUN[B.kind]}, loaded`); };
     this.ask(H, V.vest ? 'Everything\'s clean and loaded. You\'ve already got the vest on.' : 'Everything\'s clean and loaded. There\'s a vest on the hook, and it\'s heavy.', [...Object.keys(GUN).filter(k => g.includes(k)).map(k => [`Take ${GUN[k].replace(/^Your/, 'your')}`, () => load(k)]), ...(V.vest ? [] : [[`Put on the vest, ${this.money(400)}`, () => { if (this.walk.pay(400)) { V.vest = 1; this.save(); this.ui.pop('Two extra hearts, until you go down'); } }]]), ['Close it', null]]);
   }
   full(k) { return GUNS[k]?.mag; }
   ask(H, t, o) { const S = this.S, W = this.walk; S.mode = 'talk'; this.world.frozen = true; document.body.classList.add('talking'); this.ui.choose(H.n, H.zh, t, o.map(q => q[0]), i => { S.mode = 'ride'; this.world.frozen = false; document.body.classList.remove('talking'); o[i][1]?.(); }); }
-  sleep(id, H) {
+  sleep(id, H, to = 0) {
     const S = this.S, V = this.V, e = document.getElementById('black'), dream = !(V.slept ||= {})[id], W = this.walk; if (this.law.heat > 2) { this.ui.pop('They\'re too close. Lose a few of them first'); return; } this.world.frozen = true; S.mode = 'talk'; document.body.classList.add('talking'); e.classList.add('on');
-    const up = () => { S.mode = 'ride'; this.world.frozen = false; e.classList.remove('on'); document.body.classList.remove('talking'); this.ui.pop(S.free && this.env.hour < 18.7 ? 'You slept all day. It\'s evening' : V.rest0 ? 'Saved. You\'re rested' : 'Saved'); };
-    W.wait(() => { this.law.clear(); V.home = id; V.rest0 = !V.rest; V.rest = 1; V.slept[id] = 1; for (const k of V.guns || []) this.brawl.mag[k] = this.full(k); if (S.free) { const h = this.env.hour; this.env.hour = h > 24.5 ? 18.6 : h + 3; S.dawn = 0; } this.save(); this.walk.did('sleep'); if (dream) this.ui.talk('Asleep', '夢', H.dream, up, () => 0); else W.wait(up, 900); }, 900);
+    const up = () => { S.mode = 'ride'; this.world.frozen = false; e.classList.remove('on'); document.body.classList.remove('talking'); this.ui.pop(S.free && to === 32 ? 'You slept till eight. The city\'s already up' : S.free && this.env.hour < 18.7 ? 'You slept all day. It\'s evening' : V.rest0 ? 'Saved. You\'re rested' : 'Saved'); };
+    W.wait(() => { this.law.clear(); V.home = id; V.rest0 = !V.rest; V.rest = 1; V.slept[id] = 1; for (const k of V.guns || []) this.brawl.mag[k] = this.full(k); if (S.free) { const h = this.env.hour; this.env.hour = to || (h > 24.5 ? 18.6 : h + 3); S.dawn = to ? 1 : 0; } this.save(); this.walk.did('sleep'); if (dream) this.ui.talk('Asleep', '夢', H.dream, up, () => 0); else W.wait(up, 900); }, 900);
   }
   /** somewhere to go, for the arrows and the card in the corner */
   goal(id) { const H = HOMES[id]; if (!H?.R) return null; if (this.walk.foot.room === H.R && this.S.foot) { this.jobs.track = 'main'; return null; } return { R: H.R, Fl: H.Fl, name: H.n }; }
