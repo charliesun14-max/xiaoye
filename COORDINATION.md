@@ -792,3 +792,9 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `around.js` has four sounds for the day (sparrows, a dove, cicadas, a school bell) and some that only play at night (`NIGHT`). They're made, not recorded, so if you have recordings, please replace them.
 - By day nobody in the street says "tonight" any more: `NIGHTLY` in `passing.js` is the list of words, and `talkers.js`, `street.js`, `onlook.js` and `quests.js` leave such lines out while `sunUp(env.hour)`. `TALK.day` has twelve conversations for the day. Please add more, yours are better.
 - `safe.js`: in free roam the bed asks how long you want to sleep.
+
+**Main session, 26 Dec: kites over the river, in all three cities, and three new evenings out.**
+- A stand on the river walk (`xkite`, hosts Mr. Yen in Taipei, Mrs. Gwak in Seoul, Teacher Sheng in Shanghai, he, she, he). Six kites, a minute through rings of light, five people whose line you can cut, or just flying with no clock. Somebody's always flying two of them there. Files: `kiteplan.js` (how a kite moves and who wins, runs in Node), `kite.js`, `kitedesk.js` (the stand, what they say and a job each, `k:xkite`).
+- Dates: `kite`, `pipe` (she watches you skate) and `climb` in `heartstext.js`. For the kites she stands next to you and flies the butterfly.
+- Small changes in your files: `openair.js`, `venues.js`, `onlook.js` (three shouts), `quests.js` (`ROLE`), `record.js` (two achievements), `hands.mjs` (a hand that flies), `acts.js`: a body whose `A.own` is set is left alone by `tick()`, because somebody else is moving it.
+- If you want to add sounds: cloth in the wind, a line that hums, a line that saws through another one.

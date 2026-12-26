@@ -261,7 +261,7 @@ const sticks = (a, m, V) => { if (!a.st) { const g = geo('dish:sticks'); if (!g 
 /** every frame, everybody who's doing anything */
 export function tick(dt) {
   for (const m of on) {
-    const a = m.A, V = a.V; if (!m.parent) { if (!a.n && !a.idle && !a.base) on.delete(m); continue; } if (!m.visible) { a.t += a.n ? dt : 0; if (a.n && !a.loop && a.t > a.T) { const f = a.then; a.n = null; a.then = null; f?.(); } continue; }
+    const a = m.A, V = a.V; if (a.own) continue; /* somebody else is moving this body (kite.js) */ if (!m.parent) { if (!a.n && !a.idle && !a.base) on.delete(m); continue; } if (!m.visible) { a.t += a.n ? dt : 0; if (a.n && !a.loop && a.t > a.T) { const f = a.then; a.n = null; a.then = null; f?.(); } continue; }
     const code = m.code || 0, busy = code >= 10, walk = busy ? 0 : clamp((code - .12) * 4, 0, 1); if (busy && !ACTS[a.n]?.war) { a.n = null; a.q.length = 0; }
     if (a.n) { a.t += dt; if (a.until && (a.until -= dt) <= 0) { a.until = 0; a.loop = 0; a.t = a.T; } if (a.t >= a.T) { if (a.loop) a.t %= a.T; else { const f = a.then; a.n = null; a.then = null; f?.(); } } if (a.n && ACTS[a.n].feet && walk > .5) { a.n = null; } }
     if (!a.n && a.q.length) { const [n, o] = a.q.shift(); act(m, n, o); } if (!a.n && !busy && a.idle && !a.base && walk < .1 && (a.next -= dt) < 0) { const n = a.idle[Math.random() * a.idle.length | 0]; act(m, n, { T: ACTS[n].loop ? 4 + Math.random() * 4 : 0 }); a.next = a.gap * (.6 + Math.random() * .9); }

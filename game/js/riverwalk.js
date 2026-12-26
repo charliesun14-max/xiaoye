@@ -9,6 +9,7 @@ import { SHINY, WOOD, STEEL } from './kit.js';
 import { LIFE } from './life.js';
 import { CITY } from './where.js';
 import { yardAt } from './yardtext.js';
+import { SITE as KITE } from './kiteplan.js';
 
 const PI = Math.PI, pick = a => a[Math.random() * a.length | 0], C = { taipei: ['#14dcff', '#ff2a9a', '#ffc26a'], seoul: ['#5aa8ff', '#e8f2ff', '#8a5aff'], shanghai: ['#ffb45a', '#ffd9a0', '#ff5a3a'] }[CITY];
 const SEAT = .47, MID = -.78; // how high the boards are, and how far back
@@ -38,7 +39,7 @@ const THINK = {
 
 export function buildRiverwalk({ scene, mats, street }) {
   const g = new GB(), r = rng(909), c = C.map(h => col(h)), ON = [2, -2], y = .148, x0 = PROM.x0, z0 = PROM.z0 + 4, z1 = PROM.z1 - 4;
-  const free = (x, z, m) => !yardAt(x, z, m + .4) && !SINKS.some(s => x > s.x0 - m - 1 && x < s.x1 + m + 1 && z > s.z0 - m - 1.6 && z < s.z1 + m + 1.6) && !street.list.some(R => x > R.rect[0] - m && x < R.rect[2] + m && z > R.rect[1] - m && z < R.rect[3] + m) && !solidsNear(x, z, m + 1).some(s => x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m), gate = (z, m) => PIERS.some(p => p.x1 === x0 && z > p.z0 - m && z < p.z1 + m);
+  const free = (x, z, m) => !yardAt(x, z, m + .4) && !SINKS.some(s => x > s.x0 - m - 1 && x < s.x1 + m + 1 && z > s.z0 - m - 1.6 && z < s.z1 + m + 1.6) && !street.list.some(R => x > R.rect[0] - m && x < R.rect[2] + m && z > R.rect[1] - m && z < R.rect[3] + m) && !solidsNear(x, z, m + 1).some(s => x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m), kites = (z, m) => { const t = (z - KITE[CITY].z) * KITE[CITY].k; return t > -6.4 - m && t < 15.4 + m; }, gate = (z, m) => kites(z, m) || PIERS.some(p => p.x1 === x0 && z > p.z0 - m && z < p.z1 + m);
   // benches first: the lines go round them
   let n = 0; for (let z = z0 + 11, i = 0; z < z1 - 8; z += 6) { const x = x0 + 3.3; let ok = !gate(z, 3); for (let a = -1.6; a <= 1.6 && ok; a += .8) for (let b = -1.6; b <= 1.6 && ok; b += .8) ok = free(x + a, z + b, .35); if (!ok) continue; street.add(i % 5 < 3 ? 'xbench' : 'xseat', x, z, -PI / 2, 2.6, 1.4, { gap: .5 }); i++; n++; z += 14; }
   // round beds with a lit rim to sit on, down the middle
