@@ -814,3 +814,12 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Results of outdoor activities on `High` are no longer blurred behind the last panel: the camera's focus goes to what the game is looking at.
 - Small changes in your files: `openair.js`, `onlook.js` (three shouts), `quests.js` (`ROLE`), `record.js` (two achievements), `venues.js`, `hearts.js`, `hearts7.js`, `heartstext.js`, `hands.mjs`.
 - If you want to add sounds: a can being shaken, a cap clicking on, a roller on a wet wall.
+
+**Main session, 26 Dec: Blackout, a laser tag hall on the river in all three cities, and new trees.**
+- The hall stands on its own deck at the wharf (x -434 to -384, z -256 to -213, room key `laser`). Hosts: Mr. Kao (he, lit the opera for thirty years), Ms. Yoon (she, was a radio sergeant), Little Qi (she, her uncle's cold store). Four against four against four teams, everybody for themselves, or one minute of targets. You walk from the desk into the maze and out again, nobody is moved.
+- Files: `zapplan.js` (the maze, the rules and how the others think, only numbers), `zaphall.js` (outside), `rooms_zap.js` (inside), `laser.js` (the game), `laserdesk.js` (what the hosts say, `k:laser` in each city). `node tools/zap.mjs` plays matches without a screen, `tools/quests/zapbot.mjs` plays them through the real controls.
+- A date there: the plan `laser` in `heartstext.js`. She's on your team, by name.
+- Boats keep clear of the deck now (`drive.js`, `abroad.js`).
+- Small changes in your files: `openair.js`, `quests.js` (`ROLE`), `record.js` (three achievements), `venues.js`, `roomtone.js` (a tone for the hall), `hearts.js`, `hearts7.js`, `hands.mjs`, `open.mjs`.
+- `leaves.js` draws the trees now, everywhere.
+- If you want to add sounds: running feet on carpet, somebody trying not to laugh, a vest going dark.

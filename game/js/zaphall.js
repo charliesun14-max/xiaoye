@@ -68,7 +68,7 @@ export function buildZap(scene, mats, city) {
   LAMPS.push([S.x + 3, y + 3, S.z - DOOR.x], [S.x + 3, y + 3, S.z - 26]);
   // ---- the room, and what you see of it from far off
   const Bd = { I: [F.x0, F.z0, F.x1 + .1, F.z1], pil: [], land: 1, d: 'mid', rooms: [], arena: 1, zap: 1 }, R = Interiors.rec({ key: 'laser', x: S.x, z: S.z, yaw: S.yaw, w: S.w, D: S.D, H: S.H, fy: y + .02, seed: 47, big: 1, bare: 1, lit: 1, late: 0, b: Bd }); Bd.rooms.push(R); city.rooms.push(R); solid(...Bd.I, T).b = Bd;
-  const s = new GB(); s.box(f, DOOR.x - DOOR.hw, DOOR.x + DOOR.hw, y, y + DOOR.h, -.12, -.06, UVW, col('#1a1430'), .5, 'F', ON); s.box(f, SLIT[0], SLIT[1], y + SLIT[2], y + SLIT[3], -.12, -.06, UVW, col('#1c1440'), .7, 'F', ON); for (let i = 0; i < 9; i++) { const u = lerp(SLIT[0] + 1, SLIT[1] - 1, i / 8); s.box(f, u - .05, u + .05, y + SLIT[2], y + SLIT[3], -.06, -.04, UVW, mix(i / 8), 1.8, 'F', ON); } R.shut = new THREE.Mesh(s.build(), mats.c); scene.add(R.shut);
+  const s = new GB(); s.box(f, DOOR.x - DOOR.hw, DOOR.x + DOOR.hw, y, y + DOOR.h, -.12, -.06, UVW, col('#1a1430'), .5, 'F', ON); s.box(f, SLIT[0], SLIT[1], y + SLIT[2], y + SLIT[3], -.12, -.06, UVW, col('#1c1440'), .7, 'F', ON); for (let i = 0; i < 9; i++) { const u = lerp(SLIT[0] + 1, SLIT[1] - 1, i / 8); s.box(f, u - .05, u + .05, y + SLIT[2], y + SLIT[3], -.06, -.04, UVW, mix(i / 8), 1.8, 'F', ON); } R.nzh = NAMES[0]; R.shut = new THREE.Mesh(s.build(), mats.c); scene.add(R.shut);
   return { mesh: add(g, mats.c, 'Blackout'), words: add(q, M, 'signs of Blackout'), room: R };
 }
 void sin; void cos; void PI;
