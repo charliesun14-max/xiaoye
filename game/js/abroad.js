@@ -21,7 +21,7 @@ export const TITLE = {
 }[CITY];
 const SIGHTS = {
   seoul: [
-    { id: 's:gate', art: '<path d="M6 34q8 2 12-8h44q4 10 12 8M18 26l4-10h36l4 10M20 34v8h40v-8M10 42h60v32H10zM30 74V60q10-12 20 0v14"/>', x: -172, z: -196, zh: '남대문', en: 'The south gate', fact: 'It was the main way into the old walled city. In 2008 a man who was angry about his property money set fire to it. It took five years to rebuild.' },
+    { id: 's:gate', art: '<path d="M6 34q8 2 12-8h44q4 10 12 8M18 26l4-10h36l4 10M20 34v8h40v-8M10 42h60v32H10zM30 74V60q10-12 20 0v14"/>', x: -172, z: -185.6, zh: '남대문', en: 'The south gate', fact: 'It was the main way into the old walled city. In 2008 a man who was angry about his property money set fire to it. It took five years to rebuild.' },
     { id: 's:stream', art: '<path d="M12 16v58M68 16v58M12 34h56M22 74q8-14 0-26M44 74q6-12 0-26M28 52h8M30 60h9M27 68h10M52 48v26"/>', x: 117.2, z: 24, zh: '청계천', en: 'The stream', fact: 'For thirty years there was a highway on top of it. They tore the highway down and let the water back out in 2005.' },
     { id: 's:sewoon', art: '<path d="M8 74V22h64v52M8 50h64M8 34h64M16 26v4M26 26v4M36 26v4M46 26v4M56 26v4M16 40v6M28 40v6M40 40v6M52 40v6M20 50v24M40 50v24M60 50v24"/>', x: 161, z: 112, zh: '세운상가', en: 'Sewoon Sangga', fact: 'People used to say that if you gave the men in here enough time, they could build you a submarine. Most of them are over sixty now.' },
     { id: 's:tower', art: '<path d="M40 4v18M35 22h10l5 8-5 8H35l-5-8zM36 38l-4 24M44 38l4 24M6 74q16-16 34-12 18-4 34 12"/>', x: -230, z: -30, zh: '남산', en: 'Namsan', fact: 'You can see the river from up here, and the hills all the way round. The city used to stop at this one. Now it\'s in the middle.' },

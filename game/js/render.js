@@ -335,7 +335,9 @@ export function groundMaterial(decals) {
         else if(k<3.5){ gloss=1.; }
         else if(k<4.5){ float b1=texture2D(uNoise,p*vec2(2.7,.9)).g,b2=texture2D(uNoise,p.yx*vec2(3.1,1.1)+.37).b,b=max(b1,b2); a*=(.55+.7*n2)*mix(1.,.45+1.25*smoothstep(.35,.8,b),detail)*mix(vec3(1.),vec3(1.32,1.08,.6),smoothstep(.45,.75,n1)*.55); gloss=0.; } // blades, and drier patches
         else { vec2 q=p*.62,fq=fp*.62; a*=(.9+.16*mix(.5,h21(floor(q)),cel(fq)))*(1.-seam(q,.01,fq)*.35); gloss=.7;
-          if(vX.y>.5){ // the river walk: a dark row every eighth slab, and two bands of small stones that wind round each other. By night there are lights set into them
+          if(vX.y>2.5){ // the fountains: dark granite with a groove every half meter, and water standing on it
+            vec2 sq=p*2.,fs=fp*2.; a*=(.82+.3*mix(.5,h21(floor(sq)+3.),cel(fs)))*(1.-seam(sq,.02,fs)*.55); gloss=1.; }
+          else if(vX.y>.5){ // the river walk: a dark row every eighth slab, and two bands of small stones that wind round each other. By night there are lights set into them
             float by=fract(q.y/8.)*8.,f1=clamp(min(by,1.-by)/fq.y+.5,0.,1.),w=vX.y>1.5?length(p-vec2(-706.0,6.0))-39.:p.x+357.,t=vX.y>1.5?atan(p.y-(6.0),p.x-(-706.0))*9.:p.y*.2;
             a*=1.-.34*mix(f1,.125,smoothstep(.35,.9,fq.y));
             float s1=abs(w+1.6*sin(t)),s2=abs(w-1.6*sin(t)),fw=max(length(fp),.001),k1=min(1.,.8/fw),r1=clamp((.4-s1)/fw+.5,0.,1.)*k1,r2=clamp((.4-s2)/fw+.5,0.,1.)*k1; vec2 sq=p*7.; float gr=mix(1.,.72+.5*h21(floor(sq)),cel(fp*7.));
@@ -345,6 +347,7 @@ export function groundMaterial(decals) {
         }
         float puddle=smoothstep(.60-.22*uWet,.74-.16*uWet,n1*.8+n2*.2)*step(.5,gloss*2.);
         float wet=clamp(uWet*(.42+.2*n2)+puddle*uWet*1.1,0.,1.)*step(.01,gloss);
+        if(k>4.5&&k<5.5&&vX.y>2.5){puddle=max(puddle,.35+.65*smoothstep(.3,.62,n2));wet=.92;}
         vec3 V=normalize(cameraPosition-vW); float c=max(V.y,0.);
         float F=.03+.97*pow(max(1.-c,0.),5.);
         float rs; float lod;
@@ -359,6 +362,7 @@ export function groundMaterial(decals) {
         } else {
           dist=(vec2(n2,n3)-.5)*mix(.016,.004,puddle);
           if(uRain>.05&&D<38.) dist+=(ripple(p*2.2,uTime*1.3)+ripple(p*3.1+9.,uTime*1.7+.4))*.022*uRain*(.35+puddle);
+          if(k>4.5&&k<5.5&&vX.y>2.5&&D<45.) dist+=(ripple(p*1.7,uTime*1.5)+ripple(p*2.6+5.,uTime*1.9+.3))*.02;
           rs=wet*(.16+.07*uRain+.84*sqrt(F))*mix(.62+.18*uRain,1.,puddle); lod=mix(4.2-uWet*1.3,1.1,puddle);
         }
         vec3 lg=lightAt(vW,N,1.); { float b=dot(a*lg,vec3(.3,.6,.1)); lg/=1.+max(b-.4,0.)*1.75; } /* pale stone in the headlights keeps its joints and doesn't burn out */
