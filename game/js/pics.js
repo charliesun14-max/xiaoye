@@ -4,6 +4,7 @@ import { fit as fit0, canvasTex, FONT } from './paint.js';
 import { print, cost } from './print.js';
 import { MENU } from './dishes.js';
 import { CITY } from './where.js';
+import { PASTE } from './pasteup.js';
 
 const N = 2048, NH = 4096, R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 const px = (g, s, x, y, size, c, al = 'left', fam = '700 {}px NS') => { g.font = fam.replace('{}', size); g.fillStyle = c; g.textAlign = al; g.textBaseline = 'middle'; g.fillText(print(s), x, y); };
@@ -102,6 +103,7 @@ const tag = (i, c1, c2, c3) => [384, 176, (g, w, h) => {
 }];
 const stickers = [320, 128, (g, w, h) => { [...WALLS[1], ...WALLS[1]].forEach((t, i) => { const x = 6 + (i % 4) * 78 + (i * 37 % 9), y = 6 + (i / 4 | 0) * 62 + (i * 53 % 11), [a, b] = [['#f7f3e6', '#c4161c'], ['#f7d417', '#1b1b1b'], ['#e8f0f8', '#1a4a9a'], ['#f4c4d0', '#7a1230']][(i * 3 + (i >> 2)) % 4]; if (i === 6) return; g.save(); g.translate(x + 33, y + 24); g.rotate(Math.sin(i * 7.3) * .09); R(g, a, -33, -22, 66, 44); fit(g, t, 0, -8, 58, 22, 'sans', b); for (let j = 0; j < 7; j++) R(g, b, -27 + j * 8, 8, 5, 8); if (i % 3 === 1) { g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.moveTo(34, 23); g.lineTo(6, 23); g.lineTo(34, -4); g.fill(); } g.restore(); }); }];
 Object.assign(PICS, { tag0: tag(0, '#ffd21f', '#ff3d8a', '#2a6cff'), tag1: tag(1, '#e8f4ff', '#1f9aff', '#ff4a2a'), tag2: tag(2, '#ff5a2a', '#ffe14a', '#6a2aff'), stickers });
+Object.assign(PICS, PASTE);
 function hills2(g) { g.fillStyle = '#3f7a4a'; g.beginPath(); g.moveTo(140, 88); g.lineTo(164, 48); g.lineTo(184, 74); g.lineTo(208, 40); g.lineTo(236, 88); g.fill(); }
 
 /** { tex, uv: {name: [u0,v0,u1,v1]}, asp: {name: w/h} } */

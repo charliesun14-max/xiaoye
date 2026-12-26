@@ -24,7 +24,7 @@ export class High extends Out {
   /** set the camera: eye, to and up are world places. k below 1 is still on its way from where you stood */
   shoot(cam, dt, soft = 14) {
     M0.lookAt(this.eye, this.to, this.up); Q0.setFromRotationMatrix(M0); if (this.fresh) { this.q.copy(Q0); this.fresh = 0; } else this.q.slerp(Q0, 1 - Math.exp(-dt * soft)); let f = this.fv + (cam.aspect < 1 ? 16 : 0); A0.copy(this.eye); Q0.copy(this.q); if (this.k < 1) { A0.lerpVectors(this.eye0, this.eye, this.k); Q0.copy(this.q0).slerp(this.q, this.k); f = lerp(this.f0, f, this.k); }
-    cam.position.copy(A0); cam.quaternion.copy(Q0); cam.up.copy(UP); if (Math.abs(cam.fov - f) > .05) { cam.fov = this.k < 1 ? f : damp(cam.fov, f, 6, dt); cam.updateProjectionMatrix(); } this.A.eye.copy(A0); this.A.look.copy(A0);
+    cam.position.copy(A0); cam.quaternion.copy(Q0); cam.up.copy(UP); if (Math.abs(cam.fov - f) > .05) { cam.fov = this.k < 1 ? f : damp(cam.fov, f, 6, dt); cam.updateProjectionMatrix(); } this.A.eye.copy(A0); this.A.look.copy(this.to).sub(this.eye).add(A0);
   }
   view() { return [V(0, 2, 0), V(0, 2, 1), 60]; }
   /** back into the room, at x and z of it, looking yaw */

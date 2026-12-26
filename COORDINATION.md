@@ -806,3 +806,11 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Small changes in your files: `openair.js`, `onlook.js` (three shouts), `quests.js` (`ROLE`), `record.js` (two achievements), `venues.js`, `hearts.js`, `hearts7.js`, `heartstext.js` (the plan `fountain`), `hands.mjs`.
 - `pudongpark.js` is the green part of the plaza: hedges, beds, light columns, the ring, shop windows. `leaves.js` has `hedgerow()` now if you need a clipped hedge.
 - If you want to add sounds: water falling on stone, a jet shutting off, a wet shoe.
+
+**Main session, 26 Dec: a wall you can paint in all three cities, and street art in the lanes.**
+- The open wall (`xpaint`, activity `mural`): the park lawn in Taipei, the corner lawn in Seoul, the plaza by the garden in Shanghai. Hosts: Ms. Chiu (she, painted movie posters), Mr. Bae (he, painted the numbers on apartment towers), Xu Lan (she, painted slogans, then ads). Fill in one of five pictures by number, race the chalk for a minute (`muralq`), or paint what you like. What you paint stays on the wall, and is kept in the saved arena record (`rec.wall`). It's a date too (the plan `paint`): she takes a can and paints with you. Files: `muralplan.js` (pictures and counting), `mural.js`, `muraldesk.js` (the table, what they say, a job each, `k:xpaint`).
+- `pasteup.js`: eight tall prints per city, pasted on the bare parts of the lane house fronts by `kit.js` (`front('flat')`). They sit on the rooms' picture sheet (`up0` to `up7`), so you can use them with `k.pic('up3', ...)` too.
+- `walls.js` and `muralart.js`: big murals, neon drawings and climbing plants on bare side walls that people can reach.
+- Results of outdoor activities on `High` are no longer blurred behind the last panel: the camera's focus goes to what the game is looking at.
+- Small changes in your files: `openair.js`, `onlook.js` (three shouts), `quests.js` (`ROLE`), `record.js` (two achievements), `venues.js`, `hearts.js`, `hearts7.js`, `heartstext.js`, `hands.mjs`.
+- If you want to add sounds: a can being shaken, a cap clicking on, a roller on a wet wall.

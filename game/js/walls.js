@@ -2,7 +2,7 @@
 import { THREE, GB, col, rng, sidesOf, UVW, TAU } from './core.js';
 import { material } from './render.js';
 import { canvasTex } from './paint.js';
-import { solid, solidsNear } from './plan.js';
+import { solid, solidsNear, afoot } from './plan.js';
 import { lm } from './city.js';
 import { bush } from './leaves.js';
 import { CARE, sheets } from './lean.js';
@@ -27,17 +27,18 @@ const LINES = {
 export const KIND = { taipei: ['bird', 'bowl', 'cat', 'scooters', 'words', 'waves'], seoul: ['tiger', 'bowl', 'cat', 'waves', 'words', 'bird'], shanghai: ['koi', 'bowl', 'cat', 'crane', 'words', 'waves'] }[CITY];
 
 const uv = ([x, y, w, h], a = 0, b = 0, c = 1, d = 1) => { const i = 1.6, W = w - i * 2, H = h - i * 2; return [(x + i + W * a) / 2048, 1 - (y + i + H * (1 - b)) / 2048, (x + i + W * c) / 2048, 1 - (y + i + H * (1 - d)) / 2048]; };
-const open = (x, z) => !solidsNear(x, z).some(s => s.h > 1.6 && !(s.lo > 2.2) && x > s.x0 - .1 && x < s.x1 + .1 && z > s.z0 - .1 && z < s.z1 + .1);
+const open = (x, z) => afoot(x, z) && !solidsNear(x, z).some(s => s.h > 1.6 && !(s.lo > 2.2) && x > s.x0 - .1 && x < s.x1 + .1 && z > s.z0 - .1 && z < s.z1 + .1);
 
-/** every stretch of side wall at least three meters long with room to stand in front of it */
+/** every stretch of side wall at least three meters long with room to stand in front of it, where people can get to */
 export function bare(blds) {
   const out = []; for (const B of blds) { const F = sidesOf(B.x0, B.z0, B.x1, B.z1); for (const k of ['S', 'E', 'N', 'W']) { if (B.faces[k] === 'street' || B.faces[k] === 'alley') continue; const f = F[k]; let a = null; for (let s = 0; s <= f.L + .01; s += .5) { const ok = s < f.L && [.8, 1.8, 2.8].every(o => open(f.x + f.tx * s + f.nx * o, f.z + f.tz * s + f.nz * o)); if (ok && a === null) a = s; if ((!ok || s + .5 > f.L) && a !== null) { const b = ok ? f.L : s - .5; if (b - a >= 3) out.push({ f, a: a < .6 ? 0 : a, b, top: B.y0, i: out.length }); a = null; } } } } return out;
 }
 
 export function buildWalls({ scene, mats, city }) {
+  const W = bare(city.blds); if (!W.length) return { list: [], boards: [], all: 0 };
   const tex = canvasTex(sheet(CARE ? 1024 : 2048)), M = material({ map: tex }), r = rng(9091), cells = new Map(), list = [], boards = []; sheets.push(tex);
   const at = (x, z) => { const k = Math.floor(x / 150) + ',' + Math.floor(z / 150); return cells.get(k) || cells.set(k, { q: new GB(), g: new GB() }).get(k); }; let n = 0, turn = 0;
-  for (const S of bare(city.blds)) {
+  for (const S of W) {
     const { f, a, b } = S, L = b - a, H = S.top - .05, mid = (a + b) / 2, P = (s, o, y) => [f.x + f.tx * s + f.nx * o, y, f.z + f.tz * s + f.nz * o], { q, g } = at(...[P(mid, 0, 0)].map(p => [p[0], p[2]])[0]), art = L >= 6.4, brick = art || r() < .55, T = brick ? TILE.brick : TILE.plaster, k = .94 + r() * .1, tint = [k, k, k];
     const pic = (R, s0, s1, y0, y1, o, em = 0, c = [1, 1, 1]) => q.wall(f, s0, s1, y0, y1, o, uv(R), c, em, em ? ON : [0, 0]), bx = (s0, s1, y0, y1, o0, o1, c, em = 0, fc = 'FTLRU') => g.box(f, s0, s1, y0, y1, o0, o1, UVW, typeof c === 'string' ? col(c) : c, em, fc, em ? ON : [0, 0]);
     // the wall itself, a square of two and a half meters at a time
