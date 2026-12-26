@@ -5,6 +5,7 @@ import { VR, HR, LMRECT, MARKET, slabs, PROM, solid, solids, alleys, isMarket, h
 import { MAP } from './maps.js';
 import { CITY } from './where.js';
 import { F, fuv, SHOPS } from './paint.js';
+import { HALLS } from './poolplan.js';
 import { PLACES, nearPlace } from './places.js';
 import { slotUV } from './kit.js';
 import { furnish, waterTank } from './roofs.js';
@@ -66,7 +67,7 @@ export function buildCity(scene, mats, sheets, seed = 2024) {
   const asphalt = col('#404247'), pave = { old: col('#8d8078'), ximen: col('#8b8a8c'), mid: col('#86888a'), xinyi: col('#9a9894'), res: col('#858783') };
   /** a flat piece of ground with the streams cut out of it. what goes over them is built with them, in water.js */
   const cut = (x0, z0, x1, z1, f, l = SINKS) => { const s = l[0]; if (!s) return f(x0, z0, x1, z1); const a = Math.max(x0, s.x0), b = Math.min(x1, s.x1), c = Math.max(z0, s.z0), d = Math.min(z1, s.z1), n = l.slice(1); if (a >= b || c >= d) return cut(x0, z0, x1, z1, f, n); if (x0 < a) cut(x0, z0, a, z1, f, n); if (b < x1) cut(b, z0, x1, z1, f, n); if (z0 < c) cut(a, z0, b, c, f, n); if (d < z1) cut(a, d, b, z1, f, n); };
-  const WANT = CITY === 'taipei' ? Object.values(PLACES).filter(p => p.shop || p.id === 'hospital') : MAP.shops || [];
+  const WANT = [...CITY === 'taipei' ? Object.values(PLACES).filter(p => p.shop || p.id === 'hospital') : MAP.shops || [], { shop: 'cues', npc: HALLS[CITY] }];
   const Z0 = N0 - 40, Z1 = MAP.quayEnd ? MAP.quayEnd + 34 : S0 + 40; cut(PROM.x1, Z0, E0 + 40, Z1, (a, b, c, d) => g.flat(a, b, c, d, 0, UVW, asphalt, 0, K(0)));
   cut(-900, -700, PROM.x0, 700, (a, b, c, d) => g.flat(a, b, c, d, -.02, UVW, col('#0d1a22'), 0, K(3)), SHORE ? [SHORE] : []);
   if (SHORE) { const s = SHORE; g.flat(s.x0, s.z0, s.x1, s.z1, 0, UVW, asphalt, 0, K(0)); g.quad([s.x1, -.6, s.z1], [s.x1, -.6, s.z0], [s.x1, 0, s.z0], [s.x1, 0, s.z1], UVW, col('#8a877f'), 0, K(1)); } // the pavement's own curb goes on from there

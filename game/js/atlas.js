@@ -20,6 +20,8 @@ import { MAP } from './maps.js';
 import { NAMES } from './arenaplan.js';
 import { NAMES as ZAP } from './zaphall.js';
 import { SITES as KART } from './kartplan.js';
+import { HALLS as POOLS } from './poolplan.js';
+import { HALL } from './pooltext.js';
 import { $ } from './ui.js';
 
 const hyp = Math.hypot, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -118,6 +120,7 @@ export class Atlas {
     if (this.ship) this.add('ride', SX + 38, SZ - 60, 'Cruise terminal', `The ${NAME.en} sails for ${Object.values(CITIES).filter(c => c !== CITIES[CITY]).map(c => c.n).join(' and ')}`, { zh: '郵輪碼頭', big: 1, c: '#2fb0ff' });
     if (this.arena) { const r = this.arena.rec.w; this.add('play', -396, 50.2, NAMES[CITY][1], `Basketball, five against five. ${r.hoops > 4 ? 'You\'re the champions' : `You\'ve beaten ${r.hoops || 0} of 5 teams`}`, { zh: NAMES[CITY][0], big: 1 }); this.add('play', -423, 79, 'Five-a-side pitch', `Soccer, with boards all round. ${r.soccer > 4 ? 'You\'ve beaten everybody' : `You\'ve beaten ${r.soccer || 0} of 5 teams`}`, { big: 1 }); this.add('play', -444, 53, 'Batting over the river', this.arena.rec.b.bat ? `Your record: ${this.arena.rec.b.bat} points` : 'Ten balls, and the whole river to hit them into', { big: 1 }); }
     { const r = this.arena?.rec, n = r?.w.laser || 0; if (r) this.add('play', -388, -225.6, 'Blackout Laser Tag', n > 3 ? 'Four against four, in the dark. You\'ve beaten everybody' : n ? `Four against four, in the dark. You've beaten ${n} of 4 teams` : 'Four against four, in the dark', { zh: ZAP[0], big: 1 }); }
+    { const r = this.arena?.rec, n = r?.w.cue || 0, H = POOLS[CITY]; if (r) this.add('play', H[0], H[1], HALL.en, n > 3 ? 'Eight-ball and nine-ball. You\'ve beaten everybody in there' : n ? `Pool, for money. You've beaten ${n} of the 4 regulars` : 'Pool, for money. Eight-ball, nine-ball and ten trick shots', { zh: HALL.zh }); }
     { const r = this.arena?.rec, n = r?.w['kart_' + CITY] || 0; if (r) this.add('play', -388.8, KART[CITY].z + 13, { taipei: 'Eel Karts', seoul: 'Moonlight Karts', shanghai: 'Dragonback Karts' }[CITY], n > 3 ? 'You\'ve won every race they\'ve got' : n ? `Kart races on the river. You've won ${n} of 4` : 'Kart races on the river, six at a time', { zh: { taipei: '鰻魚卡丁車', seoul: '달빛 카트', shanghai: '龙背卡丁车' }[CITY], big: 1 }); }
     if (this.mill?.R && this.mill.open) { const r = this.mill.rec, R = this.mill.R; this.add('play', R.x + 29.3, R.z + 1, 'The Iron Cloth', `Boxing in the old cotton mill. ${r.n > 6 ? 'You\'ve got the belt' : r.n ? `You\'ve beaten ${r.n} of 7 fighters` : 'One against one, no weapons'}`, { zh: '铁布衫', big: 1 }); }
     for (const [x, z, n, w, zh] of [...(this.garden?.spots() || []), ...(this.towers?.spots() || [])]) this.add('play', x, z, n, w, { zh, big: 1 });

@@ -842,3 +842,10 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `districtAt` says the name of the quarter on a deck now, not "The river".
 - Small changes in your files: `names.js`, `onlook.js` (shouts), `quests.js` (`ROLE`), `atlas.js`, `openair.js`, `venues.js`, `hearts.js`, `heartstext.js`, `record.js` (four achievements), `runtext.js`, `hands.mjs`, `venues.mjs`, `monkey.js`.
 - If you want to add sounds: an electric motor under load, tires sliding, a kart touching a wall. `kart.js` makes them up now (`Hum`).
+
+**Main session, 26 Dec: a pool hall in all three cities.**
+- One room in each city, room key `cues` (`pool` is the mall's swimming pool): Number Nine Billiards in Ximending (-35, 127), Eom's Billiards in Seoul (-94, 154), Blue Chalk in Shanghai (52, -38). `HALLS` in `poolplan.js` says where, `city.js` puts it there. Hosts: Old Liu (he, nearly blind, hears every shot), Madam Eom (she, her father won the room in 1988), Zhong Yi (she, quit at nineteen, her father is Coach Zhong).
+- Files: `poolplan.js` (how balls move, only numbers), `poolmind.js` (the rules, and how the others think), `poolshots.js` (ten trick shots), `poolkit.js` (table, balls, cue, how somebody stands over a shot), `pool.js` (the game, activity `cue`), `pooltext.js` (the hosts and four regulars a city, and everything they say), `rooms_pool.js` (the room, `LIFE.cues`, the job `k:cues`). `node tools/pool.mjs` checks the table and whole matches, `node tools/poolshots.mjs` looks for a way to make each trick shot.
+- Two people are always playing a real game on the far table. A date there: the plan `cue` in `heartstext.js`. She plays, and she's all right.
+- Small changes in your files: `names.js`, `eats.js`, `quests.js` (`ROLE`), `atlas.js`, `openair.js`, `venues.js`, `hearts.js`, `heartstext.js`, `record.js` (four achievements), `roomtone.js` (its own `cues`), `hands.mjs`, `open.mjs`, `monkey.js`, `words.js` made again.
+- If you want to add sounds: a real break, one ball touching another, a ball dropping and rolling under the table, chalk. `hear()` in `pool.js` makes them up now.

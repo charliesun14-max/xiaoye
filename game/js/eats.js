@@ -74,4 +74,4 @@ export class Eats {
     }
   }
 }
-const PLACE = { ...named(K => `${K.en}, night market`), conv: 'The night mart', noodle: 'Noodle shop', tea: 'Tea stand', breakfast: 'Breakfast shop', betel: 'Drinks stand', herb: 'Herb shop', hotpot: 'Hotpot restaurant', cafe: 'Coffee shop', fruit: 'Fruit shop', xcart: 'Food cart', xvend: 'Vending machine', bakery: 'Bakery', sushi: 'Sushi belt', icecream: 'Ice cream shop', teahouse: 'Teahouse', sky: 'Sky bar', bar: 'Bar', drumgrill: 'Grill', wonton: 'Wonton shop', cnnoodle: 'Lane noodle shop' };
+const PLACE = { ...named(K => `${K.en}, night market`), conv: 'The night mart', cues: 'Pool hall', noodle: 'Noodle shop', tea: 'Tea stand', breakfast: 'Breakfast shop', betel: 'Drinks stand', herb: 'Herb shop', hotpot: 'Hotpot restaurant', cafe: 'Coffee shop', fruit: 'Fruit shop', xcart: 'Food cart', xvend: 'Vending machine', bakery: 'Bakery', sushi: 'Sushi belt', icecream: 'Ice cream shop', teahouse: 'Teahouse', sky: 'Sky bar', bar: 'Bar', drumgrill: 'Grill', wonton: 'Wonton shop', cnnoodle: 'Lane noodle shop' };

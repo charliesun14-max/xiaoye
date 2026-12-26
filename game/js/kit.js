@@ -100,7 +100,7 @@ const PI = Math.PI, SKIN = ['#e2ae86', '#e8b890', '#d29a70', '#cf9468', '#f0c8a0
 export const STEEL = '#b9c2c6', DARK = '#2a2b30';
 
 /** in Seoul and Shanghai only these are lit like Taipei. Everywhere else has the colors and shapes of its own city (town), or bare lamps and painted walls (raw() in grit.js) */
-const GLOW = new Set('mall sky ktv claw arcade bar lounge netcafe dance bowling cinema planet aquarium studio radio server watchroom boutique record tarot stair platform'.split(' '));
+const GLOW = new Set('mall sky ktv claw arcade bar lounge netcafe dance bowling cinema planet aquarium studio radio server watchroom boutique record tarot stair platform cues'.split(' '));
 export class Kit extends GB {
   constructor(R, sheet) {
     super(); Object.assign(this, { R, w: R.w, D: R.D, H: R.H || H, r: rng(R.seed), S: sheet, glass: new GB(), boxes: [], acts: [], doors: [], steam: [], keep: null, light: { nx: 2, nz: 2, k: 1.5, f: .25, c: '#fff' }, am: '#4a4640', wc: '#888', cats: [], people: [], bays: [] });

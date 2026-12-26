@@ -2,6 +2,7 @@
 import { THREE, rng, col } from './core.js';
 import { HERE, shopNames } from './signs.js';
 import { CITY } from './where.js';
+import { HALL } from './pooltext.js';
 import { SKIN } from './skins.js';
 
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: false })]; };
@@ -121,6 +122,8 @@ export const SHOPS = {
 };
 
 /** the kinds of shop that only one city has. The ones with no district stand at one address (maps.js, shops) */
+/** the pool hall: one in each city, at an address of its own (see WANT in city.js) */
+SHOPS.cues = { zh: [HALL.zh], sg: [{ taipei: '#0c2a3a', seoul: '#1c1640', shanghai: '#2a0c10' }[CITY], { taipei: '#8ff0ff', seoul: '#d8ccff', shanghai: '#ffd98a' }[CITY], 'sans', 1], light: { taipei: '#bfeaff', seoul: '#d2c8ff', shanghai: '#ffd8a0' }[CITY], late: 2, em: .95, d: [], w: 0 };
 if (CITY === 'seoul') Object.assign(SHOPS, {
   cleaner: { zh: ['노씨세탁소'], sg: ['#1f3f9a', '#ffffff', 'sans', 1], light: '#fff0d0', late: 2, em: .9, d: [], w: 0 },
   lathe: { zh: ['정밀가공', '대우선반', '삼화정밀'], sg: ['#2a3038', '#e8e2d2', 'sans', 0], light: '#ffdca8', late: .45, d: ['old'], w: 1.6 },
