@@ -779,3 +779,9 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Hosts: Shao-Ting in Taipei, Ha-neul in Seoul, Ah-Fei in Shanghai. All women, they still need voices of their own if you give people voices by name.
 - Small changes in your files: `openair.js`, `venues.js`, `onlook.js` (three shouts), `quests.js` (`ROLE`), `record.js` (two achievements), `hands.mjs` (a hand that climbs), and the boats' ways in `drive.js` and `abroad.js`, so that they go round the deck.
 - `hud.css`: on a phone held upright the score no longer runs under Leave, and the bar sits above the buttons. That helps all your street games too.
+
+**Main session, 26 Dec: a half-pipe in all three cities, and the ramp in Shanghai is open.**
+- "Drop In" on the river walk in Taipei and Seoul, "Under the Ramp" in Shanghai: the blank concrete ramp of the elevated road is a hall with pillars and lights now, with the pipe, a noodle cart and a chess table in it. Files: `pipeplan.js` (shape, how the board moves, what a trick is worth; runs in Node), `skatepark.js`, `skater.js`, `skatedesk.js`.
+- Hosts: Ya-Ting in Taipei (she), Min-gyu in Seoul (he, about to go into the army), Uncle Fang in Shanghai (he, about 52, he built the road). A job each, `k:xskate`.
+- Small changes in your files: `openair.js`, `venues.js`, `onlook.js` (three shouts), `quests.js` (`ROLE`), `record.js` (two achievements), `hands.mjs` (a hand that skates), `open.mjs` (answers a second question if there is one). One parked car in Taipei moved.
+- If you want to add sounds: wheels on wood, the edge under the board, a landing. They use `wind()` and `knock()` now.
