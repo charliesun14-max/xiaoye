@@ -80,6 +80,20 @@ export const TALK = {
     ["Is that place still open?", "The light's on.", "The light's always on. He sleeps there."],
     ["I should've gone home at ten.", "You did go home at ten. You came back.", "I forgot why I left, and then I remembered."],
   ],
+  day: [
+    ["What time did you get in?", "Six.", "In the morning?", "You were asleep. You were on my side."],
+    ["I get forty minutes for lunch.", "How far is this place?", "Fifteen minutes. Walk faster."],
+    ["I've never seen you in daylight.", "And?", "Give me a second."],
+    ["The bank closes at three.", "It's ten to three.", "Then why are you still talking to me?"],
+    ["He started school this week. The house is so quiet.", "That must be nice.", "I've cleaned the fridge twice."],
+    ["Are you wearing sunscreen?", "It's December.", "The sun doesn't know that."],
+    ["This street looks so different with the lights off.", "The lights aren't off. It's just daytime.", "That's what I'm saying."],
+    ["Aren't you supposed to be at work?", "I am at work. I'm meeting a client.", "Where's the client?", "I'm looking at you. Do you want a coffee?"],
+    ["Can we sit in the sun for a minute?", "We're late.", "We were late ten minutes ago. Sit down."],
+    ["Did you hang the laundry out?", "Yes.", "On the sunny side?", "There's a sunny side?"],
+    ["The new boss eats lunch at his desk.", "So?", "So now we all eat lunch at our desks."],
+    ["Your mother called. Four times.", "What did she want?", "To know why you don't pick up."],
+  ],
   wet: [
     ["You said it wouldn't rain.", "It isn't raining. It's leaking."],
     ["Get under. No, properly.", "Your shoulder's getting wet.", "It's a shoulder. It'll live."],
@@ -161,3 +175,6 @@ export const YOU = {
   gaze: ["Can I help you?", "Do I know you?", "What? Is there something on my face?", "...Hello."],
 };
 export const LOCAL = TALK[CITY];
+/** things nobody says with the sun up */
+export const NIGHTLY = /tonight|\bnights?\b|midnight|asleep|can't sleep|gone home|go(ing)? home|this late|so late|still open|still up|It's nine|before dawn|the moon|the stars/i;
+export const sunUp = h => h > 30.5 && h < 40.9;

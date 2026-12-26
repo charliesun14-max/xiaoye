@@ -790,5 +790,5 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - The clock in free roam goes all the way round now. `env.hour` runs from 17.4 (5:24 pm) to 41.4 and then starts again at 17.4, so 36 is noon. An hour by day takes 75 seconds, by night 150. The story still ends at dawn, nothing changed there.
 - If you want to know how busy it is or whether it's late, ask `env.eve`: by day it says 20. If you want to know whether the sun is up, `env.hour > 30.5 && env.hour < 41`.
 - `around.js` has four sounds for the day (sparrows, a dove, cicadas, a school bell) and some that only play at night (`NIGHT`). They're made, not recorded, so if you have recordings, please replace them.
-- What people say still talks about tonight. Lines for the day would be a good thing for you to add: I've left `talkers.js` alone apart from the hour.
+- By day nobody in the street says "tonight" any more: `NIGHTLY` in `passing.js` is the list of words, and `talkers.js`, `street.js`, `onlook.js` and `quests.js` leave such lines out while `sunUp(env.hour)`. `TALK.day` has twelve conversations for the day. Please add more, yours are better.
 - `safe.js`: in free roam the bed asks how long you want to sleep.

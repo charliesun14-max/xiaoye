@@ -3,6 +3,7 @@ import { ACTS, motion, act } from './acts.js';
 import { CITY } from './where.js';
 import { clearAt } from './actors.js';
 import { kerbAt } from './plan.js';
+import { NIGHTLY, sunUp } from './passing.js';
 
 const hyp = Math.hypot, rnd = (a, b) => a + Math.random() * (b - a), pick = l => l[Math.random() * l.length | 0];
 const EAT = {
@@ -46,6 +47,6 @@ export class Onlook {
   }
   /** somebody behind a stall wants you to know about it */
   call(f) {
-    const S = this.s; if (S.S.mode !== 'ride' || !S.S.foot || f.in || S.says.length > 1 || S.talkers.busy()) return 0; const L = S.inner.live ? [...S.inner.live].filter(R => CALL[R.key] && R.built?.keep && hyp(R.built.keep.x - f.x, R.built.keep.z - f.z) < 15 && hyp(R.built.keep.x - f.x, R.built.keep.z - f.z) > 2.6) : []; if (!L.length) return 0; const R = pick(L), K = R.built.keep, l = CALL[R.key].filter(t => !this.last.includes(t)), t = pick(l.length ? l : CALL[R.key]); this.last = [...this.last, t].slice(-12); S.shout(() => [K.x, R.fy + 2.0 * (K.look?.h || 1), K.z], t, 20); if (K.m) act(K.m, Math.random() < .6 ? 'wave' : 'say2'); return 1;
+    const S = this.s; if (S.S.mode !== 'ride' || !S.S.foot || f.in || S.says.length > 1 || S.talkers.busy()) return 0; const L = S.inner.live ? [...S.inner.live].filter(R => CALL[R.key] && R.built?.keep && hyp(R.built.keep.x - f.x, R.built.keep.z - f.z) < 15 && hyp(R.built.keep.x - f.x, R.built.keep.z - f.z) > 2.6) : []; if (!L.length) return 0; const R = pick(L), K = R.built.keep, C = CALL[R.key].filter(t => !(sunUp(S.env.hour) && NIGHTLY.test(t))), l = C.filter(t => !this.last.includes(t)), t = pick(l.length ? l : C); if (!t) return 0; this.last = [...this.last, t].slice(-12); S.shout(() => [K.x, R.fy + 2.0 * (K.look?.h || 1), K.z], t, 20); if (K.m) act(K.m, Math.random() < .6 ? 'wave' : 'say2'); return 1;
   }
 }

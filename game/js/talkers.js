@@ -1,6 +1,6 @@
 // Two people talking in the street, or at the next table: one says something, the other answers, and you're close enough to hear it.
 // street.js draws the words, voices.js gives each of them a voice. This picks who talks, and about what.
-import { TALK, LOCAL, PHONE, YOU } from './passing.js';
+import { TALK, LOCAL, PHONE, YOU, NIGHTLY, sunUp } from './passing.js';
 import { kerbAt } from './plan.js';
 
 const hyp = Math.hypot, pick = l => l[Math.random() * l.length | 0], OLD = k => k === 3 || k === 9;
@@ -8,9 +8,9 @@ export class Talkers {
   /** c: street (its says and its crowd) */
   constructor(s) { this.s = s; this.con = null; this.used = []; this.cool = {}; this.t = 0; }
   /** one we haven't heard for a while */
-  one(L) { const l = L.filter(q => !this.used.includes(q)); const q = pick(l.length ? l : L); this.used.push(q); if (this.used.length > 70) this.used.shift(); return q; }
+  one(L) { if (sunUp(this.s.env.hour) && L !== TALK.day) { const d = L.filter(q => !NIGHTLY.test([q].flat().join(' '))); if (d.length) L = d; } const l = L.filter(q => !this.used.includes(q)); const q = pick(l.length ? l : L); this.used.push(q); if (this.used.length > 70) this.used.shift(); return q; }
   /** what two people like this would talk about here, now */
-  topic(p) { const e = this.s.env, o = []; if (e.rain > .2 && Math.random() < .4) o.push(TALK.wet); if (e.eve > 25 && Math.random() < .4) o.push(TALK.late); if (p?.x < -340 && Math.random() < .5) o.push(TALK.river); if (p && OLD(p.k)) o.push(TALK.old, TALK.old); else if (p && [2, 4, 8].includes(p.k) && Math.random() < .5) o.push(TALK.young); if (o.length) return this.one(pick(o)); return this.one(Math.random() < .42 ? LOCAL : TALK.any); }
+  topic(p) { const e = this.s.env, o = []; if (e.rain > .2 && Math.random() < .4) o.push(TALK.wet); if (e.eve > 25 && Math.random() < .4) o.push(TALK.late); if (sunUp(e.hour) && Math.random() < .3) o.push(TALK.day); if (p?.x < -340 && Math.random() < .5) o.push(TALK.river); if (p && OLD(p.k)) o.push(TALK.old, TALK.old); else if (p && [2, 4, 8].includes(p.k) && Math.random() < .5) o.push(TALK.young); if (o.length) return this.one(pick(o)); return this.one(Math.random() < .42 ? LOCAL : TALK.any); }
   /** a: [{ p }, { p }] people in the crowd, or { at } for anybody else */
   start(a, L, gap = 0) { this.con = { a, L, i: 0, w: 0, gap, n: 0 }; }
   busy() { return !!this.con; }

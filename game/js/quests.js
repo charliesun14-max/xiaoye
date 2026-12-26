@@ -1,5 +1,7 @@
 // Everybody can be talked to, and everybody has something they need doing.
 // This file hangs itself on the outside of Walk, UI, Street and the arcade, so those files barely know it is here. See start() for every place it listens.
+import { NIGHTLY, sunUp } from './passing.js';
+import { env } from './render.js';
 import { THREE, M, rng, clamp, angDiff, damp, col } from './core.js';
 import { heightAt, kerbAt, route, solidsNear, VR, HR, exists } from './plan.js';
 import { PEOPLE } from './story.js';
@@ -60,6 +62,8 @@ const another = (key, L, id) => { const h = hash(id), G = TOWN?.GIVEN || GIV, s 
 const HOME = ['door', 'family', 'flat', 'granny', 'student'], RANK = [[0, 'A stranger'], [3, 'Seen before'], [10, 'Trusted'], [25, 'Spoken for'], [50, 'Sat up for'], [104, 'Remembered']];
 const NAT = { sing: 1, beat: 1, shrimp: 12, hoops: 6, bowl: 3, quiz: 30 }; // what the older games pay per point, to turn prize money back into a score
 
+/** nobody says "tonight" at noon, if they've got anything else to say */
+const byDay = l => { const d = sunUp(env.hour) ? l.filter(s => !NIGHTLY.test(s)) : l; return d.length ? d : l; };
 /** a pavement near here, further off if there's none this close (spot() then gives back the very point it was asked about) */
 const kerb = (x, z, a, b, seed) => { for (const r of [b, b * 2, b * 4]) { const p = spot(x, z, a, r, seed); if (p[0] !== x || p[1] !== z) return p; } return spot(-42, 30, 0, 60, seed); };
 /** the look of the i-th man in a fight (brawl.js), so that nobody changes clothes when the talking stops */
@@ -187,7 +191,7 @@ export class Quests {
   lines(o, l, then) { this.open(o); this.ui.talk(o.n, o.zh, l, () => { if (then) then(); else this.close(o); }, () => this.snd.tick()); }
   ask(o, t, opts, f) { this.open(o); this.ui.choose(o.n, o.zh, t, opts, f); }
   /** somebody without a shop to run: hello, and whatever they need */
-  chat(o) { if (!o) return; const l = this.options(o), q = l.find(a => a.hot), hi = q?.hi || (o.cat ? '(It looks at you, and then behind you.)' : this.heardOf(o) || (o.R && LIFE[this.walk.who(o.R)]?.hi?.length ? pick(LIFE[this.walk.who(o.R)].hi) : PEOPLE[o.story]?.hi && (!this.sv.done[o.id] || Math.random() < .4) ? pick(PEOPLE[o.story].hi) : this.sv.done[o.id] ? pick(AGAIN) : (o.c !== undefined || o.folk) && this.news?.length && Math.random() < .4 ? pick(NEWS[Math.random() < .6 ? this.news.at(-1) : pick(this.news)].hear) : (o.c !== undefined || o.folk) && this.renown() && Math.random() < .35 ? pick(RESPECT[Math.min(5, this.renown()) - 1]) : (o.c !== undefined || o.folk) && Math.random() < .7 ? WHO[hash(o.id) % WHO.length] : pick(HELLO))); l.sort((a, b) => (b.hot || 0) - (a.hot || 0)); this.ask(o, hi, [...l.map(a => a.t), 'Goodbye'], i => { this.close(l[i] ? { ...o, actor: null } : o); if (l[i]) l[i].f(); }); }
+  chat(o) { if (!o) return; const l = this.options(o), q = l.find(a => a.hot), hi = q?.hi || (o.cat ? '(It looks at you, and then behind you.)' : this.heardOf(o) || (o.R && LIFE[this.walk.who(o.R)]?.hi?.length ? pick(byDay(LIFE[this.walk.who(o.R)].hi)) : PEOPLE[o.story]?.hi && (!this.sv.done[o.id] || Math.random() < .4) ? pick(byDay(PEOPLE[o.story].hi)) : this.sv.done[o.id] ? pick(AGAIN) : (o.c !== undefined || o.folk) && this.news?.length && Math.random() < .4 ? pick(NEWS[Math.random() < .6 ? this.news.at(-1) : pick(this.news)].hear) : (o.c !== undefined || o.folk) && this.renown() && Math.random() < .35 ? pick(RESPECT[Math.min(5, this.renown()) - 1]) : (o.c !== undefined || o.folk) && Math.random() < .7 ? WHO[hash(o.id) % WHO.length] : pick(HELLO))); l.sort((a, b) => (b.hot || 0) - (a.hot || 0)); this.ask(o, hi, [...l.map(a => a.t), 'Goodbye'], i => { this.close(l[i] ? { ...o, actor: null } : o); if (l[i]) l[i].f(); }); }
   /** a passer-by stops, turns round and becomes a person */
   stop(i) {
     const p = this.crowd.p[i], o = this.whoCrowd(i), a = new Actor(this.scene, lookOf(p), p.x, p.z, p.yaw).tint(p.sh, p.pa), on = p.on; const f = this.walk.foot; p.on = 9; a.face = Math.atan2(f.x - p.x, f.z - p.z); this.actors.push(a); a.p = p; a.release = () => { a.release = null; p.on = on; p.yaw = a.yaw; p.vis = 1; a.off(); this.actors.splice(this.actors.indexOf(a), 1); }; o.actor = a; o.on = on; this.chat(o);

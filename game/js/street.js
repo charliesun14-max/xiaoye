@@ -12,6 +12,7 @@ import { Interiors } from './interiors.js';
 import { LIFE, STREET } from './life.js';
 import { Onlook } from './onlook.js';
 import { Talkers } from './talkers.js';
+import { NIGHTLY, sunUp } from './passing.js';
 import { lm } from './city.js';
 
 const PI = Math.PI, out = (k, am = '#4a4438', c = '#ffd09a', l = 1.5) => { k.lamps(1, 1, l, c, am, 'none', .14); k.wc = '#4a4a58'; k.doors.push({ x: k.w / 2, z: 0, yaw: 0, hw: 0, L: k.w }); };
@@ -110,9 +111,10 @@ export class Street {
   }
   talk(f) {
     const i = [0, 1, 2].find(k => !this.says.some(q => q.i === k)); if (i === undefined) return; const c = this.cam.position, dir = this.cam.getWorldDirection(V2), front = (x, z) => (x - c.x) * dir.x + (z - c.z) * dir.z > 1.2, say = (at, s) => { if (this.last === s) return; this.last = s; const T = 2.4 + s.length * .045; this.says.push({ i, at, s, t: T, T }); };
+    const day = sunUp(this.env.hour);
     if (f.in) { const R = f.in, l = (R.built?.people || []).filter(p => { const d = Math.hypot(p.x - f.x, p.z - f.z); return d > .9 && d < 8 && front(p.x, p.z); }); if (l.length) { const p = l[Math.random() * l.length | 0]; say(() => [p.x, R.fy + p.y + .22, p.z], HERE[Math.random() * HERE.length | 0]); } return; }
     const o = []; for (const p of this.crowd.p) if (p.vis && !p.jog) { const d = Math.hypot(p.x - f.x, p.z - f.z); if (d < 11 && d > 1.2 && front(p.x, p.z)) o.push(p); } for (const R of this.inner.live) if (R.built.keep && (R.street || !R.up && R.fy < 1)) { const K = R.built.keep, d = Math.hypot(K.x - f.x, K.z - f.z), L = LIFE[R.key]; if (d < 9 && front(K.x, K.z) && L?.hi?.length) o.push({ K, R, L }); }
-    if (!o.length) return; const p = o[Math.random() * o.length | 0]; if (p.K) { const s = p.L.hi.filter(q => q.length < 60); if (s.length) say(() => [p.K.x, p.R.fy + 2.0, p.K.z], s[Math.random() * s.length | 0]); return; } const d = p.mk ? 'market' : districtAt(p.x, p.z), l = STREET[Math.random() < .6 && STREET[d] ? d : 'any']; say(() => [p.x, kerbAt(p.x, p.z) + 1.98 * p.h, p.z], l[Math.random() * l.length | 0]);
+    if (!o.length) return; const p = o[Math.random() * o.length | 0]; if (p.K) { const s = p.L.hi.filter(q => q.length < 60 && !(day && NIGHTLY.test(q))); if (s.length) say(() => [p.K.x, p.R.fy + 2.0, p.K.z], s[Math.random() * s.length | 0]); return; } const d = p.mk ? 'market' : districtAt(p.x, p.z), l = STREET[Math.random() < .6 && STREET[d] ? d : 'any'].filter(q => !(day && NIGHTLY.test(q))); if (l.length) say(() => [p.x, kerbAt(p.x, p.z) + 1.98 * p.h, p.z], l[Math.random() * l.length | 0]);
   }
   // ---- the band on the corner
   stepMusic(dt, f) {
