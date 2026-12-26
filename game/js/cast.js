@@ -5,7 +5,7 @@ import { coarse } from './bodywork.js';
 
 const N = 8; export const LP = { value: Array.from({ length: N }, () => new THREE.Vector3(0, -99, 0)) }, LR = { value: 15 }, LA = { value: .4 }, DAY = { value: 0 };
 const mats = {}, mat = k => mats[k] ||= new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp, uniforms: { uTime: U.uTime, uLP: LP, uLR: LR, uLA: LA, uSD: U.uSD, uSunS: U.uSunS, uLMR: U.uLMR, uDayS: DAY },
+  transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp, uniforms: { uTime: U.uTime, uLP: LP, uLR: LR, uLA: LA, uSD: U.uSD, uSunS: U.uSunS, uSunK: U.uSunK, uLMR: U.uLMR, uDayS: DAY },
   defines: { COLONLY: 1, CAST: 1, ...(k > 0 ? { PERSON: 1 } : {}), ...(k > 1 ? { POSE: 1 } : {}) }, vertexShader: VERT, fragmentShader: 'uniform float uLA;varying vec2 vS;void main(){float a=uLA*vS.x*(1.-vS.y*.62);if(a<.012)discard;gl_FragColor=vec4(0.,0.,.012,a);}', side: THREE.DoubleSide,
 });
 /** a shadow for this mesh. k: 0 anything, 1 people without joints, 2 people with */

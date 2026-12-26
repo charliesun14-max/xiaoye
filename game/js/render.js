@@ -13,7 +13,7 @@ export const U = {
   uNight: { value: 1 }, uLate: { value: 0 }, uWet: { value: .3 }, uRain: { value: 0 }, uTime: { value: 0 }, uFD: { value: .002 },
   uHP: { value: V3() }, uHD: { value: V3(0, 0, 1) }, uHI: { value: 0 }, uKey: { value: .3 }, uRim: { value: 0 },
   uHill: { value: new THREE.Vector4(1e5, 1e5, 1, 0) }, uRT: { value: null }, uRM: { value: new THREE.Matrix4() }, uRefl: { value: 1 }, uNoise: { value: null },
-  uSunS: { value: null }, uSun: { value: 0 }, uCloud: { value: .5 }, uStars: { value: 0 }, uPan: { value: null }, uPlan: { value: 1 }, uShore: { value: new THREE.Vector2(1e5, 1e5) },
+  uSunS: { value: null }, uSun: { value: 0 }, uSunK: { value: 1 }, uCloud: { value: .5 }, uStars: { value: 0 }, uPan: { value: null }, uPlan: { value: 1 }, uShore: { value: new THREE.Vector2(1e5, 1e5) },
   uMist: { value: 0 }, uFlash: { value: new THREE.Vector4(0, .3, 1, 0) }, uWind: { value: new THREE.Vector4(-.94, 0, .34, .1) }, uDrift: { value: new THREE.Vector2() }, uMe: { value: new THREE.Vector4(1e6, 0, 0, .5) },
 };
 
@@ -23,7 +23,7 @@ float ln(float d,float w,float f){f=max(f,1e-4);return mix(clamp((min(d+f*.5,w)-
 float seam(vec2 q,float w,vec2 f){f=max(f,vec2(1e-4));vec2 d=.5-abs(fract(q)-.5),c=clamp((min(d+f*.5,vec2(w))-max(d-f*.5,vec2(-w)))/f,0.,1.);c=mix(c,vec2(w*2.),smoothstep(.35,.9,f));return max(c.x,c.y);}
 float cel(vec2 f){return 1.-smoothstep(.2,.7,max(f.x,f.y));}`;
 export const COMMON = /* glsl */`
-uniform sampler2D uLM,uSunS; uniform float uSun; uniform vec4 uLMR;
+uniform sampler2D uLM,uSunS; uniform float uSun,uSunK; uniform vec4 uLMR;
 uniform vec4 uHill; uniform vec3 uAT,uAB,uSC,uSD,uFC,uGlow,uHP,uHD,uHor,uZen; uniform vec2 uShore;
 uniform float uNight,uLate,uWet,uRain,uTime,uFD,uHI,uMist;
 #ifdef PERSON
@@ -42,7 +42,7 @@ vec3 lamp(vec2 xz){vec3 l=texture2D(uLM,(xz-uLMR.xy)*uLMR.zw).rgb;l*=l*4.6;vec2 
 #define HEAD (max(dot(n,-d),0.)*.6+.35)
 #endif
 vec3 spill(vec2 xz,vec3 t){vec3 w=textureLod(uLM,(xz-uLMR.xy)*uLMR.zw,5.3).rgb;float m=max(w.r,max(w.g,w.b));return (w*.32+t*m*1.05)*(.32+m*1.7);} // everything that shines in a street, spread over all of it
-float sunny(vec3 p,vec3 n){float e=texture2D(uSunS,(p.xz+n.xz*.75-uLMR.xy)*uLMR.zw).r;return 1.-smoothstep(.1,.9,60.*e/(1.002-e)-p.y-max(n.y,0.)*.12);} // daylight.js: how high you'd have to be here to stand in the sun
+float sunny(vec3 p,vec3 n){vec2 e=texture2D(uSunS,(p.xz+n.xz*.75-uLMR.xy)*uLMR.zw).rg;e=1.-smoothstep(vec2(.1),vec2(.9),60.*e/(1.002-e)-p.y-max(n.y,0.)*.12);return mix(e.g,e.r,uSunK);} // daylight.js: how high you'd have to be here to stand in the sun
 vec3 lightAt(vec3 p,vec3 n,float ao){
   #ifdef INDOOR
   vec3 li=(uRa*(.75+.25*n.y)+uRc*(.42+.58*max(n.y*.7+n.z*.2+.25,0.))+uRn*(.5+.5*n.x)+uRm*(.5-.5*n.x))*mix(.2,1.,uRo);
@@ -73,7 +73,7 @@ vec3 fogged(vec3 c,vec3 p){
 
 export const VERT = /* glsl */`
 #ifdef CAST
-uniform vec3 uLP[8],uSD;uniform float uLR,uDayS;uniform sampler2D uSunS;uniform vec4 uLMR;varying vec2 vS;
+uniform vec3 uLP[8],uSD;uniform float uLR,uDayS,uSunK;uniform sampler2D uSunS;uniform vec4 uLMR;varying vec2 vS;
 #endif
 attribute vec4 aCol; attribute vec2 aX;
 #ifdef PERSON
@@ -146,7 +146,7 @@ ${POSE.glsl(POSE.POST)}
     #endif
     vec3 b=O[3].xyz,L=vec3(0.,-99.,0.); float d1=1e9,d2=1e9; for(int i=0;i<8;i++){ if(uLP[i].y<b.y+1.8||uLP[i].y>b.y+14.)continue; vec2 q=uLP[i].xz-b.xz; float d=dot(q,q); if(d<d1){ d2=d1; d1=d; L=uLP[i]; } else if(d<d2)d2=d; }
     d1=sqrt(d1); d2=sqrt(d2); float gy=b.y+.022,t=(L.y-gy)/max(L.y-w.y,.45); vS=vec2(L.y>-9.?smoothstep(uLR,uLR*.35,d1)*smoothstep(0.,uLR*.16,d2-d1):0.,clamp((w.y-b.y)/2.,0.,1.));
-    if(uDayS>.5){ float e=textureLod(uSunS,(b.xz-uLMR.xy)*uLMR.zw,0.).r,hh=max(w.y-gy,0.); vS=vec2(1.-smoothstep(.2,1.4,60.*e/(1.002-e)-b.y),clamp(hh/3.2,0.,1.)); w.xyz=vec3(w.x-uSD.x/max(uSD.y,.3)*hh,gy,w.z-uSD.z/max(uSD.y,.3)*hh); } // by day it's the sun, for anybody the sun can reach
+    if(uDayS>.5){ vec2 e=textureLod(uSunS,(b.xz-uLMR.xy)*uLMR.zw,0.).rg;float hh=max(w.y-gy,0.); e=1.-smoothstep(vec2(.2),vec2(1.4),60.*e/(1.002-e)-b.y); vS=vec2(mix(e.g,e.r,uSunK),clamp(hh/3.2,0.,1.)); w.xyz=vec3(w.x-uSD.x/max(uSD.y,.3)*hh,gy,w.z-uSD.z/max(uSD.y,.3)*hh); } // by day it's the sun, for anybody the sun can reach
     else w.xyz=vec3(L.x+(w.x-L.x)*t,gy,L.z+(w.z-L.z)*t); }
   #endif
   gl_Position=projectionMatrix*viewMatrix*w;
@@ -444,7 +444,7 @@ export function applyEnv() {
   g(U.uZen.value, r * .85); g(U.uHor.value, r * .85); { const d = 1 - r * .42 * clamp((20.5 - h) / 1.5 + (h > 27 ? 1 : 0) * (h - 27.5) + (h > 27 ? (h - 20.5) / 1.5 : 0), 0, 1); U.uZen.value.multiplyScalar(d); U.uHor.value.multiplyScalar(d); g(U.uAT.value, r * .7); g(U.uAB.value, r * .7); U.uAT.value.multiplyScalar(d * d); U.uAB.value.multiplyScalar(d * d); } // rain takes the color out of a sunset
   const el = lerp(a.sunE, b.sunE, t) + .02, west = h < 22 ? 1 : 0;
   if (h > 30.4) { const k = (h - 30.4) / 11; U.uSD.value.set(lerp(.95, -1, k), el * 1.1, lerp(-.32, -.22, k)).normalize(); } else U.uSD.value.set(west ? -1 : .95, el * 1.1, west ? -.22 : -.32).normalize();
-  U.uSun.value = U.uSunS.value ? smooth(30.2, 31, h) * (1 - smooth(40.7, 41.4, h)) : 0;
+  U.uSun.value = U.uSunS.value ? smooth(30.2, 31, h) * (1 - smooth(40.7, 41.4, h)) * (1 - .85 * smooth(.05, .5, r)) : 0;
   U.uNight.value = lerp(a.night, b.night, t); U.uLate.value = lerp(a.late, b.late, t);
   U.uStars.value = lerp(a.star, b.star, t) * (1 - r); U.uRain.value = r; U.uWet.value = env.wet * (1 - (1 - r) * .82 * smooth(30.6, 32.5, h) * (1 - smooth(39.6, 41.3, h))); U.uCloud.value = clamp(env.cloud + r * .5, 0, 1);
   U.uFC.value.copy(U.uHor.value).multiplyScalar(.62).addScaledVector(U.uZen.value, .25).addScaledVector(U.uCityGlow.value, .55).multiplyScalar(1 - r * .22);
