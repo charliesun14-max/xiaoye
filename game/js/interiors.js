@@ -16,6 +16,7 @@ import './rooms_bund.js';
 import './rooms_arcade.js';
 import './rooms_arena.js';
 import './rooms_rink.js';
+import './rooms_mill.js';
 import './rooms_row.js';
 import './rooms_movie.js';
 import { person } from './models.js';

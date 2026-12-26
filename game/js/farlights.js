@@ -26,7 +26,7 @@ const box = (x, y0, y1, z0, z1, P, N) => { const F = [[[0, 1, 0], [[-x, y1, z0],
 
 export class FarLights {
   constructor(scene) {
-    const R = rng(77), P = [], Q = [], S = [], put = (h, a, b, lane, dir, v, gap) => { if (b - a < 26) return; let s = R() * gap; for (; s < b - a; s += gap * (.35 + R() * R() * 2.6)) { P.push(s, lane, v, 0); Q.push(a, b, dir, h); S.push(R(), R()); } };
+    const R = rng(77), P = [], Q = [], S = [], put = (h, a, b, lane, dir, v, gap) => { for (const q of MAP.gone || []) if (!h && Math.abs(lane - q[0]) < 18 && a < q[1]) a = q[1] + 13; if (b - a < 26) return; let s = R() * gap; for (; s < b - a; s += gap * (.35 + R() * R() * 2.6)) { P.push(s, lane, v, 0); Q.push(a, b, dir, h); S.push(R(), R()); } };
     const road = (r, h, a, b) => { const l = LANES(r); for (const dir of [1, -1]) l.forEach((o, i) => put(h, a, b, r.c + (h ? 1 : -1) * dir * o, dir, 10.5 + i * 1.4 + R(), r.w >= 20 ? 24 : 34)); };
     for (const [A, h] of [[VR, 0], [HR, 1]]) for (const r of A) for (const [a, b] of r.on) { let at = a; for (const [x, y] of [...(r.shut || []), [b, b]]) { if (x > at) road(r, h, at, Math.min(x, b)); at = Math.max(at, y); } }
     // the city past the edges stands in rows: something drives between every other two of them
