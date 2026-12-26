@@ -10,6 +10,8 @@ import { Interiors } from './interiors.js';
 import { hole } from './portal.js';
 import { washer } from './land_shanghai.js';
 import { railTrack } from './railtrack.js';
+import { skyArm } from './skyjump.js';
+import { skyLedge } from './skyledge.js';
 import { towerLights } from './towerlights.js';
 import { LANE_S, PEARL, GOLD, GATE, SPIRAL, HEDGE, HALL, TOP, TUBE } from './pudongplan.js';
 
@@ -30,7 +32,7 @@ export function pudong({ scene, mats, city, live }) {
   const g = new GB(), q = new GB(), tex = sheet(), M = material({ map: tex }), r = rng(607), o = { rooms: {} }; sheets.push(tex);
   const sign = (f, i, s0, s1, y0, y1, out, em = 1.5) => q.wall(f, s0, s1, y0, y1, out, uv(i), [1, 1, 1], em, ON);
   hedge(g); ground(g, city, r); halls(g, sign); kiosks(g, sign);
-  const m = new THREE.Mesh(g.build(), mats.c), n = new THREE.Mesh(q.build(), M); m.name = 'the plaza over the river'; n.name = 'names over the doors there'; scene.add(m, n); o.lights = towerLights(scene); o.rail = railTrack(scene, mats);
+  const m = new THREE.Mesh(g.build(), mats.c), n = new THREE.Mesh(q.build(), M); m.name = 'the plaza over the river'; n.name = 'names over the doors there'; scene.add(m, n); o.lights = towerLights(scene); o.rail = railTrack(scene, mats); o.pool = skyArm(scene, mats, lm); o.ledge = skyLedge(scene, mats);
   // ---- the rooms
   const rec = (key, S, more) => Interiors.rec({ key, x: S.x, z: S.z, yaw: S.yaw || 0, w: S.w, D: S.D, H: S.H, fy: Y + .02, seed: 60 + key.length, bare: 1, lit: 1, late: 0, ...more });
   const down = (key, S) => { const f = front(S), P = [[0, .1], [S.w, .1], [0, -S.D - W], [S.w, -S.D - W]].map(([s, d]) => [f.x + f.tx * s + f.nx * d, f.z + f.tz * s + f.nz * d]), side = Math.abs(f.nx) > .5 ? 1 : 0, I = [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[1]))]; I[side] -= W; I[side + 2] += W; const B = { I, pil: [], land: 1, d: 'mid', rooms: [], arena: 1 }, R = rec(key, S, { b: B }); B.rooms.push(R); city.rooms.push(R); solid(...I, S.top || S.H + .6).b = B; o.rooms[key] = R;
@@ -58,7 +60,7 @@ function ground(g, city, r) {
   // from the pink tower round to the other three
   const way = [[-672, -8], [-676, -27], [-712, -30.5], [-740, -27], [-744, -27]], w2 = [[-740, -44], [-739.6, -78], [-752, -100], [-767, -122]]; for (const [P, c] of [[way, '#35f0d2'], [w2, '#ffc24a']]) for (let i = 1; i < P.length; i++) line(...P[i - 1], ...P[i], .12, c, y + .012);
   // trees in pots with a glowing rim, seats round them, and lamps
-  const pots = [[-662, -18], [-662, 30], [-668, -52], [-636, -24], [-625, -46], [-612, -20], [-640, 64], [-622, 84], [-640, 104], [-690, 40.5], [-722, 40.5], [-690, -30.5], [-752, -54], [-744.5, -100], [-790, -84], [-822, -96], [-822, -60], [-822, -26], [-812, -148], [-776, -150], [-752, -140], [-612, 34], [-612, 60]];
+  const pots = [[-662, -18], [-662, 30], [-668, -52], [-636, -24], [-625, -46], [-612, -20], [-640, 64], [-622, 84], [-640, 104], [-690, 40.5], [-722, 40.5], [-690, -30.5], [-752, -54], [-744.5, -100], [-780, -88.6], [-822, -96], [-822, -60], [-822, -26], [-812, -148], [-776, -150], [-752, -140], [-612, 34], [-612, 60]];
   pots.forEach(([x, z], i) => { const c = ['#ff4a9a', '#35f0d2', '#ffc24a', '#7fd4ff'][i % 4]; g.cyl(x, Y, Y + .5, z, 1.5, 1.62, 18, col('#c9ced6')); g.tube(x, Y + .36, z, x, Y + .42, z, 1.61, 1.62, 22, col(c), 2.4, ON, 0); g.cyl(x, Y + .5, Y + .52, z, 1.24, 1.24, 18, col('#231a14')); city.trees.add(x, Y + .4, z, i * 1.7 % 6, .85 + (i * 7 % 5) * .06, [.95, 1.05, .95]); solid(x - 1.45, z - 1.45, x + 1.45, z + 1.45, .55); });
   for (const [x, z, c] of [[-668, -30, 0], [-668, 40, 1], [-646, -10, 2], [-646, 58, 0], [-628, 8, 1], [-616, -44, 2], [-672, -92, 1], [-634, -78, 0], [-606, -96, 2], [-676, 74, 0], [-668, 112, 2], [-712, -33, 0], [-712, 43, 1], [-738, -50, 2], [-738, -110, 0], [-760, -46, 1], [-770, -154, 2], [-800, -160, 0], [-832, -130, 1], [-832, -70, 2], [-832, -10, 0], [-806, 0, 1], [-756, 0, 2], [-640, 86, 1], [-628, 112, 0]]) { const k = ['#ffd9b0', '#cfe8ff', '#ffc8e4'][c]; g.cyl(x, Y, Y + 5.2, z, .1, .06, 8, col('#aab2be')); g.cyl(x, Y, Y + .4, z, .2, .16, 10, col('#5a616c')); g.tube(x, Y + 5.1, z, x, Y + 5.22, z, .62, .62, 18, col(k), 4, ON, 0); washer(g, Y + 5.1, .3, .62, col(k), -1, 3.4, 18, ON, 0, TAU, x, z); washer(g, Y + 5.22, .02, .62, col('#aab2be'), 1, 0, 18, [0, 0], 0, TAU, x, z); lm.spot(x, z, 13, k, .62); LAMPS.push([x, Y + 5, z]); solid(x - .14, z - .14, x + .14, z + .14, 5); }
   for (const [c, R, k, e] of [[PEARL, 40, '#ff6ab0', .5], [SPIRAL, 30, '#4af0d8', .4], [GOLD, 22, '#ffc86a', .5], [GATE, 24, '#5ac0ff', .45]]) lm.spot(c[0], c[1], R, k, e);

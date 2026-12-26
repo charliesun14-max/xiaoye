@@ -5,13 +5,16 @@ import { stuff } from './hallkit.js';
 import { TOP, HALL } from './pudongplan.js';
 import { Tunnel } from './tunnel.js';
 import { CloudRail } from './cloudrail.js';
+import { SkyJump } from './skyjump.js';
+import { SkyLedge } from './skyledge.js';
+import { SkyFly } from './skyfly.js';
 import { KIND } from './weather.js';
 
 const PI = Math.PI, { sin, cos, abs, hypot: hyp, atan2, random } = Math, C = c => typeof c === 'string' ? col(c) : c, TURN = TAU / 240;
 const KEYS = new Set(['cnpearl', 'cnorbit', 'cnsphere', 'cngold', 'cnledge', 'cngate', 'cnbridge', 'cnspiral', 'cnheart', 'cntubew', 'cntubee', 'cndeckw', 'cndecke']);
 
 export class Towers {
-  constructor(c) { Object.assign(this, c); this.rooms = this.live.pudong.rooms; this.tube = new Tunnel({ ...c, rooms: this.rooms }); this.th = 0; this.more = {}; this.kick = 0; this.sw = 0; const A = this.sport; this.more.coaster = A.more.rail = new CloudRail(A, this); }
+  constructor(c) { Object.assign(this, c); this.rooms = this.live.pudong.rooms; this.tube = new Tunnel({ ...c, rooms: this.rooms }); this.th = 0; this.more = {}; this.kick = 0; this.sw = 0; const A = this.sport; this.more.coaster = A.more.rail = new CloudRail(A, this); this.more.bungee = A.more.jump = new SkyJump(A, this); this.more.ledge = A.more.ledge = new SkyLedge(A, this); this.more.fly = A.more.fly = new SkyFly(A, this); }
   /** the big rides put themselves in here: { act id: { text(), go(a) } } */
   text(a) { const k = a.R?.key; if (!KEYS.has(k)) return null; if (a.id === 'capsule') return this.tube.text(); if (this.more[a.id]) return this.more[a.id].text(a); if (a.id === 'main') return null; return a.label || null; }
   do(a) {
