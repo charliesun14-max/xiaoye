@@ -18,6 +18,7 @@ import './rooms_arena.js';
 import './rooms_rink.js';
 import './rooms_mill.js';
 import './rooms_garden.js';
+import './rooms_pudong.js';
 import './rooms_row.js';
 import './rooms_movie.js';
 import { person } from './models.js';
@@ -35,13 +36,13 @@ export class Interiors {
   /** a room record in world space from its front-left corner */
   static rec(o) { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), R = { H: 3.3, late: 2, v: 0, fi: 0, seed: 1, vi: [], fronts: [{ side: 'F' }], fy: .18, ...o, tx: c, tz: -s, nx: s, nz: c }; const a = [R.x, R.z], b = [R.x + R.tx * R.w - R.nx * R.D, R.z + R.tz * R.w - R.nz * R.D]; R.rect = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; R.cx = R.x + R.tx * R.w / 2; R.cz = R.z + R.tz * R.w / 2; return R; }
   world(R, x, z) { return [R.x + R.tx * x + R.nx * z, R.z + R.tz * x + R.nz * z]; }
-  build(R) {
-    if (R.built) return R.built; const h = this.half?.R === R ? this.half : { R, k: null, at: 0 }; while (h.at < STAGES.length) if (!STAGES[h.at](h, this)) h.at++; if (this.half === h) this.half = null; const k = h.k, g = h.g; g.position.set(R.x, R.fy, R.z); g.rotation.y = R.yaw; g.updateMatrixWorld(true);
+  build(R, slot = 'half') {
+    if (R.built) return R.built; const h = this[slot]?.R === R ? this[slot] : this.lifted?.R === R ? this.lifted : { R, k: null, at: 0 }; while (h.at < STAGES.length) if (!STAGES[h.at](h, this)) h.at++; if (this.half === h) this.half = null; if (this.lifted === h) this.lifted = null; const k = h.k, g = h.g; g.position.set(R.x, R.fy, R.z); g.rotation.y = R.yaw; g.updateMatrixWorld(true);
     const W = (x, z) => this.world(R, x, z), c = Math.abs(R.tx), s = Math.abs(R.tz), B = { g, mat: g.userData.mat, boxes: k.boxes.map(b => { const [x, z] = W(b.x, b.z), hx = c * b.hx + s * b.hz, hz = s * b.hx + c * b.hz; return { x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, h: b.h, y: b.y, w: b.w }; }).concat(R.extra || []), acts: k.acts.map(a => { const [x, z] = W(a.x, a.z); return { ...a, x, z, lx: a.x, lz: a.z, R }; }), doors: k.doors.map(d => { const [x, z] = W(d.x, d.z), a = R.yaw + d.yaw; return { x, z, tx: Math.cos(a), tz: -Math.sin(a), nx: Math.sin(a), nz: Math.cos(a), hw: d.hw, in: R, out: d.out || R.out || null }; }), steam: k.steam.map(q => { const [x, z] = W(q.x, q.z); return { ...q, x, z, y: q.y + R.fy }; }), cats: k.cats.map(q => { const [x, z] = W(q.x, q.z); return { x, z, y: R.fy, yaw: (q.yaw || 0) + R.yaw }; }), people: k.people.map(q => { const [x, z] = W(q.x, q.z); if (q.F) Object.assign(q.F, { x: q.x, z: q.z, y: q.y - q.F.hd, yaw: q.yaw || 0 }); return { x, z, y: q.y, fy: 0, ln: q.ln || 0, F: q.F }; }), keep: null, lit: R.late, on: 1 }; B.bays = k.bays.map(q => { const [x, z] = W(q.x, q.z), a = q.yaw + R.yaw; return { x, z, yaw: a, tx: Math.cos(a), tz: -Math.sin(a), nx: Math.sin(a), nz: Math.cos(a), w: q.w, d: q.d, glass: q.glass, R }; });
     if (k.keep) { const [x, z] = W(k.keep.x, k.keep.z); B.keep = { x, z, yaw: k.keep.yaw + R.yaw, look: k.keep.look }; } B.view = R.holes3 || h.holes.map(q => hole(q.map(([x, y, z]) => { const p = W(x, z); return [p[0], R.fy + y, p[1]]; }), [...W(R.w / 2, -R.D / 2), 0].map((v, i, a) => i === 1 ? R.fy + R.H / 2 : i === 2 ? a[1] : v))); R.built = B; return B;
   }
   /** one part of getting a room ready ahead of time, so that no single frame has to do it all */
-  ahead(R) { const h = this.half?.R === R ? this.half : this.half = { R, k: null, at: 0 }; if (!STAGES[h.at](h, this)) h.at++; if (h.at < STAGES.length) return 0; this.build(R); return 1; }
+  ahead(R, slot = 'half') { const h = this[slot]?.R === R ? this[slot] : this[slot] = { R, k: null, at: 0 }; if (!STAGES[h.at](h, this)) h.at++; if (h.at < STAGES.length) return 0; this.build(R, slot); return 1; }
   show(R, late = 0) {
     const B = this.build(R); if (!R.shown) { R.shown = 1; this.scene.add(B.g); B.g.userData.sea = R.b?.ship && !R.land ? 1 : 0; this.live.add(R); this.front(R, 0); if (B.keep && !B.keep.m) { const m = person({ hair: '#17141a', shirt: '#e8e4da', pants: '#2a2d38', ...B.keep.look }); m.material = person.indoor(B.mat.uniforms); m.position.set(B.keep.x, R.fy, B.keep.z); m.rotation.y = B.keep.yaw; B.keep.m = m; m.userData.sea = B.g.userData.sea; } if (B.keep) this.scene.add(B.keep.m); this.hook?.(R, 1); }
     const open = R.house !== undefined ? R.house : R.dim ? .3 : R.late > 1.5 || R.late <= 0 || R.lit ? 1 : 1 - clamp((late - R.late + .02) / .04, 0, 1) * .72; B.on += (open - B.on) * (R.fresh ? .06 : 1); B.mat.uniforms.uOn.value = B.on; return B;

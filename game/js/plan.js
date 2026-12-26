@@ -248,7 +248,7 @@ export function route(x0, z0, x1, z1) {
 /** name of the street, or district, at a point */
 export function streetAt(x, z) {
   if (!HILL.none && (HILL.rect ? x > HB[0] + 2 && x < HB[2] - 2 && z > HB[1] + 2 && z < HB[3] - 2 : x > 300 && Math.hypot(x - HILL.x, z - HILL.z) < HILL.R + 4)) return { zh: HILL.zh, en: HILL.en };
-  if (x < W0 - 6 && x > -588) return MAP.quay;
+  if (x < W0 - 6 && x > -588) return MAP.quay; if (MAP.plaza && x < -588) return MAP.plaza;
   for (const r of VR) if (Math.abs(x - r.c) < r.w / 2 && (r.all || exists(r, z, 8))) return r;
   for (const r of HR) if (Math.abs(z - r.c) < r.w / 2 && (r.all || exists(r, x, 8))) return r;
   let b = VR[0], d = 1e9; for (const r of VR) if (Math.abs(x - r.c) < d) { d = Math.abs(x - r.c); b = r; }

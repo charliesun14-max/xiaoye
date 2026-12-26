@@ -17,6 +17,7 @@ import { CITY } from './where.js';
 import { canvasTex, FONT } from './paint.js';
 import { SHELL, skin, DOOR, ROOM as RINK } from './rinkplan.js';
 import { garden } from './garden.js';
+import { pudong } from './pudong.js';
 
 const PI = Math.PI, H2 = PI / 2, STEEL = '#7d868e';
 /** where a few things are, for the story: [x, z] */
@@ -110,8 +111,9 @@ function shanghai({ scene, mats, city, r, live, put, at }) {
   elevatedRoad(g, at, S);
   // across the river: the towers everybody comes to look at, and the ferry's other landing
   { at(S.pearl(), -706, 6, 0); at(S.jinmao(), -768, -78, 0); at(S.opener(), -800, -122, 0); at(S.twist(), -786, -26, 0); const E = at(S.landing(), SHORE.x1 - 9.6, 130, 0); AT.ferryE = E; const s = SHORE; for (let z = s.z0 + 8; z < s.z1; z += 14) if (Math.abs(z - 130) > 9) { city.trees.add(-597, .14, z, r() * 6, .9 + r() * .4, [1, 1.05, .95]); if (z % 2 < 1) lampPost(g, -592.4, z + 6, .14, '#eaf4ff', 5); }
+    pudong({ scene, mats, city, live });
     const f = { x: s.x1 - .3, z: s.z0, tx: 0, tz: 1, nx: 1, nz: 0 }, gap = [130 - 3 - s.z0, 130 + 3 - s.z0]; for (const [a, b] of [[0, gap[0]], [gap[1], s.z1 - s.z0]]) { for (let q = a; q < b; q += 2.4) g.box(f, q, q + .08, .14, 1.2, -.05, .05, UVW, col('#aab2b6'), 0, 'FBLR'); g.box(f, a, b, 1.15, 1.24, -.05, .05, UVW, col('#c8d0d4'), 0, 'FBTU'); g.box(f, a, b, .6, .65, -.03, .03, UVW, col('#aab2b6'), 0, 'FBT'); solid(s.x1 - .6, s.z0 + a, s.x1 + .2, s.z0 + b, 1.2); }
-    block(g, s.x0 - 3, s.z0, s.x0, s.z1, 0, 3.2, '#565d62', 0, undefined, 'R'); solid(s.x0 - 3, s.z0, s.x0 + .2, s.z1, 6); for (const z of [s.z0, s.z1]) solid(s.x0, z - .3, s.x1, z + .3, 1.2); landing(E, 1); }
+    solid(s.x0 - 3, s.z0, s.x0 + .2, s.z1, 6); for (const z of [s.z0, s.z1]) solid(s.x0, z - .3, s.x1, z + .3, 1.2); landing(E, 1); }
   // the rest of that bank: a wall, trees, lamps, and the ground the towers stand on
   { const s = SHORE, X = s.x1 - .4; city.ground.flat(-1016, -430, s.x0 - 3, 440, .12, UVW, col('#4c5054'), 0, [1, 0]); for (const [a, b] of [[-430, s.z0 - .3], [s.z1 + .3, 440]]) { city.ground.flat(s.x0 - 3, a, X, b, .13, UVW, col('#6d7074'), 0, [1, 0]); g.quad([X, -.6, b], [X, -.6, a], [X, .13, a], [X, .13, b], UVW, col('#8a877f'), 0, [1, 0]); g.box({ x: X - .1, z: a, tx: 0, tz: 1, nx: 1, nz: 0 }, 0, b - a, .02, .08, .1, .16, UVW, col('#46b8ff'), 2.4, 'FT', ON);
       for (let z = a + 6; z < b - 3; z += 12) { city.trees.add(X - 6.5, .13, z, r() * 6, .9 + r() * .5, [1, 1.05, .95]); if ((z / 12 | 0) % 2) lampPost(g, X - 2.4, z + 6, .13, '#eaf4ff', 5); } } }

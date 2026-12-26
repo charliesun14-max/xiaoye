@@ -26,7 +26,7 @@ function cabin(W, L, glass) { // looking out of the doors is +z; the floor is y 
   { const x = W / 2 - .012, z = z0 - .34; b(x, .92, z, .02, .72, .2, '#0c1018'); for (let i = 0; i < 12; i++) b(x - .012, 1.0 + (i >> 1) * .1, z - .045 + (i & 1) * .09, .008, .055, .055, i % 5 ? '#bfe9ff' : '#ffb35a', 1.5); }
   return g.build();
 }
-const numOf = no => /^\d+/.test(no) ? parseInt(no) : no === 'Roof' ? 99 : 1;
+const numOf = no => /^B\d/.test(no) ? -parseInt(no.slice(1)) : /^\d+/.test(no) ? parseInt(no) : no === 'Roof' ? 99 : 1;
 
 export class Lifts {
   constructor({ scene, inner, foot, snd, S, cam, hub }) {
@@ -51,7 +51,7 @@ export class Lifts {
   /** go. stop = { no, room, floor } */
   go(stop) { const c = this.inside; if (!c || c.ride) return false; c.ride = { stop, p: 0, t: 0, from: c.bay, n0: numOf(c.bay.R.no || '1F'), n1: numOf(stop.no) }; return true; }
   show(t) { if (t === this.shown) return; this.shown = t; const { g, cv } = this; g.fillStyle = '#05070d'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#ffb35a'; g.font = '700 44px ui-monospace, Menlo, Consolas, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, cv.width / 2, 35); this.tex.needsUpdate = true; }
-  label(n) { if (this.foot.room?.b?.ship) return n > 12.5 ? 'TOWER' : 'DECK ' + Math.max(1, Math.round(n)); return n >= 99 ? 'RF' : Math.max(1, Math.round(n)) + 'F'; }
+  label(n) { if (this.foot.room?.b?.ship) return n > 12.5 ? 'TOWER' : 'DECK ' + Math.max(1, Math.round(n)); return n < .5 ? 'B' + Math.max(1, Math.round(-n)) : Math.abs(n - 99) < .01 ? 'RF' : Math.max(1, Math.round(n)) + 'F'; }
   step(dt) {
     const f = this.foot, want = this.near(), me = this.inside; let dark = false, sign = null;
     for (const c of this.cars) {
@@ -83,7 +83,7 @@ export class Lifts {
   travel(c, r, dt) {
     const up = r.n1 > r.n0; r.t += dt; if (r.p === 0) { if (r.t < .25) return true; if (c.o > .6 && (r.w = r.w || 0) < 6 && this.waiting?.(c)) { r.w += dt; return true; } if (c.o > 0) return false; r.p = 1; r.t = 0; const to = r.stop.room; if (c.glass) { r.to = this.bays(to).find(q => q.glass); r.y0 = c.y; r.y1 = to.fy; r.T = 1.6 + Math.abs(r.y1 - r.y0) / 2.7; } else r.T = clamp(2 + .3 * Math.abs(Math.min(r.n1, r.n0 + 30) - r.n0), 2.6, 8.5); this.snd.motor?.(r.T, up); return false; }
     if (r.p === 1) { const k = clamp(r.t / r.T, 0, 1), e = k * k * k * (k * (k * 6 - 15) + 10), v = 30 * k * k * (k - 1) * (k - 1) / r.T, top = r.n1 >= 99 ? r.stop.top || r.n0 + 1 : r.n1, bot = r.n0 >= 99 ? r.stop.top || r.n1 + 1 : r.n0; this.show((k > .985 ? this.label(r.n1) : this.label(lerp(bot, top, e))) + (k > .985 ? '' : up ? ' ▲' : ' ▼')); this.mat.uniforms.uS.value += (up ? 1 : -1) * v * dt * Math.min(9, 1.4 + Math.abs(top - bot) * .75); this.shake = v * .002;
-      if (c.glass) this.lift(c, lerp(r.y0, r.y1, e)); else if (k > .5 && !r.moved) { r.moved = 1; this.swap(c, r.stop); }
+      if (c.glass) this.lift(c, lerp(r.y0, r.y1, e)); else if (!r.moved && !r.stop.room.built && k < .5) this.inner.ahead(r.stop.room, 'lifted'); /* a piece of the room a frame, so that nothing stops when it gets there */ else if (k > .5 && !r.moved) { r.moved = 1; this.swap(c, r.stop); }
       if (k >= 1) { if (c.glass) this.put(c, r.to); r.p = 2; r.t = 0; this.snd.lift?.(); this.onArrive?.(r.stop, c); } return false; }
     if (r.t > .3) { c.ride = null; this.shake = 0; } return true;
   }

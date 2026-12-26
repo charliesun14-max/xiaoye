@@ -102,16 +102,16 @@ const shanghai = {
   decks: [], ramps: [],
   market: { h: 1, c: 170, a: -66, b: 278 },
   piers: [{ x0: -414, x1: -376, z0: -2, z1: 2 }, { x0: -436, x1: -414, z0: -11, z1: 11, pad: 1 }, { x0: -408, x1: -376, z0: -206, z1: -202 }, { x0: -402, x1: -376, z0: 118, z1: 122 }, { x0: -450, x1: -384, z0: 20, z1: 104, deck: 1 }, { x0: -384, x1: -376, z0: 46.2, z1: 54.2, deck: 2 }, { x0: -384, x1: -376, z0: 88, z1: 93, deck: 2 }, { x0: -440, x1: -384, z0: -152, z1: -62, deck: 1 }, { x0: -384, x1: -376, z0: -116, z1: -108, deck: 2 }, { x0: -384, x1: -376, z0: -70.2, z1: -63.6, deck: 2 }],
-  shore: { x0: -650, x1: -590, z0: 40, z1: 220 }, quayEnd: 440, reach: 470, landings: [[401.4, 406.6]], deep: { '0,5': 50 }, carve: { '5,0': [133, -250, 157, -176] },
+  shore: { x0: -842, x1: -590, z0: -168, z1: 220 }, quayEnd: 440, reach: 470, landings: [[401.4, 406.6]], deep: { '0,5': 50 }, carve: { '5,0': [133, -250, 157, -176] },
   pads: [{ id: 'river', x: -425, z: 0, h: Math.PI / 2, k: 'heli', c: '#23262e', name: 'River platform' }],
   shops: [{ id: 'noodle', shop: 'cnnoodle', npc: [162.2, -178.6] }, { id: 'office', shop: 'freight', npc: [-221.6, -62.2] }],
-  beyond: [[-320, -450, 330, -322, 26], [-330, 420, 330, 550, 26], [340, -450, 560, 550, 28], [-330, -570, 330, -460, 34], [-698, -420, -652, 430, 23], [-1010, -420, -704, 430, 36, 1]], clear: [[-706, 6, 40], [-768, -78, 34], [-800, -122, 36], [-786, -26, 34]], gone: [[-317, 433]], arcade: (k, x0, z0, x1, z1) => k === 'S' && Math.abs(z1 + 100.6) < 3 || k === 'N' && Math.abs(z0 + 79.4) < 3, gaps: 1.6,
-  quay: { zh: '外滩', en: 'The Bund' }, lane: n => [n + '弄', `Lane ${n}`],
+  beyond: [[-320, -450, 330, -322, 26], [-330, 420, 330, 550, 26], [340, -450, 560, 550, 28], [-330, -570, 330, -460, 34], [-698, -420, -652, 430, 23], [-1010, -420, -704, 430, 36, 1]], clear: [[-706, 6, 40], [-768, -78, 34], [-800, -122, 36], [-786, -26, 34]], gone: [[-317, 433]], open: [[-650, -60, -590, 220], [-742, -36, -650, 46], [-842, -168, -736, 4]], arcade: (k, x0, z0, x1, z1) => k === 'S' && Math.abs(z1 + 100.6) < 3 || k === 'N' && Math.abs(z0 + 79.4) < 3, gaps: 1.6,
+  quay: { zh: '外滩', en: 'The Bund' }, plaza: { zh: '明珠广场', en: 'Pearl Plaza' }, lane: n => [n + '弄', `Lane ${n}`],
   areas: {
     old: { zh: '老西门', en: 'Laoximen', note: 'half of it bricked up, the other half waiting' }, market: { zh: '南京东路', en: 'Nanjing East Road', note: 'a mile of neon and no cars' },
     ximen: { zh: '南京东路', en: 'Nanjing East Road', note: 'a mile of neon and no cars' }, mid: { zh: '外滩', en: 'Behind the Bund', note: 'banks once, offices now' },
     xinyi: { zh: '西藏中路', en: 'Xizang Middle Road', note: 'glass towers and night buses' }, res: { zh: '福州路', en: 'Fuzhou Road', note: 'bookshops, noodles, laundry on poles' },
-    river: { zh: '黄浦江', en: 'The Huangpu', note: 'the lights go off at eleven' }, north: { zh: '杨树浦', en: 'Yangshupu', note: 'mills and warehouses, and what goes on in them' },
+    river: { zh: '黄浦江', en: 'The Huangpu', note: 'the lights go off at eleven' }, north: { zh: '杨树浦', en: 'Yangshupu', note: 'mills and warehouses, and what goes on in them' }, south: { zh: '浦东', en: 'Pudong', note: 'farmland once, four towers now' },
   },
 };
 export const MAP = { taipei, seoul, shanghai }[CITY];
