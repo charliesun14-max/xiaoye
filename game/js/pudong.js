@@ -13,7 +13,8 @@ import { railTrack } from './railtrack.js';
 import { skyArm } from './skyjump.js';
 import { skyLedge } from './skyledge.js';
 import { towerLights } from './towerlights.js';
-import { LANE_S, PEARL, GOLD, GATE, SPIRAL, HEDGE, HALL, TOP, TUBE } from './pudongplan.js';
+import { hedges, garden, windows } from './pudongpark.js';
+import { LANE_S, PEARL, GOLD, GATE, SPIRAL, HALL, TOP, TUBE } from './pudongplan.js';
 
 const ON = [2, 0], PI = Math.PI, C = c => typeof c === 'string' ? col(c) : c, Y = .14, W = .4, IN = W - .05;
 const bx = (g, x0, y0, z0, x1, y1, z1, c, em = 0, f = 'FBLRTU') => g.box({ x: x0, z: z0, tx: 1, tz: 0, nx: 0, nz: 1 }, 0, x1 - x0, y0, y1, 0, z1 - z0, UVW, C(c), em, f, em ? ON : [0, 0], UVW, em);
@@ -31,7 +32,7 @@ function sheet() {
 export function pudong({ scene, mats, city, live }) {
   const g = new GB(), q = new GB(), tex = sheet(), M = material({ map: tex }), r = rng(607), o = { rooms: {} }; sheets.push(tex);
   const sign = (f, i, s0, s1, y0, y1, out, em = 1.5) => q.wall(f, s0, s1, y0, y1, out, uv(i), [1, 1, 1], em, ON);
-  hedge(g); ground(g, city, r); halls(g, sign); kiosks(g, sign);
+  ground(g, city, r); halls(g, sign); kiosks(g, sign); windows(g); hedges(g); garden(g, city);
   const m = new THREE.Mesh(g.build(), mats.c), n = new THREE.Mesh(q.build(), M); m.name = 'the plaza over the river'; n.name = 'names over the doors there'; scene.add(m, n); o.lights = towerLights(scene); o.rail = railTrack(scene, mats); o.pool = skyArm(scene, mats, lm); o.ledge = skyLedge(scene, mats);
   // ---- the rooms
   const rec = (key, S, more) => Interiors.rec({ key, x: S.x, z: S.z, yaw: S.yaw || 0, w: S.w, D: S.D, H: S.H, fy: Y + .02, seed: 60 + key.length, bare: 1, lit: 1, late: 0, ...more });
@@ -46,11 +47,6 @@ export function pudong({ scene, mats, city, live }) {
   live.banks = [bank('cnpearl', 'cnorbit', 'cnsphere'), bank('cngold', 'cnledge'), bank('cngate', 'cnbridge'), bank('cnspiral', 'cnheart'), bank('cntubew', 'cndeckw'), bank('cntubee', 'cndecke')]; live.pudong = o; return o;
 }
 
-/** a wall of leaves all the way round, with a light at the foot of it */
-function hedge(g) {
-  for (const [x0, z0, x1, z1] of HEDGE) { const h = x1 - x0 > z1 - z0, a = h ? [x0, z0 - .55, x1, z0 + .55] : [x0 - .55, z0, x0 + .55, z1]; bx(g, a[0] - .08, Y, a[1] - .08, a[2] + .08, Y + .5, a[3] + .08, '#4a5058'); bx(g, a[0] - .1, Y + .42, a[1] - .1, a[2] + .1, Y + .47, a[3] + .1, '#35f0d2', 2.2, 'FBLR'); solid(...a, 3);
-    const L = h ? x1 - x0 : z1 - z0, n = Math.round(L / 1.1); for (let i = 0; i < n; i++) { const t = (i + .5) * L / n, k = .86 + .3 * Math.abs(Math.sin(i * 12.9 + x0)), x = h ? x0 + t : x0, z = h ? z0 : z0 + t; g.ball(x, Y + 1.5, z, .74, mul(col(['#2c5a34', '#356a3a', '#27502f', '#3f7a42'][i % 4]), k), 0, [0, 0], 1.55 * k, 7); } }
-}
 /** what's drawn on the ground: rings round each tower, and lines from door to door */
 function ground(g, city, r) {
   const y = Y + .023, ring = (c, r0, w, co, a0 = 0, a1 = TAU, n = 56) => washer(g, y, r0, r0 + w, col(co), 1, 2.1, n, ON, a0, a1, c[0], c[1]), line = (x0, z0, x1, z1, w, co, yy = y + .006) => { const L = Math.hypot(x1 - x0, z1 - z0), a = (z1 - z0) / L * w / 2, b = (x1 - x0) / L * w / 2; g.quad([x0 + a, yy, z0 - b], [x0 - a, yy, z0 + b], [x1 - a, yy, z1 + b], [x1 + a, yy, z1 - b], UVW, col(co), 2.1, ON); };
@@ -86,7 +82,7 @@ function halls(g, sign) {
     } else { // ribbons that climb round the glass box
       for (let k = 0; k < 7; k++) { let p = null; const co = k % 2 ? b : a; for (let j = 0; j <= 30; j++) { const t = j / 30, s = lerp(-.3, S.w + .3, t), y = 1.5 + k * 1.95 + Math.sin(t * PI * 1.2 + k * .5) * 1.1, v = [f.x + f.nx * (.3 + .5 * Math.sin(t * PI)), Y + Math.min(y, S.top + .8), f.z + f.tz * s]; if (p && !(Math.abs(s - c) < dr + .4 && y < 3.6)) g.limb(p, v, .05, .05, col(co), 2.6, ON, 5); p = v; } }
       bx(g, S.x - .1, T, N - .2, S.x + .3, T + .5, Z + .2, '#cfe0e8'); sign(f, 3, c - 5.4, c + 5.4, Y + 10.6, Y + 11.95, 1.0); bx(g, S.x + .9, Y + 10.5, S.z - c - 5.6, S.x + .98, Y + 12.05, S.z - c + 5.6, '#0c1218');
-      for (const z of [N, Z]) for (let k = 0; k < 6; k++) bx(g, X + 1, Y + 1.2 + k * 2, z - (z === N ? .06 : 0), S.x, Y + 1.32 + k * 2, z + (z === Z ? .06 : 0), k % 2 ? b : a, 2.2, 'FB');
+      for (const z of [N, Z]) for (let k = 0; k < 6; k++) bx(g, X + .3, Y + 1.2 + k * 2, z - (z === N ? .06 : 0), S.x - 15.6, Y + 1.32 + k * 2, z + (z === Z ? .06 : 0), k % 2 ? b : a, 2.2, 'FB');
     }
     lm.spot(S.x + 4, S.z - c, 13, ['#ffb0d4', '#ffdca0', '#b8e0ff', '#a8ffee'][n], .9); LAMPS.push([S.x + 2, 4, S.z - c]);
   });
