@@ -107,6 +107,7 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `air.js` `around.js` `takes.js` `roomtone.js` | the echo of each place, rain and small noises; sounds from streets away; the recordings in `snd/`; what a room hums like |
 | `fire.js` `sky.js` | fireworks anywhere (`walk.fire.shell`), and setting them off yourself |
 | `climbplan.js` `climbtower.js` `wallclimb.js` `climbdesk.js` | the climbing tower on the river, in every city: where the holds are (runs in Node), how it looks, climbing it and the race, the desk and its job |
+| `pipeplan.js` `skatepark.js` `skater.js` `skatedesk.js` | the half-pipe: its shape, how a board moves and what a trick is worth (runs in Node), how it looks and the hall under the ramp in Shanghai, riding it, the stand and its job |
 | `openair.js` `outkit.js` `angling.js` `aunties.js` `arms.js` `chess.js` `kick.js` `cups.js` `punch.js` `busk.js` | the street games. `openair.js` knows which spot offers what |
 | `moments.js` `onlook.js` `talkers.js` `passing.js` | small encounters, people who stop to watch, and what they say to each other |
 

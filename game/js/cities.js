@@ -18,6 +18,7 @@ import { canvasTex, FONT } from './paint.js';
 import { SHELL, skin, DOOR, ROOM as RINK } from './rinkplan.js';
 import { garden } from './garden.js';
 import { pudong } from './pudong.js';
+import { underRamp } from './skatepark.js';
 
 const PI = Math.PI, H2 = PI / 2, STEEL = '#7d868e';
 /** where a few things are, for the story: [x, z] */
@@ -134,8 +135,8 @@ function landing(E, s) { const p = E.P, a = p(9, -2.4), b = p(22, 2.4), c = p(22
 /** the elevated road over Yan'an Road, and where it comes down */
 function elevatedRoad(g, at, S) {
   const X = VR.map(q => q.c), Y = 9; for (let i = 1; i < X.length; i++) { const a = X[i - 1], b = X[i], D = b - a; if (i === 1) continue; if (i === 2) { // the ramp
-      const x0 = a + 9, x1 = b - 16, n = 18, W = 6.6, y = t => .02 + (Y + .88) * (t * t * (3 - 2 * t)); for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, p = lerp(x0, x1, t0), q = lerp(x0, x1, t1), y0 = y(t0), y1 = y(t1), Q = (v0, v1, h, c, e = 0) => g.quad([p, y0 + h, v1], [q, y1 + h, v1], [q, y1 + h, v0], [p, y0 + h, v0], UVW, col(c), e, e > 1 ? ON : undefined); Q(-W, W, 0, '#3a3d42'); for (const s of [-1, 1]) { const w = [[p, 0, s * W], [q, 0, s * W], [q, y1 + 1, s * W], [p, y0 + 1, s * W]], v = w.map(m => [m[0], m[1], s * (W - .3)]); s > 0 ? g.quad(...w, UVW, col('#7d8183')) : g.quad(w[1], w[0], w[3], w[2], UVW, col('#7d8183')); s > 0 ? g.quad(v[1], v[0], v[3], v[2], UVW, col('#8d9092')) : g.quad(...v, UVW, col('#8d9092')); Q(s > 0 ? W - .3 : -W, s > 0 ? W : -W + .3, 1, '#9a9ea0'); g.limb([p, y0 + 1.04, s * W], [q, y1 + 1.04, s * W], .05, .05, col('#3f7aff'), 1.6, ON, 4); } if (k % 2) for (const v of [-.12, .12]) Q(v - .05, v + .05, .015, '#e8b53a', .05); }
-      solid(x0, -W, x1, W, 8.6); const L = b + 20 - x1; at(S.elevated(L), x1 + L / 2, 0, 0); continue; }
+      const x0 = a + 9, x1 = b - 16, n = 18, W = 6.6, y = t => .02 + (Y + .88) * (t * t * (3 - 2 * t)), x9 = underRamp(g, x0, x1, W, y, n); for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, p = lerp(x0, x1, t0), q = lerp(x0, x1, t1), y0 = y(t0), y1 = y(t1), Q = (v0, v1, h, c, e = 0) => g.quad([p, y0 + h, v1], [q, y1 + h, v1], [q, y1 + h, v0], [p, y0 + h, v0], UVW, col(c), e, e > 1 ? ON : undefined); Q(-W, W, 0, '#3a3d42'); for (const s of [-1, 1]) { const lo = p >= x9 - .01 ? [y0 - .78, y1 - .78] : [0, 0], w = [[p, lo[0], s * W], [q, lo[1], s * W], [q, y1 + 1, s * W], [p, y0 + 1, s * W]], v = w.map((m, i) => [m[0], i < 2 ? [y0, y1][i] : m[1], s * (W - .3)]); s > 0 ? g.quad(...w, UVW, col('#7d8183')) : g.quad(w[1], w[0], w[3], w[2], UVW, col('#7d8183')); s > 0 ? g.quad(v[1], v[0], v[3], v[2], UVW, col('#8d9092')) : g.quad(...v, UVW, col('#8d9092')); Q(s > 0 ? W - .3 : -W, s > 0 ? W : -W + .3, 1, '#9a9ea0'); g.limb([p, y0 + 1.04, s * W], [q, y1 + 1.04, s * W], .05, .05, col('#3f7aff'), 1.6, ON, 4); } if (k % 2) for (const v of [-.12, .12]) Q(v - .05, v + .05, .015, '#e8b53a', .05); }
+      const L = b + 20 - x1; at(S.elevated(L), x1 + L / 2, 0, 0); continue; }
     const a0 = i === 3 ? a + 20 : a, L0 = b - a0 + (i === X.length - 1 ? 60 : 0), n = Math.max(1, Math.round(L0 / 38)), L = L0 / n; for (let k = 0; k < n; k++) at(S.elevated(L), a0 + L * (k + .5), 0, 0); }
 }
 /** the walking street: lamps with four arms, benches, planters, a little train with nobody in it */

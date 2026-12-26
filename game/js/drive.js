@@ -36,7 +36,7 @@ export class Drive {
     if (MOORED) { for (const q of MOORED) W(...q); } else { W('speed', '#c8352c', -386, 3.6, PI / 2); W('speed', '#e8ecf0', -396, 3.6, PI / 2); W('fish', '#2a7f8a', -391, -4.1, -PI / 2); W('fish', '#c86a2a', -392, 180.2, PI / 2); W('speed', '#2a2f8a', -391, 172.5, -PI / 2); W('speed', '#e0a83a', -389, -173.4, PI / 2); W('patrol', '#ffffff', -399, -166.2, -PI / 2); }
     for (const p of PADS) if (p.k) { const m = this.add(p.k, p.c, p.x, p.z, p.h || 0, p.y ?? under(p.x, p.z, 200).h); m.at = [p.x, p.z, p.h || 0]; m.pad = p; }
     if (PARKED) { for (const q of PARKED) C(...q); return; }
-    C('coupe', '#c81e3a', -344.5, 11, PI); C('van', '#3f6f9f', -343.6, 187, PI); C('sedan', '#17191d', -344.2, -160, 0); C('taxi', '#f5b81a', -343.8, 44, 0); C('coupe', '#23262e', -345, -28, 0); C('sedan', '#cdd1d6', -344, -186, PI);
+    C('coupe', '#c81e3a', -344.5, 11, PI); C('van', '#3f6f9f', -343.6, 187, PI); C('sedan', '#17191d', -344.2, -160, 0); C('taxi', '#f5b81a', -343.8, 44, 0); C('coupe', '#23262e', -345, -84, 0); C('sedan', '#cdd1d6', -344, -186, PI);
   }
   // ================= other people's =================
   people() {

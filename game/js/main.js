@@ -82,6 +82,7 @@ import { layPier } from './pier.js';
 import { layArena, buildArena } from './arena.js';
 import { layRow, buildRow, rowLife } from './row.js';
 import { layTower, buildTower } from './climbtower.js';
+import { layPark, buildPark } from './skatepark.js';
 import { Stores } from './store.js';
 import { Theater } from './theater.js';
 import { Playbill } from './playbill.js';
@@ -118,7 +119,7 @@ async function boot() {
   mats = { f: material({ FACADE: 1, map: fac.map, emap: fac.emap }), s: material({ map: shop.tex }), c: material({ COLONLY: 1 }), v: material({ COLONLY: 1, SHINE: 1 }), g0: groundMaterial(decal.tex) };
   await step('Laying out the streets', 50); city = buildCity(scene, mats, { shop, decal });
   await step('Hanging the lanterns', 68); live = HOME ? buildLandmarks(scene, mats, city, { ...marks, ads, shop }) : buildAway(scene, mats, city, { ads }); live.posters = ads; if (HOME) { upstairs(city); live.hubSign = marks.hub; } else sets(scene, mats, city); hub = HOME ? buildHub(scene, mats, city, live) : { floors: [], B: null };
-  buildWorkshop(scene, mats, city); buildYards(scene, mats); HOME ? ends() : fences(scene, mats); layPier(city); layArena(city); layRow(city); layTower(city); const arena = buildArena(scene, mats, city); live.arena = arena; live.row = buildRow(scene, mats, city); live.wall = buildTower(scene, mats); ground = new THREE.Mesh(city.ground.build(), mats.g0); scene.add(ground); grass = new Grass(scene, [ground, live.hill]); city.lamps.build(scene); city.trees.build(scene); city.wood.build(scene); plant(scene, city.small); city.fairy.build(scene); cut(scene); settle(scene);
+  buildWorkshop(scene, mats, city); buildYards(scene, mats); HOME ? ends() : fences(scene, mats); layPier(city); layArena(city); layRow(city); layTower(city); layPark(city); const arena = buildArena(scene, mats, city); live.arena = arena; live.row = buildRow(scene, mats, city); live.wall = buildTower(scene, mats); live.pipe = buildPark(scene, mats); ground = new THREE.Mesh(city.ground.build(), mats.g0); scene.add(ground); grass = new Grass(scene, [ground, live.hill]); city.lamps.build(scene); city.trees.build(scene); city.wood.build(scene); plant(scene, city.small); city.fairy.build(scene); cut(scene); settle(scene);
   U.uLM.value = canvasTex(lm.c, { srgb: false, flip: false }); U.uLMR.value.set(LMRECT.x0, LMRECT.z0, 1 / (LMRECT.x1 - LMRECT.x0), 1 / (LMRECT.z1 - LMRECT.z0));
   Sound.prep();
   await step('Furnishing the rooms', 76); inner = new Interiors(scene, city); scene.onBeforeRender = (r, s, c) => look(c, inner.live, cam, stage.mcam, S.foot && walk?.foot.room?.lift); scene.onAfterRender = done; stage.r.info.autoReset = false; { const t = inner.bake(stage.r, opt.q ? SHEET : 2048), f = new THREE.Mesh(pack(city.fr.build()), material({ map: t })); f.frustumCulled = false; f.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage); scene.add(f); inner.setFronts(f); } for (const R of inner.list) if (R.key === 'sky' || R.key === 'mall') inner.build(R);

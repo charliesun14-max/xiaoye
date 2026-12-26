@@ -4,7 +4,7 @@ export const VENUES = {
   // up in Shanghai's towers
   rail: ['cnpearl'], ledge: ['cnledge'], jump: ['cnbridge'], fly: ['cnspiral'],
   // out in the street, with the people who do it every night (openair.js)
-  fish: ['xfish'], aunties: ['xdance'], arm: ['xarm'], chess: ['xchess'], sky: ['xsky'], kick: ['xkick'], cups: ['xcups'], punch: ['xpunch'], busk: ['xbusker'], wall: ['xclimb'],
+  fish: ['xfish'], aunties: ['xdance'], arm: ['xarm'], chess: ['xchess'], sky: ['xsky'], kick: ['xkick'], cups: ['xcups'], punch: ['xpunch'], busk: ['xbusker'], wall: ['xclimb'], skate: ['xskate'],
   // kitchens and counters
   ramen: ['noodle', 'cnnoodle'], boba: ['tea'], fold: ['cookery', 'hotpot', 'wonton'], stack: ['breakfast', 'drumgrill'], sushi: ['sushi'], pour: ['teahouse'], roast: ['herb', 'teahouse'], bao: ['bakery', 'lanekitchen'], scent: ['boutique', 'incense', 'massage'],
   // fair and arcade
