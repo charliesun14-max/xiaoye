@@ -4,9 +4,11 @@ const PI = Math.PI, H2 = PI / 2;
 /** the middles of the towers. land_shanghai.js draws them */
 export const PEARL = [-706, 6], GOLD = [-768, -78], GATE = [-800, -122], SPIRAL = [-786, -26];
 /** where people can walk, and nothing else is built: [x0, z0, x1, z1] */
-export const OPEN = [[-650, -60, -590, 220], [-742, -36, -650, 46], [-842, -168, -736, 4]];
+export const OPEN = [[-690, -116, -590, 220], [-742, -36, -690, 46], [-842, -168, -736, 4]];
 /** the edge of all that, as walls: [x0, z0, x1, z1] */
-export const HEDGE = [[-650, 46, -650, 220], [-742, 46, -650, 46], [-742, 4, -742, 46], [-842, 4, -742, 4], [-842, -168, -842, 4], [-842, -168, -736, -168], [-736, -168, -736, -36], [-736, -36, -650, -36], [-650, -60, -650, -36], [-650, -60, -590, -60]];
+export const HEDGE = [[-690, 46, -690, 220], [-742, 46, -690, 46], [-742, 4, -742, 46], [-842, 4, -742, 4], [-842, -168, -842, 4], [-842, -168, -736, -168], [-736, -168, -736, -36], [-736, -36, -690, -36], [-690, -116, -690, -36], [-690, -116, -590, -116]];
+/** how far along the front of the pink tower's hall the train's lane is */
+export const LANE_S = 2.1;
 /** the halls at the bottom. x z: the corner of the front that's to the left when you look out of it. top: how high the block outside is */
 export const HALL = {
   cnpearl: { x: -676.6, z: 15.5, yaw: H2, w: 19, D: 19, H: 5.6, top: 6.6, c: ['#ff4a9a', '#7fd4ff'], n: 'The Pearl', zh: '明珠塔' },

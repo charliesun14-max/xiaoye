@@ -1,6 +1,8 @@
 // The landmarks of Shanghai: the Bund, the towers across the river, Waibaidu Bridge, a lane that's being emptied, the ferry, the elevated road.
 // Shapes and proportions follow the real ones. The towers across the river are cut to about 40 percent, the same as the tower in Taipei.
 import { MILL } from './millplan.js';
+import { THREE, M } from './core.js';
+import { mouth } from './railplan.js';
 import { GB, col, rng, sidesOf, UVW, lerp, TAU, ON, C, face, block, panes, band, outBy, columns, pyramid, loft, square, dome, rail, steps, bricks, flat, done, pierced, ringstones, deepWindow, wallLamp, lies, STONE_, BRICK_ } from './land.js';
 
 const STONE = '#a59d8c', PALE = '#bdb5a4', SOOT = '#7d7668', GRAN = '#8b877d', WASH = '#ffb765', COPPER = '#3f7f68', BRONZE = '#5f5136', STEEL = '#59636b';
@@ -90,17 +92,17 @@ export const washer = (g, y, r0, r1, c, up = 1, em = 0, n = 40, ax = em ? ON : [
 /** the round building the pink tower stands on. The entrance hall (pudong.js) goes into its east side, so there's no wall there */
 function drum(g) {
   const a0 = .4, a1 = TAU - .4, n = 44, H = 7, W = (y0, y1, r0, r1, c, em = 0, ax) => { for (let i = 0; i < n; i++) { const a = lerp(a0, a1, i / n), b = lerp(a0, a1, (i + 1) / n), P = (t, r, y) => [Math.cos(t) * r, y, Math.sin(t) * r]; face(g, P(a, r0, y0), P(b, r0, y0), P(b, r1, y1), P(a, r1, y1), [0, 3, 0], typeof c === 'function' ? c(i) : c, typeof em === 'function' ? em(i) : em, ax); } };
-  W(0, .5, 27.5, 27.5, col('#2a2e36')); W(.5, 5.9, 27, 27, i => col(i % 2 ? '#3a404c' : '#444b58')); W(5.9, H, 27.9, 27.9, col('#cfd6de')); washer(g, 5.9, 27, 27.9, col('#20242c'), -1, 0, n, [0, 0], a0, a1); washer(g, H, 0, 27.9, col('#565c68'), 1, 0, 48);
+  W(0, .5, 27.5, 27.5, col('#2a2e36')); W(.5, 5.9, 27, 27, i => col(i % 2 ? '#3a404c' : '#444b58')); W(5.9, H, 27.9, 27.9, col('#cfd6de')); washer(g, 5.9, 27, 27.9, col('#20242c'), -1, 0, n, [0, 0], a0, a1); { const m = mouth(), s = new THREE.Shape(), h = new THREE.Path(); s.absarc(0, 0, 27.9, 0, TAU, false); for (let i = 0; i <= 28; i++) { const t = -i / 28 * TAU, u = Math.cos(t) * m.a, v = Math.sin(t) * m.b, x = m.x + m.dx * u - m.dz * v, z = m.z + m.dz * u + m.dx * v; h[i ? 'lineTo' : 'moveTo'](x, -z); } s.holes.push(h); g.geo(new THREE.ShapeGeometry(s, 32), M(0, H, 0, -Math.PI / 2), col('#565c68')); /* with a hole in it, for the train */ }
   for (const [y, c, e] of [[.62, '#ff4a9a', 2.4], [5.5, '#7fd4ff', 2.4], [6.2, '#ff4a9a', 2.6], [6.7, '#7fd4ff', 2]]) W(y, y + .1, y < 5.9 ? 27.06 : 27.96, y < 5.9 ? 27.06 : 27.96, col(c), e, ON);
   // tall windows of colored light between the ribs
   for (let i = 1; i < n; i++) { const a = lerp(a0, a1, i / n), c = Math.cos(a), s = Math.sin(a); g.cube(c * 27.15, 3.1, s * 27.15, .3, 4.9, .3, col('#aab2be')); if (i % 2) { const f = { x: c * 27.05, z: s * 27.05, tx: s, tz: -c, nx: c, nz: s }; g.wall(f, .45, 2.9, 1.1, 5.0, .04, UVW, col(['#ff7ab8', '#8fdcff', '#c79aff'][(i >> 1) % 3]), .5, flat(1, 2)); for (let q = 0; q < 4; q++) g.wall(f, .45, 2.9, 1.9 + q * .8, 1.96 + q * .8, .08, UVW, col('#20242c'), 0, flat(2)); } }
   // the terrace on top: a wall of glass round it and rings of light
-  for (const [r, c] of [[26.9, '#ff4a9a'], [20, '#7fd4ff'], [12, '#ff4a9a']]) washer(g, H + .02, r, r + .16, col(c), 1, 2, 48); g.tube(0, H + 1.05, 0, 0, H + 1.12, 0, 27.6, 27.6, 48, col('#cfd6de'), 0, [0, 0], 0);
+  for (const [r, c] of [[26.9, '#ff4a9a'], [20, '#7fd4ff'], [12, '#ff4a9a']]) washer(g, H + .02, r, r + .16, col(c), 1, 2, 48, ON, r === 12 ? -2.95 : 0, r === 12 ? 2.25 : TAU); g.tube(0, H + 1.05, 0, 0, H + 1.12, 0, 27.6, 27.6, 48, col('#cfd6de'), 0, [0, 0], 0);
 }
 /** the tower with the pink balls. 468 m really, 190 here */
 export function pearl() {
   const g = new GB(), k = .406, P = '#c2306a', G = '#b8bec6', legs = [0, 1, 2].map(i => i / 3 * TAU + .5);
-  drum(g); for (const a of legs) { const c = Math.cos(a), s = Math.sin(a); g.cyl(c * 6, 3, 263 * k + 4, s * 6, 1.9, 1.8, 10, col(G), .12); g.tube(c * 27, 0, s * 27, c * 6, 78 * k + 6, s * 6, 1.6, 1.4, 9, col(G), .12, g.ax, 0); for (let j = 0; j < 7; j++) { const y = 118 * k + j * 21 * k; g.ball(c * 6.2, y, s * 6.2, j % 6 ? 2.6 : 0.1, col(P), .55, ON, 1, 10); } }
+  drum(g); for (const a of legs) { const c = Math.cos(a), s = Math.sin(a); g.cyl(c * 6, 6.6, 263 * k + 4, s * 6, 1.9, 1.8, 10, col(G), .12); g.tube(c * 27, 0, s * 27, c * 6, 78 * k + 6, s * 6, 1.6, 1.4, 9, col(G), .12, g.ax, 0); for (let j = 0; j < 7; j++) { const y = 118 * k + j * 21 * k; g.ball(c * 6.2, y, s * 6.2, j % 6 ? 2.6 : 0.1, col(P), .55, ON, 1, 10); } }
   const big = (y, r, rows) => { g.ball(0, y, 0, r, col(P), .4, ON, 1, 28); for (let i = 0; i < rows; i++) { const t = (i + 1) / (rows + 1) * 2 - 1, R = Math.sqrt(1 - t * t) * r; g.tube(0, y + t * r - .18, 0, 0, y + t * r + .18, 0, R + .16, R + .16, 28, col(i % 2 ? '#ff9ac8' : '#8fd0ff'), 1.7, flat(2, 2), 0); } g.tube(0, y - .9, 0, 0, y + .9, 0, r + .5, r + .5, 28, col('#cfd6dc'), .5, ON, 0); for (const q of [-.9, .9]) washer(g, y + q, Math.sqrt(r * r - .81) - .05, r + .5, col('#cfd6dc'), q > 0 ? 1 : -1); };
   big(93 * k + 4, 25 * k * 1.12, 7); big(263 * k + 4, 22.5 * k * 1.12, 7); g.cyl(0, 285 * k, 342 * k, 0, 2.2, 1.9, 10, col(G), .3); big(342 * k, 7.4 * k * 1.25, 3); let y = 350 * k; for (const [h, r] of [[34, 1.3], [32, .9], [28, .5], [24, .22]]) { g.cyl(0, y, y + h * k, 0, r, r * .8, 8, col('#d8c8d0'), .35, ON); y += h * k; } g.ball(0, y, 0, .5, col('#ff3a2a'), 3, ON);
   return done(g, [-31, -31, 31, 31], y, [[-6, -27.4, 6, -22, 7.6], [-6, 22, 6, 27.4, 7.6], [-16, -22, 16, -16, 7.6], [-16, 16, 16, 22, 7.6], [-22, -16, 22, -10.5, 7.6], [-22, 10.5, 22, 16, 7.6], [-27.4, -10.5, 8, 10.5, 7.6], [22, -16, 25, -10.7, 7.6], [22, 10.7, 25, 16, 7.6]], [[0, 34, 22, '#ff6aa8', .5]], {});
