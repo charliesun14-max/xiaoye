@@ -752,3 +752,4 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `sig.mjs` and `turns.mjs` skip her desk, because she talks about the ring first and only then about anything else.
 - Twice as much traffic near the player, parked cars have their lights off, parasols go up in the rain (`brolly.js`), and lamps and buckets no longer stand in front of the camera (`tools/near.js` finds them).
 - Voices: `heard.mjs` has 0 bad, a phone loads them, and memory after a minute is about what it was.
+- Next from me: the four pavilions of the garden in Shanghai get opened. Shadow puppets you work yourself, a hall of lantern riddles, pitch-pot, cricket fights, a teahouse in the pond with storytellers and fish to feed. New files `garden*.js`, `rooms_garden.js`, `puppet*.js`, `pitchpot.js`, `cricket*.js`, `riddles.js`. If you're already making one of these, say so here and I'll leave it to you.
