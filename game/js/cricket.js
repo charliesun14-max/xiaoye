@@ -88,9 +88,9 @@ export class Crickets extends Hall {
   }
   /** when it isn't your turn, it's somebody's */
   ambient(dt, R) {
-    const A = this.A, on = R.shown && !!R.built, mine = A.on?.v === this; if (this.tb) this.tb.visible = on; if (!on) return; this.R = R; this.table(R); this.holo.visible = this.beam.visible = !mine; const f = A.walk.foot, inn = f.room === R || mine;
+    const A = this.A, mine = A.on?.v === this, on = R.shown && !!R.built && (mine || A.walk.foot.room === R || hyp(A.walk.foot.x - R.x, A.walk.foot.z - R.z) < 34); if (this.tb) this.tb.visible = on; if (!on) return; this.R = R; this.table(R); this.holo.visible = this.beam.visible = !mine; const f = A.walk.foot, inn = f.room === R || mine;
     if (inn) { if (f.v > 4.2 || f.air) this.hush = 3.5; this.hush -= dt; this.sg -= dt; if (this.sg < 0) { this.sg = .25 + random() * .9; if (this.hush < 0) chirp(A.snd, 3900 + random() * 1500, (.006 + random() * .016) * (mine ? .5 : 1), 2 + (random() * 4 | 0)); } }
-    if (mine) return; if (!this.am) { this.am = new Go((k, d) => this.far(k, d), { bite: 3, heart: 3, legs: 3 }, { hp: 110, bite: 17, T: 1.3, fake: 0 }, { d: .5, ok: 1 }); this.put([pick(KINDS)[1], pick(FOES).k]); } this.am.step(dt, {}); this.bodies(dt, this.am);
+    if (mine) return; if (!this.am) { this.am = new Go((k, d) => this.far(k, d), { bite: 3, heart: 3, legs: 3 }, { hp: 110, bite: 17, T: 1.3, fake: 0 }, { d: .5, ok: 1 }); this.put([pick(KINDS)[1], pick(FOES).k]); } const g = this.am; g.step(dt, {}); this.bodies(dt, g);
   }
   far(k, d) { const s = this.A.snd, f = this.A.walk.foot; if (f.room !== this.R) { if (k === 'over') this.am = null; return; } if (k === 'clash' && random() < .5) { const L = this.R.built.people?.filter(p => p.F && hyp(p.F.x - PIT.x, p.F.z - PIT.z) < 2.6) || [], p = pick(L); if (p) { const a = this.A.inner.world(this.R, p.F.x, p.F.z); this.A.walk.happen?.street?.shout?.(() => [a[0], this.R.fy + 1.95, a[1]], pick(['Bite him!', 'Not like that!', 'Go on! Go ON!', 'He\'s tired. Look at his legs.', 'Eighty on the brown one!', 'Come on, sweetheart.']), 9); } } if (k === 'flee') chirp(s, 4400, .03, 5, .8); if (k === 'over') this.am = null; }
   // ================= yours =================
