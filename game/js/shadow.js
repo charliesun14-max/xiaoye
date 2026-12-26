@@ -73,7 +73,7 @@ export class Shadows extends Hall {
     this.q1 = { m: me, x: X - .9, z: Z - 1.0, yaw: 0 }; this.q2 = { m: this.him, x: X + .9, z: Z - 1.0, yaw: 0 }; return G;
   }
   sitDown(m) { for (let j = 0; j < 4; j++) { const b = m.joints[j]; for (let i = 0; i < 4; i++) b.array[i] = m.jv[j * 4 + i]; b.needsUpdate = true; } }
-  board(o) { const G = o.G; if (o.o.watch) return [PLAYS[o.o.i].en, '', G.phase === 'live' ? 'On now' : 'The end', '', '', '']; const w = o.o.blind ? null : G.word; return ['Hands', `${G.n ? G.pct : 100}`, G.phase !== 'live' ? 'The end' : w || 'Listen', G.row > 2 ? `${G.row} in a row` : `${G.n} of ${G.cues}`, '', '']; }
+  board(o) { const G = o.G; if (o.o.watch) return null; const w = o.o.blind ? null : G.word; return ['Hands', `${G.n ? G.pct : 100}`, G.phase !== 'live' ? 'The end' : w || 'Listen', G.row > 2 ? `${G.row} in a row` : `${G.n} of ${G.cues}`, '', '']; }
   labels() { const G = this.G; return this.o1.watch || G.phase !== 'live' ? [null, null, null] : ['Jump', PLAYS[this.o1.i].e, 'Strike']; }
   things(dt, G) {
     this.t += dt; this.music(dt); this.paint(dt, CARE ? 20 : 30); if (G.auto) { this.gauge(null); return; } const on = G.phase === 'live' && G.k !== null && !G.blind; this.gauge(on ? G.k : null, ...G.zone, on && G.k > G.zone[0] && G.k < G.zone[1]); if (G.phase !== 'live') this.bows(dt);
