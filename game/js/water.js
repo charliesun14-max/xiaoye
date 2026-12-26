@@ -28,12 +28,12 @@ export function water(scene, mats, city) {
       for (const o of over) { const gap = o.steps && !e ? 2 : 0; run(p, o.a); p = o.b + gap; if (gap) solid(s.x0 - .3, o.b + gap, s.x0 + .02, a1, -.5); } run(p, a1); }
     if (!long) for (const [z, n] of [[s.z0, 1], [s.z1, -1]]) { const f = { x: n > 0 ? s.x0 : s.x1, z, tx: n, tz: 0, nx: 0, nz: n }, L = s.x1 - s.x0; bricks(g, f, 0, L, s.y - .6, 0, 0, STONE, DARKER, .52); g.box(f, 0, L, 0, .95, -.32, 0, UVW, col(COPE), 0, 'FBLR'); g.box(f, 0, L, .95, 1.06, -.38, .06, UVW, col('#b8b3a8'), 0, 'FBLRTU'); solid(s.x0, z - .3, s.x1, z + .3, 1.1); solid(s.x0, z - .3, s.x1, z + .3, -.5); }
     if (s.wet) { flat(s.x0, s.z0, s.x1, s.z1, s.y, '#14211f', 3); creek(g, s, over); }
-    else stream(g, s, flat, bulbs);
+    else { stream(g, s, flat, bulbs); dressStream(g, s, over, bulbs); }
     // bridges: the road and the pavement on top, and whatever holds them up
     for (const o of over) { const R = o.r, m = R.truss ? 6.1 : R.w / 2, F = (u0, v0, u1, v1, y, c, k) => long ? flat(u0, v0, u1, v1, y, c, k) : flat(v0, u0, v1, u1, y, c, k), [b0, b1] = long ? [s.z0, s.z1] : [s.x0, s.x1], W = o.b - o.a, mid = [(s.x0 + s.x1) / 2, (s.z0 + s.z1) / 2]; F(R.c - m, b0, R.c + m, b1, 0, '#34363b', 0); for (const [p, q] of [[o.a, R.c - m], [R.c + m, o.b]]) { F(p, b0, q, b1, .14, '#8b8a8c', 1); const x = p === o.a ? q : p, n = p === o.a ? 1 : -1; const w = long ? { x, z: n > 0 ? b1 : b0, tx: 0, tz: -n, nx: n, nz: 0 } : { x: n > 0 ? b0 : b1, z: x, tx: n, tz: 0, nx: 0, nz: n }; gd.wall(w, 0, b1 - b0, 0, .14, 0, UVW, col('#b9b6ad'), 0, [2, 0]); }
       if (R.truss) { set(scene, mats, LAND_SHANGHAI.waibaidu(b1 - b0 + 1, 18.4, 0), R.c, mid[1], 0, { y: -.02 }); continue; }
       if (long) { creekBridge(g, R.c, mid[1], W, b1 - b0, s.y, bulbs); continue; }
-      set(scene, mats, LAND_SEOUL.streambridge(W, b1 - b0, -s.y), mid[0], R.c, 0, { y: -.02, ghost: !o.steps }); for (const z of [o.a, o.b]) { solid(o.steps && z === o.b ? s.x0 + 2.4 : s.x0, z - .2, s.x1, z + .2, 1.2); }
+      set(scene, mats, LAND_SEOUL.streambridge(W, b1 - b0, -s.y), mid[0], R.c, 0, { y: -.07, ghost: !o.steps }); for (const z of [o.a, o.b]) { solid(o.steps && z === o.b ? s.x0 + 2.4 : s.x0, z - .2, s.x1, z + .2, 1.2); }
       for (const u of [-1, 1]) for (const v of [0, 1, 2, 3]) { const x = mid[0] + u * (b1 - b0) / 6, z = o.a + 1.4 + v * (W - 2.8) / 3; solid(x - .45, z - .45, x + .45, z + .45, -.7); } lm.spot(mid[0], R.c, 9, '#5ad0ff', .2);
       if (o.steps) { solid(s.x0 + 2.2, o.b + 1, s.x0 + 2.4, o.b + 4, 1.1); solid(s.x0 + 2.2, o.b + 1, s.x0 + 2.4, o.b + 9.4, -.4); solid(s.x0, o.b + .7, s.x0 + 2.3, o.b + 1, -1.4); } }
   }
@@ -49,6 +49,15 @@ function stream(g, s, flat, bulbs) {
   for (let z = s.z0 + 40; z < s.z1 - 20; z += 58) for (let i = 0; i < 6; i++) g.cube(cx - 3 + i * 1.2, y - .02, z + (i % 2) * .12, .85, .26, .95, col(i % 2 ? '#a09b8f' : '#928d82'));
   // where it begins: water comes down over steps, lit from below
   for (let i = 0; i < 5; i++) { block(g, cx - 3.4, s.z0, cx + 3.4, s.z0 + 5 - i, y - .1 + i * .8, y - .1 + (i + 1) * .8, '#6f6b62', 0, undefined, 'FTLR'); g.cube(cx, y + (i + 1) * .8 - .5, s.z0 + 5.03 - i, 6.4, .74, .04, col('#8fd8ff'), .9, ON); } bulbs.push([cx, y + 1, s.z0 + 6, 13, '#7ad0ff', .8]);
+}
+/** what makes the walk by the stream worth it: paintings on tiles, ivy over the wall, arches of light over the water and lotus lanterns floating on it */
+function dressStream(g, s, over, bulbs) {
+  const y = s.y, cx = (s.x0 + s.x1) / 2, half = (s.x1 - s.x0) / 2, clear = (z, r, west) => over.every(o => z + r < o.a - .8 || z - r > o.b + (o.steps && west ? 11 : .8)), C = ['#ff4fa0', '#35e8ff', '#ffc24a', '#8a7aff']; let n = 0;
+  for (const e of [0, 1]) for (let z = s.z0 + 17, i = 0; z < s.z1 - 9; z += 21, i++) { const x = e ? s.x1 : s.x0, nx = e ? -1 : 1; if (clear(z, 8.2, !e)) { PAPERS.push([x + nx * .05, y + 2.35, z, nx, 0, 15, 2.34, 'tiles' + (i + e) % 3, 0, .16]); g.cube(x + nx * .06, y + 1.1, z, .1, .06, 15.2, col(C[(i + e) % 4]), 2.4, ON); }
+    if (clear(z + 10.5, 2.2, !e)) for (let k = 0; k < 13; k++) { const a = (k * 7919 + i * 131 + e * 57) % 97 / 97, L = 1 + a * 2.3, Z = z + 8.7 + k * .3; g.tube(x + nx * .08, .02, Z, x + nx * (.1 + a * .08), -L, Z + (a - .5) * .5, .014, .008, 3, col('#3a5230'), 0, [0, 1], 0); for (let l = 0; l < L * 5; l++) { const t = (l + .5) / (L * 5), h = (l * 37 + k * 11) % 10 / 10; g.cube(x + nx * (.1 + h * .1), -t * L, Z + (a - .5) * .5 * t + (h - .5) * .24, .05, .15 + h * .06, .16, mul(col(['#3f6e38', '#568a44', '#2f5a34'][(l + k) % 3]), .8 + h * .4)); } } }
+  for (let z = s.z0 + 27; z < s.z1 - 12; z += 21, n++) { if (!clear(z, 1.4, 0)) continue; const c = col(C[n % 4]), R = half - 4.1; let p = null; for (let k = 0; k <= 12; k++) { const t = k / 12 * Math.PI, q = [cx - Math.cos(t) * R, y + .1 + Math.sin(t) * 3.5]; if (p) { g.tube(p[0], p[1], z, q[0], q[1], z, .07, .07, 6, col('#2a2d34'), 0, [0, 1], 0); g.tube(p[0], p[1] - .09, z, q[0], q[1] - .09, z, .032, .032, 5, c, 3, ON, 0); } p = q; } bulbs.push([cx, y + 1.4, z, 9, C[n % 4], .7]); }
+  // lanterns drift in the slow places
+  for (let z = s.z0 + 12, i = 0; z < s.z1 - 6; z += 4.3, i++) { const h = (i * 7919) % 89 / 89; if (h < .3 || (z - s.z0) % 58 > 36 && (z - s.z0) % 58 < 44) continue; const x = cx + (h - .62) * 5.2, q = col(['#ff7ab0', '#ffd98a', '#ff9a6a', '#c8b0ff'][i % 4]); g.cyl(x, y - .05, y - .01, z, .3, .3, 9, col('#2f5a3a')); for (let k = 0; k < 8; k++) { const a = k * .785 + h * 3, v = k % 2 ? .2 : .28; g.limb([x + Math.cos(a) * .08, y, z + Math.sin(a) * .08], [x + Math.cos(a) * v, y + (k % 2 ? .3 : .2), z + Math.sin(a) * v], .075, .015, q, .9, ON, 4); } g.cube(x, y + .1, z, .1, .14, .1, col('#fff0c0'), 4, ON); if (i % 3 === 0) bulbs.push([x, y + .4, z, 3.6, '#ffb070', .6]); }
 }
 /** barges tied up along the creek, and the gate at the mouth that keeps the river's tide out */
 function creek(g, s, over) {

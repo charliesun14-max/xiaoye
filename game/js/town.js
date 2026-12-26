@@ -50,5 +50,5 @@ if (TOWN) {
 /** once the ground is there: everybody a few steps from their spot and from each other, looking at the road */
 export function settle(npcs) {
   if (!TOWN) return; for (const k of AWAY) if (npcs[k]) { npcs[k].position.set(9e3, -400, 9e3); npcs[k].visible = false; }
-  const got = []; for (const k in TOWN.PEOPLE) { const m = npcs[k], [x, z] = TOWN.SPOTS[TOWN.PEOPLE[k].at]; let p = [x, z]; for (let i = 0; i < 24; i++) { p = openSpot(x, z, 7 + i * .5, h(k) % 9973 + i); if (got.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > 3)) break; } got.push(p); m.position.set(p[0], ground(...p), p[1]); m.userData.face = m.rotation.y = Math.atan2(x - p[0], z - p[1]); const P = PLACES['t:' + k]; P.npc = p; P.ring = [x, z]; }
+  const got = []; for (const k in TOWN.PEOPLE) { const m = npcs[k], [x, z, , , Y] = TOWN.SPOTS[TOWN.PEOPLE[k].at]; let p = [x, z]; for (let i = 0; i < 24; i++) { p = openSpot(x, z, 7 + i * .5, h(k) % 9973 + i); if (got.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > 3) && (Y === undefined || Math.abs(ground(...p) - Y) < 1)) break; } got.push(p); /* down by the stream, not up on the road */ m.position.set(p[0], ground(...p), p[1]); m.userData.face = m.rotation.y = Math.atan2(x - p[0], z - p[1]); const P = PLACES['t:' + k]; P.npc = p; P.ring = [x, z]; }
 }

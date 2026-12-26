@@ -316,7 +316,7 @@ export function groundMaterial(decals) {
       void main(){
         float k=floor(vX.x+.5); vec2 p=vW.xz; vec3 a=vC.rgb; float D=length(vW-cameraPosition);
         float n1=texture2D(uNoise,p*.021).r, n2=texture2D(uNoise,p*.37).g, n3=texture2D(uNoise,p*1.9).b;
-        float gloss=0.; vec3 N=normalize(vN); vec2 dist=vec2(0.);
+        float gloss=0.; vec3 N=normalize(vN),em=vec3(0.); vec2 dist=vec2(0.);
         float detail=exp(-D*.022); vec2 fp=fwidth(p);
         if(k>5.5&&k<6.5){vec4 t=texture2D(map,vUv);if(t.a<.3+n3*.3)discard;a*=t.rgb;}
         if(k<.5||k>5.5){ // asphalt with patches and seams
@@ -334,7 +334,15 @@ export function groundMaterial(decals) {
         } else if(k<2.5){ a*=.72+.4*smoothstep(.2,.45,n2+n3*.3); gloss=.5; }
         else if(k<3.5){ gloss=1.; }
         else if(k<4.5){ float b1=texture2D(uNoise,p*vec2(2.7,.9)).g,b2=texture2D(uNoise,p.yx*vec2(3.1,1.1)+.37).b,b=max(b1,b2); a*=(.55+.7*n2)*mix(1.,.45+1.25*smoothstep(.35,.8,b),detail)*mix(vec3(1.),vec3(1.32,1.08,.6),smoothstep(.45,.75,n1)*.55); gloss=0.; } // blades, and drier patches
-        else { vec2 q=p*.62,fq=fp*.62; a*=(.9+.16*mix(.5,h21(floor(q)),cel(fq)))*(1.-seam(q,.01,fq)*.35); gloss=.7; }
+        else { vec2 q=p*.62,fq=fp*.62; a*=(.9+.16*mix(.5,h21(floor(q)),cel(fq)))*(1.-seam(q,.01,fq)*.35); gloss=.7;
+          if(vX.y>.5){ // the river walk: a dark row every eighth slab, and two bands of small stones that wind round each other. By night there are lights set into them
+            float by=fract(q.y/8.)*8.,f1=clamp(min(by,1.-by)/fq.y+.5,0.,1.),w=vX.y>1.5?length(p-vec2(-706.0,6.0))-39.:p.x+357.,t=vX.y>1.5?atan(p.y-(6.0),p.x-(-706.0))*9.:p.y*.2;
+            a*=1.-.34*mix(f1,.125,smoothstep(.35,.9,fq.y));
+            float s1=abs(w+1.6*sin(t)),s2=abs(w-1.6*sin(t)),fw=max(length(fp),.001),k1=min(1.,.8/fw),r1=clamp((.4-s1)/fw+.5,0.,1.)*k1,r2=clamp((.4-s2)/fw+.5,0.,1.)*k1; vec2 sq=p*7.; float gr=mix(1.,.72+.5*h21(floor(sq)),cel(fp*7.));
+            a*=mix(1.,.84+.32*h21(floor(q)+7.),cel(fq))*(.9+.2*n1); if(vX.y>1.5){ float rg=(w+39.)/13.,fr=fwidth(rg); a*=1.-.36*clamp((.09-abs(fract(rg)-.5))/max(fr,1e-4)+.5,0.,1.)*min(1.,.18/max(fr,1e-4)); }
+            a=mix(a,vec3(.25,.085,.05)*gr,r2*.9); a=mix(a,vec3(.03,.10,.125)*gr,r1*.92);
+            float d1=length(vec2(s1,(fract(t*.7958)-.5)*(vX.y>1.5?5.5:6.28))),d2=length(vec2(s2,(fract(t*.7958+.5)-.5)*(vX.y>1.5?5.5:6.28))),ks=min(1.,.16/fw)*uNight; em=(vec3(.1,1.,.85)*(smoothstep(.09+fw*.6,.05,d1)*3.+.07*exp(-d1*2.6))+vec3(1.,.28,.6)*(smoothstep(.09+fw*.6,.05,d2)*3.+.07*exp(-d2*2.6)))*ks; }
+        }
         float puddle=smoothstep(.60-.22*uWet,.74-.16*uWet,n1*.8+n2*.2)*step(.5,gloss*2.);
         float wet=clamp(uWet*(.42+.2*n2)+puddle*uWet*1.1,0.,1.)*step(.01,gloss);
         vec3 V=normalize(cameraPosition-vW); float c=max(V.y,0.);
@@ -366,7 +374,7 @@ export function groundMaterial(decals) {
         #endif
         vec3 o=base*(1.-rs*.55)+refl*rs*uRefl;
         if(k>2.5&&k<3.5)o+=vec3(.007,.017,.027)*uNight*(.75+.5*smoothstep(.3,.9,texture2D(uNoise,p*.06+vec2(-uTime*.012,uTime*.009)).g)+.35*smoothstep(.4,.8,texture2D(uNoise,p*.23+vec2(uTime*.02,-uTime*.017)).g))*smoothstep(.02,.35,c); // looking down into a river, it's never quite black
-        gl_FragColor=vec4(fogged(o,vW),1.);
+        o+=em; gl_FragColor=vec4(fogged(o,vW),1.);
       }`,
     defines: { REFLECT: 1 },
   });
