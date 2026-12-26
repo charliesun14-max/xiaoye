@@ -1,0 +1,7 @@
+// A picture of each circuit in letters, and whether anything's too close, too tight or too steep.
+import { SITES, circuit, line, HW, SIZE } from '../game/js/kartplan.js';
+for (const [city, T] of Object.entries(SITES)) {
+  const C = line(circuit(T.way)), { S, N, ds } = C, W = 76, H = 45, G = Array.from({ length: H }, () => Array(W).fill('·')); let gap = [1e9], R = [1e9], g = 0, out = 0, clear = [1e9];
+  for (let i = 0; i < N; i++) { const p = S[i]; for (let d = -HW; d <= HW; d += .5) { const x = p.x + p.tz * d | 0, z = p.z - p.tx * d | 0; if (x >= 0 && z >= 0 && x < W && z < H) G[z][x] = p.y > 2.4 ? '#' : p.y > .4 ? '+' : 'o'; } if (p.x < HW + .8 || p.z < HW + .8 || p.z > SIZE[1] - HW - .8 || p.x > 60.4) out++; g = Math.max(g, Math.abs(p.g)); const r = 1 / Math.max(1e-6, Math.abs(p.k)); if (r < R[0]) R = [r, p.x, p.z]; for (let j = i + 1; j < N; j++) { const q = S[j], a = Math.min(j - i, N - j + i) * ds, d = Math.hypot(p.x - q.x, p.z - q.z); if (a > 16) { const dy = Math.abs(p.y - q.y); if (dy < 2.3 && d < gap[0]) gap = [d, p.x, p.z, dy]; if (d < 6.7) clear = clear[0] < dy ? clear : [dy, p.x, p.z]; } } }
+  G[27][57] = 'L'; let t = 0; for (let i = 0; i < N; i++) t += ds / Math.min(15.5, C.v[i]); console.log(`\n${city}: ${C.L.toFixed(0)} m, lap about ${t.toFixed(1)} s, tightest ${R.map(v => v.toFixed(1))}, steepest ${(g * 100).toFixed(0)}%, nearest at one height ${gap.map(v => v.toFixed(1))}, headroom ${clear.map(v => v.toFixed(1))}, off the deck ${out}`); if (!process.argv[2]) console.log(G.map(r => r.join('')).join('\n'));
+}

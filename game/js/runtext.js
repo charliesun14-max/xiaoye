@@ -1,7 +1,10 @@
 // The twelve things you can do at the wheel of something, for time, money or somebody's sake (runs.js). Only words and places in here.
 // kind: race (against others), time (gates against the clock), stops (pull up and wait), fares (the taxi), hunt (somebody is getting away)
 // at: where it starts [x, z, heading]. man: whoever is standing there. P: the way round, [x, z, gate?, y?]. med: [gold, silver, bronze] in seconds
+import { CITY } from './where.js';
 const PI = Math.PI;
+/** where Nana's boat is tied up, where she stands, and how you leave and come back: the piers aren't in the same place everywhere */
+const NANA = { taipei: [[-399.2, 172.6], [-398, 175.2], [-406, 160], [-450, 140, 1], [-450, 156, 1]], seoul: [[-402, 115.6], [-400.5, 110.6], [-412, 116], [-452, 124, 1], [-452, 142, 1]], shanghai: [[-399.5, 116.4], [-399, 119.4], [-412, 114], [-452, 124, 1], [-452, 142, 1]] }[CITY];
 export const RUNS = {
   lap: { n: 'Race around the east side', zh: '東區一圈', kind: 'race', k: 'coupe', c: '#e8ecf0', at: [21, 9.6, PI / 2], c1: '#2fe0ff', pay: 900,
     man: { n: 'Dash', look: { hair: '#d8c23a', shirt: '#2fe0ff', pants: '#23252c', long: 1 }, at: [27, 15.4] },
@@ -28,15 +31,15 @@ export const RUNS = {
   boats: { n: 'The river race', zh: '淡水河賽艇', kind: 'race', k: 'speed', c: '#e8ecf0', at: [-425, -12.8, -PI / 2], c1: '#38ffe6', pay: 900,
     man: { n: 'Captain Joy', look: { hair: '#8d8784', long: 1, shirt: '#2a7f8a', pants: '#23252c' }, at: [-428, -9.2] },
     hi: 'It\'s once around the river, between the lights. Those two think they own the water. I\'ll give you a boat and nine hundred if you beat them. A boat slides, so start your turn before you think you need to.', yes: 'I\'ll race them', win: 'Did you see their faces? No, you didn\'t. They were behind you. Here\'s your money.', lose: 'They\'re going to be unbearable all night. Please come back and beat them.',
-    riv: [['speed', '#c8352c', 'The dentist'], ['speed', '#e0a83a', 'His brother']], P: [[-432, -13], [-468, -20, 1], [-515, -90, 1], [-540, -190, 1], [-500, -270, 1], [-440, -235, 1], [-440, -120, 1], [-468, 0, 1], [-442, 120, 1], [-440, 235, 1], [-510, 285, 1], [-555, 160, 1], [-535, 40, 1], [-470, -14, 1]] },
-  slalom: { n: 'Slalom on the river', zh: '水上繞標', kind: 'time', k: 'speed', c: '#e07aa0', at: [-399.2, 172.6, -PI / 2], c1: '#ff66cc', pay: 520, med: [70, 84, 105], W: 6.5,
-    man: { n: 'Nana', look: { hair: '#2a1c18', long: 1, shirt: '#e07aa0', pants: '#e8e4da' }, at: [-398, 175.2] },
+    riv: [['speed', '#c8352c', 'The dentist'], ['speed', '#e0a83a', 'His brother']], P: [[-432, -13], [-472, -30, 1], [-515, -90, 1], [-540, -190, 1], [-500, -270, 1], [-460, -235, 1], [-462, -120, 1], [-478, 0, 1], [-474, 120, 1], [-484, 235, 1], [-516, 285, 1], [-555, 160, 1], [-535, 40, 1], [-470, -14, 1]] },
+  slalom: { n: 'Slalom on the river', zh: '水上繞標', kind: 'time', k: 'speed', c: '#e07aa0', at: [...NANA[0], -PI / 2], c1: '#ff66cc', pay: 520, med: [70, 84, 105], W: 6.5,
+    man: { n: 'Nana', look: { hair: '#2a1c18', long: 1, shirt: '#e07aa0', pants: '#e8e4da' }, at: NANA[1] },
     hi: 'I set those lights out on the water myself. You go left of one and right of the next, all the way up and all the way back. My little brother did it in one minute ten. He\'s eleven.', yes: 'Let me try', win: 'You beat my brother! I\'m not going to tell him. He\'d cry, and then he\'d practice.', lose: 'You got around it. He\'s still faster. Again?',
-    P: [[-406, 160], [-446, 138, 1], [-474, 106, 1], [-446, 74, 1], [-474, 42, 1], [-450, 10, 1], [-474, -22, 1], [-446, -54, 1], [-470, -88, 1], [-505, -92, 1], [-530, -56, 1], [-504, -20, 1], [-530, 16, 1], [-504, 52, 1], [-530, 88, 1], [-498, 128, 1], [-446, 160, 1]] },
+    P: [NANA[2], NANA[3], [-488, 106, 1], [-464, 74, 1], [-488, 42, 1], [-464, 8, 1], [-488, -24, 1], [-464, -56, 1], [-486, -90, 1], [-514, -94, 1], [-538, -56, 1], [-512, -20, 1], [-538, 16, 1], [-512, 52, 1], [-536, 88, 1], [-504, 126, 1], NANA[4]] },
   nets: { n: 'Bring in the nets', zh: '收網', kind: 'stops', k: 'fish', c: '#2f6a4a', at: [-401, -173.75, -PI / 2], c1: '#86ff2e', pay: 620, med: [105, 130, 165], r: 9, get: 'net', what: 'Stop beside the float',
     man: { n: 'Old Fan', look: { hair: '#c9c4bc', shirt: '#5a6a5a', cap: '#d8c48a', pants: '#3a3f4a' }, at: [-400.4, -170.9] },
     hi: 'There\'s rain coming down the river, and I\'ve got five nets out. My hands won\'t close anymore. You drive, stop next to the floats, and the winch does the rest. She\'s slow, so don\'t fight her.', yes: 'I\'ll get your nets', win: 'All five, and they\'re not torn. Take some fish. Take the money, too. I don\'t have anybody to leave it to.', lose: 'You lost a little to the rain, but the nets are home. That\'s what matters.',
-    P: [[-424, -176], [-446, -100, 1], [-500, -40, 1], [-548, -120, 1], [-520, -220, 1], [-450, -250, 1]] },
+    P: [[-424, -176], [-452, -164], [-456, -100, 1], [-500, -40, 1], [-548, -120, 1], [-520, -220, 1], [-450, -250, 1]] },
   rings: { n: 'Fly the avenue', zh: '低空飛行', kind: 'time', k: 'heli', c: '#23262e', at: [-425, 0, PI / 2], c1: '#8440ff', pay: 800, med: [70, 84, 105], W: 9,
     man: { n: 'Sergeant Pai', look: { hair: '#17141a', shirt: '#3a4454', cap: '#2a3038', pants: '#23252c', sleeve: 1 }, at: [-418, -8] },
     hi: 'I flew rescue for nineteen years. This is how we tested new pilots: down the avenue, below the rooftops, and back over the old town. Go through every ring. If you\'re scared, that means you\'re paying attention.', yes: 'Test me', win: 'I\'d have signed you off. Half my class couldn\'t do that in daylight.', lose: 'You brought it back in one piece. Do it again, and look further ahead.',

@@ -1,0 +1,14 @@
+// Does any way a boat goes run through something built on the river? node tools/boats.mjs taipei|seoul|shanghai [how close, in meters]
+// It looks through everything the story, the races and the jobs export, and reports each step of a route that comes too near a deck.
+const city = process.argv[2] || 'taipei', near = +(process.argv[3] || 5); const box = new Proxy(function () { }, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? undefined : box, apply: () => box, construct: () => box, set: () => true });
+globalThis.location = { search: '?city=' + city, hash: '', href: 'http://x/?city=' + city }; globalThis.localStorage = { getItem: () => null, setItem() { } }; globalThis.window = globalThis; globalThis.document = { createElement: () => ({ getContext: () => box, style: {}, classList: { add() { }, remove() { } } }), addEventListener() { }, getElementById: () => null, querySelectorAll: () => [], body: {}, documentElement: {}, fonts: { load: async () => [] } }; globalThis.addEventListener = () => { }; globalThis.matchMedia = () => ({ matches: false }); globalThis.innerWidth = 1280; globalThis.innerHeight = 720;
+const { readdirSync } = await import('fs'), dir = new URL('../game/js/', import.meta.url), { PIERS } = await import(dir + 'plan.js'), D = PIERS.filter(p => p.deck === 1 || p.pad || !p.deck);
+const hit = (x, z, m = near) => D.find(p => x > p.x0 - m && x < p.x1 + m && z > p.z0 - m && z < p.z1 + m && x < -384 + m), name = p => `deck ${p.x0}..${p.x1}, ${p.z0}..${p.z1}`, seen = new Set(); let bad = 0, n = 0;
+const num = a => Array.isArray(a) && typeof a[0] === 'number' && typeof a[1] === 'number', river = a => num(a) && a[0] < -380 && a[0] > -600;
+const look = (o, path, depth = 0) => {
+  if (!o || typeof o !== 'object' || seen.has(o) || depth > 14 || ArrayBuffer.isView(o)) return; seen.add(o);
+  if (Array.isArray(o) && o.length > 2 && o.every(num) && o.filter(river).length > 2) { n++; for (let i = 0; i < o.length - 1; i++) { const a = o[i], b = o[i + 1]; if (!river(a) || !river(b)) continue; let p = null; for (let t = 0; t <= 1 && !p; t += .02) p = hit(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t); if (p) { bad++; console.log(`${path} ${i}: ${JSON.stringify(a.slice(0, 2))} to ${JSON.stringify(b.slice(0, 2))} meets ${name(p)}`); } } return; }
+  for (const k in o) try { look(o[k], path + '.' + k, depth + 1); } catch { }
+};
+const skip = /^(main|vendor|words|boot)/; for (const f of readdirSync(dir).filter(f => f.endsWith('.js') && !skip.test(f) && f !== 'kartplan.js' && f !== 'plan.js' && f !== 'maps.js' && f !== 'atlas.js')) { let m; try { m = await import(dir + f); } catch (e) { if (process.argv[4]) console.log('no', f, String(e).slice(0, 90)); continue; } for (const k in m) look(m[k], `${f}:${k}`); }
+console.log(`${city}: ${n} routes on the river, ${bad} steps too close`); process.exit(0);

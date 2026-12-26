@@ -257,7 +257,7 @@ export function streetAt(x, z) {
 }
 export const DISTRICTS = MAP.areas;
 export function districtAt(x, z) {
-  if (FOODSTREET && Math.abs(x - FOODSTREET.x) < FOODSTREET.rx && Math.abs(z - FOODSTREET.z) < FOODSTREET.rz) return 'food';   if (isMarket(x, z)) return 'market'; if (DISTRICTS.south && x < -586) return 'south'; if (x < W0 - 6) return 'river'; if (!HILL.none && (HILL.rect ? Math.hypot(x - HILL.x, z - HILL.z) < HILL.R : x > 299) && heightAt(x, z) > .5) return 'hill'; if (DISTRICTS.north && z > SINKS[0].z1) return 'north';
+  if (FOODSTREET && Math.abs(x - FOODSTREET.x) < FOODSTREET.rx && Math.abs(z - FOODSTREET.z) < FOODSTREET.rz) return 'food';   if (isMarket(x, z)) return 'market'; if (DISTRICTS.south && x < -586) return 'south'; if (x < W0 - 6 && !PIERS.some(p => p.deck && x > p.x0 - .5 && x < p.x1 + .5 && z > p.z0 - .5 && z < p.z1 + .5)) return 'river'; if (!HILL.none && (HILL.rect ? Math.hypot(x - HILL.x, z - HILL.z) < HILL.R : x > 299) && heightAt(x, z) > .5) return 'hill'; if (DISTRICTS.north && z > SINKS[0].z1) return 'north';
   let c = QUAY, r = 0; for (let i = QUAY; i < VR.length - 1; i++) if (x > VR[i].c) c = i; for (let i = 0; i < HR.length - 1; i++) if (z > HR[i].c) r = i;
   return districtOf(c, r);
 }

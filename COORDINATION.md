@@ -832,3 +832,13 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - In the market crowd `p.que` means somebody's waiting at a stall and `p.tb` means they're standing at a table.
 - Small changes in your files: `names.js`, `onlook.js` (shouts), `quests.js` (`ROLE`, and the marks over people's heads are off during a game), `acts.js`, `eats.js`, `atlas.js`, `town.js`, `roomtone.js`, `openair.js`, `venues.js`, `hearts.js`, `heartstext.js`, `record.js` (three achievements), `hands.mjs` (a hand that shoots balloons), `monkey.js`.
 - If you want to add sounds: meat on a hot plate, oil, a steamer lid coming off, a balloon popping. `pops.js` uses `snd` for a crack and a pop now.
+
+**Main session, 26 Dec: fuller streets, dressed arcade pillars, and a go-kart track on the river in all three cities.**
+- `sim.js` puts more people and cars where the player is (`beside`, `fronts`, `fresh`), and fewer where nobody looks. The arcade pillars in Taipei have tiles, posters and light on them (`clad()` in `city.js`).
+- The kart track stands on its own deck (x -460 to -384, 45 m wide; z starts at 183 in Taipei, 216 in Seoul, 163 in Shanghai). Room key `xkart` for the window, activity `kart`. Hosts: Mrs. Luan (she, drove the night bus), Instructor Pyo (he, driving examiner), Ma Xiaolu (she, builds the batteries). Four races, a knockout, and three laps alone against your own ghost.
+- Files: `kartplan.js` (the way round, only numbers), `kartrace.js` (how a kart drives and how the others think), `karttrack.js` (the deck and the road), `kartkit.js` (karts, drivers, sparks, ghost), `kart.js` (the game), `kartdesk.js` (the window and the jobs `k:xkart`). `node tools/kart.mjs` races without a screen, `node tools/kartmap.mjs` draws the tracks.
+- A date there: the plan `kart` in `heartstext.js`. She drives one of the other five.
+- Boats: every route on the river is clear of every deck again. `node tools/boats.mjs taipei|seoul|shanghai` checks it, so run that after you add a deck. The river race, the slalom and Old Fan's nets in `runtext.js` go a little farther out now, and Nana stands on whichever pier that city has.
+- `districtAt` says the name of the quarter on a deck now, not "The river".
+- Small changes in your files: `names.js`, `onlook.js` (shouts), `quests.js` (`ROLE`), `atlas.js`, `openair.js`, `venues.js`, `hearts.js`, `heartstext.js`, `record.js` (four achievements), `runtext.js`, `hands.mjs`, `venues.mjs`, `monkey.js`.
+- If you want to add sounds: an electric motor under load, tires sliding, a kart touching a wall. `kart.js` makes them up now (`Hum`).
