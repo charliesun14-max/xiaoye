@@ -323,9 +323,10 @@ export function groundMaterial(decals) {
           float patchy=smoothstep(.52,.56,texture2D(uNoise,p*.008+.3).r);
           if(k<.5)a*=mix(1.,.8,patchy);
           a*=.78+.44*mix(.5,n3,detail);
-          if(k<.5&&D<70.){ float u=1.-smoothstep(30.,70.,D),g=texture2D(uNoise,p*3.3).b,q=texture2D(uNoise,p*.047+.13).g,w=fwidth(q)+.0001,m=smoothstep(.45,.62,texture2D(uNoise,p*.013+.71).g);
+          if(k<.5&&D<70.){ float u=1.-smoothstep(30.,70.,D),g=texture2D(uNoise,p*3.3).b,w=max(fp.x,fp.y)*.8+.001; vec2 wp=p+(texture2D(uNoise,p*.031+.13).rg-.5)*3.4+(vec2(n2,n3)-.5)*.16;
             a*=1.+(smoothstep(.62,.95,g)*1.1-smoothstep(.45,.1,g)*.4)*exp(-D*.09); // stone in the tar
-            a*=1.-.62*u*m*(1.-smoothstep(.0,.012+w,abs(q-.5)))*min(1.,.012/w); // cracks, sealed and not
+            for(int i=0;i<2;i++){ vec2 q=i<1?wp:wp.yx+7.3; float id=floor(q.x/7.+.5),l=q.y/9.+h21(vec2(id,3.+float(i)))*5.,h=h21(vec2(id,floor(l))+float(i)*31.),e=fract(l),b=mix(.010,.026,step(.8,h)); a*=1.-u*step(.5,h)*smoothstep(0.,.12,e)*smoothstep(1.,.8,e)*.6*(1.-smoothstep(b,b+w,abs(q.x-id*7.)))*min(1.,b*2./w); } // cracks across and along, the wide ones filled with tar
+            { vec2 c=floor(p/vec2(19.,27.)),q=(fract(p/vec2(19.,27.))-.5)*vec2(19.,27.); float h=h21(c+5.); if(h>.5){ vec2 r=vec2(.45+h21(c+7.)*.8,1.+h21(c+9.)*2.4); if(h>.75)r=r.yx; q=abs(q-(vec2(h21(c+11.),h21(c+13.))-.5)*9.)-r; float o=max(q.x,q.y); a*=1.-u*.2*(1.-smoothstep(0.,w,o)); a*=1.-u*.5*(1.-smoothstep(.022,.022+w,abs(o)))*min(1.,.044/w); } } // where somebody dug it up and closed it again
             a*=1.-.30*u*smoothstep(.62,.8,n2)*smoothstep(.5,.7,n1); } // oil, and years of tires
           if(uSun>0.)a=mix(a,(a*.4+dot(a,vec3(.3,.55,.15))*vec3(.63,.6,.55))*1.42,uSun); // dry tar in daylight: paler than by night, and grey, not blue
           gloss=.55;

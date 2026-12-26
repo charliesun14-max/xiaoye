@@ -73,7 +73,7 @@ export function signals(scene, city, live, put) {
       if (hx > E0 + 50 || hx < W0 - 10) continue; p.cyl(hx, .1, 5.6, hz, .11, .08, 7, pole); p.limb([hx, 5.5, hz], [hx + ix * len, 5.8, hz + iz * len], .06, .05, pole); solid(hx - .15, hz - .15, hx + .15, hz + .15, 1);
       // signal head faces the oncoming cars: normal = -travel direction
       const nx = L.h ? -L.dir : 0, nz = L.h ? 0 : -L.dir, f = { x: hx + ix * len * .85, z: hz + iz * len * .85, tx: nz, tz: -nx, nx, nz }; p.box(f, -.75, .75, 5.35, 5.95, -.16, .12, UVW, col('#23292a')); g.wall(f, -.7, .7, 5.4, 5.9, .14, L.h ? UV.ew : UV.ns, [1, 1, 1], 3, [2, 0]);
-      const pf = { x: hx, z: hz, tx: nz, tz: -nx, nx, nz }; p.box(pf, -.27, .27, 2.4, 3.4, .1, .3, UVW, col('#23292a')); g.wall(pf, -.23, .23, 2.45, 3.35, .32, L.h ? UV.pe : UV.pn, [1, 1, 1], 2.6, [2, 0]); }
+      const pf = { x: hx, z: hz, tx: nz, tz: -nx, nx, nz }; p.box(pf, -.27, .27, 2.86, 3.86, .1, .3, UVW, col('#23292a')); for (const h of [2.83, 3.86]) p.box(pf, -.29, .29, h, h + .03, .08, .32, UVW, col(L.h ? '#38ffe6' : '#ffb43a'), 2.2); p.box(pf, -.07, .07, .95, 1.2, .1, .17, UVW, col('#ffc21c'), .5); g.wall(pf, -.23, .23, 2.91, 3.81, .32, L.h ? UV.pe : UV.pn, [1, 1, 1], 2.6, [2, 0]); }
     scene.add(new THREE.Mesh(g.build(), mm)); put(p);
 }
 /** dark hills all the way round. low: towards which angle they go down */
