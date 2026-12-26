@@ -1,6 +1,7 @@
 // Life on the street: traffic that obeys the lights, people on the pavement, rows of parked scooters.
 import { clearRun } from './yardtext.js';
 import { THREE, GB, M, rng, col, clamp, lerp, damp, TAU, angDiff, UVW } from './core.js';
+import { matAt } from './birdplan.js';
 import { VR, HR, slabs, MARKET, heightAt, kerbAt, collide, exists, drivable, isMarket, W0, E0, S0, SINKS, BRIDGE, solidsNear, alleys } from './plan.js';
 import { MAP } from './maps.js';
 import { strolls } from './pudongplan.js';
@@ -150,7 +151,7 @@ export class Crowd {
     const key = (px / 12 | 0) + ',' + (pz / 12 | 0); if (this.fk === key) return this.fl; this.fk = key; const l = this.fl = []; for (const [h, i] of beside(px, pz)) { const R = (h ? HR : VR)[i]; for (const s of this.slabs) { if (h ? s.x0 > px + 105 || s.x1 < px - 105 : s.z0 > pz + 105 || s.z1 < pz - 105) continue; for (const k of h ? ['N', 'S'] : ['W', 'E']) { const e = k === 'N' ? s.z0 : k === 'S' ? s.z1 : k === 'W' ? s.x0 : s.x1; if (s.edge[k] === 'street' && Math.abs(e - R.c) < R.w / 2 + 9 && (k === 'N' || k === 'W' ? e > R.c : e < R.c)) l.push([s, k]); } } } return l;
   }
   /** could somebody stand here? */
-  open(x, z, m = .45) { return !solidsNear(x, z).some(s => s.h > .3 && !(s.lo > 2.2) && x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m); }
+  open(x, z, m = .45) { return !matAt(CITY, x, z, .6) && !solidsNear(x, z).some(s => s.h > .3 && !(s.lo > 2.2) && x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m); }
   /** the back lane the player is in, as long as there aren't enough people in it yet, with the slabs along it */
   lane(px, pz) {
     if ((this.lt = (this.lt || 0) - 1) > 0) return this.la; this.lt = 6; this.full = 0; const a = this.la = alleys.find(a => { const [u, v] = a.h ? [px, pz] : [pz, px]; return Math.abs(v - a.c) < a.w / 2 + 1.4 && u > a.a - 4 && u < a.b + 4; }); if (!a) return;

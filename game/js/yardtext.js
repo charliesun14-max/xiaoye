@@ -2,10 +2,11 @@
 // at: the middle. w d: across and along. f: 1 if the gate faces south, -1 if it faces north. flip: the same plan the other way round.
 // box: what you find. after: the message from Swallow once somebody's dealt with it. men: how many, guns: how many of those are armed.
 import { CITY } from './where.js';
+import { courtAt } from './birdplan.js';
 /** how big each plan is, before a yard says otherwise */
 export const SIZE = { big: [26, 36], long: [13, 27], wide: [28, 30] };
-/** is there a yard at x z? Whoever puts things along the river asks this first */
-export const yardAt = (x, z, m = .4) => YARDS[CITY].some(Y => Math.abs(x - Y.at[0]) < (Y.w || SIZE[Y.plan][0]) / 2 + m && Math.abs(z - Y.at[1]) < (Y.d || SIZE[Y.plan][1]) / 2 + m);
+/** is there a yard at x z, or a badminton court? Whoever puts things along the river asks this first */
+export const yardAt = (x, z, m = .4) => courtAt(CITY, x, z, m) || YARDS[CITY].some(Y => Math.abs(x - Y.at[0]) < (Y.w || SIZE[Y.plan][0]) / 2 + m && Math.abs(z - Y.at[1]) < (Y.d || SIZE[Y.plan][1]) / 2 + m);
 /** how far along the river you can go from z before you get to one */
 export const clearRun = (z, a, b) => { for (const Y of YARDS[CITY]) { const h = (Y.d || SIZE[Y.plan][1]) / 2 + 3, p = Y.at[1] - h, q = Y.at[1] + h; if (z > p && z < q) z = z < Y.at[1] ? p : q; } for (const Y of YARDS[CITY]) { const h = (Y.d || SIZE[Y.plan][1]) / 2 + 3; if (Y.at[1] < z) a = Math.max(a, Y.at[1] + h); else b = Math.min(b, Y.at[1] - h); } return [a, b]; };
 export const YARDS = {

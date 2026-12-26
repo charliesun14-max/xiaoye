@@ -4,6 +4,7 @@ import { clamp, lerp, smooth, TAU } from './core.js';
 
 import { MAP } from './maps.js';
 import { CITY } from './where.js';
+import { SITE as COURTS } from './birdplan.js';
 import { FOODSTREET } from './bazaarplan.js';
 export const VR = MAP.VR, HR = MAP.HR;
 /** the road beside the water, and how far the grid goes */
@@ -218,7 +219,7 @@ for (const l of lines) {
   for (let i = 0; i < s.length - 1; i++) { if (s[i + 1] - s[i] < .6) continue; link(l.h ? node(s[i], l.c) : node(l.c, s[i]), l.h ? node(s[i + 1], l.c) : node(l.c, s[i + 1]), l.slow || 1, l); }
 }
 // the wharf: along the water, and in Taipei round the stacked containers
-{ let prev = -1; const w = { h: 0, c: -356, a: -200, b: 200, w: 8 }; lines.push(w); for (const [x, z] of MAP.VR[0].zh === '環河路' ? [[-356, -200], [-356, -90], [-356, 0], [-356, 85], [-350.3, 101], [-350.3, 150], [-356, 168], [-356, 200]] : [-200, ...HR.filter(r => r.quay || r.on.some(q => q[0] < W0)).map(r => r.c), 200].sort((a, b) => a - b).map(z => [-356, z])) { const n = node(x, z); if (prev >= 0) link(prev, n, 1.1, w); prev = n; } }
+{ let prev = -1; const w = { h: 0, c: -356, a: -200, b: 200, w: 8 }, bz = COURTS[CITY][1], PAST = [[-356, bz - 12.5], [-367.6, bz - 10], [-367.6, bz + 10], [-356, bz + 13]]; /* round the badminton courts */ lines.push(w); for (const [x, z] of MAP.VR[0].zh === '環河路' ? [[-356, -200], [-356, -90], ...PAST, [-356, 0], [-356, 85], [-350.3, 101], [-350.3, 150], [-356, 168], [-356, 200]] : [...[-200, ...HR.filter(r => r.quay || r.on.some(q => q[0] < W0)).map(r => r.c), 200].map(z => [-356, z]), ...PAST].sort((a, b) => a[1] - b[1])) { const n = node(x, z); if (prev >= 0) link(prev, n, 1.1, w); prev = n; } }
 if (!HILL.none) { let prev = HILL.from ? node(297, 85) : node(HILL.x + HILL.R - 3, HILL.z); for (let i = 0; i < hillPath.length; i += 3) { const n = node(...hillPath[i]); if (n !== prev) link(prev, n, 1); prev = n; } }
 
 const snap = (x, z) => {

@@ -2,10 +2,11 @@ import { thinker } from '../../game/js/xiangqi.js';
 import { auto } from '../../game/js/pipeplan.js';
 import * as Z from '../../game/js/zapplan.js';
 import { think as cueThink, place as cuePlace, shake as cueShake, Match as CueMatch } from '../../game/js/poolmind.js';
+import { hands as birdHands } from '../../game/js/birdplan.js';
 let rides = null;
 /** where each game is, and how somebody quite good would play it */
-export const SPOT = { fish: 'xfish', aunties: 'xdance', arm: 'xarm', chess: 'xchess', busk: 'xbusker', sky: 'xsky', kick: 'xkick', cups: 'xcups', punch: 'xpunch', wall: 'xclimb', skate: 'xskate', kite: 'xkite', jets: 'xjets', mural: 'xpaint', laser: 'laser', cue: 'cues', pops: 'xmballoon', kart: 'xkart' };
-export const HANDS = { cue: (g, was) => { // holds the button for as long as the shot needs, like a person
+export const SPOT = { fish: 'xfish', aunties: 'xdance', arm: 'xarm', chess: 'xchess', busk: 'xbusker', sky: 'xsky', kick: 'xkick', cups: 'xcups', punch: 'xpunch', wall: 'xclimb', skate: 'xskate', kite: 'xkite', jets: 'xjets', mural: 'xpaint', laser: 'laser', cue: 'cues', pops: 'xmballoon', kart: 'xkart', bird: 'xbird' };
+export const HANDS = { bird: g => { const M = (g.w || g).M; if (!M) return { x: 0, z: 0, run: 0, shoot: 0, pass: 0, steal: 0 }; if (M.hands0 !== 1) { M.hands0 = 1; M.hand = birdHands(M, .75); } const c = M.hand(); return { run: 0, ...c, shoot: c.shoot || c.shootP ? 1 : 0, pass: c.pass || c.passP ? 1 : 0, steal: c.steal || c.stealP ? 1 : 0 }; }, cue: (g, was) => { // holds the button for as long as the shot needs, like a person
     const c = { x: 0, z: 0, run: 0, shoot: 0, pass: 0, steal: 0 }, P = g.cue; if (!P || P.over || P.turn !== 0) return c; const T = P.tb1; if (P.st === 'place') { if (!was.shoot && P.tk > .6) { if (P.M) { const q = T.ball(0), [x, z] = cuePlace(T, P.M, .8); q.x = x; q.z = z; } c.shoot = 1; } P.plan1 = null; return c; }
     if (P.st === 'aim') { if (!P.plan1) { let m = P.M; if (!m) { m = new CueMatch(8, 0); m.brk = P.going || P.mode === 'trick' ? 0 : 1; m.hand = 0; m.legal = t => t.B.filter(b => b.on && b.n).map(b => b.n); } let r; const G = cueThink(T, m, .8); do r = G.next(); while (!r.done); P.plan1 = cueShake(r.value, .35); } const s = P.plan1; P.h = s.h; P.sp = [s.a || 0, s.b || 0]; if (!was.shoot) c.shoot = 1; return c; }
     if (P.st === 'pull') { P.h = P.plan1.h; const brk = P.M?.brk || P.mode === 'clock' && !P.going; c.shoot = (.32 + 6.9 * P.pow ** 1.7) * (brk ? 1.5 : 1) < P.plan1.v && P.pt0 < 1.5 ? 1 : 0; if (!c.shoot) setTimeout(() => { P.plan1 = null; }, 0); } else P.plan1 = null; return c; },
