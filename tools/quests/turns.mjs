@@ -1,6 +1,7 @@
 // Every decision both ways, whoever hears of it later, and every second job. node turns.mjs 0/3 [filter]   CITY=seoul for the people there
 import { boot, GAME } from './env.mjs'; import { bot } from './bot.mjs'; const { G, D, W } = await boot(GAME, { q: '?dev' + (process.env.CITY ? '&city=' + process.env.CITY : '') }); G.opt.auto = false; G.begin(0, true);
 const { SIG, AT } = await import('../../game/js/tasks.js'), { TURN, SECOND } = await import('../../game/js/turns.js'), A = await import('../../game/js/actors.js'); const Q = G.quests(); G.npcsOf = () => Q.npcs; G.sndOf = () => Q.snd; Q.walkTest = (a, b, c, d) => { const P = A.walkway(a, b, c, d, 1), L = A.lengthOf(P); return { L, at: s => A.along(P, s) }; };
+{ const m = G.walk().mill; if (m) m.text = () => null; } // Ruan talks about the ring first: straight to the rest
 const b = bot(G, D, W); await b.family(); b.AT = AT; b.skip(); b.st(20); G.S.leg = -1; G.S.offer = false; G.S.money = 9999; G.env.hour = 20; const [sh, of] = (process.argv[2] || '0/1').split('/').map(Number), only = process.argv[3], wait = ms => new Promise(r => setTimeout(r, ms)); let ok = 0, bad = 0, heard = 0, ix = 0;
 Q.tale = () => null; // the long stories are tested in tales.mjs
 const play = async q => { let n = 0, e = ''; while (!e && Q.act.includes(q) && n++ < 9) { const i = q.i; e = b.go(q); await wait(b.pending ? 340 : 0); b.pending = 0; b.st(2); if (!e && Q.act.includes(q) && q.i === i) e = `step ${i} (${q.def.steps[i]?.k}) did not finish`; } return e; };
