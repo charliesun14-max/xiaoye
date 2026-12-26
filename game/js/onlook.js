@@ -27,7 +27,7 @@ export class Onlook {
   }
   /** passers-by slow down, look, and stay a while */
   stop(clk) {
-    const S = this.s, L = []; for (const R of S.inner.live) { const q = SHOW[R.key]; if (q) L.push([R.cx - R.nx * R.D * .6, R.cz - R.nz * R.D * .6, q, R]); } const F = S.fire, up = F && (F.up.length || F.end > F.t + .4); if (up) this.sky = clk + 4; if (!L.length && !(this.sky > clk)) return;
+    const S = this.s, L = []; for (const R of S.inner.live) { const q = SHOW[R.key]; if (q) L.push([R.cx - R.nx * R.D * .6, R.cz - R.nz * R.D * .6, q, R]); } const F = S.fire, up = F && (F.up.length || F.end > F.t + 5 /* the smoke hangs on for longer than anybody looks at it */); if (up) this.sky = clk + 4; if (!L.length && !(this.sky > clk)) return;
     let n = 0; for (const p of S.crowd.p) if (p.wat) n++; for (const p of S.crowd.p) {
       if (p.wat || p.jog || p.mk || p.cr || p.kn || p.lead || p.hd || !p.ready || p.on > 1 || p.done > clk || n > 16) continue; if (this.sky > clk && p.vis && Math.random() < .16) { p.wat = { up: 1, t: clk + rnd(5, 13) }; p.done = p.wat.t + 30; n++; continue; }
       for (const [x, z, [r, k], R] of L) { const d = hyp(p.x - x, p.z - z); if (d < r + 7 && d > 2.2) { p.done = clk + 40; if (Math.random() < k) { const g = this.stand(R, p); if (!g) break; p.wat = { x, z, t: clk + rnd(26, 70), c: 1, gx: g[0], gz: g[1] }; n++; } break; } }
