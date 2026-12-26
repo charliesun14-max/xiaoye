@@ -85,6 +85,9 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `games.js` `games2.js` `games3.js` `arcade.js` | the activities |
 | `sport.js` `hoops.js` `soccer.js` `batting.js` `pitch.js` `arena.js` | the arena on the river: the matches you play, and the hall and deck they're in |
 | `rink.js` `rinkice.js` `rinkplan.js` `rinktext.js` `rooms_rink.js` | Silver Hall Ice in Seoul: skating, jumps, spins, a program with marks, races, the ice machine, the other skaters, a date on the ice. `G.rink()` |
+| `gardenplan.js` `garden.js` `rooms_garden.js` `gardenlife.js` | the Shanghai garden: pond, crooked bridge, teahouse and four halls, koi you can feed. `G.gardens()` reaches all of it (`.pots .riddles .bugs .shades .tales`) |
+| `pitchpot.js` `riddles.js` `cricket.js` `bug.js` `teatales.js` | arrows into a pot, 24 lantern riddles and a duel, cricket fights with your own crickets, two storytellers with lutes |
+| `shadow.js` `shadowplays.js` `shadowsheet.js` `shadowart.js` | the shadow theater: three plays as lists of beats, the engine that runs them, and the leather puppets |
 | `millplan.js` `rooms_mill.js` `ringside.js` `ringtext.js` | The Iron Cloth, the boxing club in Shanghai's old cotton mill: bouts to watch and bet on, seven fighters to beat, defending the belt, the count, the camera in the ring. The fight itself is `brawl.js` and `melee.js` with `ring` set. How each fighter fights is `STY` and `CARD` in `ringtext.js`. `G.mill()` |
 | `brolly.js` | parasols over tables, anglers and picnics. They go up when it rains |
 | `row.js` `rowplan.js` `rooms_row.js` `rooms_movie.js` | Riverside Row on the deck south of the arena, in every city: outside, where everything is, and the four rooms (cars, clothes, guns, movies) |
