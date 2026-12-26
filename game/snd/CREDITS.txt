@@ -1,4 +1,4 @@
-The recordings in this folder were shortened, evened out in loudness and saved again as MP3 (tools/takes/make.py). They are free to use under the licenses named here.
+The recordings in this folder were shortened, evened out in loudness and saved again as MP3 (tools/takes/make.py and more.py). The loops were also cut so that they go round without a seam. They are free to use under the licenses named here.
 
 From Minetest Game, https://github.com/minetest/minetest_game
 hard1-3          Erdie, https://freesound.org/people/Erdie/sounds/41579/ (CC BY 3.0)
@@ -15,4 +15,19 @@ river1-4         Yuval, https://freesound.org/people/Yuval/sounds/197023/ (CC0 1
 From Scratch 1.4, https://scratch.mit.edu, Lifelong Kindergarten Group, MIT Media Lab (CC BY-SA 3.0)
 cough, sneeze, laugh, baby, slurp, dog, cat, car, bike, sew, typing, tap, drip, slam
 
-CC BY 3.0: https://creativecommons.org/licenses/by/3.0/   CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/   CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+From 0 A.D., https://play0ad.com, Wildfire Games (CC BY-SA 3.0)
+hurt_m1-8, hurt_f1-3, die_m1-6, die_f1-2, punch1-3, knock1-3, fall1-2, thunder1-2, gust, wind, rain, waves
+
+From SuperTuxKart 1.4, https://supertuxkart.net
+crash1-3, plunge The Audio Monkey, https://theaudiomonkey.co.uk (CC BY-SA 4.0)
+engine           Iwan "qubodup" Gabovitch, https://opengameart.org/content/car-engine-loop-96khz-4s (CC BY-SA 3.0)
+truck            Mike Koenig, "Stephan", Marianne Gagnon and "SpeedJunkie" (CC BY-SA 3.0)
+squeal           Tom "audible-edge" Haigh and Iwan "qubodup" Gabovitch, https://opengameart.org/content/car-tire-squeal-skid-loop (CC BY 3.0)
+crack            Mike Koenig and Marianne Gagnon, http://soundbible.com/318-Lightning-Strike-Summer-Storm.html (CC BY 3.0)
+honk             Mike Koenig, Marianne Gagnon and Magne Djupvik, http://soundbible.com/1048-Horn-Honk.html (CC BY 3.0)
+cheer            jordiroquer, http://freesound.org/people/jordiroquer/sounds/148153/ (CC BY 3.0)
+clap             Mike Koenig, http://soundbible.com/989-10-Second-Applause.html (CC BY 3.0)
+blast            ZAQraven (CC0 1.0)
+diners           Alcappuccino, https://freesound.org/people/Alcappuccino/sounds/263528/ (CC0 1.0)
+
+CC BY 3.0: https://creativecommons.org/licenses/by/3.0/   CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/   CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/   CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
