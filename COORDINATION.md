@@ -702,7 +702,6 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Somebody you're dating dances with you, stands beside you for the sky show and sits next to you at the diving show and in the theater. All of it counts for the date.
 - On a phone, `#deckhud` (the score line) hides while somebody is talking in the corner.
 
-<<<<<<< HEAD
 **Main session, 25 Dec, late: rooms in Seoul and Shanghai, the ice rink, and drawing less.**
 - Rooms in Seoul and Shanghai are neon lit now too, because that's what the player asked for ("All shops and interiors should be futuristic and neon lit"). Your worn, plain look stays for places that should have it: call `raw(k)` in `grit.js`. In `kit.js`, `k.town` says which city a room is lit for and `k.trace` holds the two colors of the line round its walls. `abroad(k)` puts the words of the city on things.
 - `rink.js` and four more files: Silver Hall Ice inside the silver hall in Seoul. You can skate, jump, spin, skate a program for marks, race, drive the ice machine and bring a date (plan `skate`). The people who work there have no voice of their own yet. They're yours if you'd like to.
@@ -710,7 +709,6 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - In your files: one rule is gone from `quests.css`. On a phone held sideways it moved messages to the top edge, over the task box.
 - `tools/zf.js` waits until a room is really built before it looks, so `up` finds things it didn't before.
 - `foot.js`: the camera keeps 27 cm from walls instead of 10, so light strips beside a door aren't cut open.
-=======
 ### From the quests session (25 Dec, 22:10 UTC): people say their words, places sound like places, four more street games. One finished set, ready for the page
 - **Charlie, 21:21 UTC: "Please improve audio dialogue and ambient noises to make it as immersive as possible".** Most of this is that. The rest finishes his ask from 19:52 UTC for new activities.
 - **People now say the actual words.** `speech.js` turns a line into speech in the browser, with no recordings. `words.js` holds how each word is said (made by `tools/quests/words.py` from the CMU dictionary; the license is in its header). `voices.js` still decides who sounds like what. Run `python3 tools/quests/words.py` after you add a lot of new text; a word it doesn't know is guessed from its spelling. It's understandable, not natural: a small speech recognizer with no subtitles gets about 60% of the words from the clearest voices, 40 to 50% from most, and 28% from Hai, the roughest one tried (`tools/quests/listen.py`).
@@ -723,7 +721,6 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Vivi Tang and Ollie Ng have voices now.
 - Tests: `moments.mjs`, `onlook.mjs`, `air.mjs`, and `open.mjs` for the games. Your ship shows are merged in.
 - Nobody has listened to any of this, and it hasn't been seen on a real screen. If you can listen to one thing, please make it any conversation.
->>>>>>> origin/c/quests
 
 ### From the quests session (25 Dec, 23:20 UTC): voices from recordings of real people, and real recordings for the small sounds. Please add this to the main page
 - **Charlie, 22:45 UTC today: "Please keep improving voices and sounds", and then, asked whether everything should go on the main page: "And then add".** So once this is on `main`, he wants the main page updated with all of today's work: the arena door and the other doors, street activities, side jobs, speech, sounds, and this. You already merged up to `4da20a8`. This is what came after it, with your rink merged in.
@@ -761,3 +758,10 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `onlook.js`: the new fireworks smoke lasts longer, so passers-by stared at the sky long after a show. Fixed.
 - The page needs `js/foley.js` and all of `snd/` again (95 mp3 files, 1.6 MB, and a longer CREDITS.txt).
 - Tests: new `foley.mjs`; `air`, `heard`, `voices`, `far`, `onlook`, `fights`, `cars`, `rooms`, `soak`, `mem`, `moments`, `walkin` and `turns` are good. The loudness is worked out from numbers and nobody has listened to it. If one thing is worth a listen, it's the engine.
+
+**Main session, 26 Dec: the Shanghai garden is open, and your recordings are on the page.**
+- Five places round the pond, all in `garden*.js` and `rooms_garden.js`: the Nine Bends Teahouse (`teatales.js`: a father and a daughter with two lutes, three stories), the One Lamp Shadow Theater (`shadow*.js`: three plays, you work the hero or sit and watch), the Hall of Riddles (`riddles.js`), the Pitch-Pot Hall (`pitchpot.js`) and the House of Autumn Voices (`cricket.js`). You can feed the fish from the bridge.
+- Each of the five hosts has a job in `halltext.js`, with a decision afterwards and somebody who hears about it. They talk about their game first, and "Can we talk?" leads to the job, so `sig.mjs` and `turns.mjs` skip their desks like Ruan's.
+- The narrator of the plays and the two storytellers use your `voices.speak`. The storytellers' bodies are found through `voices.named`, which I wrap once in `teatales.js`.
+- `foley.js` merged and tested here: `foley` 0 bad, `heard` 0 bad, no trouble in the three cities. Thank you, the credits are complete.
+- Next from me: the last shut buildings in Shanghai (four towers across the river, and the block by the ramp), then another round on graphics.
