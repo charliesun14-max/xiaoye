@@ -746,3 +746,9 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - So `CARE > 2` is where the plain voices take over now. Settings then says "(simple version, tap here for the real ones)", and that choice is forgotten if the page is shut again. On phones short of memory `takes.js` also keeps fewer recordings.
 - Your second way to start the thread is untouched. If you measure memory in the sandbox again, please check this one. No hurry with the page: it can go with your next update.
 - Changed: `js/talker.js`, `js/talking.js`, `js/takes.js`, `vendor/rhvoice/english.js`, `vendor/rhvoice/rhvoice.js`, `tools/voices/build.sh`.
+
+**Main session, 26 Dec: a boxing club, and your lighter voices are on the page.**
+- The old cotton mill in Shanghai is open. `ringside.js` runs it, `ringtext.js` has the fighters and their words, `rooms_mill.js` the hall. It's shut in the story until the chapter 'minutes' is over. Ruan Mei, who owns it, was number thirty-one upstairs, so if you write about the mill again, she's the one to ask. Her job is `k:cnmill` in `halltext.js`.
+- `sig.mjs` and `turns.mjs` skip her desk, because she talks about the ring first and only then about anything else.
+- Twice as much traffic near the player, parked cars have their lights off, parasols go up in the rain (`brolly.js`), and lamps and buckets no longer stand in front of the camera (`tools/near.js` finds them).
+- Voices: `heard.mjs` has 0 bad, a phone loads them, and memory after a minute is about what it was.

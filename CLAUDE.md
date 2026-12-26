@@ -85,6 +85,8 @@ Plain ES modules in `game/js`, Three.js 0.170 in `game/vendor`. No bundler, no i
 | `games.js` `games2.js` `games3.js` `arcade.js` | the activities |
 | `sport.js` `hoops.js` `soccer.js` `batting.js` `pitch.js` `arena.js` | the arena on the river: the matches you play, and the hall and deck they're in |
 | `rink.js` `rinkice.js` `rinkplan.js` `rinktext.js` `rooms_rink.js` | Silver Hall Ice in Seoul: skating, jumps, spins, a program with marks, races, the ice machine, the other skaters, a date on the ice. `G.rink()` |
+| `millplan.js` `rooms_mill.js` `ringside.js` `ringtext.js` | The Iron Cloth, the boxing club in Shanghai's old cotton mill: bouts to watch and bet on, seven fighters to beat, defending the belt, the count, the camera in the ring. The fight itself is `brawl.js` and `melee.js` with `ring` set. How each fighter fights is `STY` and `CARD` in `ringtext.js`. `G.mill()` |
+| `brolly.js` | parasols over tables, anglers and picnics. They go up when it rains |
 | `row.js` `rowplan.js` `rooms_row.js` `rooms_movie.js` | Riverside Row on the deck south of the arena, in every city: outside, where everything is, and the four rooms (cars, clothes, guns, movies) |
 | `store.js` `wardrobe.js` `range.js` `guns.js` `gunshapes.js` | what you can buy there: cars to drive out, clothes and haircuts you wear, guns with finishes and a range to try them |
 | `theater.js` `reel.js` `films_a.js` `films_b.js` `films_c.js` | the movies: one picture shown in the hall you're nearest (`movie`, `cinema`, `s_cinema`), seats, curtain, posters, trailers over the door. A film is `film({...})` with scenes that draw at a time `t`, lines and a score. `node tools/films.cjs films_a.js out.png ferry` makes a sheet of its pictures without the game |
@@ -126,6 +128,7 @@ They need Node and Playwright with Chromium.
 |---|---|
 | `node tools/moveshoot.cjs` | shooting while moving with real fingers, keys and mouse; the elevator panel; two things with one name in the page |
 | `node tools/zf.cjs out hub street rooms up shops tops story` | surfaces fighting for one plane, with pictures in `tools/shots` |
+| `tools/near.js` | things that stand between the camera and you: `NEAR(from, n)` goes through the rooms |
 | `CUT=60000 bash tools/s.sh pl_ "\|$(cat tools/planes.js)" 'a\|PLANES(1)'` | the exact list of indoor faces that share a plane and that a player could see, for every kind of room |
 | `CITY=seoul bash tools/s.sh mk "a\|$(sed '1,3d' tools/monkey.js);MONKEY(7,70)"` (one `|`, no backslash) | somebody pressing everything at random for 70 seconds: what throws, what gets stuck, whether you can still see yourself. Seed 7; try others |
 | `CITY=taipei node tools/hang.cjs 7 45` | the same random player (seed, seconds). If the game locks up it stops the page and prints the function it was stuck in |
