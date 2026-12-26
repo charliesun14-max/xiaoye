@@ -12,11 +12,11 @@ import { LANE } from './gardenplan.js';
 const { sin, cos, abs, sign, min, max, hypot: hyp, random } = Math, S = 1.3, MY = .75 * S, RM = .076 * S, EZ = .13 * S, EY = .68 * S, ER = .044 * S, G0 = 9.8, LEN = .84, TH = 56 * PI / 180;
 /** who you throw against: name, how good (how far off, sideways and along), how often they go for an ear, what they look like, what they say */
 export const RIVALS = [
-  ['Dai, who came in out of the rain', [.09, .15], 0, { shirt: '#5a7ac8', hair: '#17141a' }, ['I only came in because of the weather. ...Is it meant to be this heavy?', 'Did that count? It should count.', 'I\'m not even sure what I did there.'], 150],
-  ['Miss Qiu, second year of medicine', [.065, .105], .08, { f: 1, long: 1, shirt: '#e8e4da', hair: '#2a1c14' }, ['I have an exam at eight. This is studying. It\'s hand-eye coordination.', 'Angle\'s fine. Force is wrong.', 'I\'ll tell you which muscle that was, if you like.'], 260],
-  ['Old Geng, who\'s better after two', [.09, .118], .1, { shirt: '#6a5a4a', hair: '#cfcac2', wear: 'jacket' }, ['I\'m no good sober. Ask my wife. Ask both of them.', 'Here it comes. Here comes the good part of the evening.', 'You hear that? The pot\'s calling me by my name.'], 420],
-  ['Teacher Lan, who writes the signs', [.04, .06], .5, { f: 1, bun: 1, shirt: '#2f5a5a', hair: '#4a4448' }, ['It\'s one stroke. You don\'t draw it, you let it out.', 'The mouth is for beginners. Look at the ears.', 'Don\'t look at the arrow. Look at the place where it already is.'], 700],
-  ['Mr. Bian himself', [.03, .044], .3, { shirt: '#2f4a8a', hair: '#8d8784', glasses: 1, wear: 'jacket' }, ['Thirty-one years of paper balls. Go on. After you.', 'I\'m not even warmed up, and I\'m sixty-six.', 'It\'s in when you let go. Did I tell you that? I tell everybody that.'], 1200],
+  ['Dai, who came in out of the rain', [.09, .15], 0, { shirt: '#5a7ac8', hair: '#17141a' }, ['I only came in because of the weather. ...Is it meant to be this heavy?', 'Did that count? It should count.', 'I\'m not even sure what I did there.'], 300],
+  ['Miss Qiu, second year of medicine', [.065, .105], .08, { f: 1, long: 1, shirt: '#e8e4da', hair: '#2a1c14' }, ['I have an exam at eight. This is studying. It\'s hand-eye coordination.', 'Angle\'s fine. Force is wrong.', 'I\'ll tell you which muscle that was, if you like.'], 500],
+  ['Old Geng, who\'s better after two', [.09, .118], .1, { shirt: '#6a5a4a', hair: '#cfcac2', wear: 'jacket' }, ['I\'m no good sober. Ask my wife. Ask both of them.', 'Here it comes. Here comes the good part of the evening.', 'You hear that? The pot\'s calling me by my name.'], 800],
+  ['Teacher Lan, who writes the signs', [.04, .06], .5, { f: 1, bun: 1, shirt: '#2f5a5a', hair: '#4a4448' }, ['It\'s one stroke. You don\'t draw it, you let it out.', 'The mouth is for beginners. Look at the ears.', 'Don\'t look at the arrow. Look at the place where it already is.'], 1200],
+  ['Mr. Bian himself', [.03, .044], .3, { shirt: '#2f4a8a', hair: '#8d8784', glasses: 1, wear: 'jacket' }, ['Thirty-one years of paper balls. Go on. After you.', 'I\'m not even warmed up, and I\'m sixty-six.', 'It\'s in when you let go. Did I tell you that? I tell everybody that.'], 2000],
 ];
 const v0 = V(0, 0, 0), HALF = [.078, .066, .056];
 
