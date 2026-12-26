@@ -6,7 +6,7 @@ import { lm, LAMPS } from './city.js';
 import { solid, solids, heightAt, kerbAt } from './plan.js';
 import { raise } from './nightmarket.js';
 import { COOKS } from './markettext.js';
-import { pack } from './lean.js';
+import { pack, hand } from './lean.js';
 
 const { sin, cos, PI, abs, max, min } = Math, C = col, CH = [0, 1], GL = [0, 0], DU = [0, 2];
 const W = (t, s) => PLAN.z ? [PLAN.c + s, t] : [t, PLAN.c + s], floor = (x, z) => heightAt(x, z) + kerbAt(x, z);
@@ -22,7 +22,7 @@ export function bazaar({ scene, mats, live }) {
   for (const t of [a - 1.5, b + 1.5]) gate(g, live, t, t < (a + b) / 2 ? -1 : 1);
   // long tables down the middle, to stand at and eat
   if (CITY === 'seoul') for (let t = a + 16; t < b - 10; t += 17) { const [x, z] = W(t, 0), y = floor(x, z); if (!free(x, z)) continue; for (const e of [-1.2, 1.2]) { const Z = z + e; g.cyl(x, y, y + .04, Z, .26, .24, 14, C('#2a2f38'), 0, CH); g.cyl(x, y + .04, y + 1.02, Z, .035, .035, 7, C('#c6cdd1'), 0, CH); g.cyl(x, y + 1.02, y + 1.06, Z, .4, .4, 20, C('#e8ecf0'), 0, GL); g.cyl(x, y + 1.0, y + 1.02, Z, .41, .41, 20, C('#8a6aff'), 2.4, DU); g.cyl(x + .1, y + 1.06, y + 1.19, Z, .04, .05, 8, C('#fff'), .05, DU); g.cube(x - .13, y + 1.08, Z + .06, .24, .04, .16, C('#f0d8a8'), .04, DU); solid(x - .3, Z - .3, x + .3, Z + .3, 1.05); live.eaters = (live.eaters || []).concat([[x, Z, y]]); } }
-  live.gateMade(); const m = new THREE.Mesh(g.build(), mats.v); pack(m.geometry); m.name = 'food street'; scene.add(m); live.foodstreet = FOODSTREET; return m;
+  live.gateMade(); const m = new THREE.Mesh(g.build(), mats.v); hand(pack(m.geometry)); m.name = 'food street'; scene.add(m); live.foodstreet = FOODSTREET; return m;
 }
 /** what's written over the way in: [key, what to paint] */
 const GATE = { seoul: { zh: '한강 달빛 야시장', en: 'HAN RIVER MOONLIGHT MARKET', c: ['#1a1440', '#ffe8b8', '#8a6aff'], font: 'round' }, shanghai: { zh: '南京路美食街', en: 'NANJING ROAD FOOD STREET', c: ['#7a0f12', '#ffd98a', '#ffb43a'], font: 'kai' } };

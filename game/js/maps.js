@@ -73,7 +73,7 @@ const seoul = {
   beyond: [[-330, -450, 330, -322, 26], [-330, 322, 330, 450, 26], [-860, -330, -700, 330, 24], [-740, -430, -600, -290, 22], [-740, 280, -600, 430, 22], [-330, -570, 330, -460, 34], [-330, 460, 330, 560, 34]], arcade: () => false, gaps: 5,
   quay: { zh: '한강공원', en: 'Hangang Park' }, lane: n => [n + '길', `${n}-gil`],
   areas: {
-    old: { zh: '을지로', en: 'Euljiro', note: 'metal, lamps and paper, and a letter on every door' }, market: { zh: '포장마차', en: 'The tents', note: '' },
+    old: { zh: '을지로', en: 'Euljiro', note: 'metal, lamps and paper, and a letter on every door' }, market: { zh: '포장마차', en: 'The tents', note: '' }, food: { zh: '한강 달빛 야시장', en: 'Han River Moonlight Market', note: 'twenty-two stalls, and the river for a dining room' },
     ximen: { zh: '명동', en: 'Myeong-dong', note: 'all of it lit, all of it for sale' }, mid: { zh: '종로', en: 'Jongno', note: 'cram schools, pawnshops, soup at any hour' },
     xinyi: { zh: '광화문', en: 'Gwanghwamun', note: 'where the money goes to work' }, res: { zh: '후암동', en: 'Huam-dong', note: 'red brick, and stairs everywhere' },
     river: { zh: '한강', en: 'The Han River', note: 'a kilometer wide, and no lights on it' }, hill: { zh: '남산', en: 'Namsan', note: 'you can see everybody from up here' },
@@ -108,7 +108,7 @@ const shanghai = {
   beyond: [[-320, -450, 330, -322, 26], [-330, 420, 330, 550, 26], [340, -450, 560, 550, 28], [-330, -570, 330, -460, 34], [-698, -420, -652, 430, 23], [-1010, -420, -704, 430, 36, 1]], clear: [[-706, 6, 40], [-768, -78, 34], [-800, -122, 36], [-786, -26, 34]], gone: [[-317, 433]], open: [[-690, -116, -590, 220], [-742, -36, -690, 46], [-842, -168, -736, 4]], arcade: (k, x0, z0, x1, z1) => k === 'S' && Math.abs(z1 + 100.6) < 3 || k === 'N' && Math.abs(z0 + 79.4) < 3, gaps: 1.6,
   quay: { zh: '外滩', en: 'The Bund' }, plaza: { zh: '明珠广场', en: 'Pearl Plaza' }, lane: n => [n + '弄', `Lane ${n}`],
   areas: {
-    old: { zh: '老西门', en: 'Laoximen', note: 'half of it bricked up, the other half waiting' }, market: { zh: '南京东路', en: 'Nanjing East Road', note: 'a mile of neon and no cars' },
+    old: { zh: '老西门', en: 'Laoximen', note: 'half of it bricked up, the other half waiting' }, market: { zh: '南京东路', en: 'Nanjing East Road', note: 'a mile of neon and no cars' }, food: { zh: '南京路美食街', en: 'Nanjing Road Food Street', note: 'eat standing up, and mind the skewers' },
     ximen: { zh: '南京东路', en: 'Nanjing East Road', note: 'a mile of neon and no cars' }, mid: { zh: '外滩', en: 'Behind the Bund', note: 'banks once, offices now' },
     xinyi: { zh: '西藏中路', en: 'Xizang Middle Road', note: 'glass towers and night buses' }, res: { zh: '福州路', en: 'Fuzhou Road', note: 'bookshops, noodles, laundry on poles' },
     river: { zh: '黄浦江', en: 'The Huangpu', note: 'the lights go off at eleven' }, north: { zh: '杨树浦', en: 'Yangshupu', note: 'mills and warehouses, and what goes on in them' }, south: { zh: '浦东', en: 'Pudong', note: 'farmland once, four towers now' },

@@ -823,3 +823,12 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Small changes in your files: `openair.js`, `quests.js` (`ROLE`), `record.js` (three achievements), `venues.js`, `roomtone.js` (a tone for the hall), `hearts.js`, `hearts7.js`, `hands.mjs`, `open.mjs`.
 - `leaves.js` draws the trees now, everywhere.
 - If you want to add sounds: running feet on carpet, somebody trying not to laugh, a vest going dark.
+
+**Main session, 26 Dec: night markets in all three cities, and a balloon wall you can shoot at.**
+- 79 stalls, each one different: 35 in Taipei's night market, 22 by the Han River in Seoul (`x` -351, `z` 128 to 217), 22 on Nanjing East Road in Shanghai (`z` 170, `x` 14 to 94). Their room keys are `xm` and the kind (`xmsquid`, `xmeomuk`, `xmxlb`, ...). Every one has a cook with a name, lines of their own, a menu you can order from and a shout.
+- Files: `markettext.js` and `markettext2.js` (who they are, what they sell, what they say, the eleven jobs `k:xm...`), `stallart.js` and `stallart2.js` (the food and the stalls), `nightmarket.js` (puts a stall up), `bazaarplan.js` and `bazaar.js` (where they stand in Seoul and Shanghai, the gates, the lights), `marketdesk.js` (cooks at work, customers), `pops.js` (the balloon game).
+- The balloon wall (`xmballoon`, activity `pops`): ten shots for a bear, one minute for points, or red against blue against four people per city. Hosts: Sergeant Tu, Coach Ryu, Uncle Geng, all he. A date there: the plan `pops` in `heartstext.js`. If you win the bear, she gets it.
+- `districtAt` can say `food` now, in the two new markets.
+- In the market crowd `p.que` means somebody's waiting at a stall and `p.tb` means they're standing at a table.
+- Small changes in your files: `names.js`, `onlook.js` (shouts), `quests.js` (`ROLE`, and the marks over people's heads are off during a game), `acts.js`, `eats.js`, `atlas.js`, `town.js`, `roomtone.js`, `openair.js`, `venues.js`, `hearts.js`, `heartstext.js`, `record.js` (three achievements), `hands.mjs` (a hand that shoots balloons), `monkey.js`.
+- If you want to add sounds: meat on a hot plate, oil, a steamer lid coming off, a balloon popping. `pops.js` uses `snd` for a crack and a pop now.

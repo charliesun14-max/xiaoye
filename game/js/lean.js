@@ -35,6 +35,8 @@ export function pack(g, keep) {
   if (!keep) { const u = A.uv; if (u?.array instanceof Float32Array && !u.isInterleavedBufferAttribute) { const s = u.array; let ok = 1; for (let i = 0; i < s.length; i++) if (s[i] < 0 || s[i] > 1) { ok = 0; break; } if (ok) { const d = new Uint16Array(s.length); for (let i = 0; i < s.length; i++) d[i] = Math.round(s[i] * 65535); g.setAttribute('uv', new THREE.BufferAttribute(d, 2, true)); } } }
   if (!keep) for (const k of ['normal', 'uv', 'aCol', 'aX', 'aF', 'aG']) g.attributes[k]?.onUpload?.(gone); return g;
 }
+/** on a phone, a thing that never changes and that nothing measures needn't be kept in the page at all once the graphics chip has it */
+export function hand(g) { if (!CARE) return g; g.computeBoundingSphere(); g.computeBoundingBox(); g.attributes.position.onUpload(gone); g.index?.onUpload(gone); return g; }
 /** a big thing that stands still is cut into squares, so that only the part you're looking at gets drawn */
 export function cut(root, size = 48, min = 24000) {
   for (const m of [...root.children]) {

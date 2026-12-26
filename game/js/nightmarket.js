@@ -3,7 +3,7 @@
 import { THREE, GB } from './core.js';
 import { material } from './render.js';
 import { canvasTex, fit } from './paint.js';
-import { sheets, pack, CARE } from './lean.js';
+import { sheets, pack, hand, CARE } from './lean.js';
 import { stall } from './stallart.js';
 import './stallart2.js';
 import { KINDS } from './markettext.js';
@@ -26,10 +26,10 @@ export const STAND = {};
 /** list: [kind, x, z, which way it faces]. Returns where the steam comes out */
 export function raise(scene, mats, live, list, gate) {
   const ids = [...new Set(list.map(q => q[0]))], [tex, uv] = sheet(ids, gate), P = {}, near = [], puffs = [], chunks = new Map(), M = material({ map: tex });
-  ids.forEach((id, i) => { const p = P[id] = stall(id, KINDS[id], 700 + i * 13); pack(p.base); pack(p.near); });
+  ids.forEach((id, i) => { const p = P[id] = stall(id, KINDS[id], 700 + i * 13); hand(pack(p.base)); hand(pack(p.near)); });
   for (const [id, x, z, yaw, y = 0] of list) { STAND[id] ||= { x, y, z, yaw }; const p = P[id], S = sin(yaw), C = cos(yaw), W = v => [x + v[0] * C + v[2] * S, y + v[1], z - v[0] * S + v[2] * C]; for (const k of ['base', 'near']) { const m = new THREE.Mesh(p[k], mats.v); m.position.set(x, y, z); m.rotation.y = yaw; m.updateMatrix(); m.matrixAutoUpdate = false; m.name = 'stall ' + id; scene.add(m); if (k === 'near') { m.visible = false; near.push([m, x, z]); } } const key = (x / 50 | 0) + ',' + (z / 50 | 0); let g = chunks.get(key); if (!g) chunks.set(key, g = new GB()); for (const [n, a, b, c, d, em] of p.pics) g.quad(W(a), W(b), W(c), W(d), uv[n], [1, 1, 1], em, ON); for (const [a, b, c, s] of p.steam) { const w = W([a, b, c]); puffs.push({ x: w[0], y: w[1], z: w[2], s: s * .8 }); } }
   if (gate) { live.gateMade = () => { const G = new GB(); for (const [a, b, c, d] of live.gates || []) G.quad(a, b, c, d, uv.gate, [1, 1, 1], .95, ON); const m = new THREE.Mesh(G.build(), M); pack(m.geometry); m.name = 'market gate'; scene.add(m); }; }
-  for (const g of chunks.values()) { const m = new THREE.Mesh(g.build(), M); pack(m.geometry); m.name = 'stall signs'; scene.add(m); }
+  for (const g of chunks.values()) { const m = new THREE.Mesh(g.build(), M); hand(pack(m.geometry)); m.name = 'stall signs'; scene.add(m); }
   const R = [58, 34, 26, 22][CARE]; let t = 0; live.update.push((dt, T, f) => { if ((t -= dt) > 0) return; t = .2; for (const [m, x, z] of near) m.visible = hypot(f.x - x, f.z - z) < R; });
   return puffs;
 }

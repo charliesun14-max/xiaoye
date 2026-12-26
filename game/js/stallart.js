@@ -1,18 +1,21 @@
 // What stands on a night market stall: the grills with coals in them, the woks and steamers, the food, the fish, the prizes.
 // Everything is drawn once for each kind of stall, in the stall's own space: x along the counter from -2 to 2, z towards the street, y up. nightmarket.js puts the stalls up.
 import { THREE, GB, M, col, rng } from './core.js';
+import { CARE } from './lean.js';
 
 const { sin, cos, PI, max } = Math, AX = [[0, 0], [0, 1], [0, 2]], CC = new Map(), C = c => { if (typeof c !== 'string') return c; let v = CC.get(c); if (!v) CC.set(c, v = col(c)); return v; };
 /** shiny steel, brushed steel, wood, black iron */
 export const ST = '#c6cdd1', BR = '#7f8a90', WD = '#8a5a34', IR = '#26282c';
 
+/** how many corners a round thing gets: on a phone two thirds of them, the food is small there */
+const few = CARE ? s => Math.max(s > 6 ? 6 : 4, Math.round(s * .66)) : s => s;
 export class Art {
   constructor(seed) { this.base = new GB(); this.near = new GB(); this.g = this.base; this.pics = []; this.steam = []; this.smoke = 0; this.r = rng(seed); }
   /** a box on y · a cylinder standing on y · a ball · a rounded stick. k: 0 glossy, 1 chrome, 2 dull */
   b(x, y, z, sx, sy, sz, c, em = 0, k = 2, f) { this.g.cube(x, y + sy / 2, z, sx, sy, sz, C(c), em, AX[k], f); }
-  c(x, y, z, r, h, c, em = 0, k = 2, r2 = r, seg = 12) { this.g.cyl(x, y, y + h, z, r, r2, seg, C(c), em, AX[k]); }
-  s(x, y, z, r, c, em = 0, k = 0, sy = 1, seg = 7) { this.g.ball(x, y, z, r, C(c), em, AX[k], sy, seg); }
-  l(a, b, r0, r1, c, em = 0, k = 2, seg = 5) { this.g.limb(a, b, r0, r1, C(c), em, AX[k], seg); }
+  c(x, y, z, r, h, c, em = 0, k = 2, r2 = r, seg = 12) { this.g.cyl(x, y, y + h, z, r, r2, few(seg), C(c), em, AX[k]); }
+  s(x, y, z, r, c, em = 0, k = 0, sy = 1, seg = 7) { this.g.ball(x, y, z, r, C(c), em, AX[k], sy, few(seg)); }
+  l(a, b, r0, r1, c, em = 0, k = 2, seg = 5) { this.g.limb(a, b, r0, r1, C(c), em, AX[k], few(seg)); }
   o(geo, m, c, em = 0, k = 2) { this.g.geo(geo, m, C(c), em, AX[k]); }
   /** a leaf or a scrap of cloth: four corners, seen from both sides */
   f(a, b, c, d, co, em = 0) { this.g.quad(a, b, c, d, undefined, C(co), em, AX[2]); this.g.quad(b, a, d, c, undefined, C(co), em, AX[2]); }
@@ -98,7 +101,7 @@ export const FRAME = {
   },
   /** a steel cart with a flat roof and light all round the edge of it */
   cart(A, id, K) {
-    const [c, c2, n1, n2] = K; counter(A, id, c, n1, n2); for (const s of [-1, 1]) for (const z of [0, 1.66]) A.b(s * 1.93, 0, z, .055, 2.5, .055, ST, 0, 1); A.b(0, 2.5, .5, 4.16, .1, 2.8, '#181b22', 0, 0); A.b(0, 2.6, 1.82, 4.16, .92, .14, '#14171d', 0, 0); for (const s of [-1, 1]) { A.b(s * 2.02, 2.6, .8, .12, .92, 2.2, c, 0, 0); for (let i = 0; i < 5; i++) A.b(s * 2.086, 2.7, .02 + i * .4, .012, .72, .1, i % 2 ? n1 : n2, 1.8); } A.b(0, 2.6, -.26, 4.16, .92, .08, '#14171d', 0, 0); A.pic('s:' + id, 0, 2.615, 1.896, 3.4, .88, .95); A.pic('s:' + id, 0, 2.615, -.304, 3.4, .88, .75, PI); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) A.b(s * (1.8 + i * .1), 2.7, 1.895, .03, .72, .02, i % 2 ? n1 : n2, 2.4); for (const y of [2.565, 3.52]) { tubeX(A, -2.1, 2.1, y, 1.9, n1); for (const s of [-1, 1]) A.b(s * 2.1, y, .8, .035, .035, 2.2, n1, 2.8); } for (const z of [.5, 1.35]) { A.b(0, 2.455, z, 3.6, .035, .07, '#f0f6ff', 3.6); } A.b(0, 1.5, -.72, 3.7, .03, .24, ST, 0, 1); for (const q of [-1.7, 0, 1.7]) A.b(q, 0, -.8, .04, 2.6, .04, BR, 0, 0); for (let i = 0; i < 12; i++) A.c(-1.7 + i * .31, 1.53, -.7, .07, .16 + (i * 7 % 3) * .05, ['#c8b890', '#d8dde0', c2, '#b8864a'][i % 4], .03, 0, .07, 9); board(A, id, n2);
+    const [c, c2, n1, n2] = K; counter(A, id, c, n1, n2); for (const s of [-1, 1]) for (const z of [0, 1.66]) A.b(s * 1.93, 0, z, .055, 2.5, .055, ST, 0, 1); A.b(0, 2.5, .5, 4.16, .1, 2.8, '#181b22', 0, 0); A.b(0, 2.6, 1.82, 4.16, .92, .14, '#14171d', 0, 0); for (const s of [-1, 1]) { A.b(s * 2.02, 2.6, .765, .12, .92, 1.95, c, 0, 0); for (let i = 0; i < 5; i++) A.b(s * 2.086, 2.7, .02 + i * .4, .012, .72, .1, i % 2 ? n1 : n2, 1.8); } A.b(0, 2.6, -.26, 4.16, .92, .08, '#14171d', 0, 0); A.pic('s:' + id, 0, 2.615, 1.896, 3.4, .88, .95); A.pic('s:' + id, 0, 2.615, -.304, 3.4, .88, .75, PI); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) A.b(s * (1.8 + i * .1), 2.7, 1.895, .03, .72, .02, i % 2 ? n1 : n2, 2.4); for (const y of [2.565, 3.52]) { tubeX(A, -2.1, 2.1, y, 1.9, n1); for (const s of [-1, 1]) A.b(s * 2.1, y, .8, .035, .035, 2.2, n1, 2.8); } for (const z of [.5, 1.35]) { A.b(0, 2.455, z, 3.6, .035, .07, '#f0f6ff', 3.6); } A.b(0, 1.5, -.72, 3.7, .03, .24, ST, 0, 1); for (const q of [-1.7, 0, 1.7]) A.b(q, 0, -.8, .04, 2.6, .04, BR, 0, 0); for (let i = 0; i < 12; i++) A.c(-1.7 + i * .31, 1.53, -.7, .07, .16 + (i * 7 % 3) * .05, ['#c8b890', '#d8dde0', c2, '#b8864a'][i % 4], .03, 0, .07, 9); board(A, id, n2);
   },
   /** three cloth walls and an arch with bulbs round it: a place to win something */
   booth(A, id, K, low) {
