@@ -3,7 +3,9 @@
 //   takes.play('hard', { to, v, rate, at })   plays one of hard1, hard2, hard3... never the same one twice running. False if there isn't one yet
 //   takes.cry('cough', voice)                 { d, m, sr } for voices.js, or null
 // Who recorded them: snd/CREDITS.txt. How they were made ready: tools/takes/make.py
+import { CARE } from './lean.js';
 const HAVE = { hard: 3, wood: 2, metal: 3, grit: 4, wet: 3, door: 2, shopdoor: 2, steeldoor: 2, slam: 0, river: 4, glass: 3, cough_m: 0, cough_f: 0, sneeze_m: 0, sneeze_f: 0, laugh_m: 3, laugh_f: 0, dog: 2, cat: 2, car: 0, bike: 0, drip: 0, tap: 0, sew: 0, typing: 0, slurp: 0, baby: 0 };
+if (CARE > 1) { HAVE.river = 2; HAVE.laugh_m = 1; delete HAVE.baby; } // a phone that's short of memory: a decoded recording is much bigger than its file
 const rnd = (a, b) => a + Math.random() * (b - a), TAU = Math.PI * 2;
 class Takes {
   constructor() { this.b = {}; this.last = {}; this.off = typeof fetch === 'undefined' || typeof document === 'undefined'; }

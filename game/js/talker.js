@@ -1,19 +1,23 @@
 // Where the talking is done: a second thread, so the picture never waits for a voice.
 // The voices are RHVoice's (vendor/rhvoice), learned from recordings of four real people. Everybody in the game is one of the four with a throat, a pitch, a pace and a breath of their own.
 //   in:  { id, t: the words, v: a voice from voices.js, how: { mood, low, up, sigh, breath } }   out: { id, d: samples, m: how far the mouth is open, 200 times a second, sr }
-//   { more: 1 } brings in the other two voices. Until then the first two stand in for them.
+//   { more: 1 } brings in the other two voices. Until then the first two stand in for them. { lean: 1 } instead: it stays with two, in as little memory as it can.
 // Tests use it without a thread: tools/quests/tts.mjs
 const V = '../vendor/rhvoice/', clamp = (x, a, b) => Math.max(a, Math.min(b, x)), TAU = Math.PI * 2; export const SR = 24000;
-const unpack = async t => { const s = atob(t), a = new Uint8Array(s.length); for (let i = 0; i < a.length; i++) a[i] = s.charCodeAt(i); const b = new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), n = new DataView(b.buffer).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))), out = {}; let p = 4 + n;
+/** what's in one of the engine's files. Read as text, so that nothing is left of it afterwards: a file that's imported stays in memory for good */
+const load = async n => { const u = new URL(V + n + '.js', import.meta.url); let t; try { const r = await fetch(u); if (!r.ok) throw 0; t = await r.text(); t = t.slice(t.indexOf('`') + 1, t.lastIndexOf('`')); if (t.length < 1e5) throw 0; } catch { t = (await import(u.href)).default; } return unpack(t); };
+const unpack = async t => { const a = new Uint8Array(t.length / 4 * 3 - (t.endsWith('==') ? 2 : t.endsWith('=') ? 1 : 0)); for (let p = 0, o = 0; p < t.length; p += 65536) { const s = atob(t.slice(p, p + 65536)); for (let i = 0; i < s.length; i++) a[o++] = s.charCodeAt(i); } t = ''; const b = new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), n = new DataView(b.buffer).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))), out = {}; let p = 4 + n;
   for (const [path, size, cut] of head) { if (!cut.length) { out[path] = b.subarray(p, p += size); continue; }
     const d = out[path] = new Uint8Array(size); let at = 0; for (const [s, k] of cut) { d.set(b.subarray(p, p += s - at), at); at = s + k * 4; } d.set(b.subarray(p, p += size - at), at); // what's around the numbers, then the numbers
     for (const [s, k, keep] of cut) for (let j = 3; j > 3 - keep; j--) { for (let i = 0; i < k; i++) d[s + i * 4 + j] = b[p + i]; p += k; } }
   return out; };
 let E = null; const have = new Set();
-async function add(names) { const got = await Promise.all(names.map(async n => unpack((await import(V + n + '.js')).default))); for (const o of got) for (const p in o) { const i = p.lastIndexOf('/'); E.FS.mkdirTree(p.slice(0, i)); E.FS.writeFile(p, o[p]); } E._xy_open(); names.forEach(n => have.add(n)); }
+async function add(names) { for (const n of names) { const o = await load(n); for (const p in o) { const i = p.lastIndexOf('/'); E.FS.mkdirTree(p.slice(0, i)); E.FS.writeFile(p, o[p]); } } E._xy_open(); names.forEach(n => have.add(n)); }
 /** the engine and the first two people */
-export async function open(first = ['bdl', 'clb']) { const [{ default: RH }, o] = await Promise.all([import(V + 'rhvoice.js'), import(V + 'english.js').then(q => unpack(q.default))]); E = await RH({ wasmBinary: o.wasm }); E.FS.mkdirTree('/c'); for (const p in o) if (p[0] === '/') { E.FS.mkdirTree(p.slice(0, p.lastIndexOf('/'))); E.FS.writeFile(p, o[p]); } await add(first); }
+export async function open(first = ['bdl', 'clb']) { const [{ default: RH }, o] = await Promise.all([import(V + 'rhvoice.js'), load('english')]); E = await RH({ wasmBinary: o.wasm }); delete o.wasm; E.FS.mkdirTree('/c'); for (const p in o) if (p[0] === '/') { E.FS.mkdirTree(p.slice(0, p.lastIndexOf('/'))); E.FS.writeFile(p, o[p]); } await add(first); }
 export const more = () => add(['alan', 'slt']);
+/** for a phone: once the two have spoken the engine has read their files, and the files can go. After this there's no more() */
+export function lean() { for (const [n, f] of [['bdl', 120], ['clb', 190]]) talk('Yes. No.', { b: n, f, k: 1, seed: 1, kind: '' }, {}); const go = d => { for (const f of E.FS.readdir(d)) { if (f[0] === '.') continue; const p = d + '/' + f, s = E.FS.stat(p); if (E.FS.isDir(s.mode)) go(p); else if (s.size > 2e4) E.FS.unlink(p); } }; go('/d'); }
 
 // ---- the four: how high each talks (log hz), how big a throat next to a grown man's 1, how far each can be stretched before it stops sounding like anybody
 const WHO = { bdl: [Math.log(122), 1, .87, 1.13], alan: [Math.log(118), 1, .97, 1.13], clb: [Math.log(176), 1.12, .87, 1.1], slt: [Math.log(178), 1.14, .85, 1.02] };
@@ -43,5 +47,5 @@ export function talk(text, v, how = {}) {
 }
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
   const up = open().then(() => postMessage({ up: 1 }), e => postMessage({ no: String(e) }));
-  onmessage = async ({ data: q }) => { await up; if (q.more) { try { await more(); postMessage({ up: 2 }); } catch { /* two will do */ } return; } let r = null; try { r = talk(q.t, q.v, q.how); } catch { /* nothing comes out */ } r ? postMessage({ id: q.id, ...r }, [r.d.buffer, r.m.buffer]) : postMessage({ id: q.id }); };
+  onmessage = async ({ data: q }) => { await up; if (q.lean) { try { lean(); } catch { /* then it stays as it is */ } return; } if (q.more) { try { await more(); postMessage({ up: 2 }); } catch { /* two will do */ } return; } let r = null; try { r = talk(q.t, q.v, q.how); } catch { /* nothing comes out */ } r ? postMessage({ id: q.id, ...r }, [r.d.buffer, r.m.buffer]) : postMessage({ id: q.id }); };
 }
