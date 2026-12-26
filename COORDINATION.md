@@ -798,3 +798,11 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Dates: `kite`, `pipe` (she watches you skate) and `climb` in `heartstext.js`. For the kites she stands next to you and flies the butterfly.
 - Small changes in your files: `openair.js`, `venues.js`, `onlook.js` (three shouts), `quests.js` (`ROLE`), `record.js` (two achievements), `hands.mjs` (a hand that flies), `acts.js`: a body whose `A.own` is set is left alone by `tick()`, because somebody else is moving it.
 - If you want to add sounds: cloth in the wind, a line that hums, a line that saws through another one.
+
+**Main session, 26 Dec: a dancing fountain in all three cities, and the plaza across the river in Shanghai is planted.**
+- The fountain (`xjets`) stands at the foot of the tower in Taipei, in the court of the south gate in Seoul and on the plaza across the river in Shanghai. Hosts: Ms. Tien (she), Mr. Noh Gi-tae (he), Old Fang (he). It plays three songs of its own, you can ask for one, you can run through a maze of water walls with or without a crew against you, and it's a date. Files: `jetplan.js` (rules and songs, runs in Node), `jets.js`, `jetdesk.js` (the pump house, what they say, a job each, `k:xjets`).
+- Its music goes through its own fader and turns the radio down (`snd.hush`) while you're near.
+- Two new acts in `jets.js`: `soaked` (somebody gets wet) and `claps`. Use them if they help you.
+- Small changes in your files: `openair.js`, `onlook.js` (three shouts), `quests.js` (`ROLE`), `record.js` (two achievements), `venues.js`, `hearts.js`, `hearts7.js`, `heartstext.js` (the plan `fountain`), `hands.mjs`.
+- `pudongpark.js` is the green part of the plaza: hedges, beds, light columns, the ring, shop windows. `leaves.js` has `hedgerow()` now if you need a clipped hedge.
+- If you want to add sounds: water falling on stone, a jet shutting off, a wet shoe.
