@@ -1,5 +1,6 @@
 // Who's in the street, in the city you're in. In Taipei this does nothing. In Seoul and Shanghai it takes the Taipei people, jobs, news and small talk
 // out of the shared tables and puts that city's in, before anything is built. The words are in people_seoul.js and people_shanghai.js.
+import { MEALS } from './markettext.js';
 import { CITY } from './where.js';
 import { PEOPLE } from './story.js';
 import { PLACES } from './places.js';
@@ -33,7 +34,7 @@ const wipe = o => { for (const k in o) delete o[k]; }, fill = (l, m) => { l.leng
 /** names for strangers, the way they're said here: family name first */
 export const names = T => { const l = []; T.SURNAMES.forEach((s, i) => { T.TITLES.forEach(t => l.push(`${t} ${s}`)); for (let j = 0; j < 4; j++) l.push(`${s} ${T.GIVEN[(i * 4 + j * 7) % T.GIVEN.length]}`); }); const r = rng(42); for (let i = l.length - 1; i > 0; i--) { const j = r.int(0, i); [l[i], l[j]] = [l[j], l[i]]; } return [...new Set(l)]; };
 export const NAMED = TOWN ? names(TOWN) : null;
-const FOOD = new Set('noodle tea breakfast betel hotpot cafe fruit lan bar cookery sushi icecream bakery teahouse xcart xdine'.split(' '));
+const FOOD = new Set(['noodle tea breakfast betel hotpot cafe fruit lan bar cookery sushi icecream bakery teahouse xcart xdine'.split(' '), ...MEALS.map(k => 'xm' + k)]);
 
 if (TOWN) {
   const T = TOWN; for (const [k, [x, z]] of Object.entries(T.SPOTS)) { AT[k] = [x, z]; AT[k + '^'] = [x, 14, z]; }

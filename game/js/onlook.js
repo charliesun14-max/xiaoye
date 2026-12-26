@@ -4,6 +4,7 @@ import { CITY } from './where.js';
 import { clearAt } from './actors.js';
 import { kerbAt } from './plan.js';
 import { NIGHTLY, sunUp } from './passing.js';
+import { CRIES } from './markettext.js';
 
 const hyp = Math.hypot, rnd = (a, b) => a + Math.random() * (b - a), pick = l => l[Math.random() * l.length | 0];
 const EAT = {
@@ -11,7 +12,7 @@ const EAT = {
   seoul: ['Fish cakes! The broth\'s free, sit down!', 'Rice cakes! They\'re spicy! Don\'t cry on my counter!', 'Get warm! Everybody gets warm here!', 'You came back! ...You didn\'t? Sit down anyway!', 'Sweet pancakes! Don\'t bite it yet! He bit it.'],
   shanghai: ['Pan-fried buns! Eight in a box!', 'Mind the soup, it squirts! Look at his shirt!', 'Crispy on the bottom! Who wants the last tray?', 'Eat it now! It\'s no good on the train!', 'Sweet potatoes! Hot ones! Put one in your pocket!'],
 }[CITY];
-const CALL = {
+const CALL = { ...CRIES,
   xcart: EAT, xdine: EAT, xlotto: ['Somebody\'s going to win! It\'s never me!', 'Scratch one! What else are you doing with it?', 'A man won here in March! He never came back to say thank you!'], xblanket: ['Three for a hundred! Four for a hundred and thirty!', 'Look all you want! Looking\'s free!', 'If you see the police, whistle!'],
   xcups: ['One ball! Three cups! Even my mother can do it!', 'Double your money! Who\'s got good eyes?', 'You, my friend! You\'ve got lucky ears!'], xpaint: ['Free wall! Paint\'s free! Opinions are free, too!', 'Who wants a can? Nobody\'s bad at it for the first five minutes!', 'Mind the ladder! Mind the paint! Mind me!'], xjets: ['Mind the orange line! It means something!', 'Towels! Dry ones! Nearly dry!', 'Next song in a minute! Stand back, or don\'t!'], xkite: ['Kites! They fly, or you get your money back!', 'Look up! No, higher!', 'Wind\'s good! Wind\'s free! Kites!'], xskate: ['Bend your knees! I said BEND them!', 'Who\'s next? Helmet! No, on your head!', 'That was nearly something! Again!'], xclimb: ['Clipped in? Then go! Go!', 'Feet! Use your feet!', 'Next one\'s at your left hand! Your other left!'], xpunch: ['Three goes! Come and hit something that deserves it!', 'Bad day at work? Come here!', 'Nine hundred and you\'re on the board!'], xarm: ['Who\'s next? Come on, who\'s got an arm?', 'You! Sit down! It only hurts for a week!'],
   xsky: ['Rockets! Fountains! Nothing under a hundred!', 'Light it and walk away! Don\'t run! ...All right, run!'], xkick: ['We need one more! Can you kick?', 'Come on! It\'s good for the knees!'], xdance: ['Back row, wake up! And one, and two!', 'Join in! Nobody\'s looking! ...Everybody\'s looking!'],

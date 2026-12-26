@@ -8,7 +8,7 @@ export const VENUES = {
   // kitchens and counters
   ramen: ['noodle', 'cnnoodle'], boba: ['tea'], fold: ['cookery', 'hotpot', 'wonton'], stack: ['breakfast', 'drumgrill'], sushi: ['sushi'], pour: ['teahouse'], roast: ['herb', 'teahouse'], bao: ['bakery', 'lanekitchen'], scent: ['boutique', 'incense', 'massage'],
   // fair and arcade
-  ringt: ['toys', 'xblanket'], pachi: ['arcade'], puck: ['arcade'], darts: ['bar'], goldf: ['aquarium'], tiles: ['boardgame', 'mahjong', 'bathhouse'], lantern: ['sky', 'xwish'],
+  ringt: ['toys', 'xblanket'], pachi: ['arcade'], puck: ['arcade'], darts: ['bar'], pops: ['xmballoon'], goldf: ['aquarium'], tiles: ['boardgame', 'mahjong', 'bathhouse'], lantern: ['sky', 'xwish'],
   // things that need fixing, sorting or sending
   wires: ['moto', 'phone', 'lathe'], racks: ['netcafe', 'office', 'pcbang', 'krhall'], rails: ['station'], sort: ['cloth', 'laundry', 'cleaner', 'freight'], drone: ['dispatch', 'roof'],
   // hands, eyes and ears

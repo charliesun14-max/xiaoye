@@ -19,6 +19,7 @@ import { TURN, SECOND } from './turns.js';
 import { NEWS, NIGHT } from './news.js';
 import { Gifts } from './gifts.js';
 import { VENUES, gamesIn } from './venues.js';
+import { named } from './markettext.js';
 import './beats.js';
 import { seen } from './guns.js';
 import { ECHO, FOLLOW, Trace } from './trace.js';
@@ -55,7 +56,7 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 const SUR = ['Chen', 'Lin', 'Huang', 'Wu', 'Tsai', 'Yang', 'Hsu', 'Cheng', 'Hsieh', 'Kuo', 'Hung', 'Chiu', 'Tseng', 'Liao', 'Lai', 'Su', 'Chuang', 'Lu', 'Peng', 'Yu', 'Pan', 'Tu', 'Fang', 'Shih', 'Kao', 'Tang', 'Chien', 'Yeh', 'Ko', 'Wen'], TI = ['Mr', 'Mrs', 'Miss', 'Uncle', 'Auntie', 'Old', 'Little', 'Teacher', 'Doctor', 'Cousin'];
 const GIV = ['Ah-Ming', 'Yi-Ting', 'Wei-Wei', 'Hsin-Yi', 'Chia-Hao', 'Mei-Ling', 'Ah-Lun', 'Pei-Shan', 'Tzu-Han', 'Kai-Kai', 'Yu-Chen', 'Ah-Hsiang', 'Ting-Ting', 'Jun-Jie', 'Hsiao-Man', 'Bo-Wen', 'Shu-Fen', 'Ah-Hung', 'Ching-Ching', 'Zi-Xuan', 'Ya-Wen', 'Ah-Tu', 'Chun-Hua', 'Li-Li', 'Ping-Ping', 'Hao-Hao', 'Ru-Yi', 'Ah-Fa', 'Yun-Yun', 'Shan-Shan'];
 const NAMES = []; { let i = 0; for (const t of TI) for (const s of SUR) { NAMES.push(`${t} ${s}`); if (i % 5 === 0) NAMES.push(`${GIV[(i / 5 | 0) % 30]} ${SUR[(i * 7 / 5 | 0) % 30]}`); i++; } } if (NAMED) { NAMES.length = 0; NAMES.push(...NAMED); } const NN = NAMES.length; { const r = rng(42); for (let i = NN - 1; i > 0; i--) { const j = r.int(0, i); [NAMES[i], NAMES[j]] = [NAMES[j], NAMES[i]]; } }
-const ROLE = { laser: 'Laser tag host', xpaint: 'Wall painter', xjets: 'Fountain keeper', xkite: 'Kite flyer', xskate: 'Skate keeper', xclimb: 'Climbing coach', xsky: 'Bystander', xkick: 'Bystander', xcups: 'Bystander', xpunch: 'Bystander', xarm: 'Bystander', xwash: 'Dishwasher', xbreak: 'Line cook', xcards: 'Card player', xbike: 'Bicycle repairman', xjars: 'Kimchi maker', xlilong: 'Neighbor', conv: 'Night clerk', xcart: 'Cart boss', xblanket: 'Street seller', xfish: 'Angler', xdine: 'Table of regulars', xbus: 'Bus stop regular', xphoto: 'Tourists', xbusker: 'Busker', claw: 'Arcade attendant', roof: 'Neighbour' }, WORD = /^(Boss|Auntie|Pharmacist|Stylist|Mechanic|Uncle|Master|Doctor|Manager|Teller|Doorman|Miss|Barista|Optician|Old|Bartender|Teacher|Painter|Mr|Mrs|Producer|Photographer|Host|Coach|Baker|Clerk|Night porter|Shift manager|DJ)\b/;
+const ROLE = { ...named(K => K.role), laser: 'Laser tag host', xpaint: 'Wall painter', xjets: 'Fountain keeper', xkite: 'Kite flyer', xskate: 'Skate keeper', xclimb: 'Climbing coach', xsky: 'Bystander', xkick: 'Bystander', xcups: 'Bystander', xpunch: 'Bystander', xarm: 'Bystander', xwash: 'Dishwasher', xbreak: 'Line cook', xcards: 'Card player', xbike: 'Bicycle repairman', xjars: 'Kimchi maker', xlilong: 'Neighbor', conv: 'Night clerk', xcart: 'Cart boss', xblanket: 'Street seller', xfish: 'Angler', xdine: 'Table of regulars', xbus: 'Bus stop regular', xphoto: 'Tourists', xbusker: 'Busker', claw: 'Arcade attendant', roof: 'Neighbour' }, WORD = /^(Boss|Auntie|Pharmacist|Stylist|Mechanic|Uncle|Master|Doctor|Manager|Teller|Doorman|Miss|Barista|Optician|Old|Bartender|Teacher|Painter|Mr|Mrs|Producer|Photographer|Host|Coach|Baker|Clerk|Night porter|Shift manager|DJ)\b/;
 /** the second noodle boss is not Boss Tsai */
 const another = (key, L, id) => { const h = hash(id), G = TOWN?.GIVEN || GIV, s = (TOWN?.SURNAMES || SUR)[h % 30], r = ROLE[key]; if (TOWN) return r ? `${r} ${G[(h >>> 5) % 30]}` : `${s} ${G[(h >>> 5) % 30]}`; if (r) return `${r} ${GIV[(h >>> 5) % 30]}`; const m = L.n?.match(WORD); return m ? `${m[1]} ${s}` : `${GIV[(h >>> 5) % 30]} ${s}`; };
 
@@ -136,7 +137,7 @@ export class Quests {
   rid(R) { return `${R.key}@${Math.round(R.cx)},${Math.round(R.cz)},${Math.round(R.fy)}`; }
   /** again once the quay beside the ship is there: its people live out in the open too */
   house() {
-    const w = this.walk, H = this.homes = {}, L = this.inner.list; for (const R of L) { const k = w.who(R); if (!SIG['k:' + k] || HOME.includes(k)) continue; const d = R.b?.hub ? -1 : hyp(R.cx + 42, R.cz - 46); if (!H[k] || d < H[k].d) H[k] = { R, d }; } for (const R of Object.values(this.live.pudong?.rooms || {})) if (R.no && SIG['k:' + R.key]) H[R.key] = { R, d: 0 }; if (this.live.deck) H.deck = { R: this.live.deck, d: 0 }; const lan = L.find(R => R.key === 'lan' && !R.b?.hub); if (lan) H.lan = { R: lan, d: 0 };
+    const w = this.walk, H = this.homes = {}, L = this.inner.list; for (const R of L) { const k = w.who(R); if (!SIG['k:' + k] && !/^xm/.test(k) /* there's one of each at the night market */ || HOME.includes(k)) continue; const d = R.b?.hub ? -1 : hyp(R.cx + 42, R.cz - 46); if (!H[k] || d < H[k].d) H[k] = { R, d }; } for (const R of Object.values(this.live.pudong?.rooms || {})) if (R.no && SIG['k:' + R.key]) H[R.key] = { R, d: 0 }; if (this.live.deck) H.deck = { R: this.live.deck, d: 0 }; const lan = L.find(R => R.key === 'lan' && !R.b?.hub); if (lan) H.lan = { R: lan, d: 0 };
   }
   isHome(R, k) { const h = this.homes[k]; if (h) return h.R === R; const s = this.sv.home[k]; if (R.b?.grand || R.b?.arena) return true; return s ? s === this.rid(R) : !!SIG['k:' + k]; }
 

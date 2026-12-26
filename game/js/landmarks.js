@@ -10,6 +10,8 @@ import { F, fuv, SHOPS, fit, vtext, canvasTex, lg } from './paint.js';
 import { U, material } from './render.js';
 import { lm, LAMPS } from './city.js';
 import { PLACES } from './places.js';
+import { raise } from './nightmarket.js';
+import { COOKS } from './markettext.js';
 import { S as NE, scheme, tag } from './facades.js';
 
 const steel = col('#8f979c');
@@ -89,7 +91,7 @@ export function cats(scene, mats, live, list) {
 }
 
 export function buildLandmarks(scene, mats, city, sheets) {
-  const r = rng(99), live = { update: [], cats: [], stalls: {} };
+  const r = rng(99), live = { update: [], cats: [], stalls: {}, stands: [], puffs: [] };
   const put = g => { const m = new THREE.Mesh(g.build(), mats.s); scene.add(m); return m; };
   const { ground: gd } = city;
   // a landmark you can walk into: its room, and the solid round it opened up for people on foot
@@ -183,35 +185,10 @@ export function buildLandmarks(scene, mats, city, sheets) {
   // ================= night market =================
   {
     const g = new GB(), X = -150, W = 7;
-    const names = Object.values(PLACES).filter(p => p.stall), L = sheets.stalls;
-    const AW = ['#d8302a', '#2f7a52', '#e8a21c', '#2a62a8', '#c8468a'];
-    const stall = (z, s, key, tint) => { // s=+1: east side, facing west
-      const f = s > 0 ? { x: X + W - .6, z: z - 2, tx: 0, tz: 1, nx: -1, nz: 0 } : { x: X - W + .6, z: z + 2, tx: 0, tz: -1, nx: 1, nz: 0 };
-      const P = (a, y, o) => [f.x + f.tx * a + f.nx * o, y, f.z + f.tz * a + f.nz * o], uvs = L[key];
-      g.box(f, .15, 3.85, .14, 1.02, .5, 1.45, UVW, col('#c2c9cb'), .05, 'FBLRT'); g.box(f, .1, 3.9, 1.02, 1.08, .4, 1.6, UVW, col('#e4eaea'), .1, 'FBLRTU'); g.box(f, .2, 3.8, .3, .95, 1.45, 1.5, uvs[0], [1, 1, 1], .75, 'F', [.8, 0]);
-      for (const a of [.1, 3.9]) for (const o of [.05, 1.75]) { const p = P(a, 0, o); g.cyl(p[0], .1, 2.75, p[2], .035, .035, 5, steel); }
-      const c = col(tint), n = 10; for (let i = 0; i < n; i++) { const a0 = -.15 + 4.3 * i / n, a1 = -.15 + 4.3 * (i + 1) / n, cc = i % 2 ? c : col('#f0ead8'); g.quad(P(a0, 2.6, 2.1), P(a1, 2.6, 2.1), P(a1, 3.2, 0), P(a0, 3.2, 0), UVW, cc, .3, [.8, 0]); g.quad(P(a0, 2.38, 2.1), P(a1, 2.38, 2.1), P(a1, 2.6, 2.1), P(a0, 2.6, 2.1), UVW, cc, .45, [.8, 0]); g.quad(P(a1, 2.58, 2.1), P(a0, 2.58, 2.1), P(a0, 3.18, 0), P(a1, 3.18, 0), UVW, cc, .55, [.8, 0]); }
-      g.box(f, .1, 3.9, 3.2, 4.15, .5, .7, uvs[1], [1, 1, 1], 1.05, 'F', [.8, 0]); g.box(f, .1, 3.9, 3.2, 4.15, .5, .7, UVW, c, .3, 'LRTU', [.8, 0]); g.wall({ x: f.x + f.tx * 4, z: f.z + f.tz * 4, tx: -f.tx, tz: -f.tz, nx: -f.nx, nz: -f.nz }, .1, 3.9, 3.2, 4.15, -.5, uvs[1], [1, 1, 1], .9, [.8, 0]);
-      for (const a of [1, 3]) { const p = P(a, 2.45, 1); g.ball(p[0], p[1], p[2], .1, col('#ffe9bd'), 7, [.8, 0]); }
-      { const nc = col(({ '#d8302a': '#ff1e34', '#2f7a52': '#1effa8', '#e8a21c': '#ffa414', '#2a62a8': '#14dcff', '#c8468a': '#ff1f9e' })[tint] || '#14dcff'); g.box(f, -.15, 4.15, 2.36, 2.41, 2.1, 2.14, UVW, nc, 2.8, 'FBTU', [.8, 0]); g.box(f, .1, 3.9, .98, 1.02, 1.6, 1.63, UVW, nc, 2.6, 'FTU', [.8, 0]); g.box(f, .1, 3.9, .12, .16, 1.45, 1.49, UVW, nc, 2.6, 'FTU', [.8, 0]); for (const a of [.1, 3.9]) g.box(f, a - .02, a + .02, 1.1, 2.4, 1.79, 1.82, UVW, nc, 2.4, 'FLR', [.8, 0]); }
-      if (s < 0 && z < 80) { for (let i = 0; i < 5; i++) g.wall(f, i * .8, i * .8 + .8, .9, 2.9, -.85, UVW, i % 2 ? c : col('#f0ead8'), .22, [.8, 0]); }
-      goods(key, P, z * 7 + s); solid(Math.min(f.x, f.x + f.nx * 1.5), z - 2, Math.max(f.x, f.x + f.nx * 1.5), z + 2, 2);
-      lm.spot(f.x + f.nx * 2, z, 7.5, '#ffd9a0', .66);
-    };
-    const goods = (k, P, sd) => { const q = rng(sd + 500 | 0), at = (a, o, y = 1.1) => P(a, y, o);
-      const many = (n, fn) => { for (let i = 0; i < n; i++) fn(i); };
-      if (k === 'tea') many(12, i => { const p = at(.4 + (i % 6) * .3, .8 + (i / 6 | 0) * .3); g.cyl(p[0], 1.08, 1.3, p[2], .05, .07, 7, col(q.pick(['#c98a4a', '#e8c89a', '#7fae5a', '#f0b0c0', '#d86a4a'])), .3); g.cyl(p[0], 1.3, 1.32, p[2], .075, .075, 7, col('#fff')); });
-      else if (k === 'bun') { const p = at(1.1, 1); g.cyl(p[0], .5, 1.55, p[2], .55, .5, 12, col('#6a5a4a')); g.cyl(p[0], 1.55, 1.57, p[2], .42, .42, 12, col('#ff6a1a'), 2.4); many(12, i => { const t = at(2.1 + (i % 4) * .36, .75 + (i / 4 | 0) * .28); g.ball(t[0], 1.13, t[2], .12, col('#d99a4a'), .15, undefined, .6, 7); }); }
-      else if (k === 'tofu') { const p = at(1.2, 1); g.cyl(p[0], .9, 1.2, p[2], .55, .6, 12, col('#3a3a3c')); g.cyl(p[0], 1.17, 1.18, p[2], .54, .54, 12, col('#c8882a'), .5); many(14, i => { const t = at(.85 + q() * .7, .72 + q() * .6); g.cube(t[0], 1.2, t[2], .12, .08, .12, col('#e0a848'), .2); }); many(6, i => { const t = at(2.3 + (i % 3) * .45, .8 + (i / 3 | 0) * .35); g.cyl(t[0], 1.08, 1.14, t[2], .14, .18, 9, col('#fff')); }); }
-      else if (k === 'ice') many(6, i => { const t = at(.6 + i * .56, .95); g.cyl(t[0], 1.08, 1.18, t[2], .1, .2, 9, col('#dff0f6')); g.ball(t[0], 1.27, t[2], .19, col('#fff6e0'), .25, undefined, .9, 7); g.ball(t[0] + .05, 1.36, t[2], .13, col('#ffb21a'), .4, undefined, .7, 6); });
-      else if (k === 'beef') { for (const a of [.8, 1.8]) { const p = at(a, 1); g.cyl(p[0], 1.05, 1.6, p[2], .38, .38, 12, col('#b9c2c6')); g.cyl(p[0], 1.55, 1.56, p[2], .36, .36, 12, col('#7a2f14'), .3); } many(5, i => { const t = at(2.5 + (i % 3) * .4, .8 + (i / 3 | 0) * .4); g.cyl(t[0], 1.08, 1.2, t[2], .1, .17, 9, col('#c8342a')); }); }
-      else if (k === 'chicken') many(16, i => { const t = at(.5 + (i % 8) * .4, .75 + (i / 8 | 0) * .4); g.ball(t[0], 1.13, t[2], .17, col('#c9882f'), .2, undefined, .35, 6); });
-      else if (k === 'oyster') { const p = at(2, 1); g.cyl(p[0], 1.05, 1.12, p[2], .95, .95, 16, col('#2c2c2e')); many(5, i => { const a = i * 1.25; g.cyl(p[0] + Math.cos(a) * .52, 1.12, 1.15, p[2] + Math.sin(a) * .52, .26, .26, 9, col('#e8b04a'), .25); }); }
-      else many(18, i => { const t = at(.4 + (i % 9) * .4, .7 + (i / 9 | 0) * .45); g.ball(t[0], 1.15, t[2], .13, col(q.pick(['#e8352c', '#f2a51e', '#7fae3a', '#f0d060', '#e8649a', '#f4efe2', '#8a5ad0'])), .3, undefined, .9, 6); });
-    };
-    const keys = Object.keys(L).filter(k => !PLACES[k]); let q = 0;
-    for (const s of [1, -1]) for (let z = 24; z < 160; z += 5) { if (z > 73 && z < 97 || alleys.some(a => a.h && Math.abs(a.c - z) < 4.7 && (s > 0 ? a.a : a.b) === X)) continue; const p = names.find(n => Math.sign(n.npc[0] - X) === s && Math.abs(n.npc[1] - z) < 2.5); if (p) continue; if (names.some(n => Math.sign(n.npc[0] - X) === s && Math.abs(n.npc[1] - z) < 4.4)) continue; stall(z, s, keys[q++ % keys.length], AW[q % 5]); }
-    names.forEach((p, i) => stall(p.npc[1], Math.sign(p.npc[0] - X), p.stall, AW[(i * 2 + 1) % 5]));
+    // the stalls themselves are in stallart.js, and what's sold at them in markettext.js. No two of a kind within sight of each other
+    const names = Object.values(PLACES).filter(p => p.stall), list = [], side = p => Math.sign(p.npc[0] - X), lay = (id, s, z) => { const x = X + s * (W - .6); list.push([id, x, z, -s * Math.PI / 2]); solid(Math.min(x, x - s * 1.55), z - 2, Math.max(x, x - s * 1.55), z + 2, 2); lm.spot(x - s * 2, z, 7.5, '#ffd9a0', .66); };
+    { const n = COOKS.length; let q = 0; for (const s of [1, -1]) { for (let z = 24; z < 160; z += 5) if (!(z > 73 && z < 97) && !alleys.some(a => a.h && Math.abs(a.c - z) < 4.7 && (s > 0 ? a.a : a.b) === X) && !names.some(n => side(n) === s && Math.abs(n.npc[1] - z) < 4.4)) { lay(COOKS[q % n], s, z); live.stands.push([COOKS[q++ % n], ...list[list.length - 1].slice(1)]); } } }
+    names.forEach(p => lay(p.stall, side(p), p.npc[1])); live.puffs.push(...raise(scene, mats, live, list));
     // strings of bulbs and lanterns overhead
     for (let z = 20; z < 162; z += 6) { if (z > 76 && z < 94) continue; const y = 6.2; wire(g, [X - W - 1, y, z], [X + W + 1, y, z], .7, 6); for (let i = 1; i < 8; i++) { const t = i / 8, yy = y - Math.sin(t * Math.PI) * .7; (z / 6 | 0) % 2 ? lantern(g, X - 8 + t * 16, yy - .35, z, .8, i % 2 ? '#e8281a' : '#ff8a1e') : g.ball(X - 8 + t * 16, yy - .12, z, .09, col('#ffe2a8'), 6, [.8, 0], 1, 6); } }
     // entrance arches

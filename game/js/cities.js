@@ -3,6 +3,7 @@
 import { yardAt } from './yardtext.js';
 import { THREE, GB, M, col, mul, UVW, TAU, lerp, clamp, rng, sidesOf } from './core.js';
 import { bush } from './leaves.js';
+import { bazaar } from './bazaar.js';
 import { slabs, solid, solids, level, DECKS, FLOATS, HILL, PROM, SHORE, VR, HR, MARKET, heightAt } from './plan.js';
 import { block, band, bricks, rail, dome, loft, columns, ON } from './land.js';
 import { LAND_SEOUL } from './land_seoul.js';
@@ -41,6 +42,7 @@ export function buildAway(scene, mats, city, sheets) {
   water(scene, mats, city); const at = (L, x, z, a, o) => set(scene, mats, L, x, z, a, o);
   (CITY === 'seoul' ? seoul : shanghai)({ scene, mats, city, r, live, put, at });
   { const g = new GB(); harbour(g, lm, city.blds); put(g); }
+  bazaar({ scene, mats, live });
   papers(scene); signals(scene, city, live, put); airliner(scene, mats, r, live); live.wheel = null; return live;
 }
 

@@ -1,5 +1,6 @@
 // Eating and drinking: menus at every place that serves food, what each dish does for you and for how long, eating with your crew, and the Food page on the phone.
 // The dishes are in dishes.js. What they look like is in plates.js.
+import { named } from './markettext.js';
 import './lanes.js'; // its people and machines have to be known before the menus are dealt out
 import { CITY } from './where.js';
 import { MENU, LIKES, FAVE, TREAT, ASK, REG, SHORT } from './dishes.js';
@@ -73,4 +74,4 @@ export class Eats {
     }
   }
 }
-const PLACE = { conv: 'The night mart', noodle: 'Noodle shop', tea: 'Tea stand', breakfast: 'Breakfast shop', betel: 'Drinks stand', herb: 'Herb shop', hotpot: 'Hotpot restaurant', cafe: 'Coffee shop', fruit: 'Fruit shop', xcart: 'Food cart', xvend: 'Vending machine', bakery: 'Bakery', sushi: 'Sushi belt', icecream: 'Ice cream shop', teahouse: 'Teahouse', sky: 'Sky bar', bar: 'Bar', drumgrill: 'Grill', wonton: 'Wonton shop', cnnoodle: 'Lane noodle shop' };
+const PLACE = { ...named(K => `${K.en}, night market`), conv: 'The night mart', noodle: 'Noodle shop', tea: 'Tea stand', breakfast: 'Breakfast shop', betel: 'Drinks stand', herb: 'Herb shop', hotpot: 'Hotpot restaurant', cafe: 'Coffee shop', fruit: 'Fruit shop', xcart: 'Food cart', xvend: 'Vending machine', bakery: 'Bakery', sushi: 'Sushi belt', icecream: 'Ice cream shop', teahouse: 'Teahouse', sky: 'Sky bar', bar: 'Bar', drumgrill: 'Grill', wonton: 'Wonton shop', cnnoodle: 'Lane noodle shop' };

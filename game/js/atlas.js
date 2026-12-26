@@ -1,5 +1,6 @@
 // The map of the whole city. M opens it. Drag to move, wheel or pinch to zoom, pick anything, and it becomes where you're going.
 // North is up in all three cities, which is why it turns them. What's on it comes from the same lists the rest of the game uses.
+import { MEALS } from './markettext.js';
 import { SHOPS as ROWS, NAMES as ROWN } from './rowplan.js';
 import { clamp, TAU } from './core.js';
 import { CITY, CITIES } from './where.js';
@@ -40,7 +41,7 @@ const KIND = {
   stamp: ['Stamps', '#ff5a4a', 'M8 3.5h8l-1.2 7.3H19.5V16h-15v-5.2h4.7zM5 18h14v2.6H5z'],
   metro: ['Stations', '#ffe08a', 'M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3l2 3h-2.5l-1.8-3H9.3l-1.8 3H5l2-3a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM6.5 6v5h11V6z'] };
 const SHAPE = {}, PIN = 'M12 1.8a7.3 7.3 0 0 1 7.3 7.3C19.3 14.3 12 22.4 12 22.4S4.7 14.3 4.7 9.1A7.3 7.3 0 0 1 12 1.8zm0 4.7a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4z';
-const FOOD = new Set('breakfast noodle tea cafe hotpot fruit drumgrill wonton cnnoodle lanekitchen lan conv betel bar xcart xdine teahouse'.split(' '));
+const FOOD = new Set(['breakfast noodle tea cafe hotpot fruit drumgrill wonton cnnoodle lanekitchen lan conv betel bar xcart xdine teahouse'.split(' '), ...MEALS.map(k => 'xm' + k)]);
 const SHOP = new Set('book salon pharm moto hard cloth incense herb boutique eye phone credit cleaner lathe printshop tattoo pawn tailor clocks keys xblanket xlotto hospital shutter'.split(' '));
 const PLAY = { station: 'Ride the MRT', temple: 'Ask Mazu, and light a lamp', side: 'Light a lamp', tower: 'The observatory on 89', xfish: 'Fish off the wharf', xarm: 'Arm wrestle for money', xsky: 'Set off fireworks', xkick: 'Keep the shuttle in the air', xcups: 'Three cups and a ball', xpunch: 'Hit the punching machine', xclimb: 'Climb the tower on the river', xskate: 'Skate the half-pipe', xjets: 'Run through the fountain', xpaint: 'Paint the open wall', xkite: 'Fly a kite over the river', xbusker: 'Sit in with a busker', xchess: 'Play a game of chess', xdance: 'Dance', xphoto: 'Photo booth', xbusker: 'Listen to the busker', bathhouse: 'Take a bath' };
 const doing = k => LIFE[k]?.game && GAMES[LIFE[k].game]?.name || PLAY[k] || (k === 'claw' ? GAMES.claw.name : '');
