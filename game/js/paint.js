@@ -39,7 +39,7 @@ export function facadeSheets(seed = 7, which = CITY) {
     for (let y = 0; y < C; y += h) for (let x = 0; x < C; x += w) { const v = r(); g.fillStyle = v < .5 ? `rgba(0,0,0,${dark * r()})` : `rgba(255,255,255,${light * r()})`; g.fillRect(x, y, w, h); }
     g.fillStyle = 'rgba(0,0,0,.13)'; for (let y = 0; y < C; y += h) g.fillRect(0, y, C, 1); for (let x = 0; x < C; x += w) g.fillRect(x, 0, 1, C);
   };
-  const stains = n => { for (let i = 0; i < n; i++) { const x = r() * C, y = r() * C, l = 30 + r() * 130; g.fillStyle = lg(g, 0, y, 0, y + l, 'rgba(30,28,30,.26)', 'rgba(30,28,30,0)'); g.fillRect(x, y, 2 + r() * 9, l); } };
+  const stains = n => { for (let i = 0; i < n; i++) { const x = r() * C, y = r() * C, l = 30 + r() * 130, w = 2 + r() * 9; for (let k = 0; k < 4; k++) { const m = l * (1 - k * .16 * r()), q = g.createLinearGradient(0, y, 0, y + m); q.addColorStop(0, 'rgba(30,28,30,0)'); q.addColorStop(.1, 'rgba(30,28,30,.085)'); q.addColorStop(1, 'rgba(30,28,30,0)'); g.fillStyle = q; g.fillRect(x + w * k * .13 * (1 + r() * .4), y, w * (1 - k * .26), m); } } };
   const pane = (x, y, w, h, curtain = true) => {
     g.fillStyle = lg(g, 0, y, 0, y + h, '#2b3440', '#161b24'); g.fillRect(x, y, w, h);
     const v = 150 + r() * 105 | 0; e.fillStyle = lg(e, 0, y, 0, y + h, `rgb(${v},${v},${v})`, `rgb(${v * .62 | 0},${v * .62 | 0},${v * .62 | 0})`); e.fillRect(x, y, w, h);

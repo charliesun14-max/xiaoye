@@ -48,7 +48,7 @@ export const SKIN = {
     const wood = (x, y, w, h, c, n = 2) => { pane(x, y, w, h); frame(x, y, w, h, c, n); both(g, e, c, q => q.fillRect(x, y + h * .34, w, 2.4)); };
     /** a pole out of the window with the washing on it */
     const pole = y => { R(g, '#a08a5a', 4, y, 78, 2); for (let k = 0; k < 5; k++) if (r() < .8) R(g, r.pick(['#d8d4cc', '#c04a3e', '#5a7a9c', '#e8c0c8', '#7a8a6a', '#33363e']), 8 + k * 15, y + 2, 11, 12 + r() * 12); };
-    const peel = n => { for (let i = 0; i < n; i++) { const c = r() < .6 ? '96,86,74' : '132,74,56', x = r() * C, y = r() * C; for (let k = 0; k < 9; k++) { g.fillStyle = `rgba(${c},${.16 + r() * .2})`; g.fillRect(x + (r() - .5) * 26, y + (r() - .5) * 16, 3 + r() * 14, 2 + r() * 8); } } };
+    const peel = n => { for (let i = 0; i < n; i++) { const c = r() < .6 ? '96,86,74' : '132,74,56', x = r() * C, y = r() * C, R0 = 4 + r() * 11, P = Array.from({ length: 13 }, (_, k) => [Math.cos(k * .4833) * R0 * (.7 + r() * .75), Math.sin(k * .4833) * R0 * (.5 + r() * .45)]); for (const [s, a] of [[1.16, .2], [1, .42]]) { g.fillStyle = s > 1 ? `rgba(228,220,204,${a})` : `rgba(${c},${a})`; g.beginPath(); P.forEach(([u, v], k) => k ? g.lineTo(x + u * s, y + v * s) : g.moveTo(x + u * s, y + v * s)); g.fill(); } g.fillStyle = 'rgba(40,30,26,.16)'; for (let v = -R0 * .5; v < R0 * .5; v += 3) g.fillRect(x - R0 * .6, y + v, R0 * 1.2, .8); } };
     // the workers' estates of the fifties: cream plaster, timber windows, washing
     cell(F.beige, '#c4b28c', () => { tiles(.05, .04, 64, 64); bays(() => { wood(18, 20, 48, 38, '#7a3a2c', 3); R(g, '#a89a7c', 14, 58, 56, 4); if (r() < .5) pole(64); else if (r() < .4) ac(56, 62); }); stains(40); peel(20); });
     // lane houses: grey brick with red bands and timber shutters

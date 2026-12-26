@@ -42,14 +42,14 @@ vec3 lamp(vec2 xz){vec3 l=texture2D(uLM,(xz-uLMR.xy)*uLMR.zw).rgb;l*=l*4.6;vec2 
 #define HEAD (max(dot(n,-d),0.)*.6+.35)
 #endif
 vec3 spill(vec2 xz,vec3 t){vec3 w=textureLod(uLM,(xz-uLMR.xy)*uLMR.zw,5.3).rgb;float m=max(w.r,max(w.g,w.b));return (w*.32+t*m*1.05)*(.32+m*1.7);} // everything that shines in a street, spread over all of it
-float sunny(vec3 p,vec3 n){vec2 e=texture2D(uSunS,(p.xz+n.xz*.75-uLMR.xy)*uLMR.zw).rg;e=1.-smoothstep(vec2(.1),vec2(.9),60.*e/(1.002-e)-p.y-max(n.y,0.)*.12);return mix(e.g,e.r,uSunK);} // daylight.js: how high you'd have to be here to stand in the sun
+vec2 sunny(vec3 p,vec3 n){vec2 e=texture2D(uSunS,(p.xz+n.xz*.75-uLMR.xy)*uLMR.zw).rg;e=60.*e/(1.002-e)-p.y-max(n.y,0.)*.12;vec2 s=1.-smoothstep(vec2(.1),vec2(.9),e),b=exp(-max(e,0.)/26.);return vec2(mix(s.g,s.r,uSunK),mix(b.g,b.r,uSunK));} // daylight.js: how high you'd have to be here to stand in the sun. y: how near the sunlight is, and so how much of it comes back off the walls and the street
 vec3 lightAt(vec3 p,vec3 n,float ao){
   #ifdef INDOOR
   vec3 li=(uRa*(.75+.25*n.y)+uRc*(.42+.58*max(n.y*.7+n.z*.2+.25,0.))+uRn*(.5+.5*n.x)+uRm*(.5-.5*n.x))*mix(.2,1.,uRo);
   float lm=max(dot(li,vec3(.3,.55,.15)),.001),le=max(lm-.5,0.); return li*(min(lm,.5)+le/(1.+le*1.9))/lm; // the brightest rooms don't wash a face out to white
   #endif
   vec3 l=mix(uAB,uAT,n.y*.5+.5)*ao;
-  { float q=smoothstep(3.,17.,p.y); if(uSun>.001)q=mix(q,sunny(p,n),uSun); l+=uSC*max(dot(n,uSD),0.)*q; float m=max(l.r,max(l.g,l.b)); if(uSun>.001&&m>.9)l*=mix(1.,(.9+(m-.9)/(1.+(m-.9)*.55))/m,uSun); } // the eye gets used to the sun
+  { float q=smoothstep(3.,17.,p.y); if(uSun>.001){ vec2 s=sunny(p,n); q=mix(q,s.x,uSun); l=mix(l,l*vec3(1.07,.99,.84),uSun)+uSC*vec3(1.,.95,.86)*uSun*(.05+.13*s.y)*(.8+.2*n.y)*ao; } l+=uSC*max(dot(n,uSD),0.)*q; float m=max(l.r,max(l.g,l.b)); if(uSun>.001&&m>.9)l*=mix(1.,(.9+(m-.9)/(1.+(m-.9)*.55))/m,uSun); } // the eye gets used to the sun
   { float y=max(hg(p)-2.,0.),q=.5+.5*sin(p.x*.043+sin(p.z*.031)*1.7+1.3),s=.5+.5*sin(p.z*.037-p.x*.019+4.1); vec3 tn=mix(mix(vec3(.72,.2,.86),vec3(.14,.62,.98),q),vec3(1.,.42,.22),s*s*.5); l+=tn*uNight*(.075*exp(-y/22.)+.03*exp(-y/90.))*(1.+max(n.y,0.)*(smoothstep(6.,13.,hg(p))*1.6-.45)); l+=spill(p.xz,tn)*uNight*exp(-y/9.)*(.7+.3*n.y); l+=vec3(.085,.10,.135)*uNight*(.65+.35*n.y)*exp(-y/26.); } // and the glow of the sky over it, in the parks as well // a city this bright lights its own walls
   { float k=1.-smoothstep(uHill.z*.86,uHill.z,length(p.xz-uHill.xy)); l+=vec3(.105,.135,.175)*k*uNight*(.72+.28*n.y)*exp(-max(hg(p)-9.,0.)/14.); } // under the trees on the hill: the sky over a city never goes dark
   l+=lamp(p.xz+n.xz*1.6)*exp(-max(hg(p)-1.5,0.)/7.)*(.75+.25*n.y)*uNight;
@@ -327,6 +327,7 @@ export function groundMaterial(decals) {
             a*=1.+(smoothstep(.62,.95,g)*1.1-smoothstep(.45,.1,g)*.4)*exp(-D*.09); // stone in the tar
             a*=1.-.62*u*m*(1.-smoothstep(.0,.012+w,abs(q-.5)))*min(1.,.012/w); // cracks, sealed and not
             a*=1.-.30*u*smoothstep(.62,.8,n2)*smoothstep(.5,.7,n1); } // oil, and years of tires
+          if(uSun>0.)a=mix(a,(a*.4+dot(a,vec3(.3,.55,.15))*vec3(.63,.6,.55))*1.42,uSun); // dry tar in daylight: paler than by night, and grey, not blue
           gloss=.55;
         } else if(k<1.5){ // paving slabs
           vec2 q=p*vec2(1.65,1.65); vec2 fq=fp*1.65; float line=seam(q,.02,fq);
@@ -434,11 +435,11 @@ const KEYS = [
   K(28.0, '#0c1b42', '#33406e', '#241a30', '#000000', .1, 0, '#24305c', '#1f2138', .95, .8, .6, '#1c1626'),
   K(28.9, '#2d4d8a', '#e58a7a', '#ff6a50', '#ff8a6a', .03, 0, '#5c71a8', '#5d4c62', .75, .8, .1, '#0c080c'),
   K(29.6, '#5f97cf', '#ffd09a', '#ffae5c', '#ffcf95', .13, 0, '#a0b7d6', '#94806f', .25, .8, 0, '#000000'),
-  K(30.4, '#6fa8de', '#ffe3bd', '#ffc27a', '#ffe0b4', .28, 0, '#b8cce4', '#a59684', .1, .8, 0, '#000000'),
+  K(30.4, '#6fa8de', '#ffdaa8', '#ffb868', '#ffd6a0', .28, 0, '#b8cce4', '#a59684', .1, .8, 0, '#000000'),
   K(32.0, '#3c8add', '#d3e6f2', '#ffe0a8', '#fff0d2', .62, 0, '#a9c4ea', '#9a9488', .04, .4, 0, '#000000'), // and then the day, for whoever is still up: eight
   K(36.0, '#1f68c8', '#b4d4ee', '#fff2d8', '#fff8ea', 2.1, 0, '#a6c2ee', '#a19c94', 0, 0, 0, '#000000'), // noon
   K(39.0, '#3478cc', '#cfdfe6', '#ffe2ac', '#fff0cf', .95, 1, '#a4bde6', '#9c9486', .03, 0, 0, '#000000'), // three
-  K(40.4, '#4a84c8', '#f6dcb8', '#ffb870', '#ffd79c', .42, 1, '#9ab4d8', '#94806f', .16, 0, 0, '#000000'),
+  K(40.4, '#4a84c8', '#fbd3a0', '#ffa85a', '#ffc884', .38, 1, '#9ab4d8', '#94806f', .16, 0, 0, '#000000'),
   K(41.4, '#5b8fc4', '#ffc489', '#ff9a4a', '#ffc07a', .16, 1, '#8fa9c8', '#8a7466', .35, 0, 0, '#000000'), // and it's 17.4 again
 ];
 const L3 = (o, a, b, t, k = 1) => o.set(lerp(a[0], b[0], t) * k, lerp(a[1], b[1], t) * k, lerp(a[2], b[2], t) * k);
