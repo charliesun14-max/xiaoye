@@ -56,9 +56,9 @@ export function clump(q, r, x, y, z, R, sy, c, n, s, tile, ax = L, det = 0, C = 
 /** plain: from further off nobody sees that the joints of a branch have no ball in them */
 const wood = (q, a, b, r0, r1, c, seg, plain) => { const v = q.v; if (plain) q.tube(...a, ...b, r0, r1, seg, c, 0, STILL, false); else q.limb(a, b, r0, r1, c, 0, STILL, seg); const t = BARK, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; for (let i = v; i < q.v; i++) { const o = Math.atan2(q.n[i * 3 + 2], q.n[i * 3]) / TAU + .5, h = Math.min(1, Math.abs(q.p[i * 3 + 1] - a[1]) / l); q.u[i * 2] = t[0] + (t[2] - t[0]) * Math.abs(o * 2 - 1); q.u[i * 2 + 1] = t[3] + (t[1] - t[3]) * h; } };
 
-/** a street tree. near: the one you can walk up to */
-export function treeGeo(near, seed = 5, hill = 0) {
-  const q = new GB(), r = rng(seed), K = KIND, bark = mul(col(K.bark), 1.25), seg = near ? 8 : 4, tall = K.leaf === 'ginkgo' && !hill, C = [0, 3.4, 0], tile = hill ? SPRAY : STREET, G = (hill ? KIND.c.slice(0, 2).concat('#2f5230') : KIND.c).map(col);
+/** a street tree. near: the one you can walk up to. kind: { leaf, bark, c } for one that isn't what grows in the street */
+export function treeGeo(near, seed = 5, hill = 0, kind = null) {
+  const q = new GB(), r = rng(seed), K = kind || KIND, bark = mul(col(K.bark), 1.25), seg = near ? 8 : 4, tall = K.leaf === 'ginkgo' && !hill, C = [0, 3.4, 0], tile = hill || kind ? SPRAY : STREET, G = (hill ? KIND.c.slice(0, 2).concat('#2f5230') : K.c).map(col);
   if (near) for (let i = 0; i < 5; i++) { const a = i * 1.26 + .4; wood(q, [Math.cos(a) * .36, -.06, Math.sin(a) * .36], [Math.cos(a) * .1, .42, Math.sin(a) * .1], .05, .13, bark, 5); } // roots
   wood(q, [0, -.1, 0], [.04, .7, .02], .25, .185, bark, seg, !near); wood(q, [.04, .7, .02], tall ? [.05, 3, 0] : [.12, 2.2, .05], .185, .14, bark, seg, !near); const top = tall ? [.05, 3, 0] : [.12, 2.2, .05];
   const B = tall ? [[0, 6.1, 0], [.75, 3.9, .3], [-.7, 4.1, -.3], [.1, 3.7, -.8], [-.15, 3.8, .8]] : [[1.05, 3.6, .4], [-.95, 3.5, -.45], [.15, 3.9, -.95], [-.35, 3.8, .95], [.1, 4.4, .05]];
