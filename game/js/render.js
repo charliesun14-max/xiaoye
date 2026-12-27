@@ -66,7 +66,7 @@ vec3 lightAt(vec3 p,vec3 n,float ao){
   #ifdef INDOOR
   vec3 li=(uRa*(.75+.25*n.y)+uRc*(.42+.58*max(n.y*.7+n.z*.2+.25,0.))+uRn*(.5+.5*n.x)+uRm*(.5-.5*n.x))*mix(.2,1.,uRo);
   float lm=max(dot(li,vec3(.3,.55,.15)),.001),le=max(lm-.5,0.); li*=(min(lm,.5)+le/(1.+le*1.9))/lm; // the brightest rooms don't wash a face out to white
-  if(uWk>.5||uTq.w>.001){ vec3 Q=(uAirM*vec4(p,1.)).xyz; mat3 A=mat3(uAirM); vec3 m=A*n; if(uWk>.5)li+=through(Q,m,A*uSD,p)*.8; if(uTq.w>.001)li+=beam(Q,m)*.8; } // what comes in through the window falls on people too
+  if(uWk+uVh.y>.5||uTq.w>.001){ vec3 Q=(uAirM*vec4(p,1.)).xyz; mat3 A=mat3(uAirM); vec3 m=A*n; if(uWk+uVh.y>.5)li+=through(Q,m,A*uSD,p)*.8; if(uTq.w>.001)li+=beam(Q,m)*.8; } // what comes in through the window falls on people too
   if(uAir.w*uSun<.004)return li;
   { vec2 s=sunny(p,n); s.x*=airy((uAirM*vec4(p,1.)).xyz,mat3(uAirM)*uSD,uAirW,uAir.xyz); vec3 l=mix(uAB,uAT,n.y*.5+.5)*vec3(1.07,.99,.84)+uSC*vec3(1.,.95,.86)*(.05+.13*s.y)*(.8+.2*n.y)+uSC*max(dot(n,uSD),0.)*s.x; float m=max(l.r,max(l.g,l.b)); if(m>.9)l*=(.9+(m-.9)/(1.+(m-.9)*.55))/m; return mix(li,l,uSun*uAir.w); } // an open deck, by day
   #endif

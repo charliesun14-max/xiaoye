@@ -7,6 +7,7 @@ import { lm } from './city.js';
 import { FLOOR, SHINY, SCREEN, WOOD, TILE, STEEL, slotUV } from './kit.js';
 import { DESIGN } from './rooms.js';
 import { Interiors } from './interiors.js';
+import { glassRoof } from './glassroof.js';
 const PI = Math.PI, spread = (a, b, step) => { const n = Math.max(1, Math.round((b - a) / step)); return Array.from({ length: n }, (_, i) => a + (b - a) * (i + .5) / n); };
 const ringT = new THREE.TorusGeometry(1, .06, 6, 40), discG = new THREE.CylinderGeometry(.15, .15, .006, 20);
 export const HUB = { x0: -64, z0: 19, x1: -20, z1: 74, FH: 5.2, y: .18, zh: '夜光城', en: 'Yeguang City' };
@@ -129,7 +130,7 @@ export function buildHub(scene, mats, city, live) {
   const rec = Interiors.rec, toW = (lx, lz) => [x1 - lx, z0 - lz]; let prev = null; solid(x0, z0, x1, z1, TOPY).b = B; B.pil = [];
   for (let i = 0; i < 5; i++) {
     const fy = y + i * FH, escUp = i < 4 ? [i % 2 ? { x0: V.x1, x1: V.x0, zu: -34.5, zd: -32.3 } : { x0: V.x0, x1: V.x1, zu: -20.5, zd: -22.7 }] : [], below = i > 0 ? (i % 2 ? { x0: V.x0, x1: V.x1, zu: -20.5, zd: -22.7 } : { x0: V.x1, x1: V.x0, zu: -34.5, zd: -32.3 }) : null, gaps = []; for (const e of escUp) gaps.push({ x: e.x0, z: e.zu }, { x: e.x0, z: e.zd }); if (below) gaps.push({ x: below.x1, z: below.zu }, { x: below.x1, z: below.zd });
-    const hall = rec({ key: 'mall', lvl: i, b: B, no: `${i + 1}F`, x: x1, z: z0, fy, yaw: PI, w: W, D, H: FH - .34, seed: 60 + i, big: 1, up: 0, fronts: ['F', 'B', 'L', 'R'].map(side => ({ side })), escUp, gaps, out: null, extra: [], late: 2 }); hall.outs = i ? [] : [{ x: 22, z: 0, yaw: 0, hw: 3.6 }, { x: 0, z: (PASS[0] + PASS[1]) / 2, yaw: -PI / 2, hw: 3.4 }];
+    const hall = rec({ key: 'mall', lvl: i, b: B, no: `${i + 1}F`, x: x1, z: z0, fy, yaw: PI, w: W, D, H: FH - .34, seed: 60 + i, big: 1, up: 0, fronts: ['F', 'B', 'L', 'R'].map(side => ({ side })), escUp, gaps, out: null, extra: [], late: 2 }); hall.dome = [V.x0, V.x1, V.z0, V.z1, (4 - i) * FH + FH - .04, 7, 7]; hall.outs = i ? [] : [{ x: 22, z: 0, yaw: 0, hw: 3.6 }, { x: 0, z: (PASS[0] + PASS[1]) / 2, yaw: -PI / 2, hw: 3.4 }];
     const rooms = [hall], names = [], block = (a, b, c, d) => { const p = toW(a, b), q = toW(c, d); hall.extra.push({ x0: Math.min(p[0], q[0]), x1: Math.max(p[0], q[0]), z0: Math.min(p[1], q[1]), z1: Math.max(p[1], q[1]), h: 4, y: 0, w: 1 }); };
     for (const [a, b] of [[0, 0], [W - d0, 0], [0, -D + d0], [W - d0, -D + d0]]) block(a, b, a + d0, b - d0);
     for (const u of units(PLAN[i])) { const L = Math.abs(u.u1 - u.u0); if (u.key === '-') continue; const m = Math.min(u.u0, u.u1), M1 = Math.max(u.u0, u.u1); names.push(u.key);
@@ -153,6 +154,7 @@ export function buildHub(scene, mats, city, live) {
   const big = (f, s, w, Y, h) => { g.box(f, s - w / 2, s + w / 2, Y, Y + h, .4, .9, UVW, col('#2a0f1a'), .2, 'FLRTU'); g.box(f, s - w / 2 + .2, s + w / 2 - .2, Y + .2, Y + h - .2, .9, .95, live.hubSign, [1, 1, 1], 1.25, 'F', [2, 0]); }; big(sd.N, W / 2, 14, 6, 6.4); big(sd.E, D * .5, 17, 13.6, 7.8); big(sd.W, D / 2, 13, 12, 6);
   if (live.screenUV) { g.box(sd.N, 2.5, 10.5, 12.4, 24.4, .5, .9, UVW, dark, 0, 'FLRTU'); } g.quad([x0, TOPY - .02, z1], [x1, TOPY - .02, z1], [x1, TOPY - .02, z0], [x0, TOPY - .02, z0], UVW, col('#7a7468')); city.flush(ch);
   for (const [a, b] of [[(x0 + x1) / 2, z0 - 3], [x1 + 3, z0 + 27.5]]) lm.spot(a, b, 12, '#ffe9c0', .8);
+  { const q = (a, b, c, d) => [x1 - c, z0 - d, x1 - a, z0 - b]; glassRoof(scene, [q(V.x0, V.z0, V.x1 - 2.1, V.z1), q(V.x1 - 2.1, V.z0, V.x1, LZ - 1.1), q(V.x1 - 2.1, LZ + 1.1, V.x1, V.z1)], TOPY - .025, [x1 - V.x1, x1 - V.x0, z0 - V.z1, z0 - V.z0], y, FH, FH - .34); }
   // ---- the roof garden from a long way off, until the real one is built
   { const q = new g.constructor(), Pc = ['#14dcff', '#ff1f9e'], C2 = (c) => typeof c === 'string' ? col(c) : c, k = { P: { a: Pc[0], b: Pc[1] }, b(x, y, z, sx, sy, sz, c, e = 0) { const p = toW(x, z); q.cube(p[0], TOPY + y + sy / 2, p[1], sx, sy, sz, C2(c), e, e > 1 ? [2, 0] : undefined); }, limb(a, b, r0, r1, c, e = 0) { const p = toW(a[0], a[2]), t = toW(b[0], b[2]); q.limb([p[0], TOPY + a[1], p[1]], [t[0], TOPY + b[1], t[1]], r0, r1, C2(c), e, e > 1 ? [2, 0] : undefined, 4); }, c(x, y, z, R, h, c, e = 0, n = 16) { const p = toW(x, z); q.cyl(p[0], TOPY + y, TOPY + y + h, p[1], R, R, n, C2(c), e); }, s(x, y, z, R, c, e = 0, sq = 1, n = 6) { const p = toW(x, z); q.ball(p[0], TOPY + y, p[1], R, C2(c), e, e > 1 ? [2, 0] : undefined, sq, n); } };
     k.b(W / 2, 0, -D / 2, W - .4, .012, D - .4, '#4a3020', .04); const hx = (V.x0 + V.x1 - 2.55) / 2, hz = (V.z0 + V.z1) / 2, hw = V.x1 - 2.15 - V.x0 + .4; k.b(hx, 0, hz, hw, .9, 21.8, '#8f8a80'); skylight(k, hx, hz, hw - .8, 21); landing(k, ...ROOFPAD, 4.4);
