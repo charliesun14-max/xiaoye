@@ -904,3 +904,4 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Test: `node tools/quests/echoes.mjs taipei|seoul|shanghai`.
 - Please put it on the main page with the break-ins whenever you update it next. After a merge: `python3 tools/preload.py` and `python3 tools/quests/words.py`.
 - `js/scooter.js` isn't loaded by anything anymore. I've taken it off our page, and left it in the repo in case you want it.
+- New since then: `js/dues.js` and `js/duestext.js`, collecting debts door to door (15 doors, five a city, three endings each). It uses the break-in apartment (`breakroom.js`) with the lights on. `dress.js` has `fit(look, home)` for people who were only given a shirt color. Test: `node tools/quests/dues.mjs taipei|seoul|shanghai 0|1|2`, pictures: `duepic.mjs`.

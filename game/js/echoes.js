@@ -6,6 +6,7 @@ import { SHIFT } from './shifttext.js';
 import { BREAK } from './breaktext.js';
 import { BULLETIN } from './djtext.js';
 import { ECHO, AIR } from './echotext.js';
+import { fit } from './dress.js';
 
 const E = ECHO[CITY], A = AIR[CITY], PROP = { read: 'letter', phone: 'phone', carry: 'bag' }, PRE = 'e:', { random } = Math, WAIT = 260, SOON = 70;
 for (const k in A) A[k].forEach((v, i) => { BULLETIN[PRE + k + ':' + i] = v[0]; });
@@ -25,7 +26,7 @@ export const Echoes = {
   owed() { return book(this.S).q.filter(q => !q[2] && E[q[0][0]]?.[+q[0].slice(1)] && this.since(q[0]) > WAIT && !(this.shy?.[q[0]] > this.age0)); },
   *echo() {
     const L = this.owed(), p = this.near(10, 21); if (!L.length || !p) return; const q = L[random() < .6 ? 0 : random() * L.length | 0], k = q[0], [w, does, hi, say, ...o] = E[k[0]][+k.slice(1)][q[1] ? 1 : 0], [who, voice, look] = person(k, w); this.quests.voices?.like?.(who, voice, look);
-    return yield* this.meeting(p, { who, look, does, prop: PROP[does], hi, say, t: 'Stop and talk', bye: 'No, of course. I\'m sorry. Go on.', o, no: r => { (this.shy ||= {})[k] = this.age0 + 200; if (r) this.toast(who, r, 4600); }, done: () => { q[2] = 1; this.quests.save?.(); } });
+    return yield* this.meeting(p, { who, look: fit(look), does, prop: PROP[does], hi, say, t: 'Stop and talk', bye: 'No, of course. I\'m sorry. Go on.', o, no: r => { (this.shy ||= {})[k] = this.age0 + 200; if (r) this.toast(who, r, 4600); }, done: () => { q[2] = 1; this.quests.save?.(); } });
   },
   /** for the radio: what it hasn't read out yet, the newest last */
   airs() { this.bigs(); return book(this.S).q.filter(q => A[q[0]] && !q[3] && this.since(q[0]) > SOON).map(q => `${PRE}${q[0]}:${q[1]}`); },

@@ -30,3 +30,5 @@ const COAT = {
   hai: { seoul: { wear: 'wool', vest: undefined, shirt: '#24211f', scarf: '#4a4644', shoe: '#1c1d21' }, shanghai: { wear: 'wool', vest: undefined, shirt: '#24211f', shoe: '#1c1d21' } },
 };
 export const coat = (k, look) => CITY === 'taipei' || !COAT[k] ? look : { ...look, ...COAT[k][CITY] };
+/** somebody who was only given a hair color and a shirt: what they'd have on at their age, at home or out in the street. Hoodies are for the young, and nobody gets red sneakers by accident */
+export const fit = (o, home) => { if (!o || o.wear || o.apron || o.vest || o.dress) return o; const n = h(JSON.stringify(o)), old = /^#[89a-f]/i.test(o.hair || ''), grown = old || /^#[3-7]/.test(o.hair || '') || o.bun || o.perm, shoe = o.shoe || ['#2a2c33', '#c9c4b8', '#1c1d21', '#4a4038'][n % 4]; if (!home && CITY !== 'taipei') return { ...winter(o), shoe }; return { ...o, shoe, sleeve: 1, wear: home ? old ? 'shirt' : grown ? ['shirt', 'jacket'][n % 2] : ['shirt', 'hoodie', 'polo'][n % 3] : grown ? ['jacket', 'shirt'][n % 2] : ['jacket', 'hoodie', 'shirt'][n % 3] }; };
