@@ -138,5 +138,5 @@ export class Walk {
 }
 const PRICE = { bj: 500, roul: 500, slot: 500, shrimp: 60, bowl: 80, hoops: 20, beat: 30, film: 50 };
 
-for (const id in RUNS) DOES['run:' + id] = RUNS[id].n;
+for (const id in RUNS) DOES['run:' + id] = RUNS[id].n; DOES['run:shift'] = 'A night on the ambulance';
 for (const [id, g] of Object.entries(GAMES)) if (!DOES[id]) { DOES[id] = g.name; if (g.cost) PRICE[id] = g.cost; } // the newer activities carry their own names and prices

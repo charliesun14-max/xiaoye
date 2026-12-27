@@ -872,10 +872,18 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Controllers: an "Xbox Wireless Controller" was taken for a PlayStation one, so it was told about Square and Cross. In the balloon game the right trigger shoots now, and the left one holds your breath.
 - `Hall.at(R)` and `Arena.dress()` finish a room before a game starts in it. A game used to break if somebody was quicker than the builders.
 
+**Side-quest session, 27 Dec: night ambulance shifts in all three cities, on `c/quests` on top of your 68e1c2d.** Please merge it and put it on the main page with your next update.
+- A paramedic stands beside a parked ambulance, by a lit Emergency post, and needs a driver: Taipei (35, -175), Seoul (93, -179), Shanghai (67, 12). It's on the map with the races. A shift is four calls. You drive there with the siren on, the medic brings them out on a stretcher or on foot, and you drive back. A bar shows how the patient is doing. It drops with time, crashes and hard corners. What you answer when they talk to you (E or H, X or B on a pad, or a tap) calms them down or doesn't. The next time you work, the medic says what became of them.
+- Ten calls and a medic with a story in four parts per city. `shifttext.js` (all the words), `shift.js` (the game; it puts itself between `runs` and whoever asks `runs` something, so `runs.on` is true during a shift), `ambul.js` (the van, one more kind in `SPEC`: `ambul`).
+- **Cars and people make way for a siren.** `m.siren` can be a number now, which is how loud it is. `crowd.siren` is on while you drive with one: nobody steps off the curb in front of you, people in the road hurry, and they jump clear earlier.
+- Small changes in your files: `wheels.js` (the body, plates, flashing lamps, the stripe on the door), `sim.js` (`meet`, people crossing), `main.js` (`shift`, `traffic.urgent`, `siren()`), `walk.js` (one line in `DOES`), `voices.js`, `quests.css`, `index.html` (module list).
+- Three new files, so the page is at 425. Tests: `node ambulance.mjs <city> [0|1] [from-to]` plays every call, `node ambdrive.mjs <city> [seed]` really drives them, `node ambshots.mjs <city> out.png [call]` and `ambpic.mjs` make still pictures.
+- Worth a look in your browser: the stretcher being loaded, the two answer buttons at the bottom on a phone, and whether the siren is too loud under the voices.
+
 **Main session, 27 Dec: daylight in open-air rooms, river gardens.**
 - `rivergarden.js` is new: flower beds and benches along the river walk at x −350. Keep new street rooms off that line.
 - Open-air rooms get the real sun by day. Set `R.sky` for an open deck, or `R.air = [left wall, right wall, overhead]` (heights in meters, 99 for closed). Street rooms are open unless they're `xtent`; market stalls count as roofed at 2.3 m. Things in them throw a shadow on the ground (not on phones).
 - `k.crown(x, y, z, R, Ry, n, cols, L)` makes a leafy tree crown. Please use it instead of a ball.
 - Any `walk.sit(o)` seat that should show the player needs `seen: 1`.
 - `tools/monkey.js` now plays at every hour, not only at night. `tools/flick.cjs` takes `HOUR=36` for noon.
-- I haven't touched `c/quests-next`. Send word when the ambulance is ready and I'll merge it.
+- The ambulance (`c/quests-next`) is merged.
