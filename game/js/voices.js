@@ -57,6 +57,7 @@ say('big', 'Big Bear|Big Chen from the Stove|Big Wen|Big Hsu|Pan\'s collector');
 say('old', 'Fourth Uncle|Sixth Uncle|Grandpa Huang|Old Park|Old Zhou|Lao Ding|Old Fan|Old Tu|Old Ding|Master Kuo|Master Chen|Dr. Yin|The older man|Gong, the taxi driver');
 say('old', 'Uncle Hsin|Old Kong|Old Cao|Old Mr. Do|Old Mr. Shao|Mute Tseng|The man from the ferry company'); say('big', 'Uncle Butcher|Fatty Lung|Dockside Wu|Truck Park'); say('aunt', 'Auntie Geum|Mrs. Kwak|Teacher Liu|The first violin'); say('granny', 'Grandmother Seok'); say('man', 'Mr. Bok|Number twelve|The man with the program|The man from the third floor|The uncle\'s friend|The man who buys small things');
 say('girl', 'Number eleven'); say('woman', 'The daughter|The woman with the red scarf'); say('lad', 'The boy from the army|The grandson');
+say('woman', 'Ah-Xia|Mei-hua|Kang Yu-na|Xu Fei|Dr. Hu'); say('aunt', 'Mrs. Im|Mrs. Ning'); say('old', 'Old Mr. Pai|Old Byun|Lao Sang'); say('boy', 'Deng'); say('kid', 'Jun-seo'); say('man', 'Mr. Hung|Qiao'); say('lad', 'Shin Dong-ha');
 say('old', 'Mr. Liang|The man from the train'); say('aunt', 'Mrs. Ok|Aunt Zhen'); say('lad', 'Quick Lu|The lookout'); say('man', 'Baek Three-Cups|The printer|Ollie Ng'); say('boy', 'Little Ningbo'); say('girl', 'Bora|Kiki Zhou'); say('woman', 'Vivi Tang'); say('granny', 'The old lady|The grandmother|An old woman');
 /** names on messages that aren't anybody talking */
 const THING = /^(Taxi|Your fare|Your scooter|Dihua Street|Gas tanks|Controller|In the strongbox|There's a note|The garbage truck|The ledger|The container|The helicopter|The ginger cat|The family|Asleep|A temple procession|A candlelight march|A wedding party|)$/;
@@ -113,9 +114,11 @@ export class Voices {
     this.bus = G(this.vol, snd.master); this.wet = 1; const near = B('highshelf', 5200, .7, this.bus); near.gain.value = -3; this.near = near; this.line1 = B('highpass', 480, .8, B('peaking', 1500, 1, B('lowpass', 2700, .9, G(.95, this.bus)))); }
   setVolume(v) { this.vol = v; this.bus?.gain.setTargetAtTime(v, this.snd.c.currentTime, .05); if (v < .02) this.hush(); }
   /** somebody in the conversation box */
-  line(name, s) { this.hush('ui'); const m = this.silent(name) ? null : this.named?.(name); if (m) { for (const q of this.faces) if (q !== m) q.feel.t = 0; const k = moodOf(s); this.feel(m, k, k ? 2.5 + s.length * .07 : 0); } if (!this.ok || this.silent(name) || !m && !this.seat && !this.speaker(name) || this.tell && TOLD(s)) return; const v = this.who(name, m || this.seat && { look: this.seat }), phone = /on the phone$/.test(name); this.main = this.speak(v, s, { k: 'ui', m, phone, most: 170, gain: 1 }); }
+  /** somebody whose name you don't know yet sounds the way they will when you do */
+  like(a, n, look) { (this.as ||= {})[a] = [n, look]; }
+  line(name, s) { this.hush('ui'); if (this.ui.aloud) { s = this.ui.aloud; this.ui.aloud = null; } const m = this.silent(name) ? null : this.named?.(name); if (m) { for (const q of this.faces) if (q !== m) q.feel.t = 0; const k = moodOf(s); this.feel(m, k, k ? 2.5 + s.length * .07 : 0); } if (!this.ok || this.silent(name) || !m && !this.seat && !this.speaker(name) || this.tell && TOLD(s)) return; const v = this.who(name, m || this.seat && { look: this.seat }), phone = /on the phone$/.test(name); this.main = this.speak(v, s, { k: 'ui', m, phone, most: 170, gain: 1 }); }
   /** two cooks in two kitchens aren't the same cook */
-  who(name, m) { const n = plain(name); return voiceOf(name, m?.look, nobody(n) && m?.look && !CAST[n] ? JSON.stringify(m.look).length + (m.look.hair || '') + (m.look.shirt || '') : ''); }
+  who(name, m) { const n = plain(name), q = this.as?.[n]; if (q) return voiceOf(q[0], q[1]); return voiceOf(name, m?.look, nobody(n) && m?.look && !CAST[n] ? JSON.stringify(m.look).length + (m.look.hair || '') + (m.look.shirt || '') : ''); }
   silent(n) { return !n || THING.test(n); }
   /** is this message somebody speaking? Job titles, station names and dishes aren't */
   person(n) { const p = plain(n); return !this.silent(p) && !!(CAST[p] || this.named?.(p) || this.known?.(p) || PERSON.test(p) && !/['’]s /.test(p)); }

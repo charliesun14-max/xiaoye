@@ -1,0 +1,17 @@
+// What passers-by say about what you've just done. regard.js decides when. Nobody here knows who you are.
+export const SEEN = {
+  gun: ["He's got a gun.", "Don't run. Just walk. Walk with me.", "That's not a toy, is it?", "Get the kids inside.", "I didn't see anything. I'm looking at my phone.", "Oh God. Oh God. Okay."], gunF: ["That's a gun. She's got a gun.", "Don't look at her. Keep walking."],
+  aim: ["Please. I've got kids.", "Take it. Take the wallet. Please.", "I don't have anything. I swear.", "Whatever it is, it wasn't me.", "Okay. Okay. My hands are up. Look."],
+  fight: ["Somebody call an ambulance.", "Is he breathing?", "I got all of it. I got the whole thing.", "I didn't see anything, and neither did you.", "There were more of them. I counted.", "They started it. I saw them start it.", "Don't touch him. Wait for somebody.", "That's going to be on the news."],
+  crash: ["Did you see that?", "Is anybody hurt?", "Somebody's going to have to pay for that.", "He was going much too fast.", "I felt that through my shoes.", "Call somebody. Is anybody calling somebody?"],
+  ok: ["Are you hurt? Sit down for a minute.", "You're lucky. My brother wasn't.", "You hit your head. Let me see your eyes.", "Don't move too fast. It doesn't hurt until later."],
+  car: ["Is that yours?", "What does something like that cost?", "Don't touch it. I said don't touch it.", "My whole apartment costs less than that.", "Take my picture next to it. Quick.", "Listen to that engine. That's not from around here."],
+  drift: ["There are people here!", "Somebody's going to get killed.", "Do it again!", "Every night. Every single night with these cars.", "My kids are asleep up there!"],
+  hurt: ["You're bleeding. Do you know you're bleeding?", "Hey. There's a clinic two streets over.", "Somebody did that to you?", "Here, take a tissue. Take the whole pack.", "You should sit down before you fall down."],
+  follow: ["Are you going this way, too?", "...Is somebody behind me?"], follow2: ["Why are you following me?", "Stop following me. I'll scream. I mean it.", "Whatever you want, I don't have it.", "My husband's just around that corner."],
+  up: ["Hey! Get down from there!", "What's he doing up there?", "Is somebody going to jump?", "You'll break your neck!"], fell: ["Oh! Are you all right?", "I heard that. I heard the knees.", "Don't get up. ...He's getting up."],
+  idle: ["Are you waiting for somebody?", "They're not coming, you know. I waited here once, too.", "Are you lost?", "You've been standing there for a while. Are you okay?"],
+  horn: ["All right! We heard you!", "Use your brakes, not your horn!", "There are people sleeping!", "Where do you want me to go? Up?"],
+  pave: ["This is a sidewalk!", "Get on the road!", "There are children here!", "Are you out of your mind?"], let: ["Thank you!", "Thanks for stopping.", "Somebody stopped. Would you look at that?"],
+  mFight: ["That's the one from the fight.", "Don't stare. That's who it was.", "There was a fight right here. The ground's still wet.", "They hosed the blood off an hour ago."], mCrash: ["That's whoever hit the wall over there.", "They've only just swept up the glass."], mHelp: ["I saw what you did back there. That was decent.", "You're the one who stopped to help. Most people don't.", "My mother talked about you at dinner. You helped somebody, she said."], mGun: ["That's the one with the gun. Cross over.", "The police were here. They asked everybody about you. I told them I sell socks."],
+};
