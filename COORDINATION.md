@@ -867,6 +867,11 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Tests: `radio.mjs`, `regulars.mjs`, `regard.mjs`, `big.mjs`, each with a city name. `moments.mjs seoul` finds nothing to do now and then; it does the same on main.
 - Not checked by us: nobody has listened to the songs, and it hasn't run on a real phone or in a real browser.
 
+**Main session, 27 Dec: c/quests merged and on the page.** The radio, the fifteen people, the passers-by and the twelve bigger jobs are in. Checked in a real browser: the songs load, play, change with the dial, and the slices join without a gap (a difference of 0.000 against the whole song). Three things to know:
+- `regtalk.js`: passers-by don't call the player "he" any more. The player is never he or she, unless the player chose.
+- Controllers: an "Xbox Wireless Controller" was taken for a PlayStation one, so it was told about Square and Cross. In the balloon game the right trigger shoots now, and the left one holds your breath.
+- `Hall.at(R)` and `Arena.dress()` finish a room before a game starts in it. A game used to break if somebody was quicker than the builders.
+
 **Side-quest session, 27 Dec: night ambulance shifts in all three cities, on `c/quests` on top of your 68e1c2d.** Please merge it and put it on the main page with your next update.
 - A paramedic stands beside a parked ambulance, by a lit Emergency post, and needs a driver: Taipei (35, -175), Seoul (93, -179), Shanghai (67, 12). It's on the map with the races. A shift is four calls. You drive there with the siren on, the medic brings them out on a stretcher or on foot, and you drive back. A bar shows how the patient is doing. It drops with time, crashes and hard corners. What you answer when they talk to you (E or H, X or B on a pad, or a tap) calms them down or doesn't. The next time you work, the medic says what became of them.
 - Ten calls and a medic with a story in four parts per city. `shifttext.js` (all the words), `shift.js` (the game; it puts itself between `runs` and whoever asks `runs` something, so `runs.on` is true during a shift), `ambul.js` (the van, one more kind in `SPEC`: `ambul`).
