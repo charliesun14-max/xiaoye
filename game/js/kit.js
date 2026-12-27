@@ -1,6 +1,6 @@
 // Furniture and light for the inside of every building. Rooms are built in their own space:
 // x runs along the shopfront, y up from the floor, and z comes out towards the street (so the room is at z < 0).
-import { pack } from './lean.js';
+import { pack, CARE } from './lean.js';
 import { THREE, GB, M, col, mul, UVW, TAU, rng, clamp, lerp, shape } from './core.js';
 import { posture, looks, model, add, headOf, handOf } from './patrons.js';
 import { U, SEAM, AIRY } from './render.js';
@@ -88,6 +88,7 @@ void main(){
     if(uNk.x>0.&&k!=5.){ vec3 iv=1./(abs(r)+1e-4),hd=vec3(r.x>0.?uSz.x-P.x:P.x,0.,r.z>0.?-P.z:P.z+uSz.y); float tx=hd.x*iv.x,tz=hd.z*iv.z,tt=min(tx,tz),hy=P.y+r.y*tt; float op=tx<tz?(r.x>0.?uOp.y:uOp.x):(r.z>0.?uOp.z:uOp.w); if(op<.5&&hy<uSz.z+.2&&hy>-.2){ float w=1.+tt*.25; R+=(uNb*exp(-abs(hy-uSz.z+.06)*7./w)+uNa*exp(-abs(hy-.1)*7./w)+uNa*uNk.z*exp(-abs(hy-1.15)*9./w))*3.2; } }
     if(k==2.)R=R*.6+uWc*(.4+.6*smoothstep(-.2,.9,r.y))+uLc*sp*3.;
     c+=mix(R,uHor*.7,dy)*F*mix(.2,1.,uOn)*ao; if(k==2.)c+=uLc*sp*.25*uOn; }
+  if(dy>.004){ float m=max(c.r,max(c.g,c.b)); if(m>.62)c*=mix(1.,(.62+(m-.62)/(1.+(m-.62)*2.2))/m,dy); } // white in the sun is white, not a lamp
   vec3 em=vC.rgb*t.rgb*max(vC.a,0.)*(1.-.45*dy);
   if(uNk.x>0.){ if(k==1.){ float fw=max(fP.x,fP.z); em+=uNa*(ln(wl-.34,.013,fw)*.9+exp(-abs(wl-.34)*22.)*.07); if(wl>1.6)em+=mix(uNb,uNa,step(.5,fract((wl-2.2)*.227)))*ln(mod(wl-1.1,2.2)-1.1,.014,fw)*.5*step(5.,min(uSz.x,uSz.y)); } if(k==6.){ float u=(abs(n.x)>.5?P.z:P.x); float c=floor(u/1.2),q=seam(vec2(u/1.2,.5),.007,vec2((fP.x+fP.z)/1.2,1e-4)); float h=h21(vec2(c,floor(uSz.x*9.))); em+=mix(uNa,uNb,step(.5,h))*q*(.05+.9*smoothstep(.0,.25,.25-abs(fract(P.y*.3-uTime*.22*(.6+h)+h)-.5)))*detail; } }
   if(k==3.){ float tt=floor(uTime*.7+vX.y*9.); em*=.75+.35*h21(vec2(tt,vX.y*7.))+.06*sin(P.y*220.); }
@@ -96,11 +97,11 @@ void main(){
 }`;
 let smap = null; export const setRoomMap = t => { smap = t; };
 /** what the sun throws on the floor of an open deck: everything in the room once more, laid flat. s: how dark */
-const FALLEN = /* glsl */`uniform sampler2D map,uSunS; uniform vec4 uLMR,uAir; uniform vec3 uSz; uniform float uSun,uSunK,uRain; varying vec2 vUv; varying vec3 vP,vS,vW; varying vec4 vC;
+const FALLEN = /* glsl */`uniform float uMar; uniform sampler2D map,uSunS; uniform vec4 uLMR,uAir; uniform vec3 uSz; uniform float uSun,uSunK,uRain; varying vec2 vUv; varying vec3 vP,vS,vW; varying vec4 vC;
 ${AIRY}
-void main(){ vec3 s=vS/max(vS.y,.3),q=vec3(vP.x-s.x*vP.y,.02,vP.z-s.z*vP.y); if(vP.y<.003||q.x<.02||q.z>-.02||q.x>uSz.x-.02||q.z<.02-uSz.y||texture2D(map,vUv).a<.4)discard; vec2 e=texture2D(uSunS,(vW.xz-uLMR.xy)*uLMR.zw).rg; e=1.-smoothstep(vec2(.2),vec2(1.4),60.*e/(1.002-e)-vW.y-max(vW.y,0.)*.012);
-  float a=.52*uSun*(1.-uRain*.9)*mix(e.g,e.r,uSunK)*airy(q,vS,uSz.x,uAir.xyz)*(1.-.35*clamp(vP.y/5.,0.,1.)); if(a<.012)discard; gl_FragColor=vec4(0.,0.,.012,a); }`;
-const fallMat = u => new THREE.ShaderMaterial({ defines: { FALL: 1 }, vertexShader: VERT, fragmentShader: FALLEN, uniforms: u, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp });
+void main(){ vec3 s=vS/max(vS.y,.3),q=vec3(vP.x-s.x*vP.y,.02,vP.z-s.z*vP.y); if(vP.y<.003||q.x<.02-uMar||q.z>uMar-.02||q.x>uSz.x-.02+uMar||q.z<.02-uSz.y-uMar||texture2D(map,vUv).a<.4)discard; vec2 e=texture2D(uSunS,(vW.xz-uLMR.xy)*uLMR.zw).rg; e=1.-smoothstep(vec2(.2),vec2(1.4),60.*e/(1.002-e)-vW.y-max(vW.y,0.)*.012);
+  float a=.52*uSun*(1.-uRain*.9)*mix(e.g,e.r,uSunK)*airy(q,vS,uSz.x,uMar>0.?vec3(-99.,-99.,0.):uAir.xyz)*(1.-.35*clamp(vP.y/5.,0.,1.)); if(a<.012)discard; gl_FragColor=vec4(0.,0.,.012,a); }`;
+const fallMat = (u, mar) => new THREE.ShaderMaterial({ defines: { FALL: 1 }, vertexShader: VERT, fragmentShader: FALLEN, uniforms: { ...u, uMar: { value: mar } }, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp });
 const roomMat = R => new THREE.ShaderMaterial({ polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -12, vertexShader: VERT, fragmentShader: FRAG, uniforms: { map: { value: smap }, uLM: U.uLM, uLMR: U.uLMR, uTime: U.uTime, uSun: U.uSun, uSunS: U.uSunS, uSunK: U.uSunK, uSD: U.uSD, uSC: U.uSC, uAT: U.uAT, uAB: U.uAB, uHor: U.uHor, uRain: U.uRain, uAir: { value: new THREE.Vector4() }, uAirM: { value: new THREE.Matrix4() }, uAirW: { value: R.w }, uAirG: { value: 1 }, uMo: { value: [0, 0, 0, 0, 0, 0] }, uNight: U.uNight, uSz: { value: new THREE.Vector3(R.w, R.D, R.H || H) }, uLc: { value: new THREE.Vector3(1, 1, 1) }, uAm: { value: new THREE.Vector3(.3, .3, .3) }, uWc: { value: new THREE.Vector3(1, 1, 1) }, uNa: { value: new THREE.Vector3() }, uNb: { value: new THREE.Vector3() }, uNk: { value: new THREE.Vector3() }, uLn: { value: new THREE.Vector4(2, 2, 1, .25) }, uBx: { value: Array.from({ length: MAXB }, () => new THREE.Vector4()) }, uBn: { value: 0 }, uOn: { value: 1 }, uOp: { value: new THREE.Vector4() }, uSt: { value: R.street || R.big ? 1 : 0 }, uSg: { value: new THREE.Vector4() }, uSp: { value: new THREE.Vector4() }, uDk: { value: 0 }, uTk: { value: new THREE.Vector3() }, uPp: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uPn: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) } } });
 let gmat; const glassMat = () => gmat ||= new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, uniforms: { uHor: U.uHor, uZen: U.uZen, uNight: U.uNight, uLM: U.uLM, uLMR: U.uLMR },
@@ -262,7 +263,8 @@ export class Kit extends GB {
     this.finish(); const R = this.R, m = roomMat(R), u = m.uniforms, L = this.light, v = (o, c, k = 1) => { const q = Array.isArray(c) ? c : col(c); o.value.set(q[0] * k, q[1] * k, q[2] * k); };
     v(u.uLc, L.c); v(u.uAm, this.am, this.trace ? .62 : .82); v(u.uWc, this.wc); u.uLn.value.set(L.nx, L.nz, L.k * 1.32 / Math.sqrt(L.nx * L.nz), L.f); const fl = this.boxes.filter(b => b.y < .1 && b.h < 2.9 && Math.max(b.hx, b.hz) > .1).slice(0, MAXB); fl.forEach((b, i) => u.uBx.value[i].set(b.x, b.z, Math.max(.02, b.hx - .04), Math.max(.02, b.hz - .04))); u.uBn.value = fl.length; if (this.trace) { v(u.uNa, this.trace.a); v(u.uNb, this.trace.b); u.uNk.value.set(.8, this.wash || .1, 0); } if (this.neo) { v(u.uNa, this.P.a); v(u.uNb, this.P.b); const bg = clamp((Math.min(this.w, this.D) - 6) / 6, 0, 1); u.uNk.value.set(this.shelled ? this.lux ? .5 : 1.3 : 0, this.lux ? .07 : this.shelled ? .24 + bg * .16 : .5, this.lowL || 0); } const O = this.open; u.uOp.value.set(O.L ? 1 : 0, O.R ? 1 : 0, 1, O.B ? 1 : 0);
     const g = new THREE.Group(), a = new THREE.Mesh(pack(this.build()), m); g.add(a); if (this.glass.v) { const q = new THREE.Mesh(pack(this.glass.build()), glassMat()); q.renderOrder = 4; q.layers.set(1); g.add(q); } g.userData.mat = m;
-    if (R.air || R.sky) { const [l = 0, r = 0, o = 0] = R.air || []; u.uAir.value.set(l, r, o, 1); if (this.neo) u.uAirG.value = 2.5; g.position.set(R.x, R.fy, R.z); g.rotation.y = R.yaw; g.updateMatrix(); u.uAirM.value.copy(g.matrix).invert(); const s = g.fall = new THREE.Mesh(a.geometry, fallMat(u)); s.frustumCulled = false; s.renderOrder = 3; s.layers.set(1); s.visible = false; g.add(s); } return g;
+    const air = R.air || (R.sky ? [] : R.street && R.key !== 'xtent' ? /^xm(?!at$)|^xcart$/.test(R.key) ? [0, 0, 2.3] : [] : 0); // a tent has a roof and walls of its own
+    if (air) { const [l = 0, r = 0, o = 0] = air; u.uAir.value.set(l, r, o, 1); if (this.neo) u.uAirG.value = 2.5; g.position.set(R.x, R.fy, R.z); g.rotation.y = R.yaw; g.updateMatrix(); u.uAirM.value.copy(g.matrix).invert(); if (!R.street || !CARE) { const s = g.fall = new THREE.Mesh(a.geometry, fallMat(u, R.street ? 3 : 0)); s.frustumCulled = false; s.renderOrder = 3; s.layers.set(1); s.visible = false; g.add(s); } } return g;
   }
 }
 export { SKIN, HAIR, TOPS, LEGS };

@@ -469,7 +469,7 @@ export function applyEnv() {
   const g = (v, k) => { const m = (v.x + v.y + v.z) / 3; grey.set(m * .9, m * .98, m * 1.12); v.lerp(grey, k); };
   g(U.uZen.value, r * .85); g(U.uHor.value, r * .85); { const d = 1 - r * .42 * clamp((20.5 - h) / 1.5 + (h > 27 ? 1 : 0) * (h - 27.5) + (h > 27 ? (h - 20.5) / 1.5 : 0), 0, 1); U.uZen.value.multiplyScalar(d); U.uHor.value.multiplyScalar(d); g(U.uAT.value, r * .7); g(U.uAB.value, r * .7); U.uAT.value.multiplyScalar(d * d); U.uAB.value.multiplyScalar(d * d); } // rain takes the color out of a sunset
   const el = lerp(a.sunE, b.sunE, t) + .02, west = h < 22 ? 1 : 0;
-  if (h > 30.4) { const k = (h - 30.4) / 11; U.uSD.value.set(lerp(.95, -1, k), el * 1.1, lerp(-.32, -.22, k)).normalize(); } else U.uSD.value.set(west ? -1 : .95, el * 1.1, west ? -.22 : -.32).normalize();
+  if (h > 30.4) { const k = (h - 30.4) / 11; const s = Math.sin(clamp(k, 0, 1) * Math.PI); U.uSD.value.set(lerp(.95, -1, k), el * 1.1, lerp(-.32, -.22, k) - .42 * s).normalize(); } /* it's December: even at noon the sun stands well to one side */ else U.uSD.value.set(west ? -1 : .95, el * 1.1, west ? -.22 : -.32).normalize();
   U.uSun.value = U.uSunS.value ? smooth(30.2, 31, h) * (1 - smooth(40.7, 41.4, h)) * (1 - .85 * smooth(.05, .5, r)) : 0;
   U.uNight.value = lerp(a.night, b.night, t); U.uLate.value = lerp(a.late, b.late, t);
   U.uStars.value = lerp(a.star, b.star, t) * (1 - r); U.uRain.value = r; U.uWet.value = env.wet * (1 - (1 - r) * .82 * smooth(30.6, 32.5, h) * (1 - smooth(39.6, 41.3, h))); U.uCloud.value = clamp(env.cloud + r * .5, 0, 1);
