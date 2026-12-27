@@ -63,6 +63,7 @@ import { Safe, upstairs } from './safe.js';
 import { sets } from './sets.js';
 import { Runs } from './runs.js';
 import { Shift } from './shift.js';
+import { Breakin } from './breakin.js';
 import { sail } from './pursue.js';
 import { Drive, under } from './drive.js';
 import { makePano } from './pano.js';
@@ -161,6 +162,7 @@ async function boot() {
   trainer = walk.trainer = new Trainer({ S, ui, snd, scene, mats, walk, rider, jobs, brawl, law, money, save, record: () => record, say: (k, t) => inp.touch ? t : pad?.on ? pad.say(k) : k, film: (a, b, c, fov, T) => { const V = p => new THREE.Vector3(...p); cine = { pos: V(a), to: V(b), tgt: V(c), k: 1, fov, t: 0, dur: T, sway: 1 }; world.frozen = true; S.film = T; hud(false); } }); atlas.teach = trainer;
   sneak = walk.sneak = brawl.sneak = new Sneak({ S, ui, snd, scene, cam, mats, inp, walk, brawl, weather: { thick: () => 1 - Math.min(.4, sky2.mist * 13) }, help, bits: (x, y, z, n, c) => { for (let i = 0; i < n; i++) knocks.bits.add(x, y, z, (Math.random() - .5) * 3, 1 + Math.random() * 2, (Math.random() - .5) * 3, .02 + Math.random() * .035, c, 3); }, record: () => record });
   yards = walk.yards = new Yards({ S, ui, snd, scene, mats, walk, rider, jobs, brawl, law, sneak, money, save, help, record: () => record }); atlas.yards = yards;
+  brk = new Breakin({ S, ui, snd, scene, cam, mats, walk, rider, jobs, runs, law, world, inner, city, save, money, inp, pad: () => pad, voices: () => quests?.voices });
   hijack = walk.hijack = drive.hijack = new Hijack({ S, ui, snd, scene, cam, mats, rider, drive, walk, traffic, truck, chaser, law, brawl, world, jobs, taxi, chase, help, record: () => record });
   record = new Record({ S, ui, snd, walk, rider, drive, law, brawl, leap, flow, jobs, quests, garage, taxi, happen, weather: sky2, turf: () => turf, hunt: () => hunt, moves: () => trainer }); { const r = happen.record; happen.record = (k, n) => { r?.(k, n); if (k === 'help') street.regard.note('help'); }; }
   posse = new Posse({ S, ui, snd, scene, cam, mats, walk, rider, drive, brawl, sneak, yards, jobs, law, env, help, record: () => record });
@@ -207,7 +209,7 @@ function makeMarkers() {
 }
 
 // ================= flow =================
-let fire = null, night = null, around = null; let brolly = null, runs = null, shift = null, garage = null, taxi = null, phone = null, sky2 = null, happen = null, record = null, turf = null;
+let fire = null, night = null, around = null; let brolly = null, runs = null, shift = null, brk = null, garage = null, taxi = null, phone = null, sky2 = null, happen = null, record = null, turf = null;
 /** where whatever you're doing wants you next: { x z n } */
 function goalNow() { const J = jobs.track === 'order' ? tgt() : jobs.track === 'side' ? S.qto && { x: S.qto[0], z: S.qto[1] } : jobs.target(); if (!J || jobs.track === 'pin') return null; const N = jobs.track === 'side' || jobs.track === 'order' ? J : jobs.nav(J), c = jobs.track === 'side' ? jobs.quests.track?.def?.t : jobs.track === 'order' ? J.name : jobs.card(0)?.dish; return N && Number.isFinite(N.x) ? { x: N.x, z: N.z, n: c ? c.replace(/\.$/, '') : 'Where I need to be' } : null; }
 let knocks = null, leap = null, flow = null;

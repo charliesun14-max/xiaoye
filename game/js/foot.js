@@ -16,7 +16,7 @@ export class Foot {
   get lean() { return 0; }
   doorsNear() { const o = this.near; o.length = 0; if (this.lifts) for (const c of this.lifts.cars) if (c.door.hw && c.bay && Math.abs(c.y - this.y) < 1.2 && Math.abs(c.door.x - this.x) < 3 && Math.abs(c.door.z - this.z) < 3) o.push(c.door); for (const R of this.inner.live) { if (Math.abs(R.fy - this.y) > 1.2 || !R.built) continue; for (const d of R.built.doors) if (d.hw && Math.abs(d.x - this.x) < d.hw + 2 && Math.abs(d.z - this.z) < d.hw + 2) o.push(d); } return o; }
   /** the doorway you are standing in, if any */
-  gate() { let b = null, bd = 9; for (const d of this.near) { const other = d.out || null; if (d.in !== this.room && other !== this.room) continue; const dx = this.x - d.x, dz = this.z - d.z, s = dx * d.tx + dz * d.tz, o = dx * d.nx + dz * d.nz; if (Math.abs(s) < d.hw + .1 && Math.abs(o) < .85) { const q = Math.abs(o) + Math.abs(s) * .2; if (q < bd) { bd = q; b = { d, s, o }; } } } return b; }
+  gate() { let b = null, bd = 9; for (const d of this.near) { if (d.in.locked) continue; const other = d.out || null; if (d.in !== this.room && other !== this.room) continue; const dx = this.x - d.x, dz = this.z - d.z, s = dx * d.tx + dz * d.tz, o = dx * d.nx + dz * d.nz; if (Math.abs(s) < d.hw + .1 && Math.abs(o) < .85) { const q = Math.abs(o) + Math.abs(s) * .2; if (q < bd) { bd = q; b = { d, s, o }; } } } return b; }
   resolve() {
     if (this.top && !this.room) { this.chute.wall(this, .34); return; }
     const G = this.gate(), R = this.room; let skipX = 0, skipZ = 0;
