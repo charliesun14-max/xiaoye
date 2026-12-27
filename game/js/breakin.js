@@ -12,6 +12,7 @@ import { Interiors } from './interiors.js';
 import { stuff } from './hallkit.js';
 import { plan, quilt, Door } from './breakroom.js';
 import { BREAK, SAY } from './breaktext.js';
+import { note as noted } from './echoes.js';
 
 const { sin, cos, abs, min, max, random, hypot: hyp, atan2, PI } = Math, pick = a => a[random() * a.length | 0], M = BREAK.man, JOBS = BREAK.jobs, SPOTS = ['desk', 'bed', 'closet', 'kitchen', 'shelf', 'shoes'], HUE = '#7fb0c8';
 const gy = (x, z) => max(0, heightAt(x, z)) + kerbAt(x, z), long = s => 1.7 + s.length * .058, AIR = 6.4, CLOSE = 5.2;
@@ -39,7 +40,7 @@ export class Breakin {
     was('step', (o, dt, p) => { me.inn = 1; o(dt, p); me.inn = 0; me.step(dt, p); });
   }
   // ================= whoever asks =================
-  busy() { return this.runs.on || this.runs.shift?.live || this.jobs.fighting || this.law.heat; }
+  busy() { return this.runs.on || this.runs.shift?.live || this.runs.due?.on || this.jobs.fighting || this.law.heat; }
   host() { const c = this.cam.position, [x, z] = this.stand, d = hyp(x - c.x, z - c.z), a = this.man; if (a) { if (d > 85) { a.off(); this.man = null; } return this.man; } if (d > 78) return null; const st = streetAt(x, z), m = this.man = new Actor(this.scene, M.look, x, z, 0); let h = 0, b = -1; for (let i = 0; i < 8; i++) { const a = i * PI / 4; let q = 0; while (q < 7 && open(x + sin(a) * (q + .5), z + cos(a) * (q + .5), .2)) q += .5; if (q > b) { b = q; h = a; } } m.yaw = m.y0 = h; return m; }
   P(who, a, look) { this.known(who, look); return { name: who, zh: '', x: a.x, z: a.z, y: a.y + 1.5 * (a.h || 1), a }; }
   /** a voice that goes with the face, coming from where they are and not down a phone */
@@ -163,7 +164,7 @@ export class Breakin {
   free() { const o = this.on, f = this.walk.foot; if (o.lock) this.letGo(); if (o.hid || o.q || o.busy) { o.hid = o.breath = null; o.q = o.busy = 0; f.pin = 0; f.m.visible = this.S.foot; this.gap.className = ''; this.show(null); } }
   back() { const o = this.on; this.free(); o.st = 'back'; o.warn = 0; this.meter(null); }
   pay(P) {
-    const o = this.on, J = o.J, me = this.mine, T = this.jobs, ok = o.got || o.sub, L = []; if (!ok) { L.push(o.caught ? M.caught : M.out); T.talk(P, L, () => this.end()); return; } const k = o.pick; L.push(o.caught ? M.caught : M.clean); if (k !== undefined) L.push(J.ends[k]); else L.push(BREAK.plain); const p = Math.round((520 + me.n * 40) * (o.caught ? .5 : 1) / 10) * 10, part = BREAK.story[me.part]; me.n++; me.done.push(o.i); if (k !== undefined) { me.old.push([o.i, k]); if (me.old.length > 4) me.old.shift(); } if (part) { L.push(part); me.part++; } act(this.man.m, 'give'); this.end(); this.save(); T.talk(P, L, () => { this.S.money += p; this.snd.cash?.(); this.ui.pop(`+${this.money(p)}`); this.walk.did?.('run:brk'); this.save(); });
+    const o = this.on, J = o.J, me = this.mine, T = this.jobs, ok = o.got || o.sub, L = []; if (!ok) { L.push(o.caught ? M.caught : M.out); T.talk(P, L, () => this.end()); return; } const k = o.pick; L.push(o.caught ? M.caught : M.clean); if (k !== undefined) L.push(J.ends[k]); else L.push(BREAK.plain); const p = Math.round((520 + me.n * 40) * (o.caught ? .5 : 1) / 10) * 10, part = BREAK.story[me.part]; me.n++; me.done.push(o.i); if (k !== undefined) { me.old.push([o.i, k]); noted(this.S, 'b' + o.i, k); if (me.old.length > 4) me.old.shift(); } if (part) { L.push(part); me.part++; } act(this.man.m, 'give'); this.end(); this.save(); T.talk(P, L, () => { this.S.money += p; this.snd.cash?.(); this.ui.pop(`+${this.money(p)}`); this.walk.did?.('run:brk'); this.save(); });
   }
   end() {
     const o = this.on; if (!o) return; const f = this.walk.foot; if (o.hid) { o.breath = null; this.unhide(1); } if (o.lock || o.busy || o.q) f.pin = 0; if (o.lock || o.arm) base(f.m, null); f.does = null; this.cover(0); this.on = null; this.show(null); this.meter(null); this.note(''); for (const a of [o.a, o.b, o.nb]) if (a) a.off(); o.door?.off(); const R = o.R; R.locked = 0; R.house = undefined; const u = R.built?.mat.uniforms; if (u) { u.uSg.value.set(0, 0, 0, 0); u.uTq.value.w = 0; } (this.old1 ||= []).push([R, o.key, o.bare]); this.tidy();
