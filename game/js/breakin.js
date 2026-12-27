@@ -50,7 +50,7 @@ export class Breakin {
   hello() {
     const a = this.man, J = this.jobs, me = this.mine, n = CITY === 'shanghai' && !me.n ? 'The woman by the wall' : this.who(), P = this.P(n, a, M.look), o = this.on; J.look?.(P); this.known(n, M.look);
     if (o) { if (o.got || o.pick !== undefined && o.sub || o.st === 'back') { this.pay(P); return; } J.choose(P, 'You haven\'t been yet. Do you want out?', [['I\'m on my way', null], ['Let it go', () => { this.end(); this.ui.pop('You called it off'); }]]); return; }
-    const old = me.old.splice(0, 1).map(([i, k]) => JOBS[i]?.later[k]).filter(Boolean), go = () => { J.look?.(P); if (this.day) { J.talk(P, [M.day]); return; } J.choose(P, me.n ? M.again : M.hi, [[M.yes, () => this.brief(P)], [M.no, () => { if (!me.n) this.ui.toast(P.name, M.bye, 4200); }]]); }; if (old.length) { this.save(); J.talk(P, old, go); } else go();
+    const old = me.old.splice(0, 1).map(([i, k]) => JOBS[i]?.later[k]).filter(Boolean), go = () => { J.look?.(P); if (this.day) { if (this.night) this.night.dusk(P, M.day); else J.talk(P, [M.day]); return; } J.choose(P, me.n ? M.again : M.hi, [[M.yes, () => this.brief(P)], [M.no, () => { if (!me.n) this.ui.toast(P.name, M.bye, 4200); }]]); }; if (old.length) { this.save(); J.talk(P, old, go); } else go();
   }
   /** which one, and where: the ones you haven't done come first */
   next() { const me = this.mine; let L = JOBS.map((_, i) => i).filter(i => !me.done.includes(i)); if (!L.length) { me.done = me.done.slice(-2); L = JOBS.map((_, i) => i).filter(i => !me.done.includes(i)); } return this.only ?? (me.n ? pick(L) : L[0]); }

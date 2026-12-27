@@ -10,6 +10,7 @@ import { plan, Door } from './breakroom.js';
 import { Breakin } from './breakin.js';
 import { fit } from './dress.js';
 import { DUES, SAID } from './duestext.js';
+import { note as noted } from './echoes.js';
 
 const { sin, cos, abs, min, random, hypot: hyp, atan2, PI } = Math, pick = a => a[random() * a.length | 0], K = { ...DUES.keep, look: fit(DUES.keep.look) }, DOORS = DUES.doors.map(D => ({ ...D, who: [D.who[0], fit(D.who[1], 1)] })), SPOTS = ['desk', 'bed', 'closet', 'kitchen', 'shelf', 'shoes'], HUE = '#c8a05a', LOOKS = 3, long = s => 1.7 + s.length * .058;
 /** where the one with the book stands: near [x, z] */
@@ -88,7 +89,7 @@ export class Dues {
   // ================= accounting for it =================
   pay(P) {
     const o = this.on, me = this.mine, J = this.jobs, D = o.D, i = o.pick; if (i === undefined) { J.talk(P, [K.away], () => this.end()); return; }
-    const done = (p, L = []) => { const s = DUES.story[me.part]; me.n++; me.done.push(o.i); me.old.push([o.i, i]); if (me.old.length > 4) me.old.shift(); if (s) { L.push(s); me.part++; } this.end(); this.save(); const fin = () => { this.S.money += p; this.snd.cash?.(); this.ui.pop(`+${this.money(p)}`); this.walk.did?.('run:due'); this.save(); }; J.look?.(P); if (L.length) J.talk(P, L, fin); else fin(); };
+    const done = (p, L = []) => { const s = DUES.story[me.part]; me.n++; if (i !== 1) noted(this.S, 'h' + o.i, i ? 0 : 1); me.done.push(o.i); me.old.push([o.i, i]); if (me.old.length > 4) me.old.shift(); if (s) { L.push(s); me.part++; } this.end(); this.save(); const fin = () => { this.S.money += p; this.snd.cash?.(); this.ui.pop(`+${this.money(p)}`); this.walk.did?.('run:due'); this.save(); }; J.look?.(P); if (L.length) J.talk(P, L, fin); else fin(); };
     act(this.walk.foot.m, i < 2 ? 'give' : 'shrug'); if (i === 0) { J.talk(P, [K.all], () => done(420 + Math.round(D.sum / 200) * 10)); return; } if (i === 1) { J.talk(P, [K.half], () => done(280 + Math.round(D.sum / 400) * 10)); return; }
     J.talk(P, [K.none], () => { J.look?.(P); J.choose(P, 'What do you tell her?', [[K.truth[0], () => done(90, [K.truth[1]])], [K.lie[0], () => { me.lies++; if (me.lies % 2 === 0) me.due = 1; done(240, [K.lie[1]]); }]]); });
   }

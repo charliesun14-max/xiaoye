@@ -10,6 +10,7 @@ import { Machine } from './wheels.js';
 import { Crewed, ashore, sail } from './pursue.js';
 import { fit } from './dress.js';
 import { DARK, PIER, SAID } from './darktext.js';
+import { note as noted } from './echoes.js';
 
 const { sin, cos, abs, min, max, random, hypot: hyp, atan2, PI } = Math, pick = a => a[random() * a.length | 0], K = { ...DARK.keep, look: fit(DARK.keep.look) }, [HAND, HL] = DARK.hand, HLOOK = fit(HL, 2), LOADS = DARK.loads, HUE = '#6f8fc0', long = s => 1.7 + s.length * .058;
 const COP = { hair: '#17141a', shirt: '#2a4a8a', cap: '#1c2a4a', pants: '#1c2434', sleeve: 1 }, REACH = 54, WIDE = .2, SGT = 'The launch sergeant', BLACK = '#101216';
@@ -49,7 +50,7 @@ export class DarkRun {
   }
   hello() {
     const a = this.man, J = this.jobs, me = this.mine, P = this.P(this.who(), a, K.look), o = this.on; J.look?.(P); if (o) { if (o.st === 'back') { this.pay(P); return; } J.choose(P, 'She\'s tied up at the end of the pier. Do you want out of it?', [['I\'m on my way', null], ['Find somebody else', () => { this.end(); this.ui.pop('You called it off'); }]]); return; }
-    if (this.day) { this.ui.toast(P.name, K.day, 4400); act(a.m, 'no'); return; }
+    if (this.day) { act(a.m, 'no'); if (this.night) this.night.dusk(P, K.day); else this.ui.toast(P.name, K.day, 4400); return; }
     const old = me.old.splice(0, 1).map(([i, k]) => LOADS[i]?.o[k]?.[5]).filter(Boolean), go = () => { J.look?.(P); J.choose(P, me.n ? K.again : K.hi, [[K.yes, () => this.brief(P)], [K.no, () => { if (!me.n) this.ui.toast(P.name, K.bye, 4200); }]]); }; if (old.length) { this.save(); J.talk(P, old, go); } else go();
   }
   next() { const me = this.mine; let L = LOADS.map((_, i) => i).filter(i => !me.done.includes(i)); if (!L.length) { me.done = me.done.slice(-1); L = LOADS.map((_, i) => i).filter(i => !me.done.includes(i)); } return this.only ?? (me.n ? pick(L) : L[0]); }
@@ -139,7 +140,7 @@ export class DarkRun {
   birds() { const o = this.on, [x, z] = [o.V.x - sin(o.V.h) * 1.7, o.V.z - cos(o.V.h) * 1.7], B = [.32, .24, .17]; for (let i = 0; i < 16; i++) this.soon(.5 + i * .13, () => { this.snd.whoosh?.(); for (let k = 0; k < 7; k++) { const a = random() * PI * 2, v = 2 + random() * 5; this.drive.puffs.up.add(x, .8, z, sin(a) * v, 5 + random() * 5, cos(a) * v, .12, .2, 2.6, .95, B); } }); }
   // ================= being paid =================
   pay(P) {
-    const o = this.on, me = this.mine, J = this.jobs, D = LOADS[o.i], g = o.gone, k = typeof g === 'number' ? g : -1, s = DARK.story[me.part], L = [k >= 0 ? D.o[k][4] : g === 'live' ? D.took[1] : K[g] || K.lost], p = k === 0 ? 380 : k === 1 ? 820 : 60; me.n++; me.done.push(o.i); if (k >= 0) { me.old.push([o.i, k]); if (me.old.length > 4) me.old.shift(); if (s) { L.push(s); me.part++; } } this.end(); this.save(); J.look?.(P); J.talk(P, L, () => { this.S.money += p; this.snd.cash?.(); this.ui.pop(`+${this.money(p)}`); this.walk.did?.('run:dark'); this.save(); });
+    const o = this.on, me = this.mine, J = this.jobs, D = LOADS[o.i], g = o.gone, k = typeof g === 'number' ? g : -1, s = DARK.story[me.part], L = [k >= 0 ? D.o[k][4] : g === 'live' ? D.took[1] : K[g] || K.lost], p = k === 0 ? 380 : k === 1 ? 820 : 60; me.n++; me.done.push(o.i); if (k >= 0) { noted(this.S, 'n' + o.i, k); me.old.push([o.i, k]); if (me.old.length > 4) me.old.shift(); if (s) { L.push(s); me.part++; } } this.end(); this.save(); J.look?.(P); J.talk(P, L, () => { this.S.money += p; this.snd.cash?.(); this.ui.pop(`+${this.money(p)}`); this.walk.did?.('run:dark'); this.save(); });
   }
   end() {
     const o = this.on; if (!o) return; if (this.drive.V === o.V && this.drive.lock) this.drive.lock = false; this.drive.aside = 0; if (o.mate) this.empty(); this.stow(0); this.on = null; for (const q of [...(o.cops || []), o.give, o.far]) if (q) { q.C.off(); if (q.lamp) this.scene.remove(q.lamp.b, q.lamp.p); } o.hand?.off(); o.at?.off(); this.brk.keep = 0; this.brk.meter(null); const V = o.V; V.job = 0; V.at = null; if (V !== this.drive.V && !V.gone) { const c = this.cam.position; if (hyp(V.x - c.x, V.z - c.z) > 60) this.drive.drop(V); else (this.left ||= []).push(V); }

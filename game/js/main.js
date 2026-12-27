@@ -66,6 +66,7 @@ import { Shift } from './shift.js';
 import { Breakin } from './breakin.js';
 import { Dues } from './dues.js';
 import { DarkRun } from './darkrun.js';
+import { NightWork } from './nightwork.js';
 import { sail } from './pursue.js';
 import { Drive, under } from './drive.js';
 import { makePano } from './pano.js';
@@ -178,6 +179,7 @@ async function boot() {
   turf = walk.turf = new Turf({ S, ui, snd, scene, cam, mats, walk, rider, jobs, brawl, law, happen, atlas, inner, runs, save, money, record: () => record }); atlas.turf = turf;
   photo = new Photo({ S, ui, snd, cam, stage, draw, walk, rider, chase, brawl, law, happen, turf, crowd, weather: sky2, money, clock, env, save, nameOf, record: () => record });
   phone = new Phone({ S, photo, record, turf, posse, eats, weather: sky2, ui, snd, env, clock, money, inp, walk, rider, drive, garage, taxi, jobs, quests, atlas, safe, brawl, do: { book, tab, photo: togglePhoto, pause, view: () => inp.on.KeyV() } });
+  phone.night = new NightWork({ S, ui, snd, env, walk, rider, jobs, runs, happen, world, save, money });
   quests.hearts = jobs.crew.hearts = new Hearts({ S, ui, snd, scene, cam, walk, rider, jobs, quests, inner, crowd, live, atlas, photo, inp, world, env, record: () => record });
   pad = new Pad({ S, inp, ui, walk, rider, chase, brawl, chaser, atlas, phone, photo, kegs, opt, gone: () => pause(true) });
   env.hour = 19.3; env.rain = 0; env.wet = .55; applyEnv(); await step('Nearly there', 96); wire(); watch.watch(here, $('gl'), lostGraphics, CITY); $('tBack').classList.toggle('off', !watch.shut || $('bCont').classList.contains('off')); S.mode = 'title'; resize(); await stage.warm(scene, cam); frame0 = performance.now(); loop(frame0); await tick(); $('load').classList.add('off'); $('title').classList.remove('off'); document.body.dataset.ready = '1';

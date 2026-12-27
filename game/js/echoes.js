@@ -1,21 +1,23 @@
-// The city remembers. Whoever you drove to the hospital, and whoever's home you were in, comes up to you in the street a while later, once, and says how it is now. The radio and the people walking by talk about it too, without knowing it was you.
+// The city remembers. Whoever you drove to the hospital, whoever's home you were in, whoever's door you knocked on and whoever was on the other end of the night boat, comes up to you in the street a while later, once, and says how it is now. The radio and the people walking by talk about it too, without knowing it was you.
 // Words: echotext.js. The meetings are Events like the rest (events.js), the news goes to the radio by way of snd.news, and talkers.js asks for something to talk about.
 // Kept with the other jobs: S.runs.echo[city] = { q: [[key, how it ended, met, heard, talked about]...], big: [the bigger jobs already accounted for] }
 import { CITY } from './where.js';
 import { SHIFT } from './shifttext.js';
 import { BREAK } from './breaktext.js';
 import { BULLETIN } from './djtext.js';
+import { DUES } from './duestext.js';
 import { ECHO, AIR } from './echotext.js';
+import { ECHO2, AIR2 } from './echotext2.js';
 import { fit } from './dress.js';
 
-const E = ECHO[CITY], A = AIR[CITY], PROP = { read: 'letter', phone: 'phone', carry: 'bag' }, PRE = 'e:', { random } = Math, WAIT = 260, SOON = 70;
+const E = { ...ECHO[CITY], ...ECHO2[CITY] }, A = { ...AIR[CITY], ...AIR2[CITY] }, PROP = { read: 'letter', phone: 'phone', carry: 'bag' }, PRE = 'e:', { random } = Math, WAIT = 260, SOON = 70;
 for (const k in A) A[k].forEach((v, i) => { BULLETIN[PRE + k + ':' + i] = v[0]; });
 export const book = S => { const r = (S.runs ||= {}).echo ||= {}; return r[CITY] ||= { q: [] }; };
-/** one of your nights is over. k: c or b and which one it was, w: how it ended (0 or 1, see echotext.js) */
+/** one of your nights is over. k: c, b, h or n (echotext.js, echotext2.js) and which one it was, w: how it ended (0 or 1, see echotext.js) */
 export const note = (S, k, w) => { const B = book(S), o = B.q.find(q => q[0] === k); if (o) { if (!o[2]) { o[1] = w; o[3] = o[4] = 0; } } else B.q.push([k, w, 0, 0, 0]); (note.at ||= {})[k] = null; };
 /** who that is: [the name over their words, whose voice, look] */
 const person = (k, who) => {
-  if (Array.isArray(who)) return [who[0], who[0], who[1]]; const i = +k.slice(1), C = k[0] === 'c' ? SHIFT.calls[i] : BREAK.jobs[i], [n, look] = k[0] === 'c' ? [C.n, C.look] : C.who; if (who === 'a') return [n, n, look]; const [b, l] = C.by; return [/^(His|Her) /.test(b) ? `${n.replace(/^A /, 'The ')}'s ${b.slice(4)}` : b, b, l];
+  if (Array.isArray(who)) return [who[0], who[0], who[1]]; const i = +k.slice(1); if (k[0] === 'h') { const [n, l] = DUES.doors[i].who; return [n, n, l]; } const C = k[0] === 'c' ? SHIFT.calls[i] : BREAK.jobs[i], [n, look] = k[0] === 'c' ? [C.n, C.look] : C.who; if (who === 'a') return [n, n, look]; const [b, l] = C.by; return [/^(His|Her) /.test(b) ? `${n.replace(/^A /, 'The ')}'s ${b.slice(4)}` : b, b, l];
 };
 export const Echoes = {
   /** when it happened, on this visit. Something from an earlier one has had time to get around */
