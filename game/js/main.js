@@ -148,7 +148,7 @@ async function boot() {
   hunt = new Hunt({ S, ui, snd, scene, mats, walk, city, jobs, chute, money, help, record: () => record });
   placeRamps(); flow = new Flow({ S, ui, snd, rider, drive, traffic, scene, pay: n => { S.money += n; } }); buildRamps(scene, mats);
   garage = walk.garage = new Garage({ S, ui, snd, scene, cam, world, walk, rider, drive, law, jobs, save, money, film, hud });
-  shift = new Shift({ S, ui, snd, scene, cam, mats, walk, rider, drive, jobs, runs, traffic, law, knocks, world, save, money, inp, pad: () => pad, voices: () => quests?.voices, record: () => record });
+  shift = new Shift({ S, ui, snd, scene, cam, mats, env, street, walk, rider, drive, jobs, runs, traffic, law, knocks, world, save, money, inp, pad: () => pad, voices: () => quests?.voices, record: () => record });
   taxi = walk.taxi = new Taxi({ S, ui, snd, cam, world, walk, rider, drive, traffic, law, jobs, runs, safe, money, hud, goal: goalNow });
   happen = walk.happen = new Events({ S, ui, snd, scene, cam, world, walk, rider, drive, traffic, law, jobs, brawl, chaser, runs, street, taxi, money, hud, goal: goalNow, mat: mats.c });
   walk.foot.onLand = () => snd.thud(.5);
