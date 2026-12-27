@@ -243,7 +243,7 @@ void main(){
     #ifndef COLONLY
       vec4 t=texture2D(map,vUv);
       #ifdef LEAF
-        { vec2 q=vUv*uTS,x=dFdx(q),y=dFdy(q); if(t.a*(1.+max(0.,.5*log2(max(dot(x,x),dot(y,y))))*.3)<.45)discard; float d=distance(cameraPosition,vW); if(d<3.3&&h21(floor(gl_FragCoord.xy))>smoothstep(1.3,3.3,d))discard; } // far off, a leaf is less than a pixel: keep as much of the crown as there was
+        { vec2 q=vUv*uTS,x=dFdx(q),y=dFdy(q); if(t.a*(1.+max(0.,.5*log2(max(dot(x,x),dot(y,y))))*.3)<.45)discard; float d=distance(cameraPosition,vW); if(d<3.3&&vW.y>2.75&&h21(floor(gl_FragCoord.xy))>smoothstep(1.3,3.3,d))discard; } // far off, a leaf is less than a pixel: keep as much of the crown as there was
       #else
       if(t.a<.35)discard;
       #endif
@@ -355,7 +355,7 @@ export function groundMaterial(decals) {
             float by=fract(q.y/8.)*8.,f1=clamp(min(by,1.-by)/fq.y+.5,0.,1.),w=vX.y>1.5?length(p-vec2(-706.0,6.0))-39.:p.x+357.,t=vX.y>1.5?atan(p.y-(6.0),p.x-(-706.0))*9.:p.y*.2;
             a*=1.-.34*mix(f1,.125,smoothstep(.35,.9,fq.y));
             float s1=abs(w+1.6*sin(t)),s2=abs(w-1.6*sin(t)),fw=max(length(fp),.001),k1=min(1.,.8/fw),r1=clamp((.4-s1)/fw+.5,0.,1.)*k1,r2=clamp((.4-s2)/fw+.5,0.,1.)*k1; vec2 sq=p*7.; float gr=mix(1.,.72+.5*h21(floor(sq)),cel(fp*7.));
-            a*=mix(1.,.84+.32*h21(floor(q)+7.),cel(fq))*(.9+.2*n1); if(vX.y>1.5){ float rg=(w+39.)/13.,fr=fwidth(rg); a*=1.-.36*clamp((.09-abs(fract(rg)-.5))/max(fr,1e-4)+.5,0.,1.)*min(1.,.18/max(fr,1e-4)); }
+            a*=mix(1.,.84+.32*h21(floor(q)+7.),cel(fq))*(.9+.2*n1); if(vX.y>1.5){ float rg=(w+39.)/13.,fr=fwidth(rg); { float id=mod(floor(rg+.5),4.); vec3 st=id<.5?vec3(1.16,.94,.76):id<1.5?vec3(1.):id<2.5?vec3(1.14,.86,.80):vec3(.80,.98,.93); a*=mix(st,vec3(1.025,.945,.873),smoothstep(.25,.8,fr)); } /* sandstone, granite and green slate, one ring after the other: they change under the dark row */ a*=1.-.36*clamp((.09-abs(fract(rg)-.5))/max(fr,1e-4)+.5,0.,1.)*min(1.,.18/max(fr,1e-4)); }
             a=mix(a,vec3(.25,.085,.05)*gr,r2*.9); a=mix(a,vec3(.03,.10,.125)*gr,r1*.92);
             float d1=length(vec2(s1,(fract(t*.7958)-.5)*(vX.y>1.5?5.5:6.28))),d2=length(vec2(s2,(fract(t*.7958+.5)-.5)*(vX.y>1.5?5.5:6.28))),ks=min(1.,.16/fw)*uNight; em=(vec3(.1,1.,.85)*(smoothstep(.09+fw*.6,.05,d1)*3.+.07*exp(-d1*2.6))+vec3(1.,.28,.6)*(smoothstep(.09+fw*.6,.05,d2)*3.+.07*exp(-d2*2.6)))*ks; }
         }

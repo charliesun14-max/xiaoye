@@ -31,6 +31,10 @@ export const TUBE = {
   east: { kiosk: { x: -357, z: 40, yaw: H2, w: 10, D: 7.4, H: 3.6 }, deck: { x: -368, z: 34, w: 16, D: 8.6, H: 4.2 }, stop: -360 },
 };
 
+/** the lawns between the towers and the water: the middle, and how far they go to the sides (x) and along the river (z) */
+export const LAWNS = [[-672, 150, 10.5, 14], [-672, 192, 10.5, 17], [-640, 195, 13, 14], [-609, 194, 9.5, 16], [-612, 151, 10, 11.5], [-673, 93, 9, 11.5], [-612, 101, 9.5, 11.5], [-617, 48, 10, 7.5], [-646, -99, 9.5, 9], [-677, -76, 7, 9]];
+/** who's sitting on them, and which way they look */
+export const PICNICS = [['xclass', -640, 196, 0], ['xvillage', -672, 150, PI / 2], ['xbride', -612, 101, PI / 2]];
 /** where people walk about over there: straight lines with nothing in the way. free(x, z) says whether somebody could stand there */
 let runs = null;
 export function strolls(free) {

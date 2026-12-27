@@ -29,9 +29,10 @@ import './laserdesk.js';
 import { marketSpots } from './marketdesk.js';
 import { solids } from './plan.js';
 import { STANDS } from './pudongplan.js';
+import { lawnSpots } from './lawns.js';
 import { CITY } from './where.js';
 
-export const openSpots = street => { armTables(street); skyStalls(street); kickRings(street); cupMen(street); punchers(street); deskAt(street); skateSpots(street); kiteSpots(street); jetSpots(street); paintSpots(street); kartSpots(street); birdSpots(street); marketSpots(street, street.live); if (CITY === 'shanghai') for (const [k, x, z, a, w, D, o] of STANDS) { const c = Math.abs(Math.cos(a)) > .5, hw = (c ? w : D) / 2, hd = (c ? D : w) / 2; if (!solids.some(s => s.x0 < x + hw && s.x1 > x - hw && s.z0 < z + hd && s.z1 > z - hd && s.h > .3)) street.add(k, x, z, a, w, D, o); } };
+export const openSpots = street => { lawnSpots(street); armTables(street); skyStalls(street); kickRings(street); cupMen(street); punchers(street); deskAt(street); skateSpots(street); kiteSpots(street); jetSpots(street); paintSpots(street); kartSpots(street); birdSpots(street); marketSpots(street, street.live); if (CITY === 'shanghai') for (const [k, x, z, a, w, D, o] of STANDS) { const c = Math.abs(Math.cos(a)) > .5, hw = (c ? w : D) / 2, hd = (c ? D : w) / 2; if (!solids.some(s => s.x0 < x + hw && s.x1 > x - hw && s.z0 < z + hd && s.z1 > z - hd && s.h > .3)) street.add(k, x, z, a, w, D, o); } };
 
 /** which spot offers what */
 const WHERE = { xfish: ['fish'], xdance: ['aunties'], xarm: ['arm'], xchess: ['chess'], xsky: ['sky'], xkick: ['kick'], xcups: ['cups'], xpunch: ['punch'], xbusker: ['busk'], xclimb: ['wall'], xskate: ['skate'], xkite: ['kite'], xjets: ['jets'], xpaint: ['mural'], laser: ['laser'], cues: ['cue'], xmballoon: ['pops'], xkart: ['kart'], xbird: ['bird'] };

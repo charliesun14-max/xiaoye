@@ -14,6 +14,7 @@ import { skyArm } from './skyjump.js';
 import { skyLedge } from './skyledge.js';
 import { towerLights } from './towerlights.js';
 import { hedges, garden, windows } from './pudongpark.js';
+import { lawns } from './lawns.js';
 import { LANE_S, PEARL, GOLD, GATE, SPIRAL, HALL, TOP, TUBE } from './pudongplan.js';
 
 const ON = [2, 0], PI = Math.PI, C = c => typeof c === 'string' ? col(c) : c, Y = .14, W = .4, IN = W - .05;
@@ -32,7 +33,7 @@ function sheet() {
 export function pudong({ scene, mats, city, live }) {
   const g = new GB(), q = new GB(), tex = sheet(), M = material({ map: tex }), r = rng(607), o = { rooms: {} }; sheets.push(tex);
   const sign = (f, i, s0, s1, y0, y1, out, em = 1.5) => q.wall(f, s0, s1, y0, y1, out, uv(i), [1, 1, 1], em, ON);
-  ground(g, city, r); halls(g, sign); kiosks(g, sign); windows(g); hedges(g); garden(g, city);
+  ground(g, city, r); halls(g, sign); kiosks(g, sign); windows(g); hedges(g); garden(g, city); lawns(g, city, scene, mats);
   const m = new THREE.Mesh(g.build(), mats.c), n = new THREE.Mesh(q.build(), M); m.name = 'the plaza over the river'; n.name = 'names over the doors there'; scene.add(m, n); o.lights = towerLights(scene); o.rail = railTrack(scene, mats); o.pool = skyArm(scene, mats, lm); o.ledge = skyLedge(scene, mats);
   // ---- the rooms
   const rec = (key, S, more) => Interiors.rec({ key, x: S.x, z: S.z, yaw: S.yaw || 0, w: S.w, D: S.D, H: S.H, fy: Y + .02, seed: 60 + key.length, bare: 1, lit: 1, late: 0, ...more });
