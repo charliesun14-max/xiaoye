@@ -19,22 +19,24 @@ export class Radio {
   // ---- the files
   get(name) {
     let p = this.box.get(name); if (p) return p; p = { name }; this.box.set(name, p);
-    p.wait = (async () => { try { const r = await fetch(new URL(`../snd/radio/${name}.mp3`, import.meta.url)); if (!r.ok) throw 0; p.b = new Uint8Array(await r.arrayBuffer()); p.f = frames(p.b); p.n = p.f.length - 1; if (p.n < N) throw 0; this.bad = 0; } catch { p.no = 1; this.box.delete(name); if (++this.bad > 2) this.off = true; } return p; })(); return p;
+    p.wait = (async () => { try { const r = await fetch(new URL(`../snd/radio/${name}.mp3`, import.meta.url)); if (!r.ok) throw 0; p.b = new Uint8Array(await r.arrayBuffer()); p.f = frames(p.b); p.n = p.f.length - 1; if (p.n < N) throw 0; this.bad = 0; } catch { p.no = 1; this.box.delete(name); if (++this.bad > 2) this.quit(); } return p; })(); return p;
   }
   keep(...names) { for (const k of this.box.keys()) if (!names.includes(k)) this.box.delete(k); }
   /** slice k of a song, unpacked */
   open(p, k) { const a = Math.max(0, k * N - PRE), z = Math.min(p.n, (k + 1) * N + POST), d = p.b.slice(p.f[a], p.f[z]).buffer; let C = this.C; if (!C) { try { C = new (globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext)(2, 1, RATE); } catch { C = this.c; } this.C = C; } return new Promise((y, n) => { const q = C.decodeAudioData(d, y, n); q?.then?.(y, n); }).then(b => ({ b, o: (k * N - a) * SPF / RATE, l: (Math.min(p.n, (k + 1) * N) - k * N) * SPF / RATE })); }
   // ---- the dial
   list(st) { return SONGS.filter(s => s[0] === st); }
+  /** the songs can't be had, or can't be unpacked: the game's own tunes play instead. Turning the dial a minute later tries again */
+  quit() { this.off = true; this.offAt = Date.now(); this.song = this.now = this.p = null; this.busy = 0; this.box.clear(); this.show(); }
   set(st, turned = 0) {
-    if (st === this.st) return; const t = this.c.currentTime, W = this.was; if (this.song) W[this.st] = { l: this.l, i: this.i, k: this.k, at: Date.now() }; this.turn++; this.st = st; this.stop(.12); this.song = this.now = this.say = null; this.busy = 0; this.told = turned; this.show(); this.t = t + (turned ? .35 : .1); const L = this.list(st); if (!L.length || this.off) return;
+    if (st === this.st) return; if (this.off && Date.now() - this.offAt > 6e4) { this.off = false; this.bad = this.dud = 0; } const t = this.c.currentTime, W = this.was; if (this.song) W[this.st] = { l: this.l, i: this.i, k: this.k, at: Date.now() }; this.turn++; this.st = st; this.stop(.12); this.song = this.now = this.say = null; this.busy = 0; this.told = turned; this.show(); this.t = t + (turned ? .35 : .1); const L = this.list(st); if (!L.length || this.off) return;
     if (!this.out) { this.out = this.c.createGain(); this.out.connect(this.snd.tone); this.mic = this.c.createGain(); this.mic.gain.value = 1.15; this.mic.connect(this.snd.tone); }
     if (turned) this.snd.noise?.(t + .02, .4, .1, 'bandpass', 1500 + Math.random() * 1500, .5, this.snd.tone); // between two stations
     const w = W[st]; if (w) { this.l = w.l; this.i = w.i; const on = (Date.now() - w.at) / 1000; this.k = w.k + (on / (N * SPF / RATE) | 0); this.cue(this.k); } else { this.l = this.mix(L); this.i = 0; this.cue(-1); }
   }
   mix(L, last) { const l = L.slice(); for (let i = l.length; --i > 0;) { const j = Math.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } if (last && l[0] === last) l.push(l.shift()); return l; }
   /** k: which slice to come in on. -1: the station was on before you were, so somewhere in the middle */
-  cue(k) { const s = this.song = this.l[this.i], T = this.turn, Q = this.q = (this.q || 0) + 1; this.ended = 0; this.say = null; this.p = null; this.k = Math.max(0, k); const p = this.get(s[1]); p.wait.then(() => { if (T !== this.turn || Q !== this.q) return; if (p.no) return this.next(0); const K = Math.ceil(p.n / N); if (k < 0) this.k = Math.random() * K * .55 | 0; else if (k >= K) return this.next(0); this.p = p; }); }
+  cue(k) { const s = this.song = this.l[this.i], T = this.turn, Q = this.q = (this.q || 0) + 1; this.ended = 0; this.say = null; this.p = null; this.k = Math.max(0, k); const p = this.get(s[1]); p.wait.then(() => { if (T !== this.turn || Q !== this.q) return; if (p.no) { if (!this.off) this.next(0); return; } const K = Math.ceil(p.n / N); if (k < 0) this.k = Math.random() * K * .55 | 0; else if (k >= K) return this.next(0); this.p = p; }); }
   next(k = 0) { this.i++; if (this.i >= this.l.length) { this.l = this.mix(this.l, this.song); this.i = 0; } this.cue(k); }
   /** beside the slider in Settings */
   show() { const e = document.getElementById('songIs'); if (e) e.textContent = this.now ? `(${this.now[0]}, ${this.now[1]})` : ''; }
@@ -43,7 +45,7 @@ export class Radio {
   tick() {
     if (this.off) return false; if (!this.song) return true; const now = this.c.currentTime; if (this.ended) return this.between(now), true; const p = this.p; if (!p || this.busy || this.t > now + 3) return true;
     const K = Math.ceil(p.n / N), k = this.k, T = this.turn, s = this.song; if (k >= K) { this.ended = Math.max(now, this.t); return true; }
-    this.busy = 1; this.open(p, k).then(({ b, o, l }) => { if (T !== this.turn || this.song !== s) return; this.busy = 0; const t = Math.max(this.c.currentTime + .03, this.t); this.put(b, o, Math.min(l, b.duration - o - MIX), t, this.out, 1); this.t = t + l; this.k = k + 1; if (!this.now || this.now[0] !== s[2]) { this.now = [s[2], s[3]]; if (this.told) { this.told = 0; this.onSong?.(...this.now); } this.show(); } if (k + 1 >= K - 2 && !this.say) this.ready(); }, () => { if (T !== this.turn) return; this.busy = 0; if (++this.bad > 3) this.off = true; else this.next(0); });
+    this.busy = 1; this.open(p, k).then(({ b, o, l }) => { if (T !== this.turn || this.song !== s) return; this.busy = 0; this.dud = 0; const t = Math.max(this.c.currentTime + .03, this.t); this.put(b, o, Math.min(l, b.duration - o - MIX), t, this.out, 1); this.t = t + l; this.k = k + 1; if (!this.now || this.now[0] !== s[2]) { this.now = [s[2], s[3]]; if (this.told) { this.told = 0; this.onSong?.(...this.now); } this.show(); } if (k + 1 >= K - 2 && !this.say) this.ready(); }, () => { if (T !== this.turn) return; this.busy = 0; this.dud = (this.dud || 0) + 1; if (this.dud > 3) this.quit(); else this.next(0); });
     return true;
   }
   // ---- the host
