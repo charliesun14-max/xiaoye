@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""The second lot of recordings: engines, weather, water, crowds, blows and the people who take them -> game/snd/*.mp3. From two more Ubuntu 24.04 packages:
+"""The second lot of recordings: engines, weather, water, crowds, blows and the people who take them -> sounds/*.mp3, and then run pack.py. From two more Ubuntu 24.04 packages:
    apt-get download supertuxkart-data 0ad-data; for f in *.deb; do dpkg -x $f x; done; unzip x/usr/share/games/0ad/mods/public/public.zip 'audio/*' -d x/z; python3 tools/takes/more.py x
 A loop is cut so that it goes round without a seam: its end is mixed into its beginning, and a little of the beginning is put on again after the end, because MP3 adds silence at both ends.
 Who made them: game/snd/CREDITS.txt."""
 import sys, os, subprocess, numpy as np
 from concurrent.futures import ThreadPoolExecutor
-X = sys.argv[1]; K = X + '/usr/share/games/supertuxkart/data/sfx/'; Z = X + '/z/audio/'; A, W, I = Z + 'ambient/', Z + 'ambient/weather/', Z + 'attack/impact/'; O = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/snd/'); R = 32000; PAD = .15
+X = sys.argv[1]; K = X + '/usr/share/games/supertuxkart/data/sfx/'; Z = X + '/z/audio/'; A, W, I = Z + 'ambient/', Z + 'ambient/weather/', Z + 'attack/impact/'; O = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../sounds/'); R = 32000; PAD = .15
 # name: (file, from, how long, loudness, kbit)
 T = {f'punch{i}': (I + f'fleshimp_1{i - 1}.ogg', 0, .34, .2, 64) for i in (1, 2, 3)} | {f'knock{i}': (I + f'shield_wood_0{j}.ogg', 0, .3, .2, 64) for i, j in ((1, 1), (2, 5), (3, 8))} | {f'fall{i}': (I + f'siegeprojectilehit_0{i}.ogg', 0, 1.6, .2, 64) for i in (1,)} | {'fall2': (I + 'siegeprojectilehit_03.ogg', 0, 1.6, .2, 64)}
 T |= {f'crash{i}': (K + f'crash{i if i > 1 else ""}.ogg', 0, .5, .22, 64) for i in (1, 2, 3)} | {'crack': (K + 'thunder.ogg', 0, 2.4, .22, 64), 'thunder1': (W + 'thunder_10.ogg', 0, 9, .2, 56), 'thunder2': (W + 'thunder_11.ogg', 0, 9, .2, 56), 'gust': (W + 'windgust_11.ogg', 0, 4.9, .12, 48)}

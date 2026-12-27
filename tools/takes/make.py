@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Real recordings for the game -> game/snd/*.mp3. All from two Ubuntu 24.04 packages, which come with their licenses:
+"""Real recordings for the game -> sounds/*.mp3, and then run pack.py. All from two Ubuntu 24.04 packages, which come with their licenses:
    apt-get download scratch minetest-data; for f in *.deb; do dpkg -x $f x; done; python3 tools/takes/make.py x
 Each is trimmed, brought to the same loudness and saved small. Who made them: game/snd/CREDITS.txt."""
 import sys, os, subprocess, numpy as np
 from concurrent.futures import ThreadPoolExecutor
-X = sys.argv[1] + '/usr/share/'; M = X + 'games/minetest/games/minetest_game/mods/'; S = X + 'scratch/Media/Sounds/'; O = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/snd/'); D = M + 'default/sounds/default_'; R = 32000
+X = sys.argv[1] + '/usr/share/'; M = X + 'games/minetest/games/minetest_game/mods/'; S = X + 'scratch/Media/Sounds/'; O = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../sounds/'); D = M + 'default/sounds/default_'; R = 32000
 T = {f'hard{i}': (D + f'hard_footstep.{i}.ogg', .24) for i in (1, 2, 3)} | {f'wood{i}': (D + f'wood_footstep.{i}.ogg', .2) for i in (1, 2)} | {f'metal{i}': (D + f'metal_footstep.{i}.ogg', .25) for i in (1, 2, 3)} | {f'grit{i}': (D + f'gravel_footstep.{i}.ogg', .3) for i in (1, 2, 3, 4)} | {f'wet{i}': (D + f'water_footstep.{i}.ogg', .55) for i in (1, 2, 3)}
 T |= {f'river{i}': (M + f'env_sounds/sounds/env_sounds_water.{i}.ogg', 9) for i in (1, 2, 3, 4)} | {f'glass{i}': (D + f'break_glass.{i}.ogg', 1) for i in (1, 2, 3)}
 for a, b in (('door', 'doors_door'), ('shopdoor', 'doors_glass_door'), ('steeldoor', 'doors_steel_door')): T |= {a + '1': (M + f'doors/sounds/{b}_open.ogg', .7), a + '2': (M + f'doors/sounds/{b}_close.ogg', .7)}
