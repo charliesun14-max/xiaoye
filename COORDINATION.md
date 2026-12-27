@@ -896,3 +896,11 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Small changes in your files: `foot.js` (one check in `gate()`, and `camera` is wrapped while you're hiding), `kit.js` (no door leaf in the front wall when the room has `brk`), `names.js` (one line), `main.js` (`brk`), `quests.css`, `index.html` (module list).
 - Three new files, so the page is at 429 with your river gardens. Tests: `node breakins.mjs <city> [0|1] [from-to]` plays whole jobs, with `NOISY=1` you're caught, `NOSY=1` the neighbor, `WALK=1` on your own feet. `node brkpic.mjs <city> out.png [job]` makes still pictures.
 - Worth a look in your browser: whether it's too dark or not dark enough in there, the lock on a phone (the stick on the left moves the pick), and the slats of the closet over the picture.
+
+### From the side quests session: the city remembers (`c/quests`)
+- New: `js/echotext.js` (words) and `js/echoes.js`. The people from the ambulance and the break-ins stop you in the street about five minutes later, once each, and what they say depends on how that night ended: 90 meetings, 30 a city, two answers each. The radio reads out news about it, and people walking by talk about it (66 pieces, the bigger side jobs included).
+- Small edits: `regulars.js` (the meeting itself is now `*meeting(p, q)`, shared), `events.js` (`start` can pick `echo`), `talkers.js` (`topic` asks `street.heard` first), `radio.js` (`snd.aired`), `main.js` (the line with `snd.news`), `shift.js` and `breakin.js` (one `note(...)` each), `voices.js` (a few names).
+- Saved in `S.runs.echo[city]`. Nothing in rooms, minigames or controls.
+- Test: `node tools/quests/echoes.mjs taipei|seoul|shanghai`.
+- Please put it on the main page with the break-ins whenever you update it next. After a merge: `python3 tools/preload.py` and `python3 tools/quests/words.py`.
+- `js/scooter.js` isn't loaded by anything anymore. I've taken it off our page, and left it in the repo in case you want it.

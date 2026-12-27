@@ -8,6 +8,7 @@ import { act, base } from './acts.js';
 import { open } from './guns.js';
 import { LIVERY } from './ambul.js';
 import { SHIFT, DRIVE } from './shifttext.js';
+import { note } from './echoes.js';
 
 const { sin, cos, abs, min, max, random, hypot: hyp, atan2 } = Math, PI = Math.PI, pick = a => a[random() * a.length | 0], $ = id => document.getElementById(id);
 const gy = (x, z) => max(0, heightAt(x, z)) + kerbAt(x, z), M = SHIFT.medic, N = 4, GOOD = 50, DISP = { taipei: 'Dispatcher Chou', seoul: 'Dispatcher Min', shanghai: 'Dispatcher Jin' }[CITY];
@@ -151,7 +152,7 @@ export class Shift {
   }
   /** they've been taken in */
   done() {
-    const o = this.on, C = o.C, ok = o.c >= GOOD, me = this.mine; if (this.bed) this.bed.visible = false; o.a.off(); o.a = null; if (o.b) { o.b.off(); o.b = null; } this.doors(0); o.good += ok ? 1 : 0; me.old.push([o.i, ok ? 1 : 0]); if (me.old.length > 6) me.old.shift(); const p = Math.round((140 + o.c * 2.4) / 10) * 10; o.sum += p; this.S.money += p; this.snd.cash?.(); this.ui.pop(`+${this.money(p)}`); this.say(ok ? C.ok : C.bad, 8200); if (ok && o.c > 72) this.soon(8.6, () => this.say(pick(DRIVE.nice), 3000)); this.record?.()?.add?.('help', 1); const m = this.man; base(m.m, null); m.path = null; m.go([[m.x, m.z], this.V.side(this.near(this.V, m), .65)], 2.1); o.st = 'back2'; o.t = 0; this.save();
+    const o = this.on, C = o.C, ok = o.c >= GOOD, me = this.mine; if (this.bed) this.bed.visible = false; o.a.off(); o.a = null; if (o.b) { o.b.off(); o.b = null; } this.doors(0); o.good += ok ? 1 : 0; me.old.push([o.i, ok ? 1 : 0]); note(this.S, 'c' + o.i, ok ? 0 : 1); if (me.old.length > 6) me.old.shift(); const p = Math.round((140 + o.c * 2.4) / 10) * 10; o.sum += p; this.S.money += p; this.snd.cash?.(); this.ui.pop(`+${this.money(p)}`); this.say(ok ? C.ok : C.bad, 8200); if (ok && o.c > 72) this.soon(8.6, () => this.say(pick(DRIVE.nice), 3000)); this.record?.()?.add?.('help', 1); const m = this.man; base(m.m, null); m.path = null; m.go([[m.x, m.z], this.V.side(this.near(this.V, m), .65)], 2.1); o.st = 'back2'; o.t = 0; this.save();
   }
   over(why) {
     const o = this.on; if (!o) return; this.on = null; this.drive.lock = false; this.ask(null); this.bar(0); this.doors(0); const V = this.V; if (V) { V.siren = 0; if (this.sitter) this.seat(0); V.job = 0; } if (this.bed) this.bed.visible = false; for (const a of [o.a, o.b]) if (a) a.off(); document.body.classList.remove('amb'); const m = this.man; if (m) { m.path = null; m.onEnd = null; base(m.m, null); [m.x, m.z] = m.q; m.yaw = m.y0; m.y = gy(m.x, m.z); m.face = null; this.show(m, 1); }

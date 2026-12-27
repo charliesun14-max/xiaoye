@@ -55,7 +55,7 @@ export class Radio {
   fresh(k, l) { const u = this.used[k] ||= []; if (u.length >= l.length) u.length = 0; let i; do i = Math.random() * l.length | 0; while (u.includes(i)); u.push(i); return l[i]; }
   words(n) {
     const T = n[2], A = n[3], st = this.st, out = [], news = this.snd.news?.() || [], key = [...news].reverse().find(k => BULLETIN[k] && !this.read.has(k)), sky = this.snd.sky?.() || {}, r = Math.random();
-    if (key) { this.read.add(key); out.push(...BULLETIN[CITY === 'shanghai' && key === 'boat' ? 'boat2' : key]); } else if (r < .42) out.push(...this.fresh('s' + st, SAY[st])); else if (r < .6) out.push(this.fresh('l', LOCAL[CITY] || LOCAL.taipei)); else if (r < .72) { const w = sky.gale > .5 ? 'gale' : sky.rain > .35 ? 'rain' : sky.late ? 'late' : null; if (w) out.push(this.fresh(w, SKY[w])); }
+    if (key) { this.read.add(key); this.snd.aired?.(key); out.push(...BULLETIN[CITY === 'shanghai' && key === 'boat' ? 'boat2' : key]); } else if (r < .42) out.push(...this.fresh('s' + st, SAY[st])); else if (r < .6) out.push(this.fresh('l', LOCAL[CITY] || LOCAL.taipei)); else if (r < .72) { const w = sky.gale > .5 ? 'gale' : sky.rain > .35 ? 'rain' : sky.late ? 'late' : null; if (w) out.push(this.fresh(w, SKY[w])); }
     out.push(this.fresh('d' + st, LEAD[st]).replace(/\b[TA]\b(?!')/g, m => m === 'T' ? T : A)); return out;
   }
   between(now) {
