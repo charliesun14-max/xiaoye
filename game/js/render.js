@@ -26,6 +26,21 @@ export const SEAM = `
 float ln(float d,float w,float f){f=max(f,1e-4);return mix(clamp((min(d+f*.5,w)-max(d-f*.5,-w))/f,0.,1.),0.,smoothstep(8.,40.,f/w));}
 float seam(vec2 q,float w,vec2 f){f=max(f,vec2(1e-4));vec2 d=.5-abs(fract(q)-.5),c=clamp((min(d+f*.5,vec2(w))-max(d-f*.5,vec2(-w)))/f,0.,1.);c=mix(c,vec2(w*2.),smoothstep(.35,.9,f));return max(c.x,c.y);}
 float cel(vec2 f){return 1.-smoothstep(.2,.7,max(f.x,f.y));}`;
+export const MASON = /* glsl */`float vnoise(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y);}
+/* what a landmark's wall is made of, drawn from where it stands. 5: cut stone in courses, 6: brick, 8: cast concrete, 11: glazed tiles, 12: plaster. land.js has the names */
+vec3 mason(float k,vec3 p,vec3 n,float y){
+  if(abs(n.y)>.6)return vec3(1.);
+  vec2 u=vec2(abs(n.x)>.5?p.z:p.x,y),fu=fwidth(u); float s=1.,v=.5;
+  if(k<5.5){ vec2 z=vec2(1.24,.52),q=u/z,f=fu/z; q.x+=.5*mod(floor(q.y),2.); float c=cel(f),w=fract(q.y); v=mix(.5,h21(floor(q)+3.),c); s=.9+.2*v; s+=c*(smoothstep(.8,.95,w)*.13-smoothstep(.2,.05,w)*.13); s*=1.-.62*seam(q,.02,f); s*=mix(1.,.9+.2*vnoise(u*vec2(9.,11.)),cel(fu*9.)); }
+  else if(k<7.){ vec2 z=vec2(.25,.083),q=u/z,f=fu/z; q.x+=.5*mod(floor(q.y),2.); v=mix(.5,h21(floor(q)+7.),cel(f)); s=.78+.44*v; s*=1.-.42*seam(q,.07,f); }
+  else if(k>10.5&&k<11.5){ vec2 z=vec2(.243,.066),q=u/z,f=fu/z; float c=cel(f); v=mix(.5,h21(floor(q)+5.),c); s=.9+.2*v; s*=1.-.3*max(seam(vec2(q.x,.5),.012,vec2(f.x,1e-4)),seam(vec2(.5,q.y),.05,vec2(1e-4,f.y))); } // glazed strips, one over the other
+  else if(k>11.5){ v=.5; s=.95+.1*mix(.5,h21(floor(u*48.)),cel(fu*48.)); float d=u.y-1.06; s*=mix(1.,.72,smoothstep(.012+fu.y,.0,d))*(1.-.35*ln(d,.014,fu.y)); } // plaster, painted darker as high as people lean on it
+  else { vec2 z=vec2(2.6,1.32),q=u/z,f=fu/z; v=mix(.5,h21(floor(q)+1.),cel(f)); s=.93+.14*v; s*=1.-.4*seam(q,.007,f); vec2 h=abs(abs(fract(q)-.5)-vec2(.31,.27))*z; s*=1.-.5*smoothstep(.045,.03,length(h))*cel(fu*18.); }
+  s*=mix(.8,1.08,vnoise(u*vec2(.23,.11)))*mix(.84,1.08,vnoise(vec2(u.x*2.1,u.y*.16)+9.)); // weather, and what runs down from the ledges
+  s*=mix(.66,1.,smoothstep(-.1,1.3,y+.5*vnoise(vec2(u.x*1.3,4.)))); // and what splashes up from the street
+  return vec3(s)*mix(vec3(.96,1.,1.04),vec3(1.05,1.,.93),v);
+}
+`;
 export const COMMON = /* glsl */`
 uniform sampler2D uLM,uSunS; uniform float uSun,uSunK; uniform vec4 uLMR;
 uniform vec4 uHill; uniform vec3 uAT,uAB,uSC,uSD,uFC,uGlow,uHP,uHD,uHor,uZen; uniform vec2 uShore;
@@ -215,19 +230,7 @@ vec3 rooms(vec2 q,vec3 n,vec3 v,float h,float h2){
 ${CRISP}
 #endif
 #if !defined(FACADE)&&!defined(COLONLY)&&!defined(LEAF)
-float vnoise(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y);}
-/* what a landmark's wall is made of, drawn from where it stands. 5: cut stone in courses, 6: brick, 8: cast concrete. land.js has the names */
-vec3 mason(float k,vec3 p,vec3 n,float y){
-  if(abs(n.y)>.6)return vec3(1.);
-  vec2 u=vec2(abs(n.x)>.5?p.z:p.x,y),fu=fwidth(u); float s=1.,v=.5;
-  if(k<5.5){ vec2 z=vec2(1.24,.52),q=u/z,f=fu/z; q.x+=.5*mod(floor(q.y),2.); float c=cel(f),w=fract(q.y); v=mix(.5,h21(floor(q)+3.),c); s=.9+.2*v; s+=c*(smoothstep(.8,.95,w)*.13-smoothstep(.2,.05,w)*.13); s*=1.-.62*seam(q,.02,f); s*=mix(1.,.9+.2*vnoise(u*vec2(9.,11.)),cel(fu*9.)); }
-  else if(k<7.){ vec2 z=vec2(.25,.083),q=u/z,f=fu/z; q.x+=.5*mod(floor(q.y),2.); v=mix(.5,h21(floor(q)+7.),cel(f)); s=.78+.44*v; s*=1.-.42*seam(q,.07,f); }
-  else { vec2 z=vec2(2.6,1.32),q=u/z,f=fu/z; v=mix(.5,h21(floor(q)+1.),cel(f)); s=.93+.14*v; s*=1.-.4*seam(q,.007,f); vec2 h=abs(abs(fract(q)-.5)-vec2(.31,.27))*z; s*=1.-.5*smoothstep(.045,.03,length(h))*cel(fu*18.); }
-  s*=mix(.8,1.08,vnoise(u*vec2(.23,.11)))*mix(.84,1.08,vnoise(vec2(u.x*2.1,u.y*.16)+9.)); // weather, and what runs down from the ledges
-  s*=mix(.66,1.,smoothstep(-.1,1.3,y+.5*vnoise(vec2(u.x*1.3,4.)))); // and what splashes up from the street
-  return vec3(s)*mix(vec3(.96,1.,1.04),vec3(1.05,1.,.93),v);
-}
-#endif
+${MASON}#endif
 void main(){
   vec3 n=normalize(vN); vec3 a=vC.rgb; vec3 e=vec3(0.);
   float ao=mix(.5,1.,smoothstep(0.,7.,vW.y));
@@ -260,6 +263,9 @@ void main(){
       #else
       if(t.a<.35)discard;
       #endif
+      #ifdef FRONT
+      float ot=smoothstep(.86,.7,t.a);
+      #endif
       a*=t.rgb;
       #ifndef LEAF
       { float k=vX.y<-.5?fract(-vX.y):0.; k=k>.2&&k<.4?6.:k>.4&&k<.6?5.:k>.6&&k<.8?8.:vX.y; if(k>4.5)a*=mason(k,vW,n,hg(vW)); }
@@ -277,7 +283,11 @@ void main(){
     #ifdef PERSON
       { float m=dot(L0,vec3(.34,.5,.16)); if(m>.9)L0*=(.9+(m-.9)/(1.+(m-.9)*1.1))/m; } // under bright shop lights faces keep their color
     #endif
+    #ifdef FRONT
+    vec3 c=a*L0*mix(1.,.3,clamp(vC.a*1.6,0.,1.)*open*(1.-ot))*(1.-.34*ot*uNight);
+    #else
     vec3 c=a*L0*mix(1.,.3,clamp(vC.a*1.6,0.,1.)*open);
+    #endif
     #ifdef PERSON
       { float lum=dot(L0,vec3(.34,.5,.16)),d=max(dot(n,pv),0.); vec3 h=normalize(pv+vec3(.25,1.1,.15));
         c+=sk*(a*vec3(.20,.055,.03)*lum*(1.-d*.6)+L0*.05*pow(max(dot(n,h),0.),22.)); // blood under the skin, and a little shine on it
@@ -294,6 +304,9 @@ void main(){
       a=pow(a,vec3(1.12));
     #endif
     e=a*max(vC.a,0.)*mix(.05,1.,open)*mix(.3,1.,uNight);
+    #ifdef FRONT
+    e*=1.-ot;
+    #endif
     #ifdef SHINE
       vec3 v=normalize(cameraPosition-vW);
       vec3 r=reflect(-v,n);
@@ -310,7 +323,7 @@ void main(){
 
 export function material(opts = {}) {
   const defines = {};
-  for (const k of ['FACADE', 'COLONLY', 'PERSON', 'POSE', 'SHINE', 'INDOOR', 'LEAF']) if (opts[k]) defines[k] = 1;
+  for (const k of ['FACADE', 'COLONLY', 'PERSON', 'POSE', 'SHINE', 'INDOOR', 'LEAF', 'FRONT']) if (opts[k]) defines[k] = 1;
   const u = { ...U };
   if (opts.map) u.map = { value: opts.map };
   if (opts.emap) u.emap = { value: opts.emap };
