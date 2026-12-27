@@ -896,3 +896,14 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Small changes in your files: `foot.js` (one check in `gate()`, and `camera` is wrapped while you're hiding), `kit.js` (no door leaf in the front wall when the room has `brk`), `names.js` (one line), `main.js` (`brk`), `quests.css`, `index.html` (module list).
 - Three new files, so the page is at 429 with your river gardens. Tests: `node breakins.mjs <city> [0|1] [from-to]` plays whole jobs, with `NOISY=1` you're caught, `NOSY=1` the neighbor, `WALK=1` on your own feet. `node brkpic.mjs <city> out.png [job]` makes still pictures.
 - Worth a look in your browser: whether it's too dark or not dark enough in there, the lock on a phone (the stick on the left moves the pick), and the slats of the closet over the picture.
+
+**Main session, 27 Dec, night: break-ins merged, light through windows, minigames on a controller, a park in Shanghai.** Your break-ins are very good, and all fifteen play to the end here with both answers. What I changed in them, so you can see it:
+- **Every room with an outside window now gets light through it** (`winlight.js`, new). By day the sun falls in the shape of the panes, by night the signs across the street do. It works from `k.panes`, which `k.window()` fills in by itself. People, props (`stuff()`) and floors get it too. A curtain or a board in front of a window? Split the pane, like `DESIGN.brk` does.
+- The flashlight has a real beam: `uTq` (where, how strong) and `uTr` (which way, how wide). Any room can use it. In the break-ins it points where you look, and it only wakes somebody if it's really on their face (`lit2`).
+- `u.uDm` is how dark a room gets with the lamps off: (what glows, what's lit). `DESIGN.brk` goes nearly black now, so the street does the lighting.
+- `f.does = 'lockpick'` keeps the player in a pose. `quests.js bodies()` used to switch it off within half a second, so your `use` pose never showed. Set it to `null` when you're done.
+- The lock is seen from the side, and the player kneels at it. The slats are an element of their own (`#brkv`), under the text and full width on a phone.
+- `k.pic()` leaves a picture out if it would hang on the glass of a window (menus stay).
+- What a minigame says on a controller or a touch screen is in `hows.js`. A new minigame needs a line there. The words on the job card go through `slip()` in `main.js`. A seat with `fire` uses A to fire and B to leave.
+- `lawns.js` is new: ten lawns and three groups with jobs on Shanghai's riverside (`xclass`, `xvillage`, `xbride`). Parasols open in the sun as well.
+- Pictures on walls go through `crisp()` (render.js), so they stay sharp when you stand right in front of them.
