@@ -31,3 +31,38 @@ blast            ZAQraven (CC0 1.0)
 diners           Alcappuccino, https://freesound.org/people/Alcappuccino/sounds/263528/ (CC0 1.0)
 
 CC BY 3.0: https://creativecommons.org/licenses/by/3.0/   CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/   CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/   CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+The songs on the radio (folder radio). Each was cut to two minutes and twenty seconds at most, faded out where it was cut, evened out in loudness and saved again as MP3 (tools/takes/songs.py). They were taken from the games named at the end of each line, by way of Ubuntu's packages.
+CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/   CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+Wildfire Games: https://wildfiregames.com, https://play0ad.com. Endgame: Singularity: music by Max McCracken (Maxstack), https://github.com/singularity/singularity. Naev: https://naev.org. SuperTuxKart: https://supertuxkart.net. UFO: Alien Invasion: https://ufoai.org. Musopen: https://musopen.org
+
+radio/deprecation.mp3: "Deprecation", Maxstack, CC BY-SA 3.0, from Endgame: Singularity
+radio/mediathreat.mp3: "Media Threat", Maxstack, CC BY-SA 3.0, from Endgame: Singularity
+radio/nebula.mp3: "Nebula", Maxstack, CC BY-SA 3.0, from Endgame: Singularity
+radio/automat.mp3: "Automat", Nikola Whallon, CC BY 3.0, from Naev
+radio/overworld.mp3: "Overworld", 0zone0ne, CC BY-SA 3.0, from SuperTuxKart
+radio/voidsensor.mp3: "Void Sensor", Zeropage, CC BY 3.0, from Naev
+radio/morning.mp3: "Morning, by Edvard Grieg", Czech National Symphony Orchestra, public domain, from Musopen, by way of Unknown Horizons
+radio/midwinter.mp3: "Midwinter", Wildfire Games, CC BY-SA 3.0, from 0 A.D.
+radio/asseasonschange.mp3: "As Seasons Change", Wildfire Games, CC BY-SA 3.0, from 0 A.D.
+radio/darkcity.mp3: "Dark City", Muncheybobo, CC BY 3.0, from Naev
+radio/awakening.mp3: "Awakening", Maxstack, CC BY-SA 3.0, from Endgame: Singularity
+radio/highlandmist.mp3: "Highland Mist", Wildfire Games, CC BY-SA 3.0, from 0 A.D.
+radio/valley.mp3: "Valley", DJ Helium, CC BY-SA 3.0, from SuperTuxKart
+radio/secretgarden.mp3: "Secret Garden", DJ Helium, CC BY-SA 3.0, from SuperTuxKart
+radio/highfrequency.mp3: "High Frequency", Speedsound, CC BY-SA 3.0, from SuperTuxKart
+radio/lava.mp3: "Lava", Kalsan, CC BY-SA 3.0, from SuperTuxKart
+radio/ambiphonic.mp3: "Ambiphonic", Zeropage, CC BY 3.0, from Naev
+radio/zalektwo.mp3: "Za'lek Two", Nikola Whallon, CC BY 3.0, from Naev
+radio/revenger34.mp3: "Revenger 34", Askyel, CC BY-SA 3.0, from Naev
+radio/eridanisrock.mp3: "Eridani's Rock", Askyel, CC BY-SA 3.0, from Naev
+radio/urbanwarfare.mp3: "Urban Warfare", Marine Baklund, CC BY-SA 3.0, from UFO: Alien Invasion
+radio/thethings.mp3: "The Things", Slippycurb, CC BY-SA 3.0, from UFO: Alien Invasion
+radio/demonhill.mp3: "Demon Hill", 0zone0ne, CC BY-SA 3.0, from SuperTuxKart
+radio/heartofmachine.mp3: "Heart of Machine", Alexandr Zhelanov, CC BY 3.0, from Naev
+radio/easterndreams.mp3: "Eastern Dreams", Wildfire Games, CC BY-SA 3.0, from 0 A.D.
+radio/karmicconfluence.mp3: "Karmic Confluence", Wildfire Games, CC BY-SA 3.0, from 0 A.D.
+radio/beyondtheindus.mp3: "Beyond the Indus", Wildfire Games, CC BY-SA 3.0, from 0 A.D.
+radio/taiko.mp3: "Taiko", Wildfire Games, CC BY-SA 3.0, from 0 A.D.
+radio/sandsoftime.mp3: "Sands of Time", Wildfire Games, CC BY-SA 3.0, from 0 A.D.
+radio/mirage.mp3: "Mirage", Wildfire Games, CC BY-SA 3.0, from 0 A.D.
