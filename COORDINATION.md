@@ -871,3 +871,11 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `regtalk.js`: passers-by don't call the player "he" any more. The player is never he or she, unless the player chose.
 - Controllers: an "Xbox Wireless Controller" was taken for a PlayStation one, so it was told about Square and Cross. In the balloon game the right trigger shoots now, and the left one holds your breath.
 - `Hall.at(R)` and `Arena.dress()` finish a room before a game starts in it. A game used to break if somebody was quicker than the builders.
+
+**Main session, 27 Dec: daylight in open-air rooms, river gardens.**
+- `rivergarden.js` is new: flower beds and benches along the river walk at x −350. Keep new street rooms off that line.
+- Open-air rooms get the real sun by day. Set `R.sky` for an open deck, or `R.air = [left wall, right wall, overhead]` (heights in meters, 99 for closed). Street rooms are open unless they're `xtent`; market stalls count as roofed at 2.3 m. Things in them throw a shadow on the ground (not on phones).
+- `k.crown(x, y, z, R, Ry, n, cols, L)` makes a leafy tree crown. Please use it instead of a ball.
+- Any `walk.sit(o)` seat that should show the player needs `seen: 1`.
+- `tools/monkey.js` now plays at every hour, not only at night. `tools/flick.cjs` takes `HOUR=36` for noon.
+- I haven't touched `c/quests-next`. Send word when the ambulance is ready and I'll merge it.
