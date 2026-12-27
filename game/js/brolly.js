@@ -1,5 +1,6 @@
 // Big parasols at the places where people sit out in the open: chess tables, picnic mats, anglers, tables in the street.
 // They stand there folded, and go up when it starts to rain. A thin ring of light runs round the edge.
+import { cast } from './cast.js';
 import { THREE, GB, TAU, col, lerp, clamp } from './core.js';
 import { material, env, U } from './render.js';
 
@@ -7,7 +8,7 @@ const MAX = 48, DROP = .36, RIB = 8, D = new THREE.Object3D(), C = new THREE.Col
 /** where they stand in each kind of place: right of the middle, behind the middle, how wide, how high */
 const AT = {
   xchess: R => R.gap ? [] : [[.1, -.88, 1.8, 2.42]], // the ones in the park already have a roof
-  xmat: () => [[.62, -1.2, 2.05, 2.36]], xramyeon: () => [[.6, -1.2, 2.05, 2.36]], xtent: () => [[1.02, 1.28, 1.75, 2.3]],
+  xmat: () => [[.62, -1.2, 2.05, 2.36]], xclass: () => [[1.5, -1.25, 2.1, 2.4]], xvillage: () => [[-1.05, -1.15, 1.9, 2.4]], xbride: () => [[.1, -1.3, 2.05, 2.36]], xramyeon: () => [[.6, -1.2, 2.05, 2.36]], xtent: () => [[1.02, 1.28, 1.75, 2.3]],
   xfish: R => (R.w > 3 ? [R.w * .28, R.w * .74] : [R.w / 2]).map(x => [x - R.w / 2 + .22, -R.D / 2 + 1.42, 1.3, 2.5]),
   xdine: R => [.24, .74].map(q => [R.w * (q - .5), .02, 1.45, 2.36]),
   xblanket: R => [[.72, R.D * -.5 + .3, 1.75, 2.4]],
@@ -43,19 +44,21 @@ export function under(ox, oy, oz, dx, dy, dz, max) {
 export class Brollies {
   constructor(scene, inner) {
     this.inner = inner; const m = material({ COLONLY: 1 }); [this.cloth, this.ring, this.pole] = [cloth(), ring(), pole()].map(g => { const o = new THREE.InstancedMesh(g, m, MAX); o.count = 0; o.frustumCulled = false; o.setColorAt(0, C.set('#fff')); scene.add(o); return o; });
-    this.t = 0; this.wet = 0; this.up = new Map();
+    // the shade under them by day: a round, one meter up and one meter wide, that nobody sees except as a shadow
+    { const g = new GB(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, b = (i + 1) / 16 * TAU; g.quad([0, 1, 0], [Math.cos(b), .94, Math.sin(b)], [Math.cos(a), .94, Math.sin(a)], [0, 1, 0], undefined, [1, 1, 1]); } this.shade = new THREE.InstancedMesh(g.build(), new THREE.MeshBasicMaterial({ visible: false }), MAX); this.shade.count = 0; this.shade.frustumCulled = false; scene.add(this.shade); cast(this.shade); }
+    this.t = 0; this.wet = 0; this.dry = U.uSun.value > .4 ? 1 : 0; this.up = new Map();
   }
   /** those of one place, in the world */
-  of(R) { return R.brolly ||= (AT[R.key]?.(R) || []).map(([a, b, r, h], i) => { const l = R.w / 2 + a, d = -R.D / 2 + b, n = Math.abs(Math.round(R.x * 7 + R.z * 13)) + i * 3; return { x: R.x + R.tx * l + R.nx * d, z: R.z + R.tz * l + R.nz * d, y: R.fy, r, h, n, o: this.wet, w: (n % 17) / 17 }; }); }
+  of(R) { return R.brolly ||= (AT[R.key]?.(R) || []).map(([a, b, r, h], i) => { const l = R.w / 2 + a, d = -R.D / 2 + b, n = Math.abs(Math.round(R.x * 7 + R.z * 13)) + i * 3; return { x: R.x + R.tx * l + R.nx * d, z: R.z + R.tz * l + R.nz * d, y: R.fy, r, h, n, o: this.wet || this.dry ? 1 : 0, w: (n % 17) / 17 }; }); }
   step(dt) {
-    this.t += dt; const W = U.uWind.value, rain = env.rain; if (rain > .2) this.wet = 1; else if (rain < .07) this.wet = 0; let n = 0; UP.length = 0;
+    this.t += dt; const W = U.uWind.value, rain = env.rain; if (rain > .2) this.wet = 1; else if (rain < .07) this.wet = 0; if (U.uSun.value > .4) this.dry = 1; else if (U.uSun.value < .25) this.dry = 0; const want = this.wet || this.dry ? 1 : 0; let n = 0; UP.length = 0;
     for (const R of this.inner.live) { if (!AT[R.key] || R.b?.ship) continue; for (const p of this.of(R)) {
-      if (n >= MAX) break; const go = this.wet ? 1 : 0; if (p.o !== go) { if ((p.lag = (p.lag ?? .4 + p.w * 5) - dt) <= 0) p.o = clamp(p.o + (go ? 1 : -1) * dt / .95, 0, 1); } else p.lag = undefined;
+      if (n >= MAX) break; const go = want; if (p.o !== go) { if ((p.lag = (p.lag ?? .4 + p.w * 5) - dt) <= 0) p.o = clamp(p.o + (go ? 1 : -1) * dt / .95, 0, 1); } else p.lag = undefined;
       if (p.o > .3) UP.push(p);
-      const e = p.o >= 1 ? 1 : p.o <= 0 ? 0 : this.wet ? ease(p.o) : p.o * p.o * (3 - 2 * p.o), s = lerp(.13, p.r, e), q = this.t * 1.6 + p.n, k = W.w * .05 * (.3 + .7 * e); // folded, the cloth hangs down along the pole
+      const e = p.o >= 1 ? 1 : p.o <= 0 ? 0 : want ? ease(p.o) : p.o * p.o * (3 - 2 * p.o), s = lerp(.13, p.r, e), q = this.t * 1.6 + p.n, k = W.w * .05 * (.3 + .7 * e); // folded, the cloth hangs down along the pole
       const [hue, neon] = HUE[p.n % HUE.length]; D.position.set(p.x, p.y, p.z); D.rotation.set(0, 0, 0); D.scale.set(1, p.h + .06, 1); D.updateMatrix(); this.pole.setMatrixAt(n, D.matrix); this.pole.setColorAt(n, C.set('#fff'));
-      D.position.y = p.y + p.h + .03 - (1 - e) * .02; D.rotation.set(Math.sin(q) * k + W.z * k, p.n * .7, Math.cos(q * .83) * k - W.x * k); D.scale.set(s, lerp(3.3, 1.25, e), s); D.updateMatrix(); this.cloth.setMatrixAt(n, D.matrix); this.cloth.setColorAt(n, C.set(hue)); this.ring.setMatrixAt(n, D.matrix); this.ring.setColorAt(n, C.set(neon).multiplyScalar(.04 + .96 * clamp(p.o * 1.4 - .4, 0, 1))); n++;
+      D.position.y = p.y + p.h + .03 - (1 - e) * .02; D.rotation.set(Math.sin(q) * k + W.z * k, p.n * .7, Math.cos(q * .83) * k - W.x * k); D.scale.set(s, lerp(3.3, 1.25, e), s); D.updateMatrix(); this.cloth.setMatrixAt(n, D.matrix); this.cloth.setColorAt(n, C.set(hue)); this.ring.setMatrixAt(n, D.matrix); D.position.y = p.y + .028; D.rotation.set(0, 0, 0); D.scale.set(s, p.h, s); D.updateMatrix(); this.shade.setMatrixAt(n, D.matrix); this.ring.setColorAt(n, C.set(neon).multiplyScalar(.04 + .96 * clamp(p.o * 1.4 - .4, 0, 1))); n++;
     } }
-    for (const m of [this.cloth, this.ring, this.pole]) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
+    for (const m of [this.cloth, this.ring, this.pole]) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; } this.shade.count = n; this.shade.visible = n > 0 && U.uSun.value > .25; this.shade.instanceMatrix.needsUpdate = true;
   }
 }

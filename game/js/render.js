@@ -4,6 +4,7 @@ import { CARE, MIRROR } from './lean.js';
 import { THREE, lerp, clamp, smooth, col } from './core.js';
 import * as POSE from './pose.js';
 import { PANO } from './pano.js';
+import { WINL, winU } from './winlight.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const U = {
@@ -34,7 +35,7 @@ uniform float uKey,uRim; // people never go quite black: the darker it is where 
 #endif
 #ifdef INDOOR
 uniform vec3 uRc,uRa,uRn,uRm; uniform float uRo; uniform vec4 uAir; uniform mat4 uAirM; uniform float uAirW;
-${AIRY}#endif
+${AIRY}${WINL}#endif
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 ${SEAM}
 float hg(vec3 p){float k=clamp((1.-length(p.xz-uHill.xy)/uHill.z)*1.1494,0.,1.);return p.y-uHill.w*k*(.55+.45*k*(3.-2.*k));} // height over the street, or over the side of the hill (baseH in plan.js)
@@ -50,6 +51,7 @@ vec3 lightAt(vec3 p,vec3 n,float ao){
   #ifdef INDOOR
   vec3 li=(uRa*(.75+.25*n.y)+uRc*(.42+.58*max(n.y*.7+n.z*.2+.25,0.))+uRn*(.5+.5*n.x)+uRm*(.5-.5*n.x))*mix(.2,1.,uRo);
   float lm=max(dot(li,vec3(.3,.55,.15)),.001),le=max(lm-.5,0.); li*=(min(lm,.5)+le/(1.+le*1.9))/lm; // the brightest rooms don't wash a face out to white
+  if(uWk>.5||uTq.w>.001){ vec3 Q=(uAirM*vec4(p,1.)).xyz; mat3 A=mat3(uAirM); vec3 m=A*n; if(uWk>.5)li+=through(Q,m,A*uSD,p)*.8; if(uTq.w>.001)li+=beam(Q,m)*.8; } // what comes in through the window falls on people too
   if(uAir.w*uSun<.004)return li;
   { vec2 s=sunny(p,n); s.x*=airy((uAirM*vec4(p,1.)).xyz,mat3(uAirM)*uSD,uAirW,uAir.xyz); vec3 l=mix(uAB,uAT,n.y*.5+.5)*vec3(1.07,.99,.84)+uSC*vec3(1.,.95,.86)*(.05+.13*s.y)*(.8+.2*n.y)+uSC*max(dot(n,uSD),0.)*s.x; float m=max(l.r,max(l.g,l.b)); if(m>.9)l*=(.9+(m-.9)/(1.+(m-.9)*.55))/m; return mix(li,l,uSun*uAir.w); } // an open deck, by day
   #endif
@@ -76,6 +78,10 @@ vec3 fogged(vec3 c,vec3 p){
   return mix(c,g,f);
 }`;
 
+/** a picture seen from so close that its dots are bigger than the screen's. Between four dots there's a lightest and a darkest, and wherever they're far apart the way from one to the other gets shorter: an edge stays an edge, and it keeps its curve. From further off it's the plain picture */
+export const CRISP = /* glsl */`vec4 crisp(sampler2D s,vec2 uv){ vec2 z=vec2(textureSize(s,0)),q=uv*z,f=fwidth(q); float m=max(f.x,f.y); if(m>.75)return texture2D(s,uv); vec2 i=floor(q-.5),t=q-.5-i; t=t*t*(3.-2.*t); ivec2 o=ivec2(mod(i,z)),e=ivec2(mod(i+1.,z));
+vec4 a=texelFetch(s,o,0),b=texelFetch(s,ivec2(e.x,o.y),0),c=texelFetch(s,ivec2(o.x,e.y),0),d=texelFetch(s,e,0),v=mix(mix(a,b,t.x),mix(c,d,t.x),t.y),l=min(min(a,b),min(c,d)),r=max(max(max(a,b),max(c,d))-l,vec4(1e-4));
+float w=max(m*.8,.16); vec4 u=clamp(((v-l)/r-.5)/(2.*w)+.5,0.,1.); return mix(v,l+r*u*u*(3.-2.*u),smoothstep(.05,.16,max(r.x,max(r.y,r.z)))*smoothstep(.75,.4,m)); }`;
 export const VERT = /* glsl */`
 #ifdef CAST
 uniform vec3 uLP[8],uSD;uniform float uLR,uDayS,uSunK;uniform sampler2D uSunS;uniform vec4 uLMR;varying vec2 vS;
@@ -205,6 +211,9 @@ vec3 rooms(vec2 q,vec3 n,vec3 v,float h,float h2){
   return wall*.78*dim;
 }
 #endif
+#ifndef COLONLY
+${CRISP}
+#endif
 #if !defined(FACADE)&&!defined(COLONLY)&&!defined(LEAF)
 float vnoise(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y);}
 /* what a landmark's wall is made of, drawn from where it stands. 5: cut stone in courses, 6: brick, 8: cast concrete. land.js has the names */
@@ -223,8 +232,8 @@ void main(){
   vec3 n=normalize(vN); vec3 a=vC.rgb; vec3 e=vec3(0.);
   float ao=mix(.5,1.,smoothstep(0.,7.,vW.y));
   #ifdef FACADE
-    a*=texture2D(map,vUv).rgb;
-    float m=texture2D(emap,vUv).r;
+    a*=crisp(map,vUv).rgb;
+    float m=crisp(emap,vUv).r;
     vec2 cell=floor(vUv*24.);
     float h=h21(cell+vX.x*17.3), h2=h21(cell*1.7+vX.x*5.1);
     float ratio=vX.y*(1.-uLate*.82);
@@ -241,9 +250,13 @@ void main(){
     vec3 c=a*L; c=mix(c,sky,fr*smoothstep(.02,.4,m)*(1.-lit*uNight*.7));
   #else
     #ifndef COLONLY
-      vec4 t=texture2D(map,vUv);
       #ifdef LEAF
-        { vec2 q=vUv*uTS,x=dFdx(q),y=dFdy(q); if(t.a*(1.+max(0.,.5*log2(max(dot(x,x),dot(y,y))))*.3)<.45)discard; float d=distance(cameraPosition,vW); if(d<3.3&&h21(floor(gl_FragCoord.xy))>smoothstep(1.3,3.3,d))discard; } // far off, a leaf is less than a pixel: keep as much of the crown as there was
+      vec4 t=texture2D(map,vUv);
+      #else
+      vec4 t=crisp(map,vUv);
+      #endif
+      #ifdef LEAF
+        { vec2 q=vUv*uTS,x=dFdx(q),y=dFdy(q); if(t.a*(1.+max(0.,.5*log2(max(dot(x,x),dot(y,y))))*.3)<.45)discard; float d=distance(cameraPosition,vW); if(d<3.3&&vW.y>2.75&&h21(floor(gl_FragCoord.xy))>smoothstep(1.3,3.3,d))discard; } // far off, a leaf is less than a pixel: keep as much of the crown as there was
       #else
       if(t.a<.35)discard;
       #endif
@@ -301,7 +314,7 @@ export function material(opts = {}) {
   const u = { ...U };
   if (opts.map) u.map = { value: opts.map };
   if (opts.emap) u.emap = { value: opts.emap };
-  if (opts.INDOOR) Object.assign(u, { uAir: { value: new THREE.Vector4() }, uAirM: { value: new THREE.Matrix4() }, uAirW: { value: 1 } });
+  if (opts.INDOOR) Object.assign(u, { uAir: { value: new THREE.Vector4() }, uAirM: { value: new THREE.Matrix4() }, uAirW: { value: 1 }, ...winU() });
   if (opts.SHINE) u.uLamp = { value: opts.lamp ?? 1 };
   return new THREE.ShaderMaterial({ defines, uniforms: u, vertexShader: VERT, fragmentShader: FRAG, side: opts.side ?? THREE.FrontSide });
 }
@@ -355,7 +368,7 @@ export function groundMaterial(decals) {
             float by=fract(q.y/8.)*8.,f1=clamp(min(by,1.-by)/fq.y+.5,0.,1.),w=vX.y>1.5?length(p-vec2(-706.0,6.0))-39.:p.x+357.,t=vX.y>1.5?atan(p.y-(6.0),p.x-(-706.0))*9.:p.y*.2;
             a*=1.-.34*mix(f1,.125,smoothstep(.35,.9,fq.y));
             float s1=abs(w+1.6*sin(t)),s2=abs(w-1.6*sin(t)),fw=max(length(fp),.001),k1=min(1.,.8/fw),r1=clamp((.4-s1)/fw+.5,0.,1.)*k1,r2=clamp((.4-s2)/fw+.5,0.,1.)*k1; vec2 sq=p*7.; float gr=mix(1.,.72+.5*h21(floor(sq)),cel(fp*7.));
-            a*=mix(1.,.84+.32*h21(floor(q)+7.),cel(fq))*(.9+.2*n1); if(vX.y>1.5){ float rg=(w+39.)/13.,fr=fwidth(rg); a*=1.-.36*clamp((.09-abs(fract(rg)-.5))/max(fr,1e-4)+.5,0.,1.)*min(1.,.18/max(fr,1e-4)); }
+            a*=mix(1.,.84+.32*h21(floor(q)+7.),cel(fq))*(.9+.2*n1); if(vX.y>1.5){ float rg=(w+39.)/13.,fr=fwidth(rg); { float id=mod(floor(rg+.5),4.); vec3 st=id<.5?vec3(1.16,.94,.76):id<1.5?vec3(1.):id<2.5?vec3(1.14,.86,.80):vec3(.80,.98,.93); a*=mix(st,vec3(1.025,.945,.873),smoothstep(.25,.8,fr)); } /* sandstone, granite and green slate, one ring after the other: they change under the dark row */ a*=1.-.36*clamp((.09-abs(fract(rg)-.5))/max(fr,1e-4)+.5,0.,1.)*min(1.,.18/max(fr,1e-4)); }
             a=mix(a,vec3(.25,.085,.05)*gr,r2*.9); a=mix(a,vec3(.03,.10,.125)*gr,r1*.92);
             float d1=length(vec2(s1,(fract(t*.7958)-.5)*(vX.y>1.5?5.5:6.28))),d2=length(vec2(s2,(fract(t*.7958+.5)-.5)*(vX.y>1.5?5.5:6.28))),ks=min(1.,.16/fw)*uNight; em=(vec3(.1,1.,.85)*(smoothstep(.09+fw*.6,.05,d1)*3.+.07*exp(-d1*2.6))+vec3(1.,.28,.6)*(smoothstep(.09+fw*.6,.05,d2)*3.+.07*exp(-d2*2.6)))*ks; }
         }

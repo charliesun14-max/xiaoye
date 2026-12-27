@@ -3,7 +3,8 @@
 import { pack, CARE } from './lean.js';
 import { THREE, GB, M, col, mul, UVW, TAU, rng, clamp, lerp, shape } from './core.js';
 import { posture, looks, model, add, headOf, handOf } from './patrons.js';
-import { U, SEAM, AIRY } from './render.js';
+import { U, SEAM, AIRY, CRISP } from './render.js';
+import { WINL, winU, windows } from './winlight.js';
 import { palette, grade, holo, drone, mural, abroad, blades, fans, overhead } from './neon.js';
 import { CITY } from './where.js';
 
@@ -43,12 +44,15 @@ uniform sampler2D map,uLM,uSunS; uniform vec4 uLMR,uAir; uniform vec3 uSC,uAT,uA
 uniform vec3 uSz,uLc,uAm,uWc,uNa,uNb; uniform vec3 uNk; uniform vec4 uLn; uniform vec4 uBx[${MAXB}]; uniform int uBn; uniform float uOn,uTime,uNight; uniform vec4 uOp,uSg,uSp;
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 ${SEAM}
+${CRISP}
+uniform vec3 uSD; uniform vec2 uDm;
+${WINL}
 vec3 lamp(vec2 xz){vec3 l=texture2D(uLM,(xz-uLMR.xy)*uLMR.zw).rgb;l*=l*4.6;return l/(1.+l*.42);}
 ${AIRY}
 vec2 sunAt(vec3 p){vec2 e=texture2D(uSunS,(p.xz-uLMR.xy)*uLMR.zw).rg;e=60.*e/(1.002-e)-p.y-.12-max(p.y,0.)*.012;vec2 s=1.-smoothstep(vec2(.1),vec2(.9),e),b=exp(-max(e,0.)/26.);return vec2(mix(s.g,s.r,uSunK),mix(b.g,b.r,uSunK));}
 vec3 lightPos(float i,float j){return vec3(uSz.x*(i+.5)/uLn.x,uSz.z-.1,-uSz.y*(j+.5)/uLn.y);}
 void main(){
-  vec4 t=texture2D(map,vUv); if(t.a<.4||vX.x<0.&&h21(floor(gl_FragCoord.xy)*.37)<-vX.x-.0002)discard;
+  vec4 t=crisp(map,vUv); if(t.a<.4||vX.x<0.&&h21(floor(gl_FragCoord.xy)*.37)<-vX.x-.0002)discard;
   vec3 n=normalize(vN),v=normalize(vV),a=vC.rgb*t.rgb,P=vP,fP=fwidth(vP); float k=vX.x, gl=0.;
   float detail=smoothstep(26.,6.,length(vV));
   if(k==1.){ float f=vX.y; vec2 q=P.xz,fq=fP.xz; gl=.5;
@@ -77,8 +81,8 @@ void main(){
   float ao=1.; if(abs(n.x)<.5)ao*=mix(.6,1.,smoothstep(0.,.8,min(sd.x,sd.y))); if(abs(n.z)<.5)ao*=mix(.6,1.,smoothstep(0.,.8,min(sd.z,sd.w))); if(abs(n.y)<.5)ao*=mix(.62,1.,smoothstep(-.05,.6,P.y))*mix(.75,1.,smoothstep(0.,.5,uSz.z-P.y));
   if(k==1.){ float s=9.; for(int i=0;i<uBn;i++){ vec2 q=max(abs(P.xz-uBx[i].xy)-uBx[i].zw,0.); s=min(s,length(q)); } ao*=mix(.36,1.,smoothstep(-.02,.5,s)); }
   L*=ao; float dy=uAir.w*uSun; if(dy>.004){ vec2 s=sunAt(vW); s.x*=airy(P,vS,uSz.x,uAir.xyz); vec3 l=(mix(uAB,uAT,n.y*.5+.5)*vec3(1.07,.99,.84)+uSC*vec3(1.,.95,.86)*(.05+.13*s.y)*(.8+.2*n.y))*ao+uSC*max(dot(n,vS),0.)*s.x; float m=max(l.r,max(l.g,l.b)); if(m>.9)l*=(.9+(m-.9)/(1.+(m-.9)*.55))/m; L=mix(L,l,dy); if(uAirG>1.&&!(vC.a<-.5||k==0.&&vX.y>=1.&&(vX.y<3.||vX.y>=4.&&vX.y<5.||vX.y>=8.))){ float g=dot(a,vec3(.3,.55,.15)); a=mix(a,min(mix(vec3(g),a,.86)*uAirG+.022,vec3(.92)),dy); } } // out of doors, by day
-  vec3 st=lamp(vW.xz+vec2(0.))*uNight*.4*smoothstep(3.,0.,-P.z)*(.35+.65*max(n.z,0.)+.3*max(n.y,0.)); L=L*mix(.2,1.,uOn)+st*ao; if(uSg.w>0.){ vec3 sd1=vec3(clamp(P.x,uSp.x-uSp.z*.55,uSp.x+uSp.z*.55),uSp.y,uSp.w)-P; float sq=dot(sd1,sd1); sd1/=sqrt(sq); L+=uSg.rgb*(max(dot(n,sd1),0.)*.85+.12)/(1.+sq*uSg.w)*mix(.6,1.,ao); }
-  vec3 c=a*L*mix(1.,.35,clamp(vC.a,0.,1.));
+  vec3 st=lamp(vW.xz+vec2(0.))*uNight*.4*smoothstep(3.,0.,-P.z)*(.35+.65*max(n.z,0.)+.3*max(n.y,0.)); L=L*mix(uDm.y,1.,uOn)+st*ao; vec3 wnl=vec3(0.); if(uWk>.5){ wnl=through(P,n,vS,vW)*mix(.7,1.,ao); L+=wnl; } if(uTq.w>.001)L+=beam(P,n); if(uSg.w>0.){ vec3 sd1=vec3(clamp(P.x,uSp.x-uSp.z*.55,uSp.x+uSp.z*.55),uSp.y,uSp.w)-P; float sq=dot(sd1,sd1); sd1/=sqrt(sq); L+=uSg.rgb*(max(dot(n,sd1),0.)*.85+.12)/(1.+sq*uSg.w)*mix(.6,1.,ao); }
+  vec3 c=a*L*mix(1.,.35,clamp(vC.a,0.,1.))+wnl*.06; /* even a black floor shows a patch of sun */
   if(vC.a<-.5||k==0.&&vX.y>=1.&&(vX.y<3.||vX.y>=4.&&vX.y<5.||vX.y>=8.)){ // people: skin, hair and cloth
     float sk=vC.a<-.5&&vC.a>-1.5?1.:0.,hr=vC.a<-1.5?1.:0.,cl=1.-max(sk,hr),d=max(dot(n,v),0.),lum=dot(L,vec3(.34,.5,.16)); vec3 h=normalize(v+vec3(.25,1.1,.15)),T=normalize(vec3(-n.x*n.y,1.-n.y*n.y+.001,-n.z*n.y)); float th=dot(T,h);
     c+=sk*(a*vec3(.20,.055,.03)*lum*(1.-d*.6)+L*.05*pow(max(dot(n,h),0.),22.))+hr*L*(a*1.4+.045)*pow(max(0.,1.-th*th),26.)*.9;
@@ -87,12 +91,12 @@ void main(){
     if(k==1.&&r.y>.01){ vec3 q=P+r*((uSz.z-P.y)/r.y); float g=0.; for(int i=0;i<int(uLn.x);i++)for(int j=0;j<int(uLn.y);j++){ vec3 l=lightPos(float(i),float(j)); vec2 w=max(abs(q.xz-l.xz)-vec2(.55,.09),0.); g+=exp(-length(w)*mix(9.,3.5,smoothstep(1.,6.,length(vV)))); } if(q.z>0.)R=st*1.4; R+=uLc*g*1.5; }
     if(uNk.x>0.&&k!=5.){ vec3 iv=1./(abs(r)+1e-4),hd=vec3(r.x>0.?uSz.x-P.x:P.x,0.,r.z>0.?-P.z:P.z+uSz.y); float tx=hd.x*iv.x,tz=hd.z*iv.z,tt=min(tx,tz),hy=P.y+r.y*tt; float op=tx<tz?(r.x>0.?uOp.y:uOp.x):(r.z>0.?uOp.z:uOp.w); if(op<.5&&hy<uSz.z+.2&&hy>-.2){ float w=1.+tt*.25; R+=(uNb*exp(-abs(hy-uSz.z+.06)*7./w)+uNa*exp(-abs(hy-.1)*7./w)+uNa*uNk.z*exp(-abs(hy-1.15)*9./w))*3.2; } }
     if(k==2.)R=R*.6+uWc*(.4+.6*smoothstep(-.2,.9,r.y))+uLc*sp*3.;
-    c+=mix(R,uHor*.7,dy)*F*mix(.2,1.,uOn)*ao; if(k==2.)c+=uLc*sp*.25*uOn; }
+    vec3 gi=uWk>.5&&k!=5.?glint(P,r):vec3(0.); c+=(mix(R,uHor*.7,dy)*mix(uDm.y,1.,uOn)+gi)*F*ao; if(k==2.)c+=uLc*sp*.25*uOn; }
   if(dy>.004){ float m=max(c.r,max(c.g,c.b)); if(m>.62)c*=mix(1.,(.62+(m-.62)/(1.+(m-.62)*2.2))/m,dy); } // white in the sun is white, not a lamp
   vec3 em=vC.rgb*t.rgb*max(vC.a,0.)*(1.-.45*dy);
   if(uNk.x>0.){ if(k==1.){ float fw=max(fP.x,fP.z); em+=uNa*(ln(wl-.34,.013,fw)*.9+exp(-abs(wl-.34)*22.)*.07); if(wl>1.6)em+=mix(uNb,uNa,step(.5,fract((wl-2.2)*.227)))*ln(mod(wl-1.1,2.2)-1.1,.014,fw)*.5*step(5.,min(uSz.x,uSz.y)); } if(k==6.){ float u=(abs(n.x)>.5?P.z:P.x); float c=floor(u/1.2),q=seam(vec2(u/1.2,.5),.007,vec2((fP.x+fP.z)/1.2,1e-4)); float h=h21(vec2(c,floor(uSz.x*9.))); em+=mix(uNa,uNb,step(.5,h))*q*(.05+.9*smoothstep(.0,.25,.25-abs(fract(P.y*.3-uTime*.22*(.6+h)+h)-.5)))*detail; } }
   if(k==3.){ float tt=floor(uTime*.7+vX.y*9.); em*=.75+.35*h21(vec2(tt,vX.y*7.))+.06*sin(P.y*220.); }
-  c+=em*mix(.12,1.,max(uOn,step(2.9,vC.a)*0.));
+  c+=em*mix(uDm.x,1.,max(uOn,step(2.9,vC.a)*0.));
   gl_FragColor=vec4(c,k==1.?1.-.5*gl*(.3+.7*uOn):1.);
 }`;
 let smap = null; export const setRoomMap = t => { smap = t; };
@@ -102,7 +106,7 @@ ${AIRY}
 void main(){ vec3 s=vS/max(vS.y,.3),q=vec3(vP.x-s.x*vP.y,.02,vP.z-s.z*vP.y); if(vP.y<.003||q.x<.02-uMar||q.z>uMar-.02||q.x>uSz.x-.02+uMar||q.z<.02-uSz.y-uMar||texture2D(map,vUv).a<.4)discard; vec2 e=texture2D(uSunS,(vW.xz-uLMR.xy)*uLMR.zw).rg; e=1.-smoothstep(vec2(.2),vec2(1.4),60.*e/(1.002-e)-vW.y-max(vW.y,0.)*.012);
   float a=.52*uSun*(1.-uRain*.9)*mix(e.g,e.r,uSunK)*airy(q,vS,uSz.x,uMar>0.?vec3(-99.,-99.,0.):uAir.xyz)*(1.-.35*clamp(vP.y/5.,0.,1.)); if(a<.012)discard; gl_FragColor=vec4(0.,0.,.012,a); }`;
 const fallMat = (u, mar) => new THREE.ShaderMaterial({ defines: { FALL: 1 }, vertexShader: VERT, fragmentShader: FALLEN, uniforms: { ...u, uMar: { value: mar } }, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp });
-const roomMat = R => new THREE.ShaderMaterial({ polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -12, vertexShader: VERT, fragmentShader: FRAG, uniforms: { map: { value: smap }, uLM: U.uLM, uLMR: U.uLMR, uTime: U.uTime, uSun: U.uSun, uSunS: U.uSunS, uSunK: U.uSunK, uSD: U.uSD, uSC: U.uSC, uAT: U.uAT, uAB: U.uAB, uHor: U.uHor, uRain: U.uRain, uAir: { value: new THREE.Vector4() }, uAirM: { value: new THREE.Matrix4() }, uAirW: { value: R.w }, uAirG: { value: 1 }, uMo: { value: [0, 0, 0, 0, 0, 0] }, uNight: U.uNight, uSz: { value: new THREE.Vector3(R.w, R.D, R.H || H) }, uLc: { value: new THREE.Vector3(1, 1, 1) }, uAm: { value: new THREE.Vector3(.3, .3, .3) }, uWc: { value: new THREE.Vector3(1, 1, 1) }, uNa: { value: new THREE.Vector3() }, uNb: { value: new THREE.Vector3() }, uNk: { value: new THREE.Vector3() }, uLn: { value: new THREE.Vector4(2, 2, 1, .25) }, uBx: { value: Array.from({ length: MAXB }, () => new THREE.Vector4()) }, uBn: { value: 0 }, uOn: { value: 1 }, uOp: { value: new THREE.Vector4() }, uSt: { value: R.street || R.big ? 1 : 0 }, uSg: { value: new THREE.Vector4() }, uSp: { value: new THREE.Vector4() }, uDk: { value: 0 }, uTk: { value: new THREE.Vector3() }, uPp: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uPn: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) } } });
+const roomMat = R => new THREE.ShaderMaterial({ polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -12, vertexShader: VERT, fragmentShader: FRAG, uniforms: { map: { value: smap }, uLM: U.uLM, uLMR: U.uLMR, uTime: U.uTime, uSun: U.uSun, uSunS: U.uSunS, uSunK: U.uSunK, uSD: U.uSD, uSC: U.uSC, uAT: U.uAT, uAB: U.uAB, uHor: U.uHor, uRain: U.uRain, uAir: { value: new THREE.Vector4() }, uAirM: { value: new THREE.Matrix4() }, uAirW: { value: R.w }, uAirG: { value: 1 }, uMo: { value: [0, 0, 0, 0, 0, 0] }, uNight: U.uNight, uSz: { value: new THREE.Vector3(R.w, R.D, R.H || H) }, uLc: { value: new THREE.Vector3(1, 1, 1) }, uAm: { value: new THREE.Vector3(.3, .3, .3) }, uWc: { value: new THREE.Vector3(1, 1, 1) }, uNa: { value: new THREE.Vector3() }, uNb: { value: new THREE.Vector3() }, uNk: { value: new THREE.Vector3() }, uLn: { value: new THREE.Vector4(2, 2, 1, .25) }, uBx: { value: Array.from({ length: MAXB }, () => new THREE.Vector4()) }, uBn: { value: 0 }, uOn: { value: 1 }, uOp: { value: new THREE.Vector4() }, uSt: { value: R.street || R.big ? 1 : 0 }, ...winU(), uDm: { value: new THREE.Vector2(.12, .2) }, uSg: { value: new THREE.Vector4() }, uSp: { value: new THREE.Vector4() }, uDk: { value: 0 }, uTk: { value: new THREE.Vector3() }, uPp: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uPn: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) } } });
 let gmat; const glassMat = () => gmat ||= new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, uniforms: { uHor: U.uHor, uZen: U.uZen, uNight: U.uNight, uLM: U.uLM, uLMR: U.uLMR },
   vertexShader: 'varying vec3 vW,vN,vP;void main(){vP=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*w;}',
@@ -117,12 +121,12 @@ export const STEEL = '#b9c2c6', DARK = '#2a2b30';
 const GLOW = new Set('mall sky ktv claw arcade bar lounge netcafe dance bowling cinema planet aquarium studio radio server watchroom boutique record tarot stair platform cues'.split(' '));
 export class Kit extends GB {
   constructor(R, sheet) {
-    super(); Object.assign(this, { R, w: R.w, D: R.D, H: R.H || H, r: rng(R.seed), S: sheet, glass: new GB(), boxes: [], acts: [], doors: [], steam: [], keep: null, light: { nx: 2, nz: 2, k: 1.5, f: .25, c: '#fff' }, am: '#4a4640', wc: '#888', cats: [], people: [], bays: [] });
+    super(); Object.assign(this, { R, w: R.w, D: R.D, H: R.H || H, r: rng(R.seed), S: sheet, glass: new GB(), boxes: [], acts: [], doors: [], steam: [], keep: null, light: { nx: 2, nz: 2, k: 1.5, f: .25, c: '#fff' }, am: '#4a4640', wc: '#888', cats: [], people: [], bays: [], panes: [] });
     this.neo = !(R.street || R.open || R.bare) || !!R.neon; this.lux = !!(R.b?.ship || R.b?.grand) && this.neo; this.lit = !!R.b?.ship && !this.neo && !R.street && !R.sky; this.P = palette(R); if (this.neo && CITY !== 'taipei' && !GLOW.has(R.key) && !R.b?.hub && !R.b?.ship && !R.b?.grand) { this.town = CITY; this.P = abroad(this.P, CITY); } this.skip = []; this.open = {}; for (const f of R.fronts) this.open[f.side] = 1;
   }
   // ---- placing things
   at(x, y, z, yaw, fn) {
-    const s = this.v, g = this.glass, gs = g.v, L = ['boxes', 'acts', 'doors', 'steam', 'cats', 'people', 'bays'].map(k => this[k].length), k0 = this.keep, q = fn();
+    const s = this.v, g = this.glass, gs = g.v, L = ['boxes', 'acts', 'doors', 'steam', 'cats', 'people', 'bays'].map(k => this[k].length), k0 = this.keep; this.dp = (this.dp || 0) + 1; const q = fn(); this.dp--;
     const c = Math.cos(yaw), n = Math.sin(yaw), T = (a, b) => [x + a * c + b * n, z - a * n + b * c];
     for (const [G, from] of [[this, s], [g, gs]]) for (let i = from; i < G.v; i++) { const j = i * 3; let t = T(G.p[j], G.p[j + 2]); G.p[j] = t[0]; G.p[j + 1] += y; G.p[j + 2] = t[1]; const a = G.n[j], b = G.n[j + 2]; G.n[j] = a * c + b * n; G.n[j + 2] = -a * n + b * c; if (G.x[i * 2 + 1] >= 3 && G.x[i * 2 + 1] < 4 && G.x[i * 2] !== FLOOR) { t = T(G.u[i * 2], G.u[i * 2 + 1]); G.u[i * 2] = t[0]; G.u[i * 2 + 1] = t[1]; } }
     const ac = Math.abs(c), an = Math.abs(n); for (let i = L[0]; i < this.boxes.length; i++) { const b = this.boxes[i], t = T(b.x, b.z), hx = b.hx; b.x = t[0]; b.z = t[1]; b.hx = ac * hx + an * b.hz; b.hz = an * hx + ac * b.hz; b.y += y; }
@@ -130,7 +134,7 @@ export class Kit extends GB {
     if (this.keep && this.keep !== k0) { const t = T(this.keep.x, this.keep.z); this.keep.x = t[0]; this.keep.z = t[1]; this.keep.yaw += yaw; } return q;
   }
   /** run fn in a frame that starts at one end of a wall, x along it, z out into the room. returns false on a glass side */
-  along(side, fn, force) { if (this.open[side] && !force) return false; const { w, D } = this; if (side === 'B') this.at(0, 0, -D, 0, () => fn(w)); else if (side === 'L') this.at(0, 0, 0, PI / 2, () => fn(D)); else if (side === 'R') this.at(w, 0, -D, -PI / 2, () => fn(D)); else this.at(w, 0, 0, PI, () => fn(w)); return true; }
+  along(side, fn, force) { if (this.open[side] && !force) return false; const { w, D } = this; const s0 = this.side, d0 = this.sd; this.side = side; this.sd = (this.dp || 0) + 1; if (side === 'B') this.at(0, 0, -D, 0, () => fn(w)); else if (side === 'L') this.at(0, 0, 0, PI / 2, () => fn(D)); else if (side === 'R') this.at(w, 0, -D, -PI / 2, () => fn(D)); else this.at(w, 0, 0, PI, () => fn(w)); this.side = s0; this.sd = d0; return true; }
   mat(k, an, fn) { const o = this.ax; this.ax = [k, an]; const q = fn(); this.ax = o; return q; }
   sol(x, z, hx, hz, h = 1, y = 0) { this.boxes.push({ x, z, hx, hz, h, y }); }
   /** a lift shaft with a doorway in it, facing +z. the doors and the cabin are in lifts.js */
@@ -149,7 +153,7 @@ export class Kit extends GB {
   c(x, y, z, r, h, c, em = 0, seg = 10, r2 = r, k) { const o = this.ax; if (k !== undefined) this.ax = [k, 0]; this.cyl(x, y, y + h, z, r, r2, seg, typeof c === 'string' ? col(c) : c, em); this.ax = o; }
   s(x, y, z, r, c, em = 0, sy = 1, seg = 9) { this.ball(x, y, z, r, typeof c === 'string' ? col(c) : c, em, undefined, sy, seg); }
   /** a printed thing, facing +z */
-  pic(n, x, y, z, h, em = 0, w = 0, k = 0) { const uv = this.S.uv[n]; if (!uv) { console.warn('no picture', n); return; } w ||= h * this.S.asp[n]; this.wall({ x: x - w / 2, z, tx: 1, tz: 0, nx: 0, nz: 1 }, 0, w, y, y + h, 0, uv, [1, 1, 1], em, [k, .3]); }
+  pic(n, x, y, z, h, em = 0, w = 0, k = 0) { const uv = this.S.uv[n]; if (!uv) { console.warn('no picture', n); return; } if (z < .12 && this.dp === this.sd && y < 2.4 && y + h > .9 && this.R.win?.includes(this.side) && !/^m[A-Z]|menu|way/.test(n)) return; /* nobody hangs a picture on the window */ w ||= h * this.S.asp[n]; this.wall({ x: x - w / 2, z, tx: 1, tz: 0, nx: 0, nz: 1 }, 0, w, y, y + h, 0, uv, [1, 1, 1], em, [k, .3]); }
   /** strip of goods w wide, h tall */
   sign(t, x, y, z, w, h, em = .9) { const uv = this.S.sign(t); this.wall({ x: x - w / 2, z, tx: 1, tz: 0, nx: 0, nz: 1 }, 0, w, y, y + h, 0, uv, [1, 1, 1], em, [0, .3]); }
   row(n, x0, x1, y, z, h, em = 0, c = [1, 1, 1]) { const uv = this.S.uv[n], per = h * this.S.asp[n]; let x = x0; while (x < x1 - .02) { const q = Math.min(per, x1 - x), o = this.r() * (1 - q / per), W = uv[2] - uv[0]; this.wall({ x, z, tx: 1, tz: 0, nx: 0, nz: 1 }, 0, q, y, y + h, 0, [uv[0] + W * o, uv[1], uv[0] + W * (o + q / per), uv[3]], c, em, [0, 0]); x += q; } }
@@ -165,7 +169,7 @@ export class Kit extends GB {
   window(L, wc, y0 = .85, y1 = Math.min(2.45, this.H - .3)) {
     const f = { x: 0, z: 0, tx: 1, tz: 0, nx: 0, nz: 1 }, H = this.H, full = this.R.tall, a = full ? .05 : .35, b = L - a; if (full) { y0 = .12; y1 = H - .12; } if (b - a < .8) { this.wall(f, 0, L, 0, H, 0, UVW, wc, 0, [0, 0]); return; }
     this.wall(f, 0, L, 0, y0, 0, UVW, wc, 0, [0, 0]); this.wall(f, 0, L, y1, H, 0, UVW, wc, 0, [0, 0]); this.wall(f, 0, a, y0, y1, 0, UVW, wc, 0, [0, 0]); this.wall(f, b, L, y0, y1, 0, UVW, wc, 0, [0, 0]); this.b(L / 2, 0, .01, L, .08, .02, mul(wc, .55)); this.glass.wall(f, a, b, y0, y1, -.04, UVW, [1, 1, 1]);
-    const n = Math.max(1, Math.round((b - a) / 1.5)), fc = col('#8d9499'); for (let i = 0; i <= n; i++) this.box(f, lerp(a, b, i / n) - .03, lerp(a, b, i / n) + .03, y0, y1, -.07, .015, UVW, fc, 0, 'FLR'); this.box(f, a, b, y0 - .03, y0 + .03, -.07, .09, UVW, mul(wc, .92), 0, 'FTU'); this.box(f, a, b, y1 - .03, y1 + .03, -.07, .02, UVW, fc, 0, 'FU');
+    const n = Math.max(1, Math.round((b - a) / 1.5)), fc = col('#8d9499'), cu = !full && !this.R.bare ? (b - a) * .13 : 0; this.panes.push([this.side, a + cu, b - cu, y0, y1, a, (b - a) / n]); for (let i = 0; i <= n; i++) this.box(f, lerp(a, b, i / n) - .03, lerp(a, b, i / n) + .03, y0, y1, -.07, .015, UVW, fc, 0, 'FLR'); this.box(f, a, b, y0 - .03, y0 + .03, -.07, .09, UVW, mul(wc, .92), 0, 'FTU'); this.box(f, a, b, y1 - .03, y1 + .03, -.07, .02, UVW, fc, 0, 'FU');
     if (!full && !this.R.bare) { const cc = col(this.r.pick(['#d8cfc0', '#b8c4b0', '#c8a8a0', '#9fb0c0', '#e8dcc0'])); this.b(L / 2, y1 + .08, .1, b - a + .3, .025, .025, '#6a5a4a'); for (const [p, q] of [[a - .12, a + (b - a) * .13], [b - (b - a) * .13, b + .12]]) for (let x = p; x < q - .03; x += .075) this.cyl(x + .035, y0 - .35, y1 + .08, .1, .038, .034, 5, cc); }
   }
   lamps(nx, nz, k, c = '#fff8ec', am = '#5a564e', style = 'tube', f = .25) {
@@ -262,6 +266,7 @@ export class Kit extends GB {
   done() {
     this.finish(); const R = this.R, m = roomMat(R), u = m.uniforms, L = this.light, v = (o, c, k = 1) => { const q = Array.isArray(c) ? c : col(c); o.value.set(q[0] * k, q[1] * k, q[2] * k); };
     v(u.uLc, L.c); v(u.uAm, this.am, this.trace ? .62 : .82); v(u.uWc, this.wc); u.uLn.value.set(L.nx, L.nz, L.k * 1.32 / Math.sqrt(L.nx * L.nz), L.f); const fl = this.boxes.filter(b => b.y < .1 && b.h < 2.9 && Math.max(b.hx, b.hz) > .1).slice(0, MAXB); fl.forEach((b, i) => u.uBx.value[i].set(b.x, b.z, Math.max(.02, b.hx - .04), Math.max(.02, b.hz - .04))); u.uBn.value = fl.length; if (this.trace) { v(u.uNa, this.trace.a); v(u.uNb, this.trace.b); u.uNk.value.set(.8, this.wash || .1, 0); } if (this.neo) { v(u.uNa, this.P.a); v(u.uNb, this.P.b); const bg = clamp((Math.min(this.w, this.D) - 6) / 6, 0, 1); u.uNk.value.set(this.shelled ? this.lux ? .5 : 1.3 : 0, this.lux ? .07 : this.shelled ? .24 + bg * .16 : .5, this.lowL || 0); } const O = this.open; u.uOp.value.set(O.L ? 1 : 0, O.R ? 1 : 0, 1, O.B ? 1 : 0);
+    windows(u, this); u.uAirM.value.makeRotationY(R.yaw || 0).setPosition(R.x || 0, R.fy || 0, R.z || 0).invert();
     const g = new THREE.Group(), a = new THREE.Mesh(pack(this.build()), m); g.add(a); if (this.glass.v) { const q = new THREE.Mesh(pack(this.glass.build()), glassMat()); q.renderOrder = 4; q.layers.set(1); g.add(q); } g.userData.mat = m;
     const air = R.air || (R.sky ? [] : R.street && R.key !== 'xtent' ? /^xm(?!at$)|^xcart$/.test(R.key) ? [0, 0, 2.3] : [] : 0); // a tent has a roof and walls of its own
     if (air) { const [l = 0, r = 0, o = 0] = air; u.uAir.value.set(l, r, o, 1); if (this.neo) u.uAirG.value = 2.5; g.position.set(R.x, R.fy, R.z); g.rotation.y = R.yaw; g.updateMatrix(); u.uAirM.value.copy(g.matrix).invert(); if (!R.street || !CARE) { const s = g.fall = new THREE.Mesh(a.geometry, fallMat(u, R.street ? 3 : 0)); s.frustumCulled = false; s.renderOrder = 3; s.layers.set(1); s.visible = false; g.add(s); } } return g;

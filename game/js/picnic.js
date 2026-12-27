@@ -9,18 +9,18 @@ import { LIFE } from './life.js';
 import { yardAt } from './yardtext.js';
 
 const PI = Math.PI, SIT = .045, WARM = '#ffc88a';
-const lawn = (k, l = 1.05) => { k.lamps(1, 1, l, WARM, '#363a48', 'none', .14); k.wc = '#3a4438'; k.doors.push({ x: k.w / 2, z: 0, yaw: 0, hw: 0, L: k.w }); };
+export const lawn = (k, l = 1.05) => { k.lamps(1, 1, l, WARM, '#363a48', 'none', .14); k.wc = '#3a4438'; k.doors.push({ x: k.w / 2, z: 0, yaw: 0, hw: 0, L: k.w }); };
 /** a mat with a check or stripes woven into it, and an edge */
-const mat = (k, x, z, w, d, c, c2, check) => {
+export const mat = (k, x, z, w, d, c, c2, check) => {
   k.b(x, .006, z, w, .02, d, c); const n = Math.round(w / .34); for (let i = 0; i < n; i++) if (i % 2) k.b(x - w / 2 + (i + .5) * w / n, .02, z, w / n * .94, .0105, d - .06, c2);
   if (check) { const m = Math.round(d / .34); for (let i = 0; i < m; i++) if (i % 2) k.b(x, .02, z - d / 2 + (i + .5) * d / m, w - .06, .0155, d / m * .5, c2); } for (const s of [-1, 1]) { k.b(x, .02, z + s * (d / 2 - .02), w, .02, .04, c2); k.b(x + s * (w / 2 - .02), .02, z, .04, .02, d - .08, c2); }
 };
-const shoes = (k, x, z, n, r) => { for (let i = 0; i < n; i++) { const c = r.pick(['#e8e4da', '#2a2c34', '#b8483a', '#3a5a8a']); for (const s of [-1, 1]) k.at(x + i * .27 + s * .05, .006, z + r() * .04, (r() - .5) * .3, () => { k.b(0, 0, 0, .08, .05, .24, c); k.b(0, 0, 0, .088, .018, .25, '#f0ece2'); }); } };
-const can = (k, x, z, c, y = .036) => { k.c(x, y, z, .033, .115, c, 0, 10); k.c(x, y + .115, z, .029, .004, '#c8ccd0', 0, 10); };
+export const shoes = (k, x, z, n, r) => { for (let i = 0; i < n; i++) { const c = r.pick(['#e8e4da', '#2a2c34', '#b8483a', '#3a5a8a']); for (const s of [-1, 1]) k.at(x + i * .27 + s * .05, .006, z + r() * .04, (r() - .5) * .3, () => { k.b(0, 0, 0, .08, .05, .24, c); k.b(0, 0, 0, .088, .018, .25, '#f0ece2'); }); } };
+export const can = (k, x, z, c, y = .036) => { k.c(x, y, z, .033, .115, c, 0, 10); k.c(x, y + .115, z, .029, .004, '#c8ccd0', 0, 10); };
 /** a small lantern to stand on a mat */
-const lamp = (k, x, z, c = '#ffd9a0') => { k.c(x, .036, z, .06, .02, '#2a2c32', 0, 12); k.c(x, .056, z, .048, .13, c, 2.4, 12); k.c(x, .186, z, .06, .025, '#2a2c32', 0, 12, .03); };
+export const lamp = (k, x, z, c = '#ffd9a0') => { k.c(x, .036, z, .06, .02, '#2a2c32', 0, 12); k.c(x, .056, z, .048, .13, c, 2.4, 12); k.c(x, .186, z, .06, .025, '#2a2c32', 0, 12, .03); };
 const chicken = (k, x, z) => { k.b(x, .036, z, .3, .09, .24, '#e8b93a'); k.b(x, .126, z, .26, .004, .2, '#5a3420'); for (let i = 0; i < 9; i++) k.ball(x - .09 + (i % 3) * .09, .15 + (i % 2) * .012, z - .06 + (i / 3 | 0) * .06, .036, col(i % 2 ? '#b5642a' : '#c97a34'), 0, undefined, .8, 6); k.b(x + .02, .13, z - .19, .3, .2, .01, '#e8b93a'); };
-const cooler = (k, x, z, y, c = '#2f6fb0') => k.at(x, .006, z, y, () => { k.b(0, 0, 0, .52, .3, .32, c); k.b(0, .3, 0, .54, .06, .34, '#eef0f2'); k.b(0, .36, 0, .3, .02, .03, '#c8ccd0', 0, SHINY); });
+export const cooler = (k, x, z, y, c = '#2f6fb0') => k.at(x, .006, z, y, () => { k.b(0, 0, 0, .52, .3, .32, c); k.b(0, .3, 0, .54, .06, .34, '#eef0f2'); k.b(0, .36, 0, .3, .02, .03, '#c8ccd0', 0, SHINY); });
 
 Object.assign(DESIGN, {
   /** three from the same office, and one box of chicken */
