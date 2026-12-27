@@ -25,6 +25,7 @@ import './rooms_zap.js';
 import './rooms_pool.js';
 import { person } from './models.js';
 import { SPARE, trim, letGo } from './lean.js';
+import { U } from './render.js';
 
 const V = new THREE.Vector3();
 /** a room is made in this order: furniture, things to do, clutter, and then the mesh itself */
@@ -58,6 +59,7 @@ export class Interiors {
   duck(dt, F) { for (const R of this.live) { const B = R.built, u = B?.mat?.uniforms?.uDk; if (!u || !B.people.length) continue; const d = F ? Math.hypot(R.cx - F.x, R.cz - F.z) : 99, on = d < (R.street ? 34 : 22) && Math.abs((F.y ?? 0) - R.fy) < 4; B.fr = on ? 2.5 + (R.cx * 7 % 1 + 1) % 1 * 2 : Math.max(0, (B.fr || 0) - dt); const w = B.fr > 0 ? 1 : 0; if (u.value !== w) { u.value += (w - u.value) * Math.min(1, dt * (w ? 7 : 1.8)); if (Math.abs(u.value - w) < .004) u.value = w; } } }
   /** x,z: where to look from. builds at most one room a frame unless you are about to walk into it */
   step(x, y, z, late) {
+    const day = U.uSun.value > .02; for (const R of this.live) { const s = R.built.g.fall; if (s) s.visible = day; }
     const R0 = this.R, near = [], add = R => { const q = R.rect, dx = Math.max(q[0] - x, 0, x - q[2]), dz = Math.max(q[1] - z, 0, z - q[3]), dy = R.b?.hub ? (R.key === 'mall' ? (this.inHub ? 0 : R.lvl ? 99 : 0) : R.key === 'sky' ? (y > R.fy - 7 ? 0 : 99) : Math.abs(R.fy - y) > 2.6 ? 99 : 0) : Math.max(R.fy - y - 1, 0, y - R.fy - 4) * 2.2, d = Math.hypot(dx, dz, dy); if (d < R0) near.push([d, R]); }; this.wide?.forEach(add); for (let i = Math.floor((x - R0) / 24); i <= Math.floor((x + R0) / 24); i++) for (let j = Math.floor((z - R0) / 24); j <= Math.floor((z + R0) / 24); j++) { const l = this.cell.get(i + ',' + j); if (l) l.forEach(add); }
     near.sort((a, b) => a[0] - b[0]); if (near.length > this.max) near.length = this.max || 40; const keep = new Set(near.map(n => n[1])); if (this.floor) for (const R of this.floor.rooms) keep.add(R); for (const R of [...this.live]) if (!keep.has(R)) this.hide(R);
     let n = 0; if (this.floor) for (const R of this.floor.rooms) { if (!R.built) { if (n) continue; n++; const q = R.rect; if (!(x > q[0] - 1 && x < q[2] + 1 && z > q[1] - 1 && z < q[3] + 1) && !this.ahead(R)) continue; } this.show(R, 0); }
