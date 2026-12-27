@@ -16,7 +16,7 @@ const many = []; const l = [];
 /** which eight lights matter just now. lamps: [x, y, z]. R: the room you are in */
 export function lights(cam, lamps, R, night) {
   for (const [m, s] of many) s.count = m.count; const c = cam.position; l.length = 0;
-  if (R?.built?.g && R.built.mat && !R.open && !R.street) { const u = R.built.mat.uniforms, n = u.uLn.value, z = u.uSz.value, g = R.built.g; for (let i = 0; i < n.x; i++) for (let j = 0; j < n.y; j++) { const v = new THREE.Vector3(z.x * (i + .5) / n.x, z.z - .1, -z.y * (j + .5) / n.y).applyMatrix4(g.matrixWorld); l.push([(v.x - c.x) ** 2 + (v.z - c.z) ** 2, v.x, v.y, v.z]); } LR.value = 5.5; LA.value = .3 * u.uOn.value; DAY.value = 0; }
-  else { for (const p of lamps) { const d = (p[0] - c.x) ** 2 + (p[2] - c.z) ** 2; if (d < 3600) l.push([d, ...p]); } LR.value = 15; DAY.value = U.uSun.value > .25 ? 1 : 0; LA.value = DAY.value ? .52 * U.uSun.value * (1 - U.uRain.value * .9) : .62 * night; }
+  const air = R?.sky || R?.air, day = U.uSun.value > .25; if (R?.built?.g && R.built.mat && !R.open && !R.street && !(air && day)) { const u = R.built.mat.uniforms, n = u.uLn.value, z = u.uSz.value, g = R.built.g; for (let i = 0; i < n.x; i++) for (let j = 0; j < n.y; j++) { const v = new THREE.Vector3(z.x * (i + .5) / n.x, z.z - .1, -z.y * (j + .5) / n.y).applyMatrix4(g.matrixWorld); l.push([(v.x - c.x) ** 2 + (v.z - c.z) ** 2, v.x, v.y, v.z]); } LR.value = 5.5; LA.value = .3 * u.uOn.value; DAY.value = 0; }
+  else { for (const p of lamps) { const d = (p[0] - c.x) ** 2 + (p[2] - c.z) ** 2; if (d < 3600) l.push([d, ...p]); } LR.value = 15; DAY.value = day ? 1 : 0; LA.value = DAY.value ? .52 * U.uSun.value * (1 - U.uRain.value * .9) : .62 * night; }
   l.sort((a, b) => a[0] - b[0]); for (let i = 0; i < N; i++) l[i] ? LP.value[i].set(l[i][1], l[i][2], l[i][3]) : LP.value[i].set(0, -99, 0);
 }

@@ -18,6 +18,9 @@ export const U = {
 };
 
 // lines and cells that average out, rather than sparkle, once they are smaller than a pixel. f is how much of the pattern one pixel covers
+export const AIRY = /* glsl */`/** the sun for something outdoors that stands in a room of its own. P: where it is, in the room; s: which way the sun is; h: how high the walls on the left and right are, and what's overhead */
+float airy(vec3 P,vec3 s,float w,vec3 h){ float a=P.y+s.y/max(abs(s.x),.02)*(s.x>0.?w-P.x:P.x); return (s.x>0.?smoothstep(h.y-.35,h.y+.35,a):smoothstep(h.x-.35,h.x+.35,a))*(h.z>0.?1.-smoothstep(h.z-.4,h.z+.1,a):1.); }
+`;
 export const SEAM = `
 float ln(float d,float w,float f){f=max(f,1e-4);return mix(clamp((min(d+f*.5,w)-max(d-f*.5,-w))/f,0.,1.),0.,smoothstep(8.,40.,f/w));}
 float seam(vec2 q,float w,vec2 f){f=max(f,vec2(1e-4));vec2 d=.5-abs(fract(q)-.5),c=clamp((min(d+f*.5,vec2(w))-max(d-f*.5,vec2(-w)))/f,0.,1.);c=mix(c,vec2(w*2.),smoothstep(.35,.9,f));return max(c.x,c.y);}
@@ -30,8 +33,8 @@ uniform float uNight,uLate,uWet,uRain,uTime,uFD,uHI,uMist;
 uniform float uKey,uRim; // people never go quite black: the darker it is where they stand, the more of this they get
 #endif
 #ifdef INDOOR
-uniform vec3 uRc,uRa,uRn,uRm; uniform float uRo;
-#endif
+uniform vec3 uRc,uRa,uRn,uRm; uniform float uRo; uniform vec4 uAir; uniform mat4 uAirM; uniform float uAirW;
+${AIRY}#endif
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 ${SEAM}
 float hg(vec3 p){float k=clamp((1.-length(p.xz-uHill.xy)/uHill.z)*1.1494,0.,1.);return p.y-uHill.w*k*(.55+.45*k*(3.-2.*k));} // height over the street, or over the side of the hill (baseH in plan.js)
@@ -42,11 +45,13 @@ vec3 lamp(vec2 xz){vec3 l=texture2D(uLM,(xz-uLMR.xy)*uLMR.zw).rgb;l*=l*4.6;vec2 
 #define HEAD (max(dot(n,-d),0.)*.6+.35)
 #endif
 vec3 spill(vec2 xz,vec3 t){vec3 w=textureLod(uLM,(xz-uLMR.xy)*uLMR.zw,5.3).rgb;float m=max(w.r,max(w.g,w.b));return (w*.32+t*m*1.05)*(.32+m*1.7);} // everything that shines in a street, spread over all of it
-vec2 sunny(vec3 p,vec3 n){vec2 e=texture2D(uSunS,(p.xz+n.xz*.75-uLMR.xy)*uLMR.zw).rg;e=60.*e/(1.002-e)-p.y-max(n.y,0.)*.12;vec2 s=1.-smoothstep(vec2(.1),vec2(.9),e),b=exp(-max(e,0.)/26.);return vec2(mix(s.g,s.r,uSunK),mix(b.g,b.r,uSunK));} // daylight.js: how high you'd have to be here to stand in the sun. y: how near the sunlight is, and so how much of it comes back off the walls and the street
+vec2 sunny(vec3 p,vec3 n){vec2 e=texture2D(uSunS,(p.xz+n.xz*.75-uLMR.xy)*uLMR.zw).rg;e=60.*e/(1.002-e)-p.y-max(n.y,0.)*.12-max(p.y,0.)*.012;vec2 s=1.-smoothstep(vec2(.1),vec2(.9),e),b=exp(-max(e,0.)/26.);return vec2(mix(s.g,s.r,uSunK),mix(b.g,b.r,uSunK));} // daylight.js: how high you'd have to be here to stand in the sun. y: how near the sunlight is, and so how much of it comes back off the walls and the street
 vec3 lightAt(vec3 p,vec3 n,float ao){
   #ifdef INDOOR
   vec3 li=(uRa*(.75+.25*n.y)+uRc*(.42+.58*max(n.y*.7+n.z*.2+.25,0.))+uRn*(.5+.5*n.x)+uRm*(.5-.5*n.x))*mix(.2,1.,uRo);
-  float lm=max(dot(li,vec3(.3,.55,.15)),.001),le=max(lm-.5,0.); return li*(min(lm,.5)+le/(1.+le*1.9))/lm; // the brightest rooms don't wash a face out to white
+  float lm=max(dot(li,vec3(.3,.55,.15)),.001),le=max(lm-.5,0.); li*=(min(lm,.5)+le/(1.+le*1.9))/lm; // the brightest rooms don't wash a face out to white
+  if(uAir.w*uSun<.004)return li;
+  { vec2 s=sunny(p,n); s.x*=airy((uAirM*vec4(p,1.)).xyz,mat3(uAirM)*uSD,uAirW,uAir.xyz); vec3 l=mix(uAB,uAT,n.y*.5+.5)*vec3(1.07,.99,.84)+uSC*vec3(1.,.95,.86)*(.05+.13*s.y)*(.8+.2*n.y)+uSC*max(dot(n,uSD),0.)*s.x; float m=max(l.r,max(l.g,l.b)); if(m>.9)l*=(.9+(m-.9)/(1.+(m-.9)*.55))/m; return mix(li,l,uSun*uAir.w); } // an open deck, by day
   #endif
   vec3 l=mix(uAB,uAT,n.y*.5+.5)*ao;
   { float q=smoothstep(3.,17.,p.y); if(uSun>.001){ vec2 s=sunny(p,n); q=mix(q,s.x,uSun); l=mix(l,l*vec3(1.07,.99,.84),uSun)+uSC*vec3(1.,.95,.86)*uSun*(.05+.13*s.y)*(.8+.2*n.y)*ao; } l+=uSC*max(dot(n,uSD),0.)*q; float m=max(l.r,max(l.g,l.b)); if(uSun>.001&&m>.9)l*=mix(1.,(.9+(m-.9)/(1.+(m-.9)*.55))/m,uSun); } // the eye gets used to the sun
@@ -296,6 +301,7 @@ export function material(opts = {}) {
   const u = { ...U };
   if (opts.map) u.map = { value: opts.map };
   if (opts.emap) u.emap = { value: opts.emap };
+  if (opts.INDOOR) Object.assign(u, { uAir: { value: new THREE.Vector4() }, uAirM: { value: new THREE.Matrix4() }, uAirW: { value: 1 } });
   if (opts.SHINE) u.uLamp = { value: opts.lamp ?? 1 };
   return new THREE.ShaderMaterial({ defines, uniforms: u, vertexShader: VERT, fragmentShader: FRAG, side: opts.side ?? THREE.FrontSide });
 }
@@ -333,10 +339,16 @@ export function groundMaterial(decals) {
         } else if(k<1.5){ // paving slabs
           vec2 q=p*vec2(1.65,1.65); vec2 fq=fp*1.65; float line=seam(q,.02,fq);
           float t=mix(.5,h21(floor(q)),cel(fq)); a*=(.84+.26*t)*(1.-line*.42); gloss=.4;
+          if(uSun>0.){ // the sun shows what the night hides: no two slabs alike, grit, the way people walk, old chewing gum
+            float g=texture2D(uNoise,p*2.9).b; vec2 c=floor(p*1.25),o=(fract(p*1.25)-.5-(vec2(h21(c+3.),h21(c+17.))-.5)*.8)/1.25; float gum=step(.66,h21(c+9.))*(1.-smoothstep(.028,.028+max(fp.x,fp.y)*1.2+.008,length(o)))*exp(-D*.09);
+            a*=mix(1.,(.62+.36*t)*(1.-line*.4)*(.84+.3*n1)*(1.+(g-.5)*.5*detail)*(1.-.34*gum),uSun); }
         } else if(k<2.5){ a*=.72+.4*smoothstep(.2,.45,n2+n3*.3); gloss=.5; }
         else if(k<3.5){ gloss=1.; }
         else if(k<4.5){ float b1=texture2D(uNoise,p*vec2(2.7,.9)).g,b2=texture2D(uNoise,p.yx*vec2(3.1,1.1)+.37).b,b=max(b1,b2); a*=(.55+.7*n2)*mix(1.,.45+1.25*smoothstep(.35,.8,b),detail)*mix(vec3(1.),vec3(1.32,1.08,.6),smoothstep(.45,.75,n1)*.55); gloss=0.; } // blades, and drier patches
         else { vec2 q=p*.62,fq=fp*.62; a*=(.9+.16*mix(.5,h21(floor(q)),cel(fq)))*(1.-seam(q,.01,fq)*.35); gloss=.7;
+          if(vX.y<.5){ // squares: a row of dark stone round every field of five slabs by five
+            vec2 b=fract(q/6.)*6.,f1=clamp(min(b,1.-b)/fq+.5,0.,1.); f1=mix(f1,vec2(.1667),smoothstep(vec2(.35),vec2(.9),fq)); a*=1.-.36*max(f1.x,f1.y); }
+          if(uSun>0.&&vX.y<2.5){ float g=texture2D(uNoise,p*2.3).b; a*=mix(1.,(.7+.22*mix(.5,h21(floor(q)+5.),cel(fq)))*(1.-seam(q,.01,fq)*.3)*(.86+.26*n1)*(1.+(g-.5)*.42*detail)*(vX.y<.5?.94:1.04),uSun); }
           if(vX.y>2.5){ // the fountains: dark granite with a groove every half meter, and water standing on it
             vec2 sq=p*2.,fs=fp*2.; a*=(.82+.3*mix(.5,h21(floor(sq)+3.),cel(fs)))*(1.-seam(sq,.02,fs)*.55); gloss=1.; }
           else if(vX.y>.5){ // the river walk: a dark row every eighth slab, and two bands of small stones that wind round each other. By night there are lights set into them
@@ -457,7 +469,7 @@ export function applyEnv() {
   const g = (v, k) => { const m = (v.x + v.y + v.z) / 3; grey.set(m * .9, m * .98, m * 1.12); v.lerp(grey, k); };
   g(U.uZen.value, r * .85); g(U.uHor.value, r * .85); { const d = 1 - r * .42 * clamp((20.5 - h) / 1.5 + (h > 27 ? 1 : 0) * (h - 27.5) + (h > 27 ? (h - 20.5) / 1.5 : 0), 0, 1); U.uZen.value.multiplyScalar(d); U.uHor.value.multiplyScalar(d); g(U.uAT.value, r * .7); g(U.uAB.value, r * .7); U.uAT.value.multiplyScalar(d * d); U.uAB.value.multiplyScalar(d * d); } // rain takes the color out of a sunset
   const el = lerp(a.sunE, b.sunE, t) + .02, west = h < 22 ? 1 : 0;
-  if (h > 30.4) { const k = (h - 30.4) / 11; U.uSD.value.set(lerp(.95, -1, k), el * 1.1, lerp(-.32, -.22, k)).normalize(); } else U.uSD.value.set(west ? -1 : .95, el * 1.1, west ? -.22 : -.32).normalize();
+  if (h > 30.4) { const k = (h - 30.4) / 11; const s = Math.sin(clamp(k, 0, 1) * Math.PI); U.uSD.value.set(lerp(.95, -1, k), el * 1.1, lerp(-.32, -.22, k) - .42 * s).normalize(); } /* it's December: even at noon the sun stands well to one side */ else U.uSD.value.set(west ? -1 : .95, el * 1.1, west ? -.22 : -.32).normalize();
   U.uSun.value = U.uSunS.value ? smooth(30.2, 31, h) * (1 - smooth(40.7, 41.4, h)) * (1 - .85 * smooth(.05, .5, r)) : 0;
   U.uNight.value = lerp(a.night, b.night, t); U.uLate.value = lerp(a.late, b.late, t);
   U.uStars.value = lerp(a.star, b.star, t) * (1 - r); U.uRain.value = r; U.uWet.value = env.wet * (1 - (1 - r) * .82 * smooth(30.6, 32.5, h) * (1 - smooth(39.6, 41.3, h))); U.uCloud.value = clamp(env.cloud + r * .5, 0, 1);
