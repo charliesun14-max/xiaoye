@@ -12,7 +12,7 @@ export const stuff = B => { const m = B.stuff ||= material({ COLONLY: 1, INDOOR:
 export class Hall extends Out {
   /** the light of the room, for a body */
   inn(m) { const R = this.R; if (m.hall !== R.built.mat) { m.hall = R.built.mat; m.material = person.indoor(R.built.mat.uniforms); } if (m.parent !== this.g) this.g.add(m); m.visible = true; return m; }
-  at(R) { this.R = R; this.g.position.set(R.x, R.fy, R.z); this.g.rotation.y = R.yaw; this.g.visible = true; this.g.updateMatrixWorld(true); this.o = [0, 0]; this.hist = this.A.walk.foot; const f = this.hist, d = [f.x - R.x, f.z - R.z]; this.exit = [clamp(d[0] * R.tx + d[1] * R.tz, .5, R.w - .5), clamp(d[0] * R.nx + d[1] * R.nz, -R.D + .5, -.5)]; this.exh = f.yaw - R.yaw; }
+  at(R) { if (!R.built) this.A.inner.build(R); /* nobody plays in a room that's only half there */ this.R = R; this.g.position.set(R.x, R.fy, R.z); this.g.rotation.y = R.yaw; this.g.visible = true; this.g.updateMatrixWorld(true); this.o = [0, 0]; this.hist = this.A.walk.foot; const f = this.hist, d = [f.x - R.x, f.z - R.z]; this.exit = [clamp(d[0] * R.tx + d[1] * R.tz, .5, R.w - .5), clamp(d[0] * R.nx + d[1] * R.nz, -R.D + .5, -.5)]; this.exh = f.yaw - R.yaw; }
   mine() { const f = this.A.walk.foot, m = this.A.body('gx', { ...f.m.look, detail: 1 }, 1); m.scale.copy(f.m.scale); return this.me = this.inn(m); }
   /** somebody else you can see move */
   one(key, look) { return this.inn(this.A.body('g' + key, { hair: '#17141a', shirt: '#4a5a6a', pants: '#23262c', ...look, detail: 1 }, 1)); }

@@ -866,3 +866,8 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Small changes in your files: `sim.js` (hurrying people, hands up, a phone out when filming), `events.js`, `street.js`, `audio.js`, `main.js` (`happen.quests`, `street.walk`), `index.html` (module list, the song title).
 - Tests: `radio.mjs`, `regulars.mjs`, `regard.mjs`, `big.mjs`, each with a city name. `moments.mjs seoul` finds nothing to do now and then; it does the same on main.
 - Not checked by us: nobody has listened to the songs, and it hasn't run on a real phone or in a real browser.
+
+**Main session, 27 Dec: c/quests merged and on the page.** The radio, the fifteen people, the passers-by and the twelve bigger jobs are in. Checked in a real browser: the songs load, play, change with the dial, and the slices join without a gap (a difference of 0.000 against the whole song). Three things to know:
+- `regtalk.js`: passers-by don't call the player "he" any more. The player is never he or she, unless the player chose.
+- Controllers: an "Xbox Wireless Controller" was taken for a PlayStation one, so it was told about Square and Cross. In the balloon game the right trigger shoots now, and the left one holds your breath.
+- `Hall.at(R)` and `Arena.dress()` finish a room before a game starts in it. A game used to break if somebody was quicker than the builders.
