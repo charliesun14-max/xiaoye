@@ -16,6 +16,16 @@ export function waterTank(g, x, z, y) {
   g.tube(x - sx * .86, y + .02, z - sz * .86, x - sx * .86, y + yy - .1, z - sz * .86, .034, .034, 6, plastic ? K : GR, 0, MET, 1); g.tube(x - sx * .86, y + yy - .12, z - sz * .86, x - sx * .7, y + yy - .12, z - sz * .7, .034, .034, 6, plastic ? K : GR, 0, MET, 0); g.tube(x - sx * .5, y + .3, z - sz * .5, x - sx * .5, y + .7, z - sz * .5, .05, .05, 6, GR, 0, MET, 0); g.tube(x - sx * .5, y + .3, z - sz * .5, x - sx * .86, y + .3, z - sz * .86, .034, .034, 6, GR, 0, MET, 0); g.cube(x - sx * .68, y + .38, z - sz * .68, .1, .05, .1, col('#b0302a'));
 }
 
+/** a bush in a pot: a dark heart, and leaves with a fold down the middle standing out of it, lighter toward the top */
+function shrub(g, r, x, y, z, R, H, c) {
+  g.ball(x, y, z, R * .62, mul(c, .34), 0, DULL, H / R, 6);
+  for (let i = 0; i < 46; i++) {
+    const u = 1 - 2 * (i + .5) / 54, w = Math.sqrt(1 - u * u), a = i * 2.39996 + r() * .6, d = [Math.cos(a) * w, u, Math.sin(a) * w], q = .6 + r() * .42, p = [x + d[0] * R * q, y + d[1] * H * q, z + d[2] * R * q], l = .14 + r() * .08, e = r() * TAU, sa = -Math.sin(a), ca = Math.cos(a);
+    const t = [sa * Math.cos(e) + d[0] * .55, Math.sin(e) * .5 + .15 + d[1] * .3, ca * Math.cos(e) + d[2] * .55], m = 1 / Math.hypot(...t), T = t.map(v => v * m * l); let s = [T[1] * d[2] - T[2] * d[1], T[2] * d[0] - T[0] * d[2], T[0] * d[1] - T[1] * d[0]]; const n = .05 / (Math.hypot(...s) || 1); s = s.map(v => v * n);
+    const k = mul(c, (.8 + .42 * u + r() * .3) * 1.12), A = (f, h) => p.map((v, j) => v + T[j] * f + s[j] * h), B = A(0, 0), E = A(.45, 1), F = A(1, 0), G = A(.45, -1); g.quad(B, E, F, G, UVW, k, 0, DULL); g.quad(B, G, F, E, UVW, mul(k, .72), 0, DULL);
+  }
+}
+
 /** things stand in a local frame: u along, w across, turned by quarter turns */
 export function furnish(g, x0, z0, x1, z1, y, kind, RB = [], big = 0) {
   const r = rng(1 + (Math.abs(Math.round(x0 * 131 + z0 * 977 + y * 17)) % 999983)), W = x1 - x0, D = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; if (Math.min(W, D) < 4.5) return RB;
@@ -36,7 +46,7 @@ export function furnish(g, x0, z0, x1, z1, y, kind, RB = [], big = 0) {
   for (let i = n(60); i > 0; i--) { const t = r() < .5; place(.2, .2, 0, ({ C, P }) => { if (t) { C(0, 0, 0, .75, .1, ST, 0, MET, 9); C(0, 0, .72, .8, .2, ST, 0, MET, 10); } else { C(0, 0, 0, .35, .14, ST, 0, MET, 9); const p = P(0, .52, 0); g.ball(p[0], p[1], p[2], .22, ST, 0, MET, .85, 9); } }); }
   if (home) {
     if (r() < .75) place(1.7, .35, 1.9, ({ B, L }) => { for (const s of [-1.6, 1.6]) { L([s, 0, 0], [s, 1.9, 0], .03, GR); L([s, 1.85, -.32], [s, 1.85, .32], .02, GR); } for (const w of [-.3, .3]) { L([-1.6, 1.85, w], [1.6, 1.85, w], .008, ST, 0, DULL, 3); for (let i = 0; i < 6; i++) if (r() < .72) { const h = .45 + r() * .55; B(-1.35 + i * .54, 1.84 - h / 2, w, .42, h, .02, CLOTH[r() * 7 | 0]); } } }, 1);
-    for (let i = 1 + n(90); i > 0; i--) place(.75, .26, .6, ({ B, P }) => { for (let j = 0; j < 3; j++) { B(-.5 + j * .5, .16, 0, .42, .32, .42, [col('#d8d2c4'), col('#a8552f'), col('#3f5a6a')][r() * 3 | 0]); for (let q = 0; q < 5; q++) { const p = P(-.5 + j * .5 + (r() - .5) * .3, .42 + r() * .4, (r() - .5) * .3); g.ball(p[0], p[1], p[2], .13 + r() * .1, LEAF[r() * 4 | 0], 0, DULL, .9, 6); } if (r() < .6) { const p = P(-.5 + j * .5, .6, .18); g.ball(p[0], p[1], p[2], .04, col(r() < .5 ? '#ff4a2a' : '#ffd23a'), .3, DULL, 1, 5); } } }, 1);
+    for (let i = 1 + n(90); i > 0; i--) place(.75, .26, .6, ({ B, P }) => { for (let j = 0; j < 3; j++) { B(-.5 + j * .5, .16, 0, .42, .32, .42, [col('#d8d2c4'), col('#a8552f'), col('#3f5a6a')][r() * 3 | 0]); { const p = P(-.5 + j * .5, .5, 0), tall = r(); shrub(g, r, p[0], p[1] + tall * .1, p[2], .25 + r() * .05, .24 + tall * .16, LEAF[r() * 4 | 0]); } if (r() < .6) { const p = P(-.5 + j * .5, .6, .18); g.ball(p[0], p[1], p[2], .04, col(r() < .5 ? '#ff4a2a' : '#ffd23a'), .3, DULL, 1, 5); } } }, 1);
   }
   if (!big && Math.min(W, D) > 7 && r() < .42) { // lights on a string round the edge
     const c = [[x0 + .4, z0 + .4], [x1 - .4, z0 + .4], [x1 - .4, z1 - .4], [x0 + .4, z1 - .4]], h = 2.5, nb = r() < .5 ? 1 : 0, k = NE[r() * 5 | 0]; for (const [x, z] of c) g.cyl(x, y, y + h, z, .03, .025, 5, K, 0, DULL); for (let e = 0; e < 4; e++) { const A = c[e], B = c[(e + 1) % 4], L = Math.hypot(B[0] - A[0], B[1] - A[1]), m = Math.max(4, Math.round(L / 1.1)); let q = null; for (let i = 0; i <= m; i++) { const t = i / m, p = [A[0] + (B[0] - A[0]) * t, y + h - Math.sin(t * Math.PI) * L * .045, A[1] + (B[1] - A[1]) * t]; if (q) g.limb(q, p, .008, .008, K, 0, DULL, 3); if (i < m) g.ball(p[0], p[1] - .06, p[2], .06, nb ? BULB[i % 3] : i % 2 ? k : BULB[0], 5, DULL, 1.2, 5); q = p; } }

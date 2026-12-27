@@ -51,7 +51,8 @@ export function facadeSheets(seed = 7, which = CITY) {
   const grille = (x, y, w, h, c) => { // the iron window cage every older flat has
     for (const q of [g, e]) { q.strokeStyle = q === g ? c : 'rgba(0,0,0,.75)'; q.lineWidth = 1.3; q.beginPath(); for (let i = 0; i <= 8; i++) { q.moveTo(x + w * i / 8, y); q.lineTo(x + w * i / 8, y + h); } for (let i = 0; i <= 3; i++) { q.moveTo(x, y + h * i / 3); q.lineTo(x + w, y + h * i / 3); } q.stroke(); }
     R(g, 'rgba(0,0,0,.35)', x - 1, y + h, w + 2, 3);
-    if (r() < .5) for (let i = 0; i < 4; i++) { g.fillStyle = r.pick(['#4d6b3a', '#5d7d43', '#3c5730', '#a5553a']); g.beginPath(); g.arc(x + r() * w, y + h - 3, 3 + r() * 4, 0, 7); g.fill(); }
+    if (r() < .5) for (let i = 0; i < 3; i++) { // pots on the sill, inside the bars
+      const px = x + w * (.14 + i * .3 + r() * .12), tall = 5 + r() * 6, hue = r.pick(['#4d6b3a', '#5d7d43', '#3c5730']), bloom = r() < .3 ? r.pick(['#c4553a', '#d8a24a', '#c86a8a']) : 0; R(g, r.pick(['#8a5a42', '#a8a094', '#5f6a70']), px - 2.5, y + h - 4, 5, 4); g.lineWidth = 1.1; for (let j = 0; j < 9; j++) { const q = (j - 4) / 4, l = tall * (.7 + r() * .4) * (1 - q * q * .35); g.strokeStyle = j % 3 ? hue : '#7d9c5a'; g.beginPath(); g.moveTo(px, y + h - 4); g.quadraticCurveTo(px + q * 2, y + h - 4 - l, px + q * 6.5, y + h - 4 - l * .72); g.stroke(); if (bloom && j % 2) { g.fillStyle = bloom; g.fillRect(px + q * 5 - .8, y + h - 5 - l * .8, 1.7, 1.7); } } }
   };
   const ac = (x, y) => { R(g, '#d6d6d0', x, y, 21, 14); R(g, '#9a9c9a', x + 2, y + 2, 12, 10); g.strokeStyle = '#6d6f6e'; g.beginPath(); g.arc(x + 8, y + 7, 4, 0, 7); g.stroke(); R(g, 'rgba(0,0,0,.3)', x, y + 14, 21, 3); };
 

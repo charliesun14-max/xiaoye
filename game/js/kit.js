@@ -40,7 +40,7 @@ void main(){
   vV=transpose(mat3(modelMatrix))*(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w;
 }`;
 const FRAG = /* glsl */`
-uniform sampler2D map,uLM,uSunS; uniform vec4 uLMR,uAir; uniform vec3 uSC,uAT,uAB,uHor; uniform float uSun,uSunK,uAirG; varying vec3 vS; varying vec2 vUv; varying vec3 vP,vN,vW,vV; varying vec4 vC; flat varying vec2 vX;
+uniform sampler2D map,uLM,uSunS; uniform vec4 uLMR,uAir; uniform vec3 uSC,uAT,uAB,uHor; uniform float uSun,uSunK,uAirG,uRain; varying vec3 vS; varying vec2 vUv; varying vec3 vP,vN,vW,vV; varying vec4 vC; flat varying vec2 vX;
 uniform vec3 uSz,uLc,uAm,uWc,uNa,uNb; uniform vec3 uNk; uniform vec4 uLn; uniform vec4 uBx[${MAXB}]; uniform int uBn; uniform float uOn,uTime,uNight; uniform vec4 uOp,uSg,uSp;
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 ${SEAM}
@@ -64,7 +64,12 @@ void main(){
       vec2 z=q*17.,i=floor(z); float h=h21(i),h2=h21(i+7.3),fz=max(fq.x,fq.y)*17.,an=h2*6.28; vec2 o=fract(z)-.5-(vec2(h2,fract(h*17.))-.5)*.3; o=vec2(o.x*cos(an)+o.y*sin(an),(o.y*cos(an)-o.x*sin(an))*1.5); float e=length(o)-(.14+.17*fract(h*31.)),cv=(1.-smoothstep(-.5*fz-.03,.5*fz+.03,e))*step(.35,h)*(1.-smoothstep(.12,.5,fz));
       vec3 ch=h>.78?a*2.1+.05:h>.56?a*.45:mix(a,uNa+.1,.35)*1.25; a=mix(a*1.06,ch,cv*.6); a*=1.-seam(q*.8,.005,fq*.8)*.5; gl=.75; }
     else if(f<5.5){ a*=.86+.12*mix(.5,h21(floor(q*3.)),cel(fq*3.))+.1*mix(.5,h21(floor(q*60.)),cel(fq*60.)); gl=.12; }
-    else { a*=.9+.2*mix(.5,h21(floor(q*70.)),cel(fq*70.)); gl=0.; }
+    else if(f<6.5){ a*=.9+.2*mix(.5,h21(floor(q*70.)),cel(fq*70.)); gl=0.; }
+    else { // a roof: poured in bays and painted, or laid with tiles, and then a few years of rain on it
+      vec2 w=q*.62+3.1,i=floor(w),g=fract(w); g=g*g*(3.-2.*g); float m=mix(mix(h21(i),h21(i+vec2(1.,0.)),g.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),g.x),g.y); w=q*2.3+m*1.7; i=floor(w); g=fract(w); g=g*g*(3.-2.*g); float m2=mix(mix(h21(i),h21(i+vec2(1.,0.)),g.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),g.x),g.y),wr=smoothstep(.5,.78,m*.6+m2*.45);
+      if(f<7.5){ a=mix(a,mix(vec3(dot(a,vec3(.33))),vec3(.3,.31,.28),.6),wr*.45); a*=(.9+.2*m2)*(.95+.1*mix(.5,h21(floor(q*55.)),cel(fq*55.))); a*=1.-seam(q*.41,.0055,fq*.41)*.55; }
+      else { vec2 z=q*3.3,fz=fq*3.3; a*=(.9+.2*mix(.5,h21(floor(z)),cel(fz)))*(.86+.26*m2); a*=1.-seam(z,.03,fz)*.38; a=mix(a,a*.62,wr*.5); }
+      gl=mix(.1,.95,uRain)*(.55+.45*(1.-m2)); }
   } else if(k==4.){ vec2 q=vec2(P.x+P.z,P.y)*5.,fq=vec2(fP.x+fP.z,fP.y)*5.; a*=(.95+.08*mix(.5,h21(floor(q)),cel(fq)))*(1.-seam(q,.035,fq)*.28); gl=.35; }
   else if(k==5.){ float s=(abs(n.y)>.6?P.z:P.y)*2.+P.x*(abs(n.x)>.6?0.:1.)*.4; float fs=(fP.x+fP.y+fP.z)*2.; a*=.84+.2*mix(.5,h21(vec2(floor(s*14.),7.)),cel(vec2(fs*14.)))+.08*sin(s*60.+sin((P.x+P.z)*3.)*2.)*cel(vec2(fs*12.)); gl=.2; }
   else if(k==6.){ float u=(abs(n.x)>.5?P.z:P.x),y=P.y; vec2 q=vec2(u/1.2,y/1.1),fq=vec2((fP.x+fP.z)/1.2,fP.y/1.1); a*=(.8+.35*mix(.5,h21(floor(q)),cel(fq)))*(1.-seam(q,.007,fq)*.7); gl=.7; }
