@@ -20,7 +20,7 @@ export const AIM = { shoes: [.2, -.75], kitchen: [.2, -2.4], desk: [1.9, -99], s
 
 DESIGN.brk = k => {
   const { w, D, r, R, H } = k, P = plan(R), J = R.brk || {}, [wall, floor, wood, quilt] = TINT[(J.i ?? R.seed) % TINT.length], S = CITY === 'seoul' ? '#aeb6ba' : '#8a5a34';
-  raw(k, '#26282c', '#2c2a27'); k.shell({ floor, pat: 3, wall, low: null, ceil: '#c4c0b4' }); k.lamps(1, 2, 1.05, '#ffe0b0', '#706a62', 'none'); bulb(k, w * .46, -D * .46, 2.1, '#ffd9a0', '#5a6258'); k.front('flat', { door: .3, hw: .55, panel: '#4f5a56' });
+  raw(k, '#26282c', '#2c2a27'); k.shell({ floor, pat: 3, wall, low: null, ceil: '#c4c0b4' }); { const B = k.panes.find(q => q[0] === 'B'); if (B) { k.panes.push(['B', P.cx + .55, B[2], ...B.slice(3)]); B[2] = P.cx - .55; } } /* the curtain in the middle keeps the street out */ k.lamps(1, 2, 1.05, '#ffe0b0', '#706a62', 'none'); bulb(k, w * .46, -D * .46, 2.1, '#ffd9a0', '#5a6258'); k.front('flat', { door: .3, hw: .55, panel: '#4f5a56' });
   k.b(w * .3, .005, -.55, .9, .015, .5, '#4a4038'); // a mat
   k.along('L', L => { // shoes, kitchen, shelf
     k.b(.95, 0, .19, .9, .92, .36, wood, 0, WOOD); for (const x of [.73, 1.17]) { k.b(x, .06, .378, .4, .8, .012, wood, 0, WOOD); k.b(x + (x < 1 ? .15 : -.15), .46, .39, .02, .12, .014, S, 0, SHINY); } k.b(.8, .92, .2, .2, .05, .16, '#8a8574'); k.c(1.2, .92, .2, .04, .16, '#c8a86a', 0, 10); for (const s of [0, .16]) k.b(.62 + s, .01, .5, .1, .07, .27, '#26272b'); k.sol(.95, .19, .46, .2, .95);

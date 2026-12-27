@@ -4,6 +4,7 @@ import { CARE, MIRROR } from './lean.js';
 import { THREE, lerp, clamp, smooth, col } from './core.js';
 import * as POSE from './pose.js';
 import { PANO } from './pano.js';
+import { WINL, winU } from './winlight.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const U = {
@@ -34,7 +35,7 @@ uniform float uKey,uRim; // people never go quite black: the darker it is where 
 #endif
 #ifdef INDOOR
 uniform vec3 uRc,uRa,uRn,uRm; uniform float uRo; uniform vec4 uAir; uniform mat4 uAirM; uniform float uAirW;
-${AIRY}#endif
+${AIRY}${WINL}#endif
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 ${SEAM}
 float hg(vec3 p){float k=clamp((1.-length(p.xz-uHill.xy)/uHill.z)*1.1494,0.,1.);return p.y-uHill.w*k*(.55+.45*k*(3.-2.*k));} // height over the street, or over the side of the hill (baseH in plan.js)
@@ -50,6 +51,7 @@ vec3 lightAt(vec3 p,vec3 n,float ao){
   #ifdef INDOOR
   vec3 li=(uRa*(.75+.25*n.y)+uRc*(.42+.58*max(n.y*.7+n.z*.2+.25,0.))+uRn*(.5+.5*n.x)+uRm*(.5-.5*n.x))*mix(.2,1.,uRo);
   float lm=max(dot(li,vec3(.3,.55,.15)),.001),le=max(lm-.5,0.); li*=(min(lm,.5)+le/(1.+le*1.9))/lm; // the brightest rooms don't wash a face out to white
+  if(uWk>.5||uTq.w>.001){ vec3 Q=(uAirM*vec4(p,1.)).xyz; mat3 A=mat3(uAirM); vec3 m=A*n; if(uWk>.5)li+=through(Q,m,A*uSD,p)*.8; if(uTq.w>.001)li+=beam(Q,m)*.8; } // what comes in through the window falls on people too
   if(uAir.w*uSun<.004)return li;
   { vec2 s=sunny(p,n); s.x*=airy((uAirM*vec4(p,1.)).xyz,mat3(uAirM)*uSD,uAirW,uAir.xyz); vec3 l=mix(uAB,uAT,n.y*.5+.5)*vec3(1.07,.99,.84)+uSC*vec3(1.,.95,.86)*(.05+.13*s.y)*(.8+.2*n.y)+uSC*max(dot(n,uSD),0.)*s.x; float m=max(l.r,max(l.g,l.b)); if(m>.9)l*=(.9+(m-.9)/(1.+(m-.9)*.55))/m; return mix(li,l,uSun*uAir.w); } // an open deck, by day
   #endif
@@ -312,7 +314,7 @@ export function material(opts = {}) {
   const u = { ...U };
   if (opts.map) u.map = { value: opts.map };
   if (opts.emap) u.emap = { value: opts.emap };
-  if (opts.INDOOR) Object.assign(u, { uAir: { value: new THREE.Vector4() }, uAirM: { value: new THREE.Matrix4() }, uAirW: { value: 1 } });
+  if (opts.INDOOR) Object.assign(u, { uAir: { value: new THREE.Vector4() }, uAirM: { value: new THREE.Matrix4() }, uAirW: { value: 1 }, ...winU() });
   if (opts.SHINE) u.uLamp = { value: opts.lamp ?? 1 };
   return new THREE.ShaderMaterial({ defines, uniforms: u, vertexShader: VERT, fragmentShader: FRAG, side: opts.side ?? THREE.FrontSide });
 }
