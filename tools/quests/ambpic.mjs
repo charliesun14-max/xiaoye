@@ -1,0 +1,4 @@
+// The ambulance, without a graphics card: node ambpic.mjs taipei|seoul|shanghai out.png
+import fs from 'fs'; const [, , city = 'taipei', out] = process.argv; const { boot, GAME } = await import('./env.mjs'), { soft } = await import('./soft.mjs'), { G, NC } = await boot(GAME, { q: '?dev&city=' + city }), T = G.THREE, W = await import('../../game/js/wheels.js'), A = await import('../../game/js/models.js');
+const L = [], put = (g, x, z, yaw) => { const m = new T.Mesh(g, new T.MeshBasicMaterial()); m.position.set(x, 0, z); m.rotation.y = yaw; L.push(m); return m; }, g = W.solidGeo('ambul'); put(g, -4.6, 0, .55); put(g, 0, 0, Math.PI + .5); put(g, 4.4, 0, Math.PI / 2); put(W.solidGeo('sedan'), 8.6, -.5, .5);
+const cam = new T.PerspectiveCamera(30, 1500 / 560, .1, 90); cam.position.set(2, 4.2, 17); cam.lookAt(1.6, .9, 0); fs.writeFileSync(out, soft(NC, T, L, cam, 1500, 560, [70, 74, 84]).toBuffer('image/png')); process.exit(0);
