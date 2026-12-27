@@ -3,7 +3,7 @@
 import { pack, CARE } from './lean.js';
 import { THREE, GB, M, col, mul, UVW, TAU, rng, clamp, lerp, shape } from './core.js';
 import { posture, looks, model, add, headOf, handOf } from './patrons.js';
-import { U, SEAM, AIRY } from './render.js';
+import { U, SEAM, AIRY, CRISP } from './render.js';
 import { palette, grade, holo, drone, mural, abroad, blades, fans, overhead } from './neon.js';
 import { CITY } from './where.js';
 
@@ -43,12 +43,13 @@ uniform sampler2D map,uLM,uSunS; uniform vec4 uLMR,uAir; uniform vec3 uSC,uAT,uA
 uniform vec3 uSz,uLc,uAm,uWc,uNa,uNb; uniform vec3 uNk; uniform vec4 uLn; uniform vec4 uBx[${MAXB}]; uniform int uBn; uniform float uOn,uTime,uNight; uniform vec4 uOp,uSg,uSp;
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 ${SEAM}
+${CRISP}
 vec3 lamp(vec2 xz){vec3 l=texture2D(uLM,(xz-uLMR.xy)*uLMR.zw).rgb;l*=l*4.6;return l/(1.+l*.42);}
 ${AIRY}
 vec2 sunAt(vec3 p){vec2 e=texture2D(uSunS,(p.xz-uLMR.xy)*uLMR.zw).rg;e=60.*e/(1.002-e)-p.y-.12-max(p.y,0.)*.012;vec2 s=1.-smoothstep(vec2(.1),vec2(.9),e),b=exp(-max(e,0.)/26.);return vec2(mix(s.g,s.r,uSunK),mix(b.g,b.r,uSunK));}
 vec3 lightPos(float i,float j){return vec3(uSz.x*(i+.5)/uLn.x,uSz.z-.1,-uSz.y*(j+.5)/uLn.y);}
 void main(){
-  vec4 t=texture2D(map,vUv); if(t.a<.4||vX.x<0.&&h21(floor(gl_FragCoord.xy)*.37)<-vX.x-.0002)discard;
+  vec4 t=crisp(map,vUv); if(t.a<.4||vX.x<0.&&h21(floor(gl_FragCoord.xy)*.37)<-vX.x-.0002)discard;
   vec3 n=normalize(vN),v=normalize(vV),a=vC.rgb*t.rgb,P=vP,fP=fwidth(vP); float k=vX.x, gl=0.;
   float detail=smoothstep(26.,6.,length(vV));
   if(k==1.){ float f=vX.y; vec2 q=P.xz,fq=fP.xz; gl=.5;
