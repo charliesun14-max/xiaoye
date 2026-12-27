@@ -1,5 +1,7 @@
 // Runs one small game at a time in the dialog: input, the clock, and the score card at the end.
 import { GAMES } from './games.js';
+import { how, hand } from './hows.js';
+import { named } from './pad.js';
 import { price } from './where.js';
 import { W, H, NE, text, wrap, rect, neonBox, ease, back, near } from './draw2d.js';
 
@@ -36,7 +38,7 @@ export class Arcade {
     const G = GAMES[id], C = this.C, $ = this.$; if (!G) return;
     this.id = id; this.G = G; this.at0 = performance.now(); this.over = 0; this.card = null; C.keys = {}; C.px = C.py = null; C.down = false; C.calm = calm();
     this.s = G.start(C); this.s.calm = C.calm;
-    $('gName').textContent = G.name; $('gHow').textContent = G.how; $('gMsg').textContent = ''; $('gClose').textContent = 'Leave'; $('game').classList.remove('off');
+    $('gName').textContent = G.name; this.hand(1); $('gMsg').textContent = ''; $('gClose').textContent = 'Leave'; $('game').classList.remove('off');
     this.g.setTransform(1, 0, 0, 1, 0, 0); this.g.globalAlpha = 1; document.activeElement?.blur?.(); this.step(.001);
   }
   press(x, y) {
@@ -44,9 +46,11 @@ export class Arcade {
     if (this.over) { if (this.card?.t > .5 && x != null && Math.abs(x - W / 2) < 150 && Math.abs(y - 448) < 38) this.again(); return; }
     this.G.press?.(this.s, this.C, x, y);
   }
+  /** the instructions are for whatever you're playing with, and change if you pick up something else */
+  hand(now) { const w = hand(); if (w === this.hw && !now) return; this.hw = w; this.$('gHow').textContent = how(this.id, this.G, w); }
   release() { if (this.id && !this.over) this.G.release?.(this.s, this.C); }
-  key(k) { if (!this.id) return; if (!this.over) this.G.key?.(this.s, k, this.C); else if (k === 'KeyA' && this.card?.t > .5) this.again(); }
-  step(dt) { if (!this.id) return; if (this.over) { this.result(dt); return; } this.s.dt = dt; this.G.step(dt, this.s, this.C, this.g); }
+  key(k) { if (!this.id) return; if (!this.over) this.G.key?.(this.s, k, this.C); else if ((k === 'KeyA' || k === 'F2') && this.card?.t > .5) this.again(); }
+  step(dt) { if (!this.id) return; this.hand(); if (this.over) { const o = this.ot; this.ot += dt; if (o < .9 && this.ot >= .9) this.$('gClose').focus({ preventScroll: true }); /* not before: whoever's still pressing buttons would close it unread */ this.result(dt); return; } this.s.dt = dt; this.G.step(dt, this.s, this.C, this.g); }
   close() { if (this.id && !this.over) this.G.leave?.(this.s, this.C); this.id = null; this.$('game').classList.add('off'); }
   again() {
     const p = this.G.cost || 0;
@@ -54,9 +58,9 @@ export class Arcade {
     this.open(this.id);
   }
   finish(t, prize, fx, res) {
-    if (this.over) return; this.over = 1; prize = Math.round(prize);
+    if (this.over) return; this.over = 1; this.ot = 0; prize = Math.round(prize);
     this.$('gMsg').textContent = t + (prize ? `  You win ${price(prize)}.` : ''); this.ctx.done(this.id, prize, fx);
-    this.$('gClose').textContent = 'Done'; this.$('gClose').focus({ preventScroll: true }); if (!res) return;
+    this.$('gClose').textContent = 'Done'; if (!res) return;
     const b = read(BEST), was = b[this.id], fresh = was === undefined || res.score > was;
     if (fresh) { b[this.id] = res.score; try { localStorage.setItem(BEST, JSON.stringify(b)); } catch { /* private window */ } }
     const q = document.createElement('canvas'); q.width = W; q.height = H; q.getContext('2d').drawImage(this.cv, 0, 0);
@@ -77,7 +81,7 @@ export class Arcade {
     text(g, c.fresh ? 'Your best yet' : `Best ${c.best}${c.unit || ''}`, W / 2, 278, 22, c.fresh ? NE.gn : 'rgba(255,246,226,.7)', 'center', 700);
     wrap(g, c.text, W / 2, 322, 23, 430);
     rect(g, NE.mg, W / 2 - 140, 418, 280, 60, 16); text(g, this.G.cost ? `Again, ${price(this.G.cost)}` : 'Again', W / 2 - 14, 449, 27, '#1a0614');
-    rect(g, 'rgba(26,6,20,.8)', W / 2 + 96, 434, 30, 30, 7); text(g, 'A', W / 2 + 111, 450, 19, '#fff');
+    if (this.hw !== 'touch') { const q = this.hw === 'pad' ? named(3) : 'A', w = q.length > 1 ? 66 : 30; rect(g, 'rgba(26,6,20,.8)', W / 2 + 126 - w, 434, w, 30, 7); text(g, q, W / 2 + 126 - w / 2, 450, w > 30 ? 14 : 19, '#fff'); }
     g.restore(); g.globalAlpha = 1;
   }
 }
