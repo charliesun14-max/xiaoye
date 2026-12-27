@@ -27,13 +27,15 @@ export class Breakin {
     addEventListener('keydown', e => this.key(e, 1), true); addEventListener('keyup', e => this.key(e, 0), true); addEventListener('blur', () => { this.held = 0; });
   }
   get mine() { const r = (this.S.runs ||= {}); return ((r.brk ||= {})[CITY] ||= { n: 0, part: 0, done: [], old: [] }); }
+  /** quiet jobs are for after dark */
+  get day() { return this.env.hour > 30.6 && this.env.hour < 40.9; }
   get R() { return this.on?.R; }
   /** from the moment you're at the door until you're out of there, nothing else happens to you */
   get deep() { const o = this.on; return !!o && (o.lock || o.st === 'in' || o.st === 'home' || o.st === 'seen'); }
   join(R) {
     const me = this, was = (k, f) => { const o = R[k].bind(R); R[k] = (...a) => f(o, ...a); }, P = Object.getOwnPropertyDescriptor(R, 'on'), H = Object.getOwnPropertyDescriptor(R, 'hue'); Object.defineProperty(R, 'on', { configurable: true, get: () => P.get() || (me.deep && !me.inn ? me.fake : null), set: P.set }); Object.defineProperty(R, 'hue', { configurable: true, get: () => me.on && !R.shift?.live ? HUE : H.get() });
     was('action', o => me.act0() || o()); was('text', (o, a) => a.r === 'brk' ? me.text(a) : o(a)); was('do', (o, a) => a.r === 'brk' ? me.do(a) : o(a)); was('goal', o => o() || me.goal()); was('card', (o, l) => me.on && !R.shift?.live ? me.card() : o(l)); was('startT', (o, id) => id === 'brk' ? { x: me.stand[0], z: me.stand[1], name: M.n } : o(id)); was('reset', o => { me.reset(); o(); });
-    was('list', o => [...o(), { id: 'brk', n: 'A quiet job', zh: '', c: HUE, who: me.mine.n ? `${M.n}, ${me.mine.n} ${me.mine.n === 1 ? 'job' : 'jobs'} so far` : 'Somebody who needs a door opened', at: me.stand, where: streetAt(...me.stand).en, t: '', m: -1, w: !!me.mine.n }]);
+    was('list', o => [...o(), { id: 'brk', n: 'A quiet job', zh: '', c: HUE, who: me.day ? `${me.mine.n ? M.n : 'Somebody who needs a door opened'}, after dark` : me.mine.n ? `${M.n}, ${me.mine.n} ${me.mine.n === 1 ? 'job' : 'jobs'} so far` : 'Somebody who needs a door opened', at: me.stand, where: streetAt(...me.stand).en, t: '', m: -1, w: !!me.mine.n }]);
     was('step', (o, dt, p) => { me.inn = 1; o(dt, p); me.inn = 0; me.step(dt, p); });
   }
   // ================= whoever asks =================
@@ -47,7 +49,7 @@ export class Breakin {
   hello() {
     const a = this.man, J = this.jobs, me = this.mine, n = CITY === 'shanghai' && !me.n ? 'The woman by the wall' : this.who(), P = this.P(n, a, M.look), o = this.on; J.look?.(P); this.known(n, M.look);
     if (o) { if (o.got || o.pick !== undefined && o.sub || o.st === 'back') { this.pay(P); return; } J.choose(P, 'You haven\'t been yet. Do you want out?', [['I\'m on my way', null], ['Let it go', () => { this.end(); this.ui.pop('You called it off'); }]]); return; }
-    const old = me.old.splice(0, 1).map(([i, k]) => JOBS[i]?.later[k]).filter(Boolean), go = () => { J.look?.(P); J.choose(P, me.n ? M.again : M.hi, [[M.yes, () => this.brief(P)], [M.no, () => { if (!me.n) this.ui.toast(P.name, M.bye, 4200); }]]); }; if (old.length) { this.save(); J.talk(P, old, go); } else go();
+    const old = me.old.splice(0, 1).map(([i, k]) => JOBS[i]?.later[k]).filter(Boolean), go = () => { J.look?.(P); if (this.day) { J.talk(P, [M.day]); return; } J.choose(P, me.n ? M.again : M.hi, [[M.yes, () => this.brief(P)], [M.no, () => { if (!me.n) this.ui.toast(P.name, M.bye, 4200); }]]); }; if (old.length) { this.save(); J.talk(P, old, go); } else go();
   }
   /** which one, and where: the ones you haven't done come first */
   next() { const me = this.mine; let L = JOBS.map((_, i) => i).filter(i => !me.done.includes(i)); if (!L.length) { me.done = me.done.slice(-2); L = JOBS.map((_, i) => i).filter(i => !me.done.includes(i)); } return this.only ?? (me.n ? pick(L) : L[0]); }
@@ -168,7 +170,7 @@ export class Breakin {
   // ================= each frame =================
   step(dt, playing) {
     this.t += dt; const S = this.S; if (S.mode === 'title') { if (this.on) this.reset(); return; } if ((this.tt = (this.tt || 0) - dt) < 0) { this.tt = .4; this.host(); if (this.old1?.length) this.tidy(); } const m = this.man, c = this.cam.position, f = this.walk.foot, w = S.foot ? f : this.rider, live = playing && S.mode === 'ride' && !this.world.frozen;
-    if (m) { const d = hyp(m.x - w.x, m.z - w.z); m.m.visible = hyp(m.x - c.x, m.z - c.z) < 70; m.face = d < 7 && S.foot ? atan2(w.x - m.x, w.z - m.z) : m.y0; if (!this.world.frozen) m.step(dt); if (live && S.foot && !f.room && d < 6.5 && !this.hey && !this.on && !this.busy()) { this.hey = 1; const n = CITY === 'shanghai' && !this.mine.n ? 'The woman by the wall' : this.who(); this.known(n, M.look); this.ui.toast(n, this.mine.n ? 'You again. Good. Come here a second.' : 'You there. Have you got a minute? It\'s about a door.', 3800); } }
+    if (m) { const d = hyp(m.x - w.x, m.z - w.z); m.m.visible = hyp(m.x - c.x, m.z - c.z) < 70; m.face = d < 7 && S.foot ? atan2(w.x - m.x, w.z - m.z) : m.y0; if (!this.world.frozen) m.step(dt); if (live && S.foot && !f.room && d < 6.5 && !this.hey && !this.day && !this.on && !this.busy()) { this.hey = 1; const n = CITY === 'shanghai' && !this.mine.n ? 'The woman by the wall' : this.who(); this.known(n, M.look); this.ui.toast(n, this.mine.n ? 'You again. Good. Come here a second.' : 'You there. Have you got a minute? It\'s about a door.', 3800); } }
     const o = this.on; this.el.classList.toggle('off', !o && !(this.nt > this.t)); if (this.nt && this.nt < this.t) this.note(''); if (!o) return; const R = o.R; if (S.mode === 'title') return; if (R.built && R.shown && !o.door) { const d = R.built.doors.find(q => q.hw); if (d) o.door = new Door(this.scene, R, o.F.hall.built ? stuff(o.F.hall.built) : this.mats.c, d); if (o.J.kind === 'bed' && !o.a) { o.a = this.body(o.J.who[1], R, ...o.P.lie); o.mu = 0; } }
     if (o.door) { o.door.m.visible = !!R.shown; if (live) { if (!R.locked && !o.hid && S.foot && (f.room === R || f.room === o.F.hall)) { const d = o.door.d, n = hyp(d.x - f.x, d.z - f.z); if (n < 1.15) { if (!o.door.want) this.snd.slide?.(); o.door.want = o.door.near = 1; } else if (o.door.near && n > 1.9 && (o.st === 'home' || o.warn)) o.door.want = o.door.near = 0; } o.door.step(dt); } } if (o.st !== 'back') { o.house = damp(o.house ?? .1, o.bright ? .95 : .1, 14, dt); R.house = o.house; } for (const a of [o.a, o.b]) if (a) a.m.visible = !a.hid && !!(a.R === R ? R.shown : o.F.hall.shown); if (o.cov) o.cov.visible = !!R.shown; this.torch(o, f);
     if (o.a && !o.a.lain && o.J.kind === 'bed' && !o.seen) this.bedded(o.a); if (!live) return; o.t += o.st === 'in' && f.room === R ? dt : 0;

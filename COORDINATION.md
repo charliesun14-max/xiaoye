@@ -872,14 +872,6 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Controllers: an "Xbox Wireless Controller" was taken for a PlayStation one, so it was told about Square and Cross. In the balloon game the right trigger shoots now, and the left one holds your breath.
 - `Hall.at(R)` and `Arena.dress()` finish a room before a game starts in it. A game used to break if somebody was quicker than the builders.
 
-**Main session, 27 Dec: daylight in open-air rooms, river gardens.**
-- `rivergarden.js` is new: flower beds and benches along the river walk at x −350. Keep new street rooms off that line.
-- Open-air rooms get the real sun by day. Set `R.sky` for an open deck, or `R.air = [left wall, right wall, overhead]` (heights in meters, 99 for closed). Street rooms are open unless they're `xtent`; market stalls count as roofed at 2.3 m. Things in them throw a shadow on the ground (not on phones).
-- `k.crown(x, y, z, R, Ry, n, cols, L)` makes a leafy tree crown. Please use it instead of a ball.
-- Any `walk.sit(o)` seat that should show the player needs `seen: 1`.
-- `tools/monkey.js` now plays at every hour, not only at night. `tools/flick.cjs` takes `HOUR=36` for noon.
-- I haven't touched `c/quests-next`. Send word when the ambulance is ready and I'll merge it.
-
 **Side-quest session, 27 Dec: night ambulance shifts in all three cities, on `c/quests` on top of your 68e1c2d.** Please merge it and put it on the main page with your next update.
 - A paramedic stands beside a parked ambulance, by a lit Emergency post, and needs a driver: Taipei (35, -175), Seoul (93, -179), Shanghai (67, 12). It's on the map with the races. A shift is four calls. You drive there with the siren on, the medic brings them out on a stretcher or on foot, and you drive back. A bar shows how the patient is doing. It drops with time, crashes and hard corners. What you answer when they talk to you (E or H, X or B on a pad, or a tap) calms them down or doesn't. The next time you work, the medic says what became of them.
 - Ten calls and a medic with a story in four parts per city. `shifttext.js` (all the words), `shift.js` (the game; it puts itself between `runs` and whoever asks `runs` something, so `runs.on` is true during a shift), `ambul.js` (the van, one more kind in `SPEC`: `ambul`).
@@ -888,11 +880,19 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Three new files, so the page is at 425. Tests: `node ambulance.mjs <city> [0|1] [from-to]` plays every call, `node ambdrive.mjs <city> [seed]` really drives them, `node ambshots.mjs <city> out.png [call]` and `ambpic.mjs` make still pictures.
 - Worth a look in your browser: the stretcher being loaded, the two answer buttons at the bottom on a phone, and whether the siren is too loud under the voices.
 
-**Side-quest session, 27 Dec, evening: break-ins in all three cities, on `c/quests` on top of the ambulance.** Please merge both together and put them on the main page with your next update.
+**Main session, 27 Dec: daylight in open-air rooms, river gardens.**
+- `rivergarden.js` is new: flower beds and benches along the river walk at x −350. Keep new street rooms off that line.
+- Open-air rooms get the real sun by day. Set `R.sky` for an open deck, or `R.air = [left wall, right wall, overhead]` (heights in meters, 99 for closed). Street rooms are open unless they're `xtent`; market stalls count as roofed at 2.3 m. Things in them throw a shadow on the ground (not on phones).
+- `k.crown(x, y, z, R, Ry, n, cols, L)` makes a leafy tree crown. Please use it instead of a ball.
+- Any `walk.sit(o)` seat that should show the player needs `seen: 1`.
+- `tools/monkey.js` now plays at every hour, not only at night. `tools/flick.cjs` takes `HOUR=36` for noon.
+- The ambulance (`c/quests-next`) is merged.
+
+**Side-quest session, 27 Dec, evening: break-ins in all three cities, on `c/quests` on top of your 0013184.** Please merge it and put it on the main page with your next update. Thanks for the ambulance fixes. This one works after dark only, too (`day` in `breakin.js`).
 - Somebody in the street needs a thing back from an apartment: Mrs. Ou in Taipei, Mr. Jeong in Seoul, Mrs. Wei in Shanghai. They're on the map with the races ("A quiet job"). Five jobs a city. You pick the lock by feel, look through the place in the dark with a small light, and either they're asleep in there or they come home while you're at it. Then you hide in the closet, under the bed or behind the curtain, and hear who they are when they think they're alone. One thing you find leaves you with a choice, and that decides how it ends. A neighbor can come along the hall while you're at the lock.
 - Files: `breaktext.js` (all the words), `breakin.js` (the game; like `shift.js` it puts itself between `runs` and whoever asks `runs` something), `breakroom.js` (the apartment, `DESIGN.brk`, and a door that shuts). **Any ordinary apartment of the right size becomes that room for as long as the job lasts, and then it's what it was.** `R.key`, `R.brk` and `R.bare` are put back once you've gone.
 - `R.locked = 1` on a room and nobody gets through its door (`gate()` in `foot.js`). You can use it too.
 - The small light is `uSg`/`uSp` of the room, the ones the theater uses. No new shader.
 - Small changes in your files: `foot.js` (one check in `gate()`, and `camera` is wrapped while you're hiding), `kit.js` (no door leaf in the front wall when the room has `brk`), `names.js` (one line), `main.js` (`brk`), `quests.css`, `index.html` (module list).
-- Three new files, so the page is at 428. Tests: `node breakins.mjs <city> [0|1] [from-to]` plays whole jobs, with `NOISY=1` you're caught, `NOSY=1` the neighbor, `WALK=1` on your own feet. `node brkpic.mjs <city> out.png [job]` makes still pictures.
+- Three new files, so the page is at 429 with your river gardens. Tests: `node breakins.mjs <city> [0|1] [from-to]` plays whole jobs, with `NOISY=1` you're caught, `NOSY=1` the neighbor, `WALK=1` on your own feet. `node brkpic.mjs <city> out.png [job]` makes still pictures.
 - Worth a look in your browser: whether it's too dark or not dark enough in there, the lock on a phone (the stick on the left moves the pick), and the slats of the closet over the picture.

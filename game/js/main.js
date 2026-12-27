@@ -149,7 +149,7 @@ async function boot() {
   hunt = new Hunt({ S, ui, snd, scene, mats, walk, city, jobs, chute, money, help, record: () => record });
   placeRamps(); flow = new Flow({ S, ui, snd, rider, drive, traffic, scene, pay: n => { S.money += n; } }); buildRamps(scene, mats);
   garage = walk.garage = new Garage({ S, ui, snd, scene, cam, world, walk, rider, drive, law, jobs, save, money, film, hud });
-  shift = new Shift({ S, ui, snd, scene, cam, mats, walk, rider, drive, jobs, runs, traffic, law, knocks, world, save, money, inp, pad: () => pad, voices: () => quests?.voices, record: () => record });
+  shift = new Shift({ S, ui, snd, scene, cam, mats, env, street, walk, rider, drive, jobs, runs, traffic, law, knocks, world, save, money, inp, pad: () => pad, voices: () => quests?.voices, record: () => record });
   taxi = walk.taxi = new Taxi({ S, ui, snd, cam, world, walk, rider, drive, traffic, law, jobs, runs, safe, money, hud, goal: goalNow });
   happen = walk.happen = new Events({ S, ui, snd, scene, cam, world, walk, rider, drive, traffic, law, jobs, brawl, chaser, runs, street, taxi, money, hud, goal: goalNow, mat: mats.c });
   walk.foot.onLand = () => snd.thud(.5);
@@ -162,7 +162,7 @@ async function boot() {
   trainer = walk.trainer = new Trainer({ S, ui, snd, scene, mats, walk, rider, jobs, brawl, law, money, save, record: () => record, say: (k, t) => inp.touch ? t : pad?.on ? pad.say(k) : k, film: (a, b, c, fov, T) => { const V = p => new THREE.Vector3(...p); cine = { pos: V(a), to: V(b), tgt: V(c), k: 1, fov, t: 0, dur: T, sway: 1 }; world.frozen = true; S.film = T; hud(false); } }); atlas.teach = trainer;
   sneak = walk.sneak = brawl.sneak = new Sneak({ S, ui, snd, scene, cam, mats, inp, walk, brawl, weather: { thick: () => 1 - Math.min(.4, sky2.mist * 13) }, help, bits: (x, y, z, n, c) => { for (let i = 0; i < n; i++) knocks.bits.add(x, y, z, (Math.random() - .5) * 3, 1 + Math.random() * 2, (Math.random() - .5) * 3, .02 + Math.random() * .035, c, 3); }, record: () => record });
   yards = walk.yards = new Yards({ S, ui, snd, scene, mats, walk, rider, jobs, brawl, law, sneak, money, save, help, record: () => record }); atlas.yards = yards;
-  brk = new Breakin({ S, ui, snd, scene, cam, mats, walk, rider, jobs, runs, law, world, inner, city, save, money, inp, pad: () => pad, voices: () => quests?.voices });
+  brk = new Breakin({ S, ui, snd, scene, cam, mats, env, walk, rider, jobs, runs, law, world, inner, city, save, money, inp, pad: () => pad, voices: () => quests?.voices });
   hijack = walk.hijack = drive.hijack = new Hijack({ S, ui, snd, scene, cam, mats, rider, drive, walk, traffic, truck, chaser, law, brawl, world, jobs, taxi, chase, help, record: () => record });
   record = new Record({ S, ui, snd, walk, rider, drive, law, brawl, leap, flow, jobs, quests, garage, taxi, happen, weather: sky2, turf: () => turf, hunt: () => hunt, moves: () => trainer }); { const r = happen.record; happen.record = (k, n) => { r?.(k, n); if (k === 'help') street.regard.note('help'); }; }
   posse = new Posse({ S, ui, snd, scene, cam, mats, walk, rider, drive, brawl, sneak, yards, jobs, law, env, help, record: () => record });
