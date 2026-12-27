@@ -139,3 +139,5 @@ body:is(.talking,.photo,.mapping,.phoning) #ring{opacity:0}
 #plC i{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px;border-radius:50%;background:#1e63c8;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
 .touch #plC{right:calc(20px + var(--sr));bottom:calc(196px + var(--sb));width:66px;height:66px}@media(max-height:480px){.touch #plC{right:auto;left:calc(20px + var(--sl));bottom:calc(26px + var(--sb))}#plB{top:calc(56px + var(--st))}}
 body:has(#plB.on) #spL{margin-top:26px}
+/* a game has its score where the award cards go: they wait until it's over */
+body.sporting #award { opacity: 0; transition: none; }
