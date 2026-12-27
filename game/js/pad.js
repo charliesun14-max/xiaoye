@@ -25,6 +25,8 @@ const SAY = [['press Space to go over', 'press {0} to go over'], ['so shoot. E o
   ['W to dive, S to hold yourself up, A and D to turn. Space opens', 'Left stick to steer: up dives, down holds you up. {0} opens'], ['Space is the handbrake', '{0} is the handbrake'], ['F to get out, V to change the view', '{3} to get out, press the right stick to change the view'], ['Tab for your phone. On foot, G takes out your gun', 'Up on the cross for your phone. On foot, left on the cross takes out your gun'], ['F high up', '{3} high up'], ['F to get', '{3} to get'], ['press F to', 'press {3} to'], ['J opens side jobs, T switches', 'Right on the cross switches'], ['T switches', 'Right on the cross switches'], ['Drag or use the arrows', 'Use the right stick'], ['Drag to look', 'Use the right stick to look'], ['E to ', '{2} to '], ['press E or tap', 'press {0}'], ['Tap, or arrows and E', 'Use the cross and {0}'], ['arrows and E', 'the cross and {0}'], ['Hold E', 'Hold {0}'], [' E ', ' {0} ']];
 export const GUIDE = [['Left stick', 'walk or steer. All the way to run'], ['Right stick', 'look round. Press it to change the view'], ['{7} and {6}', 'go and brake'], ['{7}, on foot', 'hit or shoot'], ['{0}', 'jump, roll or step aside. In a car, the handbrake. In a helicopter, up'], ['{1}', 'get down or block. In a car, the horn. In a helicopter, down'], ['{2}', 'talk, use things'], ['{3}', 'get in or out'], ['{4}', 'change gun, or grab and throw'], ['{5}', 'reload, or catch a punch. Otherwise the radio'], ['Cross up', 'phone'], ['Cross right', 'switch job'], ['Cross left', 'gun out or away'], ['Cross down', 'camera'], ['Left stick, pressed', 'wave down a taxi'], ['Back or Share', 'map'], ['Start', 'menu']];
 
+/** a key by itself, on foot */
+const ONE = { E: '{2}', R: '{5}', Q: '{4}', F: '{3}', C: '{1}', Space: '{0}', T: 'Right on the cross', G: 'Left on the cross' };
 export class Pad {
   /** c: S inp ui walk rider chase brawl chaser atlas phone kegs opt */
   constructor(c) {
@@ -35,7 +37,7 @@ export class Pad {
   active(on) { if (this.on === on) return; this.on = on; document.body.classList.toggle('pad', on); if (on) { this.inp.touch = false; document.body.classList.remove('touch'); } else this.drop(); }
   word(s) { return s.replace(/\{(\d)\}/g, (_, i) => WORDS[this.kind][i]); }
   /** a hint written for the keyboard, said for the controller */
-  say(s) { let t = ` ${s}`; for (const [a, b] of SAY) t = t.split(a).join(b); t = this.word(t).trim(); return t[0].toUpperCase() + t.slice(1); }
+  say(s) { if (ONE[s]) return this.word(ONE[s]); let t = ` ${s}`; for (const [a, b] of SAY) t = t.split(a).join(b); t = this.word(t).trim(); return t[0].toUpperCase() + t.slice(1); }
   get ctx() {
     const S = this.S, m = S.mode; if ($('shBig')) return 'menu'; if (this.atlas.on) return 'map'; if (this.phone.on) return 'phone'; if (m === 'ride') return S.foot ? 'foot' : this.rider.car?.q.med === 'air' ? 'air' : 'ride'; if (m === 'sit' && this.walk.seat?.fire) return 'range'; if (m === 'talk') return this.ui.opts ? 'menu' : 'talk'; return MAP[m] ? m : 'menu';
   }
