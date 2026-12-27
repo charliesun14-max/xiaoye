@@ -23,11 +23,16 @@ export class Shift {
   constructor(c) {
     Object.assign(this, c); this.on = null; this.want = 0; this.t = 0; this.fake = { id: 'shift', D: { med0: 'road' }, G: [], riv: [] }; this.stuff = []; this.hits = 0;
     const L = KERB.filter(k => hyp(k[0] - BAY[0], k[1] - BAY[1]) < 120).sort((a, b) => hyp(a[0] - BAY[0], a[1] - BAY[1]) - hyp(b[0] - BAY[0], b[1] - BAY[1])); this.bay = L.find(k => fits(k) && fits([k[0], k[1], k[2] - 4.2, k[3]])) || L[0] || KERB[0]; const [x, z, mx, mz, h] = this.bay; this.at = [x, z, h]; this.stand = [mx, mz];
-    this.runs.shift = this; this.join(this.runs); this.hud(); addEventListener('keydown', e => this.key(e), true);
+    this.runs.shift = this; this.join(this.runs); { const K = this.knocks, calm = K.calm.bind(K), hit = K.hit.bind(K); K.calm = () => !this.on && calm(); K.hit = (p, me, into) => { hit(p, me, into); if (me.me && !me.foot) this.struck(); }; } this.hud(); addEventListener('keydown', e => this.key(e), true);
   }
   get rec() { const r = (this.S.runs ||= {}); return r.shift ||= { n: 0 }; }
   get mine() { const r = this.rec; return (r.c ||= {})[CITY] ||= { n: 0, part: 0, seen: [], old: [] }; }
   get live() { return !!this.on || !!this.want; }
+  /** somebody in the road. Nobody sends the police after an ambulance, but the medic saw it, and there's only so much of it they'll sit through */
+  struck() {
+    const o = this.on; if (!o || this.drive.V !== this.V || o.hitT > this.t) return; o.hitT = this.t + 2; o.hits = (o.hits || 0) + 1; if (o.st === 'ride') o.c -= 5 * o.C.c[2]; if (o.hits > 5) { this.over(o.st === 'ride' ? 'Stop. Stop the van. I\'ll get them there myself. I came out here to pick people up, not to make more of them.' : 'No. That\'s enough. You\'re going to kill somebody. Give me the keys.'); return; }
+    o.bt = this.t + 6; this.say(pick(['You hit somebody! ...They\'re getting up. Watch the road!', 'There are people out there! Look where you\'re going!', 'Was that a person? ...They\'re moving. Slow down, please.']), 4400);
+  }
   /** the same places in the game that ask about races and fares ask about this */
   join(R) {
     const me = this, was = (k, f) => { const o = R[k].bind(R); R[k] = (...a) => f(o, ...a); }; let q = R.on; Object.defineProperty(R, 'on', { configurable: true, get: () => q || (me.on && !me.inn ? me.fake : null), set: v => { q = v; } }); const hue = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(R), 'hue').get; Object.defineProperty(R, 'hue', { configurable: true, get: () => me.live ? LIVERY.broad : hue.call(R) });
@@ -38,7 +43,7 @@ export class Shift {
   // ================= the medic at the hospital =================
   busy() { return this.runs.on || this.runs.want || this.jobs.fighting || this.law.heat; }
   medic() { const c = this.cam.position, [x, z] = this.stand, d = hyp(x - c.x, z - c.z), a = this.man; if (a) { if (d > 85 && !this.live) { a.off(); this.man = null; this.lampOff(); } return a; } if (d > 78 && !this.live) return null; const m = this.man = new Actor(this.scene, M.look, x, z, atan2(this.at[0] - x, this.at[1] - z)); m.y0 = m.yaw; m.q = [x, z]; this.lamp(); this.van(); return m; }
-  van() { const D = this.drive, V = this.V, [x, z, h] = this.at; if (V && !V.dead && !V.gone && D.list.includes(V)) { if (this.live || V === D.V || hyp(V.x - x, V.z - z) < 14) return V; V.at = null; V.job = 0; } const N1 = this.V = D.add('ambul', '#eef0f0', x, z, h); N1.at = [x, z, h]; N1.mine = 1; N1.siren = 0; return N1; }
+  van() { const D = this.drive, V = this.V, [x, z, h] = this.at; if (V && !V.dead && !V.gone && D.list.includes(V)) { if (this.live || V === D.V || hyp(V.x - x, V.z - z) < 14) return V; V.at = null; V.job = 0; } const N1 = this.V = D.add('ambul', '#eef0f0', x, z, h); N1.at = [x, z, h]; N1.mine = 1; N1.px = 1; /* that seat is the medic's */ N1.siren = 0; return N1; }
   /** a lit post, so that you can see it from the end of the street */
   lamp() {
     if (this.post) return; const [x, z] = this.stand, g = new GB(), K = col('#23262c'), R = col(LIVERY.broad), X = x + 1.7; g.cube(0, .1, 0, .7, .2, .34, K); g.cube(0, 1.35, 0, .62, 2.3, .2, col('#e8ecee'), .12); for (const s of [-1, 1]) { g.cube(0, 1.98, s * .105, .56, .56, .012, R, 1.7); g.cube(0, 1.98, s * .113, .4, .12, .01, col('#ffffff'), 2.6); g.cube(0, 1.98, s * .113, .12, .4, .01, col('#ffffff'), 2.6); } this.pg = g.build(); const G = this.post = new THREE.Group(), y = gy(X, z); G.add(new THREE.Mesh(this.pg, this.mats.c)); G.position.set(X, y, z); G.rotation.y = this.at[2] > 0 ? PI : 0;
@@ -66,7 +71,7 @@ export class Shift {
   // ================= a shift =================
   say(t, ms = 4600) { this.known(M.n, M.look); this.ui.toast(M.n, t, ms); }
   begin() {
-    this.want = 0; const me = this.mine; this.on = { due: [], st: 'in', t: 0, n: 0, sum: 0, good: 0, out: 0, wait: 3 }; this.hits = this.knocks?.hits?.length || 0; this.seat(1); this.show(this.man, 0); this.say(me.n ? pick(DRIVE.got) : M.in, 5600); this.on.wait = me.n ? 4 : 7; this.on.part = SHIFT.story[me.part] || null; document.body.classList.add('amb');
+    this.want = 0; const me = this.mine; this.on = { due: [], st: 'in', t: 0, n: 0, sum: 0, good: 0, out: 0, wait: 3 }; this.seat(1); this.show(this.man, 0); this.say(me.n ? pick(DRIVE.got) : M.in, 5600); this.on.wait = me.n ? 4 : 7; this.on.part = SHIFT.story[me.part] || null; document.body.classList.add('amb');
   }
   /** the medic, or whoever gets in the front */
   seat(on, look = M.look) { const V = this.V; if (this.sitter) { V.body.remove(this.sitter); this.sitter.geometry.dispose(); V.men = (V.men || []).filter(q => q !== this.sitter); if (!V.men.length) V.men = null; this.sitter = null; } if (on) this.sitter = this.drive.man(V, look, 1); }
@@ -116,7 +121,7 @@ export class Shift {
     const s = sin(a.yaw), c = cos(a.yaw); this.bed.position.set(a.x, a.y, a.z); this.bed.rotation.y = a.yaw; m.x = damp(m.x, a.x + s * 1.35, 9, dt); m.z = damp(m.z, a.z + c * 1.35, 9, dt); m.yaw += angDiff(m.yaw, a.yaw + PI) * min(1, dt * 8); m.y = gy(m.x, m.z); m.v = 1; m.put(); m.m.walk(.6); this.lay(); return !P[o.pi || 1];
   }
   away() {
-    const o = this.on, C = o.C, V = this.V; this.doors(0); this.snd.thud?.(.5); if (this.bed) this.bed.visible = false; this.show(o.a, 0); this.show(this.man, 0); if (o.b && o.with) { this.show(o.b, 0); if (o.b.front) this.seat(1, C.by[1]); } else if (o.b) this.leave(o.b); o.b = o.with ? o.b : null; this.drive.lock = false; V.siren = .5; o.st = 'ride'; o.t = 0; o.ask = 3.6; o.r = 0; o.tk = 0; o.bump = 0; this.say(C.go, 6800); this.bar(1);
+    const o = this.on, C = o.C, V = this.V; this.doors(0); this.snd.thud?.(.5); if (this.bed) this.bed.visible = false; this.show(o.a, 0); this.show(this.man, 0); if (o.b && o.with) { this.show(o.b, 0); if (o.b.front) this.seat(1, C.by[1]); } else if (o.b) this.leave(o.b); o.b = o.with ? o.b : null; this.drive.lock = false; V.siren = .5; o.st = 'ride'; o.t = 0; o.ask = 3.6; o.r = 0; o.ou = V.ouch || 0; o.h0 = undefined; o.g = 0; o.sh0 = 1; o.low = 0; o.slow = 0; o.bt = 0; this.say(C.go, 6800); this.bar(1);
   }
   leave(a) { a.path = null; base(a.m, null); this.stuff.push({ a, t: 0 }); act(a.m, 'wave', { T: 1.2 }); }
   // ================= on the way =================
@@ -125,13 +130,13 @@ export class Shift {
     const o = this.on, r = o.C.ride[o.r]; if (!r) { o.ask = 1e9; return; } const [n, , l] = this.who(o.C.says[o.r + 'a']); this.known(n, l); this.ui.toast(n, r[0], 8800); const good = random() < .5 ? 0 : 1; o.q = { r, t: 9.5, good, at: this.t, L: good ? [r[3], r[1]] : [r[1], r[3]] }; this.ask(o.q.L);
   }
   answer(i) {
-    const o = this.on, q = o?.q; if (!q || this.world.frozen || this.t - q.at < .35) return; o.q = null; this.ask(null); const ok = i === q.good, k = o.r + (ok ? 'g' : 'p'), [n, , l] = this.who(o.C.says[k]); act(this.walk.foot.m, 'say1'); this.known(n, l); this.soon(.9, () => { if (o.st === 'ride') this.ui.toast(n, q.r[ok ? 2 : 4], 6400); }); o.c = clamp(o.c + (ok ? 6 : -4), 0, 100); o.calm = ok ? 12 : -9; o.r++; o.ask = 7.6; this.snd.tick?.(); this.flash(ok);
+    const o = this.on, q = o?.q; if (!q || this.world.frozen || this.t - q.at < .35) return; o.q = null; this.ask(null); const ok = i === q.good, k = o.r + (ok ? 'g' : 'p'), [n, , l] = this.who(o.C.says[k]); act(this.walk.foot.m, 'say1'); this.known(n, l); this.soon(.9, () => { if (o.st === 'ride') this.ui.toast(n, q.r[ok ? 2 : 4], 6400); }); o.c = clamp(o.c + (ok ? 7 : -4), 0, 100); o.calm = ok ? 12 : -9; o.r++; o.ask = 7.6; this.snd.tick?.(); this.flash(ok);
   }
   ride(dt) {
-    const o = this.on, C = o.C, w = this.rider, V = this.V, D = DRIVE; o.t += dt; const [, rate, soft] = C.c; o.calm = o.calm > 0 ? max(0, o.calm - dt) : min(0, (o.calm || 0) + dt); const k = o.calm > 0 ? .4 : o.calm < 0 ? 1.45 : 1; o.c -= rate * 1.5 * k * dt;
+    const o = this.on, C = o.C, w = this.rider, V = this.V, D = DRIVE; o.t += dt; const [, rate, soft] = C.c; o.calm = o.calm > 0 ? max(0, o.calm - dt) : min(0, (o.calm || 0) + dt); const k = o.calm > 0 ? .4 : o.calm < 0 ? 1.45 : 1; o.c -= rate * 1.3 * k * dt;
     // the way you drive: into things, round corners too fast, over people's feet
-    if ((V.ouch || 0) > (o.ou || 0)) { o.ou = V.ouch; const into = clamp((w.shake || 0) * 16, 3, 12); o.c -= into * .8 * soft; this.rough('bump'); } if (abs(o.sh0 || 0) < .16 && (w.shake || 0) > .2 && !(o.bt > this.t)) { o.c -= 2.6 * soft; this.rough('bump'); } o.sh0 = w.shake || 0; const g = abs(angDiff(o.h0 ?? w.h, w.h)) / max(dt, .004) * abs(w.v); o.h0 = w.h; o.g = damp(o.g || 0, min(g, 24), 6, dt); if (o.g > 9) { o.c -= (o.g - 9) * .34 * soft * dt; if (o.g > 12) this.rough('turn'); }
-    const n = this.knocks?.hits?.length || 0; if (n > this.hits) { o.c -= 6; this.say('You hit somebody! ...They\'re getting up. Keep going, and for God\'s sake look where you\'re going.', 5200); o.bt = this.t + 6; } this.hits = n; if (abs(w.v) < 2.5) o.slow = (o.slow || 0) + dt; else o.slow = max(0, (o.slow || 0) - dt * 2); if (o.slow > 7 && !o.q) { o.slow = -8; this.say(pick(D.slow), 3000); }
+    if ((V.ouch || 0) > (o.ou || 0)) { o.ou = V.ouch; const into = clamp((w.shake || 0) * 16, 3, 12); o.c -= into * .55 * soft; this.rough('bump'); } if (abs(o.sh0 || 0) < .16 && (w.shake || 0) > .2 && !(o.bt > this.t)) { o.c -= 1.8 * soft; this.rough('bump'); } o.sh0 = w.shake || 0; const g = abs(angDiff(o.h0 ?? w.h, w.h)) / max(dt, .004) * abs(w.v); o.h0 = w.h; o.g = damp(o.g || 0, min(g, 24), 6, dt); if (o.g > 11) { o.c -= (o.g - 11) * .28 * soft * dt; if (o.g > 14.5) this.rough('turn'); }
+    if (abs(w.v) < 2.5) o.slow = (o.slow || 0) + dt; else o.slow = max(0, (o.slow || 0) - dt * 2); if (o.slow > 7 && !o.q) { o.slow = -8; this.say(pick(D.slow), 3000); }
     if (o.c < 32 && !o.low) { o.low = 1; this.say(pick(D.low), 3400); } o.c = max(4, o.c);
     if (o.q) { if ((o.q.t -= dt) <= 0) { o.q = null; this.ask(null); o.c -= 4; o.calm = -6; o.r++; o.ask = 5.5; this.say(D.quiet, 3600); } else this.fuse?.style.setProperty('--k', (o.q.t / 9.5).toFixed(3)); } else if ((o.ask -= dt) <= 0 && hyp(w.x - this.at[0], w.z - this.at[1]) > 34) this.prompt(); this.bar(1);
   }
