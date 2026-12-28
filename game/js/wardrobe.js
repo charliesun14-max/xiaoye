@@ -27,6 +27,8 @@ export const SETS = [
   { n: 'First snow', s: 'White down to the knee, and a white hat', o: { top: ['long', '#e8e6e0'], legs: ['trousers', '#6d7479'], shoes: ['shoes', '#e8e6e0'], hat: ['beanie', '#e8e6e0'], scarf: ['scarf', '#4f79a8'], bag: ['none'] } },
   { n: 'Roof gardener', s: 'Green, brown and a straw-colored cap', o: { top: ['shirt', '#2f8a6a'], legs: ['shorts', '#c8b896'], shoes: ['shoes', '#8a5a34'], hat: ['cap', '#c8b896'] } },
   { n: 'Opening night', s: 'Purple suit, dark glasses. Somebody has to', o: { top: ['suit', '#5a3a8a'], legs: ['trousers', '#5a3a8a'], shoes: ['shoes', '#e8e6e0'], face: ['shades'], bag: ['none'] } },
+  { n: 'Black tie', s: 'For the captain\'s table. You tie it yourself', o: { top: ['tux', '#16171c'], legs: ['trousers', '#16171c'], shoes: ['shoes', '#0c0c0f'], bag: ['none'] } },
+  { n: 'Down to the floor', s: 'A wine red gown. Mind the hem on the stairs', o: { top: ['gown', '#7a1f34'], shoes: ['shoes', '#1a1012'], bag: ['none'] } },
 ];
 /** hair, for salons and barbers: [name, what person() needs] */
 export const CUTS = [['Messy', { hs: 4 }], ['Straight fringe', { hs: 5 }], ['Swept back', { hs: 6 }], ['Cropped', { hs: 7 }], ['Bob', { hs: 3 }], ['Curls', { hs: 2, perm: 1 }], ['Long', { long: 1 }], ['Tied up', { bun: 1 }]];

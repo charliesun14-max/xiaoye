@@ -2,6 +2,8 @@
 // Angles are in radians. d de do: right shoulder, elbow, out to the side. o oe oo: the left arm. b back, n nod, t turn of the head, tw twist, h1 k1 h2 k2 hips and knees. Forward is minus for arms and hips.
 import { THREE } from './core.js';
 import { hand, dropOf } from './pose.js';
+import { material } from './render.js';
+import { share } from './winlight.js';
 
 const K = ['d', 'de', 'do', 'b', 'o', 'oe', 'oo', 'n', 'h1', 'k1', 'h2', 'k2', '_', 'tw', 't', 'm'], clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ez = t => t * t * (3 - 2 * t);
 /** make a movement: seconds, [[when, pose]], more */
@@ -60,8 +62,9 @@ export const ACTS = {
   kiss1: A(4, [[0, both(-.78, -.72, -.14, { b: .09, n: .03, t: .24 })], [.5, both(-.8, -.76, -.14, { b: .1, n: .05, t: .26 })], [1, both(-.78, -.72, -.14, { b: .09, n: .03, t: .24 })]], { loop: 1 }),
   kiss2: A(4, [[0, both(-1.3, -.85, -.08, { b: .09, n: -.08, t: .24 })], [.5, both(-1.32, -.9, -.08, { b: .1, n: -.1, t: .26 })], [1, both(-1.3, -.85, -.08, { b: .09, n: -.08, t: .24 })]], { loop: 1 }),
   peck: A(2.2, [[0, REST], [.4, { d: -.6, de: -.7, oe: -.15, b: .13, n: .02, t: .62 }], [.62, { d: -.6, de: -.7, oe: -.15, b: .14, n: .03, t: .62 }], [1, REST]]),
-  waltz1: A(3, [[0, { d: -.95, de: -.95, do: -.12, o: -1.35, oe: -.45, oo: .55, b: -.03 }], [.5, { d: -.97, de: -.92, do: -.12, o: -1.38, oe: -.42, oo: .55, b: -.03, tw: .05 }], [1, { d: -.95, de: -.95, do: -.12, o: -1.35, oe: -.45, oo: .55, b: -.03 }]], { loop: 1 }),
-  waltz2: A(3, [[0, { o: -1.35, oe: -.75, oo: -.02, d: -1.35, de: -.45, do: .55, b: -.05, n: -.06 }], [.5, { o: -1.37, oe: -.72, oo: -.02, d: -1.38, de: -.42, do: .55, b: -.05, n: -.06, tw: -.05 }], [1, { o: -1.35, oe: -.75, oo: -.02, d: -1.35, de: -.45, do: .55, b: -.05, n: -.06 }]], { loop: 1 }),
+  // a closed hold: his right hand at her back, her left on his shoulder, the other two joined out to the side. The hands meet with .27 m from each of them to the middle
+  waltz1: A(3, [[0, { d: -.86, de: -.54, do: -.03, o: -.16, oe: -1.21, oo: 1.1, b: -.02 }], [.5, { d: -.86, de: -.52, do: -.03, o: -.16, oe: -1.18, oo: 1.1, b: -.02 }], [1, { d: -.86, de: -.54, do: -.03, o: -.16, oe: -1.21, oo: 1.1, b: -.02 }]], { loop: 1 }),
+  waltz2: A(3, [[0, { o: -1.09, oe: -.59, oo: -.02, d: -.13, de: -1.21, do: 1.1, b: -.04, n: -.06 }], [.5, { o: -1.09, oe: -.57, oo: -.02, d: -.13, de: -1.18, do: 1.1, b: -.04, n: -.06 }], [1, { o: -1.09, oe: -.59, oo: -.02, d: -.13, de: -1.21, do: 1.1, b: -.04, n: -.06 }]], { loop: 1 }),
   selfie: A(3.4, [[0, REST], [.22, { d: -1.72, de: -.12, do: .22, oe: -.15, n: -.06, t: .06 }], [.8, { d: -1.74, de: -.1, do: .24, oe: -.15, n: -.08, t: .08 }], [1, REST]], { prop: 'phone', size: .5, off: [0, .03, .03], from: .14, to: .88 }),
   vee: A(3.4, [[0, REST], [.24, { d: -.95, de: -1.95, do: .25, oe: -.15, n: -.05, t: -.08 }], [.8, { d: -.95, de: -1.98, do: .28, oe: -.15, n: -.07, t: -.1 }], [1, REST]]),
   hold: A(2, [[0, both(-.55, -1.25, -.12)], [1, both(-.55, -1.25, -.12)]], { loop: 1, prop: 'box', size: .75, off: [.16, -.16, .1] }),
@@ -246,6 +249,8 @@ export function sample(n, k, out = []) {
 const on = new Set(), Z = new Array(16).fill(0), W = [], W2 = []; let geo = () => null, mat = null;
 /** what things in people's hands are made of */
 export const setup = (geoOf, m) => { geo = geoOf; mat = m; };
+/** what somebody holds is lit like the hand that holds it: by the room's lamps indoors, by the street outside */
+const pairs = new WeakMap(), lit = m => { const P = m.material, u = P?.uniforms; if (!u?.uRc) return mat; let q = pairs.get(P); if (!q) pairs.set(P, q = material({ COLONLY: 1, INDOOR: 1 })); if (q.from !== u.uRo) { q.from = u.uRo; for (const k in u) if (/^uR|^uAir/.test(k)) q.uniforms[k] = u[k]; share(q.uniforms, u); } return q; };
 /** the tests listen here */
 export const heard = { f: null };
 /** walking one way with a gun pointed another: the hips turn towards where they are going, the chest stays on the target. vx vz: the way they move. Gives the walk code. Call it after m.rotation is set */
@@ -267,7 +272,7 @@ export const CALM = ['shift', 'look', 'shift', 'neck', 'fold', 'shift', 'hips', 
 const drop = (a, m) => { if (a.pm) { m.remove(a.pm); a.pm = null; a.pk = null; } if (a.st) { m.remove(a.st); a.st = null; } };
 /** chopsticks, from the right hand to the bowl and up to the mouth */
 const QS = new THREE.Quaternion(), FW = new THREE.Vector3(0, 0, 1), TO = new THREE.Vector3();
-const sticks = (a, m, V) => { if (!a.st) { const g = geo('dish:sticks'); if (!g || !mat) return; a.st = new THREE.Mesh(g, mat); m.add(a.st); } const h = hand(V, 0), l = hand(V, 1), u = clamp((h[1] - 1.35) / .09, 0, 1); a.st.position.set(h[0] + .015, h[1] + .015, h[2] + .02); TO.set(l[0] - .03 + (.0 - l[0]) * u, l[1] + .06 + (1.475 - l[1] - .06) * u, l[2] + .05 + (.13 - l[2] - .05) * u).sub(a.st.position).normalize(); a.st.quaternion.copy(QS.setFromUnitVectors(FW, TO)); a.st.scale.setScalar(a.pm ? a.pm.scale.x : .5); };
+const sticks = (a, m, V) => { if (!a.st) { const g = geo('dish:sticks'); if (!g || !mat) return; a.st = new THREE.Mesh(g, lit(m)); m.add(a.st); } const h = hand(V, 0), l = hand(V, 1), u = clamp((h[1] - 1.35) / .09, 0, 1); a.st.position.set(h[0] + .015, h[1] + .015, h[2] + .02); TO.set(l[0] - .03 + (.0 - l[0]) * u, l[1] + .06 + (1.475 - l[1] - .06) * u, l[2] + .05 + (.13 - l[2] - .05) * u).sub(a.st.position).normalize(); a.st.quaternion.copy(QS.setFromUnitVectors(FW, TO)); a.st.scale.setScalar(a.pm ? a.pm.scale.x : .5); };
 /** every frame, everybody who's doing anything */
 export function tick(dt) {
   for (const m of on) {
@@ -278,7 +283,7 @@ export function tick(dt) {
     let k = 0, n = a.n; if (n && a.t < 0) n = null; if (n) k = clamp(a.t / a.T, 0, 1); else if (a.base && (!busy || ACTS[a.base].war)) { n = a.base; a.bt = (a.bt + dt / ACTS[n].T) % 1; k = a.bt; } const A = n && ACTS[n]; if (A) { sample(n, k, W); if (A.bare && a.base && (!busy || ACTS[a.base].war)) { const U = sample(a.base, a.bt, W2); for (const i of [3, 7, 13, 14]) U[i] += W[i]; for (let i = 0; i < 16; i++) W[i] = U[i]; } else if (a.lap && a.base && n === a.n && !A.feet) { /* sitting down: hands and head only */ const U = sample(a.base, a.bt, W2); for (let i = 8; i < 13; i++) W[i] = U[i]; } } else for (let i = 0; i < 16; i++) W[i] = 0; if (walk) for (let i = 8; i < 12; i++) W[i] *= 1 - walk;
     // everything eases towards where it should be, so that one movement runs into the next
     const e = 1 - Math.exp(-dt * (busy ? 22 : 13)); let still = 1; for (let i = 0; i < 16; i++) if (i !== 12) { const g = A || i === 15 || i === 3 || i > 6 ? W[i] : V[15] > .02 ? V[i] : 0, d = g - V[i]; if (Math.abs(d) > 2e-4) still = 0; V[i] += d * e; } V[12] = Math.max(0, dropOf(V[8], V[9], V[10], V[11]));
-    const pk = n && (n === a.n ? a.prop : a.bp || A.prop), show = pk && k >= (A.from || 0) && k <= (A.to ?? 1); if (show) { if (a.pk !== pk) { drop(a, m); const g = geo(pk); if (g && mat) { a.pm = new THREE.Mesh(g, mat); a.pk = pk; a.pm.scale.setScalar(.001); m.add(a.pm); } } if (a.pm) { const h = hand(V, A.side || 0), o = A.off || Z; a.pm.position.set(h[0] + o[0], h[1] + o[1], h[2] + o[2]); a.pm.scale.setScalar(a.pm.scale.x + ((A.size || .5) - a.pm.scale.x) * Math.min(1, dt * 16)); a.pm.rotation.x = A.tip ? -A.tip * clamp((-V[0] - .62) * 7, 0, 1) : 0; if (A.sticks) sticks(a, m, V); } } else if (a.pm) { a.pm.scale.multiplyScalar(Math.exp(-dt * 18)); if (a.pm.scale.x < .03) drop(a, m); }
+    const pk = n && (n === a.n ? a.prop : a.bp || A.prop), show = pk && k >= (A.from || 0) && k <= (A.to ?? 1); if (show) { if (a.pk !== pk) { drop(a, m); const g = geo(pk); if (g && mat) { a.pm = new THREE.Mesh(g, lit(m)); a.pk = pk; a.pm.scale.setScalar(.001); m.add(a.pm); } } if (a.pm) { const L = lit(m); if (a.pm.material !== L) a.pm.material = L; const h = hand(V, A.side || 0), o = A.off || Z; a.pm.position.set(h[0] + o[0], h[1] + o[1], h[2] + o[2]); a.pm.scale.setScalar(a.pm.scale.x + ((A.size || .5) - a.pm.scale.x) * Math.min(1, dt * 16)); a.pm.rotation.x = A.tip ? -A.tip * clamp((-V[0] - .62) * 7, 0, 1) : A.rx || 0; if (A.sticks) sticks(a, m, V); } } else if (a.pm) { a.pm.scale.multiplyScalar(Math.exp(-dt * 18)); if (a.pm.scale.x < .03) drop(a, m); }
     if (a.hz) { a.hz = 0; a.zero = 0; } else if (a.hip) { a.hip = 0; a.zero = 0; } if (still && a.zero) { if (!a.n && !a.base && !a.idle && !a.pm) on.delete(m); continue; } a.zero = still; for (let j = 0; j < 4; j++) { const b = m.joints[j]; for (let i = 0; i < 4; i++) b.array[i] = V[j * 4 + i]; if (j === 3 && a.hip) b.array[1] -= a.hip; b.needsUpdate = true; }
   }
 }
