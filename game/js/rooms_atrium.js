@@ -5,7 +5,8 @@ import { FLOOR, SHINY, WOOD } from './kit.js';
 import { DESIGN } from './rooms.js';
 import { base, walls, tor, longLight, done, xz, stairs, holesIn, strolling, model1, digits } from './shiprooms.js';
 import { tray, spots, rug, tree, bouquet, piano, couch, shell } from './rooms_pent.js';
-import { deckY, WELL } from './shipplan.js';
+import { drape } from './rooms_grand.js';
+import { deckY, WELL, WINS } from './shipplan.js';
 import { CARE } from './lean.js';
 
 const PI = Math.PI, HALF = PI / 2, { sin, cos } = Math, GOLD = '#c9a86a', NUT = '#5a3f2b', NUT2 = '#3c2a1e', CREAM = '#efe6d8', DARK = '#15171f', IVORY = '#f1eadc', WINE = '#6a2230', TEAL = '#1f4a52';
@@ -28,12 +29,14 @@ export function star(k, x, z, R, y) {
 
 DESIGN.s_atrium = k => {
   const { R, w, D, r, H } = k, hs = holesIn(R), P = (X, s) => xz(R, X, s), on = (X, s, yaw, f) => { const [x, z] = P(X, s); k.at(x, 0, z, yaw, f); }; k.P = { ...k.P, a: '#ffc98a', b: '#ff9ac0' };
-  base(k, { floor: '#e8decd', pat: 9, ceil: '#fff2de', cem: .34, holesC: hs, wall: CREAM }); k.lowL = -1; walls(k, { c: CREAM, low: 1, c2: NUT, ax: [0, 0], trim: NUT2 }); longLight(k, 3, 4, 3.5, '#ffe0b0', '#9a8c74');
+  base(k, { floor: '#e8decd', pat: 9, ceil: '#fff2de', cem: .34, holesC: hs, wall: CREAM }); k.lowL = -1; walls(k, { c: CREAM, low: 1, c2: NUT, ax: [0, 0], trim: NUT2, wins: WINS.map(([a, b, n]) => ['F', a - 74, b - 74, .5, 2.86, n]) }); longLight(k, 3, 4, 3.5, '#ffe0b0', '#9a8c74');
   // ---- the ceiling: trays with light running round them, little lamps, and an edge of gold round the three openings
   { const bar = (X0, X1, s0, s1) => { const [xa, za] = P(X0, s0), [xb, zb] = P(X1, s1), x = (xa + xb) / 2, z = (za + zb) / 2, sx = Math.abs(xb - xa), sz = Math.abs(zb - za); k.b(x, H - .1, z, sx, .1, sz, '#f2e6d2', .1); k.b(x, H - .107, z, sx > sz ? sx - .1 : .035, .007, sx > sz ? .035 : sz - .1, GOLD, .22, SHINY); }; for (const e of [-1, 1]) { for (const X of [8.5, 11.3]) bar(e * X - .14, e * X + .14, 74.3, 97.7); for (const s of [82.2, 89]) { bar(...(e > 0 ? [11.44, 19.6] : [-15.7, -11.44]), s - .14, s + .14); bar(...(e > 0 ? [8.64, 11.16] : [-11.16, -8.64]), s - .14, s + .14); } } }
   for (const X of [-13.4, 13.7]) for (const s of [78.9, 92.3]) { const [x, z] = P(X, s); tray(k, x, z, 5.6, 3.6, '#ffdcae'); } for (const X of [-13.4, 13.7]) { const [x, z] = P(X, 85.6); tray(k, x, z, 4.6, 3.6, '#ffb8c8'); } { const [x, z] = P(0, 93.3); tray(k, x, z, 5.2, 7.6, '#ffdcae'); }
   spots(k, [-8.6, 8.6].flatMap(X => [75.6, 79, 84.4, 90, 96].map(s => P(X, s))).concat([-15.2, -11.2, 18, 11.2].flatMap(X => [75.2, 96.8].map(s => P(X, s)))));
   for (const [i, h] of hs.entries()) { const cx = (h[0] + h[2]) / 2, cz = (h[1] + h[3]) / 2, sx = h[2] - h[0], sz = h[3] - h[1], big = i === 2; for (const [x, z, a, b] of [[cx, h[1], sx, .05], [cx, h[3], sx, .05], [h[0], cz, .05, sz], [h[2], cz, .05, sz]]) { k.b(x, H - .03, z, a + .05, .26, b, big ? GOLD : CREAM, big ? .12 : 0, big ? SHINY : undefined); k.b(x, H - .055, z, a + (a > .1 ? .16 : .1), .024, b + (b > .1 ? .16 : .1), big ? '#ffd9a0' : k.P.b, big ? 3.2 : 2.4); } }
+  // ---- the windows on the quay side: wine red curtains tied back at the ends, and a rail of light over them
+  k.along('F', L => { k.sign('登船口  Gangway|#1c1512|#ffd9a0', L - 10, 2.68, .05, 1.7, .26, 1.8); for (const [a, b] of WINS) { const p = L - (b - 74), q = L - (a - 74); k.b((p + q) / 2, 2.93, .16, q - p + 1.0, .05, .05, GOLD, .12, SHINY); k.b((p + q) / 2, 3.1, .1, q - p + .9, .014, .03, '#ffd9a0', 2.6); for (const e of [p - .14, q + .14]) { drape(k, e, .1, .2, .62, 2.84, WINE); k.b(e, 1.12, .2, .66, .07, .16, GOLD, .1, SHINY); } } }, 1);
   // ---- a star in the floor under the opening, and on it a grand piano and room for two more
   { const [x, z] = P(0, WELL.s); star(k, x, z, 3.1, .005); } on(0, 84.5, HALF, () => piano(k, 0, 0)); { const [x, z] = P(0, 84.2); k.sol(x, z, 1.25, .84, 1.2); } on(...TRIO.keys.slice(0, 2), HALF, () => { k.b(0, .4, 0, .72, .1, .34, '#1a1a20', 0, SHINY); k.b(0, .49, 0, .7, .05, .32, WINE); for (const a of [-1, 1]) for (const b of [-1, 1]) k.limb([a * .3, .42, b * .12], [a * .32, 0, b * .14], .02, .014, col(GOLD), .1, undefined, 6); });
   on(TRIO.cello[0], TRIO.cello[1], TRIO.cello[2] + 0, () => { k.b(0, .41, -.05, .42, .05, .4, WINE); k.b(0, .4, -.05, .43, .02, .41, GOLD, .1, SHINY); k.quad([-.2, .46, -.24], [.2, .46, -.24], [.19, .92, -.3], [-.19, .92, -.3], UVW, col(WINE)); k.quad([.2, .46, -.26], [-.2, .46, -.26], [-.19, .92, -.32], [.19, .92, -.32], UVW, mul(col(WINE), .7)); for (const a of [-1, 1]) for (const b of [-1, 1]) k.limb([a * .18, .41, -.05 + b * .17], [a * .2, 0, -.05 + b * .2], .016, .012, col(GOLD), .1, undefined, 6); });
@@ -66,6 +69,6 @@ DESIGN.s_atrium = k => {
   // ---- pictures of the three cities she sails between, on the stern side, and the plan of the ship by the doors to the lifts
   k.along('L', L => { void L; for (const [X, n] of [[14.2, 'sea'], [6.2, 'scroll'], [-6.0, 'poem'], [-13.2, 'sea']]) { const u = 19.92 - X, W = n === 'sea' ? 3 : 1.5; k.b(u, 1.22, .03, W + .14, 1.54, .05, GOLD, .1, SHINY); k.b(u, 1.27, .045, W + .02, 1.44, .04, DARK); k.pic(n, u, 1.32, .13, 1.34, 1, W - .1); k.b(u, 2.94, .1, W * .5, .025, .06, GOLD, .1, SHINY); k.b(u, 2.925, .1, W * .46, .012, .03, '#fff0d4', 3.4); } }, 1);
   k.along('R', L => { void L; const x = 16 + 8.0; k.b(x, .5, .05, 1.9, 2.3, .08, '#0c1020', 0, SHINY); k.b(x, .47, .06, 1.96, .025, .1, GOLD, .15, SHINY); k.b(x, 2.8, .06, 1.96, .025, .1, GOLD, .15, SHINY); for (let i = 0; i < 12; i++) { const y = .62 + i * .172; k.b(x + .14, y, .094, 1.34, .11, .006, ['#2fd0ff', '#ff2a9a', '#ffb81c', '#7aff9a'][i % 4], .7); digits(k, i + 1 + '', x - .74, y + .012, .096, .085, '#ffffff', 1.5); } }, 1); { const [x, z] = P(8.0, 96.9); k.act(x, z, 'cabmap', '', { r: 1.3 }); }
-  const free = (x, z) => { const X = x + 0; return X > 1.2 && x < w - 1.2 && z < -1.5 && !hs.some(h => x > h[0] - .7 && x < h[2] + .7 && z > h[1] - .7 && z < h[3] + .7); }; strolling(k, 5, r, free); done(k);
+  const free = (x, z) => { const X = x + 0; const S = X + 74, A = z + 20; /* nobody stands on the dance floor, or where the tower goes (gala.js) */ if (A > 11.9 && A < 18.8 && S > 80 && S < 94 || Math.abs(A) < 4.6 && S < 80.5) return false; return X > 1.2 && x < w - 1.2 && z < -1.5 && !hs.some(h => x > h[0] - .7 && x < h[2] + .7 && z > h[1] - .7 && z < h[3] + .7); }; strolling(k, 5, r, free); done(k);
 };
 void lerp;

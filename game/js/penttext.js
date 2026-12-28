@@ -229,8 +229,8 @@ export const AGAIN = ['It\'s good to see you again. We\'ve changed the flowers, 
 /** going out with one of them */
 export const OUT = {
   ask: 'Where would you like to go? You\'ll be walked there, and you\'ll be walked back.', busy: 'Give us two minutes. We\'re one pair of hands short.',
-  list: { ashore: 'I\'m going ashore. Walk me down', cabana: 'My cabana on the top deck', bridge: 'Up to the bridge', spa: 'Down to the spa', salon: 'The private room in the casino', show: 'The front row at the theater' },
-  other: { c: 'Miss Halim will take you. Please act as if it\'s nothing special. She won\'t manage it, so one of you should.', h: 'That\'s Mr. Cheung\'s. Everybody down there owes him a favor. I\'ll get him.' },
+  list: { ashore: 'I\'m going ashore. Walk me down', gala: 'The captain\'s gala', cabana: 'My cabana on the top deck', bridge: 'Up to the bridge', spa: 'Down to the spa', salon: 'The private room in the casino', show: 'The front row at the theater' },
+  other: { gala: 'The gala\'s Mr. Cheung\'s. He\'s been brushing that jacket since four. I\'ll get him.', c: 'Miss Halim will take you. Please act as if it\'s nothing special. She won\'t manage it, so one of you should.', h: 'That\'s Mr. Cheung\'s. Everybody down there owes him a favor. I\'ll get him.' },
   bridge: {
     go: 'The bridge? You can just ask for that? Of course you can, you\'re the penthouse. One second. Is my collar straight?', again: 'Again? Yes. Yes, please. Let me find my good shoes.', port: 'Not while we\'re in port. The captain locks that door himself. Ask me again when we\'re at sea. Please ask me again.',
     mid: 'From here on it\'s officers only. Nobody ever told me to stop. I just always did.', door: 'This is as far as I\'ve ever been. I knock, I hand in the tea, and I go back down.',
@@ -245,6 +245,17 @@ export const OUT = {
       tray: [['Ginger and lime, cold', 'I told them no sugar, and then I put a little in. You looked like you needed it.', 'calm'], ['Melon on ice', 'Chef Odile says melon\'s the only thing you\'re allowed to eat in a bath. She was very serious about it.', 'full'], ['A cold towel', 'For the back of your neck. Trust me.', 'zip']],
       towel: ['Towel. It\'s been on the warm rail. I put it there when you got in.', 'Here. Don\'t drip on the floor. Sunniva can hear it.'], window: 'My father\'s ferry would fit in that window. I think about that whenever I\'m down here.', bed: 'Don\'t get up. I\'m just turning the page.',
     },
+  },
+  gala: {
+    go: 'After you. We\'ll take the lift to Deck 3, and go in from the top.', again: 'Deck 3, then. You know the stairs by now.',
+    card: 'There\'s a card from the captain. It\'s the gala tonight, down in the atrium. He\'s asked if Deck 10 will pour.', early: 'It starts at seven. They\'re still stacking the glasses, and it\'s better not to watch.',
+    rest: 'It starts at seven, so there\'s time to lie down. I\'ll draw the curtains and wake you at half past six.', nap: 'Wake me at half past six', later: 'Some other night', up: 'It\'s half past six. The shower\'s hot, and your clothes are out.',
+    wear: 'It\'s black tie. Miss Halim pressed all four of them, because she couldn\'t decide for you. Which one?', bare: 'I\'ll go like this', bareA: 'Then the captain will pretend he hasn\'t noticed. He\'s very good at it.',
+    put: ['Hold still. The left side always sits lower. There. Now you look like trouble.', 'White\'s a risk with red wine about. I admire it.', 'Miss Halim said red. I owe her twenty dollars.', 'That color belongs at sea. Mind the hem on the stairs.'], on: 'You\'re dressed for it already. Good. One less thing.',
+    street: 'We could go in through the hall. But you only get to come down those stairs for the first time once.', stairs: 'You go first. I\'ll be a few steps behind. Don\'t look at your feet. Look at the piano.', stairs2: 'After you. Slowly. Let them turn round.',
+    here: 'I\'ll be over here, by the wall. The captain\'s the one in white. Go and talk to him.',
+    done: ['Not one drop. I\'ve worked thirty-one of these, and I\'ve seen that three times.', 'A few drops. Nobody saw. I saw, but I\'m nobody.', 'I\'ve ordered a new tablecloth. That one was old anyway.'], dance: 'They\'ve turned the lights down for the waltz. Ask somebody. The ones by the column are only pretending to talk.', late: 'They\'re taking the glasses away. Shall we go up?',
+    frame: 'The photographer\'s quick. Your picture\'s in a frame, on the table under the moon.',
   },
   salon: {
     go: 'The private room. Give me a moment to ring down, so they can move the people who owe them money.', again: 'Back to the table. Of course. I\'ll hold on to your car keys, so they can\'t.', hall: 'There are nine cameras along here. One of them has been broken for years. I won\'t say which.', rope: 'It\'s over in the corner, behind the rope.',

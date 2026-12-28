@@ -22,6 +22,8 @@ export const RUNS_OUT = [[26, 98], [98, 110], [110, 158], [158, 170], [170, 198]
 export const RUNS_IN = [[26, 98], [110, 158], [170, 198]];
 /** the penthouse: decks 10 and 11, quay side, from the bow lifts to the bow. X0 to X1 across her, s0 to s1 along her. mid: where the hall that's two decks high starts. up: how far out the upper floor goes, before the terrace. door: the front door, and the way straight through. st: the middle of the stairs */
 /** the opening between the atrium on deck 2 and Lantern Street: half its width, where it begins and ends, and its middle */
+/** the atrium's tall windows on the quay side: from, to (along the ship), how many panes */
+export const WINS = [[75.9, 81.4, 4], [87.5, 96.7, 7]];
 export const WELL = { X: 2.1, s0: 79, s1: 87, s: 83 };
 /** the curved front of deck d: u 0 is the quay side, 1 the sea side, w meters in from the glass. [X, s] */
 export const prow = (d, u, w = 0) => { const a = u * Math.PI, R0 = d >= 10 ? 20.2 : 20; return [Math.cos(a) * (R0 - w), 198 + (d - 5) * -.5 + Math.pow(Math.sin(a), .75) * (15 - (d - 5) * .9 - w)]; };

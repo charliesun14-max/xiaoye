@@ -4,6 +4,7 @@ import { Actor } from './actors.js';
 import { CITY, CITIES } from './where.js';
 import { at } from './shipplan.js';
 import { money } from './ui.js';
+import { CLOTHES } from './galatext.js';
 import * as T from './penttext.js';
 
 const PI = Math.PI, HALF = PI / 2, { sin, random, hypot: hyp, min } = Math, pick = a => a[random() * a.length | 0];
@@ -19,17 +20,26 @@ const WAY = {
   salon: { k: 'c', lob: 'l2f', no: '2', l: [['l2f', 0, 159.2], ['h2f', 0, 157], ['h2f', 0, 149.5, 'hall'], ['h2f', 0, 141.5], ['cas', 0, 139], ['cas', -4, 136.4, 'rope'], ['cas', -6.9, 134.4], ['cas', -8, 134.1]], in: [['cas', -10.9, 134.1]] },
   cabana: { k: 'c', lob: 'l12f', no: '12', l: [['l12f', 0, 160], ['l12f', -5.6, 160.6], ['l12f', -7.7, 163.7], ['sky', -10.3, 164], ['sky', -14.6, 163.9, 'look'], ['sky', -14.9, 161.2]], in: [['sky', -17.95, 161.35]] },
   ashore: { k: 'c', lob: 'l2f', no: '2', l: [['l2f', 0, 159.1], ['h2f', 0, 157], ['h2f', 0, 149.5], ['h2f', 0, 141.5], ['cas', 0, 138, 'cas'], ['cas', 3.2, 134.4], ['cas', 4.7, 128.5], ['cas', 4.85, 120.5], ['cas', 4.85, 111.4], ['l2a', 4.85, 108.7], ['l2a', 9.5, 106], ['l2a', 9.5, 102.3], ['l2a', 4.85, 99.6], ['at2', 4.85, 97.7, 'girl'], ['at2', 4.85, 95], ['at2', 6.2, 92.95], ['at2', 8.6, 90.5], ['at2', 9.2, 83.4], ['at2', 12.1, 82.95], ['at2', 14.5, 83.7], ['at2', 19, 84.4], ['gang', 20.4, 84.5, 'gang'], ['gang', 24.5, 84.5], ['term', 29.7, 84.5], ['term', 31.9, 83.7], ['term', 33.4, 80], ['term', 33.8, 72.5], ['term', 38, 69.2, 'car'], ['term', 45, 70]] },
+  gala: { k: 'c', lob: 'l3f', no: '3', lob2: 'l2f', l: [['l3f', 3.6, 160.2], ['l3f', 4.85, 158.9], ['str', 4.85, 155.5, 'street'], ['str', 4.2, 148], ['str', 4.2, 100], ['str', 4.0, 92], ['str', 3.1, 89.8]], in: [['str', 4.2, 89.5], ['str', 5, 88.4], ['str', 5, 87.6], ['at2', 5, 76.4], ['at2', 5.5, 75.1], ['at2', 3.3, 74.8], ['at2', -3.7, 74.9], ['at2', -4.5, 75.5]],
+    ret: [['at2', -3.6, 74.9], ['at2', 3.2, 74.8], ['at2', 5.4, 74.9], ['at2', 6.9, 75.8], ['at2', 7.9, 80], ['at2', 7.9, 90], ['at2', 6.2, 92.95], ['at2', 4.85, 95], ['at2', 4.85, 97.7], ['l2a', 4.85, 99.6], ['l2a', 9.5, 102.3], ['l2a', 9.5, 106], ['l2a', 4.85, 108.7], ['cas', 4.85, 111.4], ['cas', 4.85, 120.5], ['cas', 4.7, 128.5], ['cas', 3.2, 134.4], ['cas', 0, 138], ['h2f', 0, 141.5], ['h2f', 0, 149.5], ['h2f', 0, 157], ['l2f', 0, 159.1]] },
   show: { k: 'c', lob: 'l3f', no: '3', l: [['l3f', 3.5, 161], ['l3f', 4.9, 162.2], ['l3f', 4.9, 169], ['th', 4.9, 171], ['th', 2.9, 172.2], ['th', 1.5, 172.4]], in: [['th', -1.5, 172]] },
 };
 
 export const TRIPS = {
   /** the rooms on the way. Called once, when the ship is there */
-  streets(F) { Object.assign(this.P, { l11: F('s_lobby', 11, 164), c11: this.ship.rooms.find(R => R.key === 's_hall' && R.deck === 11 && -306 - R.rect[1] > 190 && R.rect[0] < -400), br: this.ship.bridge, l3f: F('s_lobby', 3, 164), th: F('s_theater', 3, 184), l12f: F('s_lobby', 12, 164), sky: this.ship.rooms.find(R => R.key === 's_sky' && R.sd < 0), spa: F('s_spa', 2, 179) }); for (const k of ['l11', 'c11', 'br', 'l3f', 'th', 'l12f', 'sky', 'spa']) if (this.P[k] && !this.all.includes(this.P[k])) this.all.push(this.P[k]); },
+  streets(F) { Object.assign(this.P, { l11: F('s_lobby', 11, 164), c11: this.ship.rooms.find(R => R.key === 's_hall' && R.deck === 11 && -306 - R.rect[1] > 190 && R.rect[0] < -400), br: this.ship.bridge, l3f: F('s_lobby', 3, 164), th: F('s_theater', 3, 184), l12f: F('s_lobby', 12, 164), sky: this.ship.rooms.find(R => R.key === 's_sky' && R.sd < 0), spa: F('s_spa', 2, 179), str: this.ship.street }); for (const k of ['l11', 'c11', 'br', 'l3f', 'th', 'l12f', 'sky', 'spa', 'str']) if (this.P[k] && !this.all.includes(this.P[k])) this.all.push(this.P[k]); },
   /** where to? */
   outs(a) {
-    const O = T.OUT, V = this.ship.voyage, c = this.A.c, h = this.A.h, go = o => { const q = WAY[o].k === 'c' ? c : h; if (o === 'bridge' && V.at !== 'sea' && V.at !== 'out') return this.say(h || a, O.bridge.port); if (!q || q !== a && q.job && q.job !== 'greet') return this.say(a, O.busy); if (q !== a) { act(a.m, 'yes'); this.say(a, O.other[a.k]); } this.job(q, this.trip(q, o, q !== a), 'out'); };
+    const O = T.OUT, V = this.ship.voyage, c = this.A.c, h = this.A.h, go = o => { const q = WAY[o].k === 'c' ? c : h; if (o === 'bridge' && V.at !== 'sea' && V.at !== 'out') return this.say(h || a, O.bridge.port); if (!q || q !== a && q.job && q.job !== 'greet') return this.say(a, O.busy); if (q !== a) { act(a.m, 'yes'); this.say(a, O.other[o] || O.other[a.k]); } const run = () => this.job(q, this.trip(q, o, q !== a), 'out'); if (o === 'gala') return this.black(a, run); run(); };
     this.ask(a, O.ask, [...Object.keys(O.list).filter(o => o !== 'ashore' || V.at === 'dock').map(o => [O.list[o], () => go(o)]), ['Never mind', null]]);
   },
+  /** before the gala: is it time yet, and what have you got on? */
+  black(a, go) {
+    const O = T.OUT.gala, g = this.ship.gala1, S = this.S, dress = () => { if (g.black) { this.say(this.A.c || a, O.on); return go(); } this.ask(a, O.wear, [...CLOTHES.map(([n, o], i) => [n, () => { this.ship.dark(1300, () => g.wear(o)); this.walk.wait(() => this.say(this.A.c || a, O.put[i]), 1500); this.walk.wait(go, 2600); }]), [O.bare, () => { this.say(this.A.c || a, O.bareA); go(); }]]); };
+    if (g.time) return dress(); if (!S.free) return this.say(a, O.early); this.ask(a, O.rest, [[O.nap, () => { this.ship.dark(3200, () => { this.env.hour = 19.05; }); this.walk.fx('calm'); this.walk.did('sleep'); this.walk.wait(() => this.say(this.A.c || a, O.up), 3400); this.walk.wait(dress, 6000); }], [O.later, null]]);
+  },
+  /** a card from the captain, once an evening */
+  *invite(a) { const g = this.ship.gala1; g.sv.inv = 1; if (!(yield* this.toYou(a, 1.5))) return; a.eyes = 1; act(a.m, 'give', { prop: null }); this.say(a, T.OUT.gala.card); let go = 0; const o = this.offer(a, 'Go to the captain\'s gala', () => { go = 1; }); while (!o.next().done) yield; if (go) { a.job = null; this.black(a, () => this.job(a, this.trip(a, 'gala'), 'out')); } },
   /** like to(), but they wait for you on the way */
   *with(a, n, sp) {
     const f = this.foot, d = () => hyp(f.x - a.x, f.z - a.z) + Math.abs(f.y - a.y) * 1.5; let said = 0; for (;;) {
@@ -50,9 +60,9 @@ export const TRIPS = {
     const e = this.esc = { a, st: 'walk', out: o }; if (o === 'ashore') { this.pn.car = 1; this.keep(); } a.m.layers.enable(3); if (!(yield* this.with(a, 'lx', 1.65))) { this.esc = null; return; } a.sp = 1.5; a.jn = null; yield* this.lead(a, DOWN); if (e.lost) return; if (o === 'ashore') this.seeOff(O); const L = T.OUT.ride[a.k]; yield* this.ride(a, P.lf, P[Q.lob], Q.no, L[(n + this.pn.n) % L.length]); if (e.lost) return;
     yield* this.lead(a, Q.l.map(q => q[3] ? [...q.slice(0, 3), O[q[3]]] : q)); if (e.lost) return; e.st = 'there'; this.pn.o[o] = n; this.keep(); yield* this[o](a, e, O, n); if (e.lost) return;
     // they wait where they are, until you want to go, or send them off
-    let away = 0; a.eyes = 0; base(a.m, a.k === 'c' ? 'thold' : null); while (!e.back) { if (e.free) { base(a.m, null); a.eyes = 0; const W = [...Q.l].reverse(); for (const [, X, s] of W) { a.go([[a.x, a.z], at(X, s)], 1.35); while (a.path) yield; } e.lost = 1; return; } const d = hyp(f.x - a.x, f.z - a.z); a.eyes = d < 3.4 && !e.busy ? 1 : 0; away = d > 30 || !this.all.includes(f.room) && this.S.mode === 'ride' ? away + this.dt : 0; if (away > 50) { e.lost = 1; return; } yield; }
-    base(a.m, null); a.sp = 1.5; a.jn = null; e.st = 'walk'; this.say(a, T.OUT.back[a.k]); yield* this.lead(a, [...[...(Q.in || [])].reverse().slice(1), ...[...Q.l].reverse(), [Q.lob, 1.35, 160.1]].map(q => q.slice(0, 3))); if (e.lost) return;
-    yield* this.ride(a, P[Q.lob], P.lf, '10', null); if (e.lost) return; yield* this.lead(a, HOME.map(q => q.slice(0, 3))); if (e.lost) return; e.st = 'door'; a.eyes = 1; act(a.m, 'point'); this.say(a, T.OUT.home[a.k]); let g = 0; while (f.room !== P.lo) { g = this.own.includes(f.room) ? 0 : g + this.dt; if (g > 20) { e.lost = 1; return; } yield; } yield* this.wait(.8);
+    let away = 0; a.eyes = 0; base(a.m, a.k === 'c' ? 'thold' : null); while (!e.back) { if (e.free) { base(a.m, null); a.eyes = 0; const W = Q.ret || [...Q.l].reverse(); for (const [, X, s] of W) { a.go([[a.x, a.z], at(X, s)], 1.35); while (a.path) yield; } e.lost = 1; return; } const d = hyp(f.x - a.x, f.z - a.z); a.eyes = d < 3.4 && !e.busy ? 1 : 0; away = d > 30 || !this.all.includes(f.room) && this.S.mode === 'ride' ? away + this.dt : 0; if (away > 50) { e.lost = 1; return; } yield; }
+    base(a.m, null); a.sp = 1.5; a.jn = null; e.st = 'walk'; this.say(a, T.OUT.back[a.k]); yield* this.lead(a, [...(Q.ret || [...[...(Q.in || [])].reverse().slice(1), ...[...Q.l].reverse()]), [Q.lob2 || Q.lob, 1.35, 160.1]].map(q => q.slice(0, 3))); if (e.lost) return;
+    yield* this.ride(a, P[Q.lob2 || Q.lob], P.lf, '10', null); if (e.lost) return; yield* this.lead(a, HOME.map(q => q.slice(0, 3))); if (e.lost) return; e.st = 'door'; a.eyes = 1; act(a.m, 'point'); this.say(a, o === 'gala' && this.pn.gala?.pic && this.pn.gala.pd !== 2 ? O.frame : T.OUT.home[a.k]); let g = 0; while (f.room !== P.lo) { g = this.own.includes(f.room) ? 0 : g + this.dt; if (g > 20) { e.lost = 1; return; } yield; } yield* this.wait(.8);
     this.esc = null; a.eyes = 0; a.at = 'lx'; a.m.layers.disable(3);
   },
   /** you've parted ways up here: they go back in by themselves */
@@ -130,6 +140,11 @@ export const TRIPS = {
   /** the ship's tied up, and you're upstairs: somebody comes to tell you */
   *docked(a) {
     const O = T.OUT.ashore; yield* this.wait(5); if (!(yield* this.toYou(a, 1.5))) return; a.eyes = 1; this.say(a, O.dock.replace('%', CITIES[CITY].n)); let go = 0; const o = this.offer(a, 'Go down with Mr. Cheung', () => { go = 1; }); while (!o.next().done) yield; if (go) { a.job = 'out'; yield* this.trip(a, 'ashore'); }
+  },
+  // ---------------- the captain's gala. You go down the stairs first, and he's a few steps behind you
+  *gala(a, e, O, n) {
+    const P = this.P, f = this.foot, g = this.ship.gala1, c = [], say = (k, t) => { if (!c[k]) { c[k] = 1; this.say(a, t); } }; a.eyes = 1; act(a.m, 'point'); this.say(a, n > 1 ? O.stairs2 : O.stairs); e.busy = 1; for (let t = 0; f.y > P.str.fy - 1.1 && t < 14; t += this.dt) yield; yield* this.wait(.5); yield* this.inside(a, WAY.gala.in); a.eyes = 1; base(a.m, 'thold'); for (let t = 0; (g.busy || this.S.mode !== 'ride' || g.hail && t < 3.5) && t < 12; t += this.dt) yield; if (g.mode === 'before' && !g.busy) this.say(a, O.here); e.busy = 0; let t = 0;
+    while (!e.back && !e.free) { e.busy = g.busy || g.D ? 1 : 0; if (g.run && g.busy) c.on = 1; if (g.mode === 'after' && !g.busy && !g.D && this.S.mode === 'ride') { t += this.dt; if (c.on && t > 4) say(0, O.dance); if (t > 5) say(1, O.done[g.res?.n ?? 1]); } if (!g.tw && f.room === P.at2 || !g.time && !g.D && !g.busy) say(2, O.late); if (this.S.mode === 'ride' && hyp(f.x - a.x, f.z - a.z) > 34) break; yield; } e.busy = 0;
   },
   // ---------------- the front row
   *show(a, e, O) {
