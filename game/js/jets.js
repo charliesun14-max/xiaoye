@@ -109,7 +109,7 @@ export class Jets extends High {
   }
   // ================= the ones that never stop =================
   every(dt) {
-    const d = this.far(), on = d < 170; if (this.G0.visible !== on) this.G0.visible = on; if (!on) { if (this.vol > .01) this.band(dt, 0); return; } this.build(); if (!this.on2) { this.near2 = clamp(1 - (d - 7) / 46, 0, 1) ** 1.7; this.clock(dt, d); this.crowd(dt, d); this.wade(dt); } this.flow(dt); this.rip.step(dt);
+    const d = this.far(), on = d < 170; if (this.G0.visible !== on) this.G0.visible = on; if (!on) { if (this.vol > .01 || this.wn && this.near2) { this.near2 = 0; this.band(dt, 0); } return; } this.build(); if (!this.on2) { this.near2 = clamp(1 - (d - 7) / 46, 0, 1) ** 1.7; this.clock(dt, d); this.crowd(dt, d); this.wade(dt); } this.flow(dt); this.rip.step(dt);
   }
   /** a song, a while without one, and another song */
   clock(dt, d) {
