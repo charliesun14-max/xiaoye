@@ -1036,3 +1036,4 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `outing.js`: a sixth outing, `spa`. Miss Halim walks you down, brings things to the edge of the pool and has a towel ready.
 - `hotwater.js` takes a list of pools as a second argument now: `new HotWater(p, [{ key, at, s, b, li }])`. `ensuite.js` exports `hung, roll, pile, jars`.
 - `hull.js`: `lean(side, s0, s1, y0, y1, glow)` makes a lit window that follows the slope of the hull. The portholes use it.
+- Phones: the room picture sheet is smaller on the graphics chip there (`tex.px`, set by `letGo`). Signs painted afterwards were copied to full-size positions, so every `k.sign()` in a room was blank on a phone. `pics.js` scales them now.
