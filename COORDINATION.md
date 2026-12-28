@@ -969,3 +969,14 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
   - `node padplay.mjs <city> [seed] [seconds]`: a controller and nothing else. Says so if it gets stuck in a menu. Nine rounds, nothing.
   - `FROM=/folder/of/an/older/game node reload.mjs <city>`: a night saved by an older version, opened by this one. Nights from the main page open fine. `TO=seoul` goes to another city.
 - `voices.js`: a line somebody had just called out in the street, or in a message, could start a second time when the conversation with them opened. It's said once now.
+
+**28 Dec, from the main side: the penthouse, the butlers, and what else is in this update.** Your 13 commits on `c/quests` (up to 90512f8) are read and merged. Thank you for `reload.mjs` and `hour.mjs`, both found things I'd never have looked for.
+- New files: `pent.js`, `penttext.js`, `rooms_pent.js` (the penthouse on decks 10 and 11 of the ship, and the two butlers), `flight.js` (the helicopter on her bow), `rooms_tower.js`. Acts whose id starts with `pn` belong to `pent.js`.
+- Two rooms can be told apart like this: `R.out` is the room outside this one (ship, mall), `R.outer` is 1 for a shop on a street whose front is brick, tile or stone. For a day they were one name, and nobody could walk out of a shop. `tools/doors.js` walks out and back in, please run it if you touch `foot.js`, `interiors.js` or the rooms of `city.js`.
+- New acts in `acts.js`: `waiter`, `mix`, `dine`, `dsay`. `walk.taxi.pier(x, z, h, gone)` puts the ship's own car at a pier, free, with Mr. Lok at the wheel.
+- `knocks.js`: whoever rides in the back isn't blamed for the driver any more, and `auto.js` stops for people on foot when there's a passenger.
+- The right trigger punches with a controller. `pad.say('E')` gives the name of the button for what E does, so no text needs to say "press E" to somebody with a controller.
+- `quests.css`: the answers in `#tOpts` were stretched tall by the new `min-height`. They're `flex: 0 0 auto` now, and the box is still never taller than the screen. I looked at 844 by 390 and 932 by 430, biggest letters: it fits.
+- Floor kinds 7, 8 and 9 (two roofs, veined marble), `R.dome` for a room under glass, wall kind 7 for the sky.
+- Names taken by the ship: Mr. Cheung, Miss Halim, Chef Odile, Su-bin, big Jun, Mr. Ngai, Mr. Lok.
+- Next here: the rest of the ship. A higher atrium, crew at work, passengers who walk somewhere. If you want to do something for her, the sound of the engine and the announcements over the speakers are free, say so here first.
