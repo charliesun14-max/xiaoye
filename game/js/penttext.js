@@ -160,6 +160,13 @@ export const TAKE = {
 };
 export const WEARS = ['Pressed this afternoon. It\'ll fit. I\'ve got an eye for these things.', 'That\'s the right one. People will move out of your way, and they won\'t know why.', 'I took the sleeves up a finger\'s width. Turn around. Yes.'];
 /** what they say as they pass you */
+/** the ship lets go her lines while you're at home. Halim's father drove a ferry */
+export const SAIL = {
+  come: { c: 'The champagne\'s open. I\'ll carry it up to the terrace for you. You\'ll want to be outside for this.', h: 'I opened the good one. Come up to the terrace, you\'ve got about a minute before we clear the harbor.' },
+  glass: { c: 'To a calm sea, and whoever is waiting at the other end.', h: 'Here. You\'re supposed to drink it before the city gets small.' },
+  after: { c: ['Thirty-one years, and I still come out for this part. Please don\'t mention it downstairs.', 'Nobody has ever stood on a pier for me. I find I don\'t mind. Somebody has to do the waving from this side.'], h: ['Watch the tug on the left. He always spins her once before he goes home. He thinks nobody up here notices.', 'My dad drove a ferry across a harbor like this one. He never left it. I did, so I wave for both of us.'] },
+  rail: { c: ['I don\'t know a soul down there. It seems rude not to.', 'The man in the yellow vest waves at every ship. I always wave at him.'], h: ['The kid in the red jacket is waving with both arms. Go on, wave back.', 'See the man who isn\'t waving? There\'s always one.'] },
+};
 export const PASS = { c: ['Don\'t get up.', 'I\'m only straightening things.', 'Quiet night.'], h: ['Hi. Just me.', 'Ignore me.', 'I\'m not here.'] };
 export const ANSWER = { c: 'You rang?', h: 'You rang?' };
 

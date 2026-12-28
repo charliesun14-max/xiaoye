@@ -97,3 +97,5 @@ export const LEAVE = {
   pent: 'They\'re letting go the lines. The terrace is open upstairs, and I\'ve put streamers by the rail. Please, go and throw some. Nobody\'s too important for that.',
 };
 export const TOSS = ['That one got there! Look, the woman in red has the other end. She won\'t let go until it breaks. That\'s how it\'s done.', 'My mother threw one of those at my father. He was on the ship. He came back, too, so go on, throw another.'];
+/** what it says under the old bell on deck 4 */
+export const BELL = ['"From the first ship of this name, a coal boat with forty berths. She went down in 1961, a mile from land. Everybody got off."', '"The cook went back for the bell. Nobody ever got him to explain it."', '"Ring it once for luck. Twice is showing off."'];

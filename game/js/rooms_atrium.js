@@ -13,14 +13,14 @@ const PI = Math.PI, HALF = PI / 2, { sin, cos } = Math, GOLD = '#c9a86a', NUT = 
 export const TRIO = { keys: [0, 85.62, -HALF], violin: [1.55, 81.35, .35], cello: [-1.55, 81.2, -.2] };
 void FULL;
 /** a round column with a gold foot, a gold neck and light between it and the ceiling */
-function column(k, x, z, H, r = .3) {
+export function column(k, x, z, H, r = .3) {
   k.c(x, 0, z, r + .13, .1, NUT2, 0, 28, r + .13, SHINY); k.c(x, .1, z, r + .1, .03, GOLD, .12, 28, r + .07, SHINY); k.c(x, .13, z, r, H - .5, '#f1e8d8', 0, 32, r * .94); for (const y of [1.02, 2.02]) k.c(x, y, z, r * 1.0 + .006, .03, GOLD, .15, 32, r * .99 + .006, SHINY); 
   k.c(x, H - .4, z, r * 1.02, .05, GOLD, .15, 28, r * 1.1, SHINY); k.c(x, H - .33, z, r * .9, .15, '#ffdfae', 1.6, 28, r * 1.05); k.c(x, H - .18, z, r * 1.2, .05, GOLD, .15, 28, r * 1.35, SHINY); k.c(x, H - .13, z, r * 1.5, .13, CREAM, 0, 28, r * 1.62); k.sol(x, z, r + .04, r + .04, H);
 }
 /** a wall of upright walnut fins with light behind them, L wide, from y0, h high. Faces +z */
-function fins(k, x, z, L, y0, h, c = '#ffb86a', em = 1.15, step = .16) { k.b(x, y0, z, L, h, .03, c, em); const n = Math.round(L / step); for (let i = 0; i <= n; i++) k.b(x - L / 2 + L * i / n, y0, z + .055, i % 4 ? .045 : .07, h, .08, i % 4 ? NUT : NUT2, 0, WOOD); for (const y of [y0 - .04, y0 + h]) k.b(x, y, z + .05, L + .1, .04, .12, GOLD, .1, SHINY); }
+export function fins(k, x, z, L, y0, h, c = '#ffb86a', em = 1.15, step = .16) { k.b(x, y0, z, L, h, .03, c, em); const n = Math.round(L / step); for (let i = 0; i <= n; i++) k.b(x - L / 2 + L * i / n, y0, z + .055, i % 4 ? .045 : .07, h, .08, i % 4 ? NUT : NUT2, 0, WOOD); for (const y of [y0 - .04, y0 + h]) k.b(x, y, z + .05, L + .1, .04, .12, GOLD, .1, SHINY); }
 /** a star of eight points laid in the floor, in three kinds of marble */
-function star(k, x, z, R, y) {
+export function star(k, x, z, R, y) {
   const disc = (r0, r1, c, Y) => { const n = 48; for (let i = 0; i < n; i++) { const a = i / n * TAU, b = (i + 1) / n * TAU; k.quad([x + cos(b) * r1, Y, z + sin(b) * r1], [x + cos(a) * r1, Y, z + sin(a) * r1], [x + cos(a) * r0, Y, z + sin(a) * r0], [x + cos(b) * r0, Y, z + sin(b) * r0], UVW, col(c), 0, [FLOOR, 9]); } };
   disc(0, R, '#2c3a44', y); disc(R - .34, R - .22, GOLD, y + .004); disc(0, R - .5, '#e4d8c4', y + .004); const tip = (a, r1, r0, c1, c2, Y) => { const T = [x + cos(a) * r1, Y, z + sin(a) * r1], O = [x, Y, z]; for (const s of [-1, 1]) { const M = [x + cos(a + s * PI / 8) * r0, Y, z + sin(a + s * PI / 8) * r0]; const q = s > 0 ? [M, T, O, O] : [T, M, O, O]; k.quad(...q, UVW, col(s > 0 ? c1 : c2), 0, [FLOOR, 9]); } };
   for (let i = 0; i < 4; i++) tip(PI / 4 + i * HALF, R - .75, .62, '#8a6a4a', '#b8946a', y + .008); for (let i = 0; i < 4; i++) tip(i * HALF, R - .3, .7, '#1f4a52', '#3a7a82', y + .012); for (const [q, c] of [[R + .05, '#ffcf8a']]) tor(k, x, y + .004, z, q, .014, c, 2.2);

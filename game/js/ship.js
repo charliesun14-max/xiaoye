@@ -9,6 +9,8 @@ import { SHOPS4, SHOPS5, STREET3, INFO, HALLS, PAX, DECKS } from './shiptext.js'
 import './shiprooms.js';
 import './rooms_pent.js';
 import './rooms_atrium.js';
+import './rooms_lobby.js';
+import './rooms_cabin.js';
 import { palette } from './neon.js';
 import { buildPier } from './pier.js';
 import { DeckGames } from './deckgames.js';
@@ -108,7 +110,7 @@ export class Ship {
   solids() { for (let s = 0; s < LEN; s += 25) { const w = Math.max(beam(s + 6, 3), beam(s + 19, 3)), [x0, z0] = at(-w, Math.min(LEN, s + 25)), [x1, z1] = at(w, s); solid(x0, z0, x1, z1, 62); } }
   // ---- cabin doors that open when you come near
   doorsMesh() {
-    const g = new GB(), b = (x, y, z, sx, sy, sz, c, em = 0) => g.cube(x, y, z, sx, sy, sz, col(c), em); b(0, 1.06, 0, 1.06, 2.12, .034, '#6a4630', .03); for (const s of [-1, 1]) { for (const [y, h] of [[.62, .86], [1.56, .8]]) { b(0, y, s * .0185, .74, h, .003, '#4f3222', .03); b(0, y, s * .02, .68, h - .06, .004, '#7a5236', .04); } b(.41, 1.02, s * .022, .05, .2, .01, '#d8b46a', .3); b(.36, 1.02, s * .042, .15, .022, .022, '#e8c88a', .3); b(0, 1.56, s * .024, .03, .03, .006, '#f4e2b0', .5); b(-.47, 1.06, s * .0185, .012, 2.0, .004, '#2fd0ff', 1.1); }
+    const g = new GB(), b = (x, y, z, sx, sy, sz, c, em = 0) => g.cube(x, y, z, sx, sy, sz, col(c), em); b(0, 1.06, 0, 1.06, 2.12, .034, '#6a4630', .03); for (const s of [-1, 1]) { for (const [y, h] of [[.62, .86], [1.56, .8]]) { b(0, y, s * .0195, .74, h, .008, '#4f3222', .03); b(0, y, s * .0235, .68, h - .06, .012, '#7a5236', .04); } b(.41, 1.02, s * .022, .05, .2, .01, '#d8b46a', .3); b(.36, 1.02, s * .042, .15, .022, .022, '#e8c88a', .3); b(0, 1.56, s * .031, .03, .03, .01, '#f4e2b0', .5); b(-.47, 1.06, s * .02, .012, 2.0, .009, '#2fd0ff', 1.1); }
     const j = new GB(), J = (x, y, z, sx, sy, sz, c, em = 0) => j.cube(x, y, z, sx, sy, sz, col(c), em); for (const s of [-1, 1]) J(s * .555, 1.075, 0, .05, 2.15, .13, '#5a3a26', .03); J(0, 2.15, 0, 1.16, .05, .13, '#5a3a26', .03); J(0, .006, 0, 1.06, .008, .12, '#b89a5a', .1);
     this.jambs = new THREE.InstancedMesh(j.build(), this.hull.mat, 260); this.jambs.name = 'cabin door frames'; for (const m of [this.jambs]) { m.frustumCulled = false; m.count = 0; m.visible = false; m.userData.sea = 1; this.scene.add(m); }
     this.leafs = new THREE.InstancedMesh(g.build(), this.hull.mat, 260); this.leafs.frustumCulled = false; this.leafs.count = 0; this.leafs.visible = false; this.leafs.name = 'cabin doors'; this.leafs.userData.sea = 1; this.root.userData.sea = 1; this.scene.add(this.leafs); this.M = new THREE.Matrix4();
