@@ -3,7 +3,7 @@
 import { THREE, col, clamp, lerp, damp, smooth, TAU } from './core.js';
 import { U } from './render.js';
 import { act } from './acts.js';
-import { at, PENT } from './shipplan.js';
+import { at, beam, PENT } from './shipplan.js';
 import { CARE } from './lean.js';
 import * as T from './penttext.js';
 
@@ -71,6 +71,11 @@ export class SeaLife {
     const add = (m, n) => { m.name = n; m.frustumCulled = false; m.userData.sea = 1; m.layers.set(1); this.scene.add(m); return m; };
     const b = dolphin(), g = new THREE.InstancedBufferGeometry(); g.index = b.index; for (const k in b.attributes) g.setAttribute(k, b.attributes[k]); for (const k of ['aI', 'aJ']) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(ND * 4), 4).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = ND; this.D = add(new THREE.Mesh(g, own(LEAP, 'attribute vec4 aI,aJ;')), 'dolphins');
     this.wu = { uQ: { value: 0 }, uK: { value: new THREE.Vector4(1, 14, .5, .5) }, uTop: { value: 1 } }; this.W = add(new THREE.Mesh(whale(), own(ROLL, 'uniform float uQ,uTop; uniform vec4 uK;', this.wu)), 'whale'); this.D.visible = this.W.visible = false;
+    if (!this.P) this.spray();
+  }
+  /** everything that flies: drops, mist, foam. One mesh for all of it */
+  spray() {
+    const add = (m, n) => { m.name = n; m.frustumCulled = false; m.userData.sea = 1; m.layers.set(1); this.scene.add(m); return m; };
     const u = this.u = { uT: { value: 0 }, uV: { value: 0 }, uL: { value: 1 }, uN: { value: 0 }, uNoise: U.uNoise }, s = new THREE.InstancedBufferGeometry(); s.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); s.setIndex([0, 1, 2, 0, 2, 3]); for (const k of ['aO', 'aV', 'aK']) s.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(NS * 4), 4).setUsage(THREE.DynamicDrawUsage)); s.attributes.aO.array.fill(-999); s.instanceCount = NS;
     this.P = add(new THREE.Mesh(s, new THREE.ShaderMaterial({ uniforms: u, vertexShader: SPV, fragmentShader: SPF, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })), 'spray'); this.P.renderOrder = 3;
   }
@@ -116,9 +121,14 @@ export class SeaLife {
   aim(x, y, z) { const w = this.wh, p = this.pod; let q = null; if (w && w.s < 640 && w.s > 60) q = { k: 'whale', x: w.x, z: w.z, y: .8 }; else if (p) { const d = p.l.find(d => d.a) || p.l[0]; q = { k: 'pod', x: d.x, z: d.z, y: .3 }; } if (!q || q.x === undefined || q.x - x < 8) return null; const d = hyp(q.x - x, q.z - z); return { k: q.k, d, yaw: atan2(q.x - x, q.z - z), pitch: atan2(q.y - y, d) }; }
   /** it follows them for you, until you turn it yourself */
   follow(s, dt) { if (s.py !== undefined && (abs(s.yaw - s.py) > 1e-4 || abs(s.pitch - s.pp) > 1e-4)) s.mine = 2.5; s.mine = (s.mine || 0) - dt; if (s.mine < 0) { const e = this.cam.position, q = this.aim(e.x, e.y, e.z); if (q) { s.yaw = damp(s.yaw, q.yaw, 2.6, dt); s.pitch = damp(s.pitch, q.pitch, 2.6, dt); } } s.py = s.yaw; s.pp = s.pitch; }
+  /** where the bow opens the water: drops thrown out to both sides, and mist */
+  stem(dt) {
+    const v = this.voyage.v, c = this.cam.position, [x, z] = at(0, 249); if (!(v > 4) || !this.open || hyp(c.x - x, c.y, c.z - z) > 170) { this.sq = 0; return; } if (!this.P) this.spray(); const g = v / 15; this.sq = (this.sq || 0) + dt * (CARE ? 14 : 40) * g;
+    while (this.sq > 1) { this.sq--; const q = random() < .5 ? -1 : 1, a = rnd(0, 7); const w = beam(249 - a, 1.3) + .15; this.put(0, x + q * w, .7, z + a, q * rnd(1.4, 5), rnd(2.6, 6.2) * g, rnd(-1.5, .5), rnd(.3, .85), rnd(.7, 1.2)); if (random() < .3) this.put(1, x + q * (w + .5), .8, z + a, q * rnd(.6, 2.2), rnd(.7, 1.8), 0, rnd(1.1, 2.3), rnd(.9, 1.7)); if (random() < .1) this.put(2, x + q * rnd(3, 6), 0, z + rnd(8, 14), q * 1.4, 0, 0, rnd(1.4, 2.8), 3.2); }
+  }
   // ================= every frame =================
   step(dt) {
-    const V = this.voyage; if (V.at !== 'sea') { if (this.D) this.drop(); this.clock = 0; this.n = 0; return; } this.clock += dt; const WHEN = [34, 100], w = WHEN[this.n] ?? WHEN[1] + (this.n - 1) * 130; if (this.clock > w && V.left > 40) { if (!this.pod && !this.wh) this.n++ % 2 ? this.humpback() : this.dolphins(); }
-    if (!this.D) return; this.T += dt; const u = this.u, n = U.uNight.value; u.uT.value = this.T; u.uV.value = V.v; u.uN.value = smooth(.5, .9, n); u.uL.value = lerp(.9, .3, n); this.P.visible = this.open; if (this.pod) this.stepPod(dt); if (this.wh) this.stepWhale(dt); if (this.wet) { this.wet = 0; for (const k of ['aO', 'aV', 'aK']) this.P.geometry.attributes[k].needsUpdate = true; }
+    const V = this.voyage; if (V.at !== 'sea') { if (this.D || this.P && !(V.v > 3)) this.drop(); this.clock = 0; this.n = 0; } else this.clock += dt; const WHEN = [34, 100], w = WHEN[this.n] ?? WHEN[1] + (this.n - 1) * 130; if (V.at === 'sea' && this.clock > w && V.left > 40) { if (!this.pod && !this.wh) this.n++ % 2 ? this.humpback() : this.dolphins(); }
+    this.stem(dt); if (!this.P) return; this.T += dt; const u = this.u, n = U.uNight.value; u.uT.value = this.T; u.uV.value = V.v; u.uN.value = smooth(.5, .9, n); u.uL.value = lerp(.9, .3, n); this.P.visible = this.open; if (this.pod) this.stepPod(dt); if (this.wh) this.stepWhale(dt); if (this.wet) { this.wet = 0; for (const k of ['aO', 'aV', 'aK']) this.P.geometry.attributes[k].needsUpdate = true; }
   }
 }

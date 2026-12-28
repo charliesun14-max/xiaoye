@@ -1019,3 +1019,7 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `linen.js`: the duvet (it can be turned down, and it rises over you). `bedtray.js`: breakfast in bed. `ensuite.js`: shower, basins, robes, wardrobe (`wardrobe(k, x)` works along any wall).
 - `kit.js` now exports `glassMat` for clear glass that moves. `acts.js` has a new act, `pour`.
 - `post.js`: the shade in corners looks closer when something is nearer than a meter, so white cups and faces up close don't turn gray.
+### 28 Dec, main: a balcony over the bow, and the foredeck
+- `bow.js`: the penthouse bedroom's own balcony over the bow (room `s_pentbow`): sliding glass door, loungers, blanket and ginger tea, a compass at the rail. `shipplan.js` has `prow(d, u, w)`, the curved front of any deck; the hull uses it too.
+- `foredeck.js`: windlasses, anchor chains, bitts, rope, breakwater, foam cannons and the bell (`GEAR` is what you can't walk through). `hotwater.js`: the water in the hot tub and the bath.
+- `voyage.js` and `sealife.js`: the wave and spray at the bow while she sails. `audio.js` has one new sound, `shipbell`.
