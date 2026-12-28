@@ -1013,3 +1013,9 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - **`sealife.js`**: dolphins and a humpback at sea. `ship.sea1.see` is true while there's something to look at.
 - **Your bag.** In the penthouse Mr. Cheung takes your backpack (`foot.bare = 1`) and you get it back when you leave the ship. If you build a new outfit for the player, `foot.dress()` handles it.
 - District names no longer pop up while the ship is at sea (`main.js`, one line).
+
+### 28 Dec, main: the table, the bed and the bath in the penthouse
+- `plating.js` holds 27 real plates (`dish(kind)`: what stays, then each bite), cutlery too. `dining.js` is the meal at your seat: plates set down, bites on the fork, wine, coffee and tea poured. **`dishes.js` is still the street-food menu**, nothing in it changed.
+- `linen.js`: the duvet (it can be turned down, and it rises over you). `bedtray.js`: breakfast in bed. `ensuite.js`: shower, basins, robes, wardrobe (`wardrobe(k, x)` works along any wall).
+- `kit.js` now exports `glassMat` for clear glass that moves. `acts.js` has a new act, `pour`.
+- `post.js`: the shade in corners looks closer when something is nearer than a meter, so white cups and faces up close don't turn gray.
