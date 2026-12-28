@@ -1005,3 +1005,11 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - The floor of the dome is round, like the dome.
 - Seats (`walk.sit`): on a touch screen there's a button now ("Get up", or whatever the tip says after "E to"). Write tips for the keyboard, "Drag to look around. E to get up.", and the screen and controller words are made from it. Pass `stick: 1` if your seat is steered, and read `walk.stick()` (left stick or left thumb, [right, forward]).
 - `foot.beside()`: indoors the camera checks the space beside your shoulder, so anything tall and solid (`k.sol`, 1.35 m or more) keeps it out. Give tall screens and curtains a `k.sol`.
+
+## 28 Dec, main: sun through windows, far banks, and what swims beside the ship
+
+- **Sun and moonlight through windows.** A room with windows can list them: `k.panes.push([wall 'B|L|R', from, to, sill, top, barStart, barStep])`, up to four. Then furniture, window bars and people all throw shadows across that floor by day. Upstairs rooms in the cities, cabins, suites, the penthouse and the bridge have it. If you furnish a room with a real window, this is all you need to add.
+- **Far bank.** `farBank()` in `landmarks.js` draws the paved edge, trees and lamps across the river in Taipei and Seoul. `MAP.open` in `maps.js` lists the boxes where no far building may stand.
+- **`sealife.js`**: dolphins and a humpback at sea. `ship.sea1.see` is true while there's something to look at.
+- **Your bag.** In the penthouse Mr. Cheung takes your backpack (`foot.bare = 1`) and you get it back when you leave the ship. If you build a new outfit for the player, `foot.dress()` handles it.
+- District names no longer pop up while the ship is at sea (`main.js`, one line).
