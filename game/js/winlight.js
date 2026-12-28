@@ -12,10 +12,10 @@ float outSun(vec3 p){ vec2 e=textureLod(uSunS,(p.xz-uLMR.xy)*uLMR.zw,0.).rg; e=6
 float grid(vec2 q,float s){ vec2 a=smoothstep(uVd.xz-s,uVd.xz+s,q)*(1.-smoothstep(uVd.yw-s,uVd.yw+s,q)),m=abs(fract((q-uVd.xz)/uVh.zw+.5)-.5)*uVh.zw,b=1.-min(1.,.17/s)*(1.-smoothstep(vec2(max(.17-s,0.)),vec2(.17+s),m)); return a.x*a.y*b.x*b.y; }
 vec3 dome(vec3 P,vec3 n,vec3 S,vec3 w){
   vec2 c=clamp(P.xz,uVd.xz,uVd.yw); float up=max(uVh.x-P.y,.1),deep=uVh.y-P.y; c=mix(c,vec2(uVd.x+uVd.y,uVd.z+uVd.w)*.5,.25); vec3 e=vec3(c.x-P.x,up+1.5,c.y-P.z); float Q=dot(e,e); e/=sqrt(Q);
-  vec3 L=(uAT*.8+uHor*.35)*vec3(1.03,1.,.94)*uSun*(max(dot(n,e),0.)*.8+.2)*e.y*26./(26.+Q)*(.62+.9*exp(-deep*.16));
+  vec3 L=(uAT*.8+uHor*.35)*vec3(1.03,1.,.94)*uSun*(max(dot(n,e),0.)*.8+.2)*e.y*26./(26.+Q)*(.62+.35*exp(-deep*.16));
   vec3 T=normalize(vec3(S.x,S.y*2.1,S.z)); float t=deep/T.y; vec2 g=P.xz+T.xz*t,o=P.xz+T.xz*max(uVh.x-P.y,0.)/T.y; float s=.03+t*.009;
   vec2 i=smoothstep(uVd.xz-s,uVd.xz+s,o)*(1.-smoothstep(uVd.yw-s,uVd.yw+s,o)); float k=i.x*i.y; if(uSun<.004||k<.002)return L;
-  return L+uSC*vec3(1.,.95,.86)*k*grid(g,s)*max(dot(n,T),0.)*uSun*2.6*outSun(w+normalize(vec3(uSD.x,uSD.y*2.1,uSD.z))*t);
+  return L+uSC*vec3(1.,.95,.86)*k*grid(g,s)*max(dot(n,T),0.)*uSun*1.9*outSun(w+normalize(vec3(uSD.x,uSD.y*2.1,uSD.z))*t);
 }
 vec3 through(vec3 P,vec3 n,vec3 S,vec3 w){
   vec3 L=uVh.y>0.?dome(P,n,S,w):vec3(0.),S0=S; S=normalize(vec3(S.x,S.y*.4,S.z)); // out in the streets the sun stands high enough to get down to the ground. In here it's a winter sun, that reaches across the floor

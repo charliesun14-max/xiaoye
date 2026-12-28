@@ -23,6 +23,7 @@ import './rooms_row.js';
 import './rooms_movie.js';
 import './rooms_zap.js';
 import './rooms_pool.js';
+import './rooms_tower.js';
 import { person } from './models.js';
 import { SPARE, trim, letGo } from './lean.js';
 import { U } from './render.js';
