@@ -97,7 +97,7 @@ export class Bow {
   }
   *bring(a) {
     const p = this.p; if (p.cur.bed) p.draw('bed', 0); p.hold(a, 'wrap'); yield* p.to(a, 'w2', 1.7); if (p.at !== 'bow') { p.hold(a, null); return; } a.face = -PI / 2 + a.R.yaw; a.eyes = 1; this.eye = a; yield* p.wait(.8); const i = yield* p.sitAsk(...T.WHO[a.k], pick(T.BOW.ask[a.k]), T.BOW.pick); if (i !== 0) { this.eye = null; a.eyes = 0; p.hold(a, null); if (i > 0) p.say(a, T.BOW.no[a.k]); return; }
-    act(a.m, 'put'); yield* p.wait(.5); this.on = 1; this.cup = 1; this.sips = 0; this.q = 7; p.hold(a, 'tray0'); yield* p.wait(1.6); p.say(a, pick(T.BOW.yes[a.k])); p.walk.fx('full'); yield* p.wait(2.6); this.eye = null; a.eyes = 0; yield* p.to(a, 'w1', 1.2); yield* p.to(a, 'bs', 1.3); p.hold(a, null);
+    act(a.m, 'put'); p.taste.add('bl'); yield* p.wait(.5); this.on = 1; this.cup = 1; this.sips = 0; this.q = 7; p.hold(a, 'tray0'); yield* p.wait(1.6); p.say(a, pick(T.BOW.yes[a.k])); p.walk.fx('full'); yield* p.wait(2.6); this.eye = null; a.eyes = 0; yield* p.to(a, 'w1', 1.2); yield* p.to(a, 'bs', 1.3); p.hold(a, null);
   }
 }
 const V = new THREE.Vector3();

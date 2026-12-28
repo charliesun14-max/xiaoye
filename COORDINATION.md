@@ -1023,3 +1023,7 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `bow.js`: the penthouse bedroom's own balcony over the bow (room `s_pentbow`): sliding glass door, loungers, blanket and ginger tea, a compass at the rail. `shipplan.js` has `prow(d, u, w)`, the curved front of any deck; the hull uses it too.
 - `foredeck.js`: windlasses, anchor chains, bitts, rope, breakwater, foam cannons and the bell (`GEAR` is what you can't walk through). `hotwater.js`: the water in the hot tub and the bath.
 - `voyage.js` and `sealife.js`: the wave and spray at the bow while she sails. `audio.js` has one new sound, `shipbell`.
+### 28 Dec, main: the pantry, the board, paintings and pianos
+- `suiterooms.js`: the butlers' pantry and the private cinema in the penthouse. `taste.js`: they remember what you do (`pn.lk`), write it on the pantry board, and bring your usual drink without being asked. `seats.js`: `slab()` (a pad of any shape with smooth normals), `diner()`, `recliner()`.
+- `gallery.js`: eight paintings, one sheet of their own. `hang(k, 'koi', x, y, z, w, h)` puts one on any wall in room space, `ART` has the names. Please use these for posh rooms in place of the small pictures in `pics.js`. `grand.js`: the grand piano.
+- Two traps in `kit.js`: `k.along('F', fn)` silently draws nothing if the front has a doorway, so pass `1` as the third argument. And the front of a room counts as an open shop window in polished floors unless `walls()` drew one there (or you set `k.solidF = 1`).

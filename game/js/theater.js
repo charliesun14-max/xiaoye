@@ -67,7 +67,7 @@ export class Theater {
   go(R, a, f) {
     this.on = 1; this.want = f; this.R = R; const W = (x, z) => this.world(R, x, z), p = this.walk.foot, lx = (p.x - R.x) * R.tx + (p.z - R.z) * R.tz, lz = (p.x - R.x) * R.nx + (p.z - R.z) * R.nz, s = SPOTS[R.key].s(R); this.way = []; this.wt = 0;
     if (R.key === 'movie') { const i = a?.row !== undefined ? ROWS.indexOf(a.row) : 1, z = ROWS[Math.max(0, i)], d = lx < s.x ? -1 : 1, x = s.x + d * 1.24, A = s.x + d * 9.35; if (lz > WALLZ + .2) this.way.push(W(A, -7.6), W(A, -10.8)); const mid = Math.abs(lx - s.x) < 1.2 && lz < -20.6; if (!mid) { if (lz > -20.6) this.way.push(W(A, -21.1)); this.way.push(W(s.x + d * 7.4, z - .62)); } else this.way.push(W(s.x, z - .62)); this.way.push(W(x, z - .62)); this.at = [x, z, d, .62]; }
-    else if (SPOTS[R.key].turn) { this.way.push(W(4.9, -4.25), W(2.9, -4.2)); this.at = [2.9, -3.42, 1, 0]; }
+    else if (SPOTS[R.key].turn) { this.way.push(W(5.1, -4.4), W(5.1, -1.7), W(2.8, -1.7)); this.at = [2.8, -3.24, 1, 1.38]; }
     else { const z = -R.D + 3.4 + 1.35, d = lx < s.x ? -1 : 1, x = s.x + d * 1.0; this.way.push(W(s.x, z - .62), W(x, z - .62)); this.at = [x, z, d, .72]; }
     this.lead();
   }
@@ -78,7 +78,7 @@ export class Theater {
   }
   up() { this.seated = 0; this.on = 0; document.body.classList.remove('movie'); this.her(0); const f = this.walk.foot; f.yaw = f.h = this.yaw; }
   /** whoever came with you sits down next to you */
-  her(on) { const M = this.hearts?.()?.mate, R = this.R; if (on) { if (!M || M.R && M.R !== R) return; this.M = M; M.duo = 1; M.path.length = 0; const [x, z] = this.world(R, this.at[0] + this.at[2] * this.at[3], this.at[1]); this.mp = [x, z]; base(M.m, 'chat', { lap: 1 }); snap(M.m, 'chat'); this.hs = 0; } else if (this.M) { const m = this.M; this.M = null; if (!m.duo) return; m.duo = 0; base(m.m, null); const [x, z] = this.world(R, this.at[0] + this.at[2] * this.at[3], this.at[1] - .62); m.put(x, z, R, R.fy); } }
+  her(on) { const M = this.hearts?.()?.mate, R = this.R; if (on) { if (!M || M.R && M.R !== R) return; this.M = M; M.duo = 1; M.path.length = 0; const [x, z] = this.world(R, this.at[0] + this.at[2] * this.at[3], this.at[1]); this.mp = [x, z]; base(M.m, 'chat', { lap: 1 }); snap(M.m, 'chat'); this.hs = 0; } else if (this.M) { const m = this.M; this.M = null; if (!m.duo) return; m.duo = 0; base(m.m, null); const [x, z] = this.world(R, this.at[0] + this.at[2] * this.at[3], this.at[1] - (SPOTS[R.key].turn ? -1.4 : .62)); m.put(x, z, R, R.fy); } }
   /** from the seat, and after a moment the picture is all there is. Look around and you're back in the seat */
   view(dt, c) {
     const s = this.walk.seat, k = this.inp.k, R = this.R, q = this.s, mv = (k.KeyA || k.ArrowLeft ? 1 : 0) - (k.KeyD || k.ArrowRight ? 1 : 0), mu = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); s.yaw += mv * 1.2 * dt; s.pitch = clamp(s.pitch + mu * .8 * dt, -1, 1.1); const moved = Math.abs(s.yaw - (this.py ?? s.yaw)) + Math.abs(s.pitch - (this.pp ?? s.pitch)) > .0006; this.look = moved ? 0 : this.look + dt;

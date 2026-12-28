@@ -262,3 +262,16 @@ export const OUT = {
   there: { c: ['Is there anything you need?', 'I\'m quite comfortable here. Take your time.'], h: ['Yes? I\'m here.', 'We don\'t have to go yet, do we?'] },
   back: { c: 'Home, then. This way.', h: 'Back upstairs. This way.' }, home: { c: 'Here we are. I\'ll see to the lights.', h: 'Home. If you want anything, I can be down in the kitchen and back in six minutes.' }, free: { c: 'Of course. Ring when you want me.', h: 'Okay. Ring if you need me. I\'ll hear it.' },
 };
+
+/** the board in the pantry, and what they say when you find it */
+export const BOARD = {
+  first: { h: 'Oh. You weren\'t meant to see that. Every guest gets a board. When you leave for good he wipes it, and then he writes all of it down in a book.', c: 'Ah. You\'ve found us out. It\'s only so that you never have to ask for the same thing twice.' },
+  h: ['The blue is me. If something\'s spelled wrong, that\'s also me.', 'You can tell us if it isn\'t true. People change. He says that\'s the hard part of the job.', 'I read it every morning, like the weather.'],
+  c: ['Miss Halim writes too much. She\'s usually right, though.', 'In thirty-one years I\'ve had four guests who read that. Three of them were embarrassed.', 'If you want something taken off, tell me. It was never there.'],
+  you: ['It\'s all about you. What you drink, when you sleep. Nobody\'s ever paid this much attention.', 'There\'s more on it than last time.', 'Two kinds of handwriting. One of them is very neat.'],
+};
+/** when your usual comes and you didn't ring. % is what it is */
+export const USUAL = {
+  c: ['% You didn\'t ring, I know. It\'s about that time.', '% The way you had it last time.', '% I took the liberty.'],
+  h: ['% I had it ready before you sat down. Mr. Cheung says that\'s the whole job.', '% I guessed. I\'m getting good at this.', '% Same as before. Tell me if you ever get tired of it.'],
+};
