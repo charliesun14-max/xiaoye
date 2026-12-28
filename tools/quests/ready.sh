@@ -14,6 +14,7 @@ for k in brk due dark; do for i in 1 2 3; do add "node interrupt.mjs taipei $k $
 for i in 1 2 3 4 5 6 7 8; do add "node interrupt.mjs seoul tail $i/8"; done
 for i in 1 2 3 4 5 6 7 8; do add "node interrupt.mjs seoul sit $i/8"; done
 for i in 1 2 3; do add "node monkey.mjs taipei $i 100"; add "node monkey.mjs seoul $i 100"; add "node monkey.mjs shanghai $i 100"; done
+for c in taipei seoul shanghai; do add "node padplay.mjs $c 1 60"; add "node --expose-gc hour.mjs $c drive 12"; done
 for c in taipei seoul shanghai; do add "EARS=1 node monkey.mjs $c 7 90"; add "node reload.mjs $c 1-3 20"; done
 xargs -0 -P"$P" -n2 sh -c 'go() { timeout 600 sh -c "$1" > "$2" 2>&1; }; L="'"$T"'/$1.log"; go "$2" "$L"; r=$?; case "$2" in *tails*|*EARS*|*reload*) if grep -q "^BAD" "$L"; then go "$2" "$L"; r=$?; fi;; esac; # people walk where they like, so these get a second try
  if [ $r = 0 ] && ! grep -q "^BAD\|^ *[1-9][0-9]* bad" "'"$T"'/$1.log"; then echo "ok      $2"; else echo "FAILED  $2 (exit $r)"; grep "BAD\|Error" "'"$T"'/$1.log" | head -6; fi' _ < "$T/list" | tee "$T/out"

@@ -1,6 +1,6 @@
 // Runs the real game modules in Node: jsdom for the page, a real 2D canvas, and a stand-in WebGL that accepts everything and draws nothing.
 import { JSDOM } from 'jsdom'; import * as NC from '@napi-rs/canvas'; import fs from 'fs'; import path from 'path'; import { pathToFileURL, fileURLToPath } from 'url';
-export const GAME = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../game');
+export const GAME = process.env.GAMEDIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../game');
 export async function boot(dir, { w = 1280, h = 720, touch = false, q = '?dev', store = null } = {}) {
   for (const f of ['ns', 'sf', 'gr', 'wk', 'lb']) try { NC.GlobalFonts.registerFromPath(path.join(dir, 'fonts', f + '.woff2'), f.toUpperCase()); } catch { }
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8').replace(/<script type="module".*?<\/script>/, '');
@@ -16,7 +16,7 @@ export async function boot(dir, { w = 1280, h = 720, touch = false, q = '?dev', 
 }
 function fakeGL() {
   let id = 1; const ext = new Proxy({}, { get: () => () => ({}) });
-  const base = { getExtension: () => ext, getContextAttributes: () => ({ alpha: true, antialias: false, depth: true, stencil: false }), isContextLost: () => false, getShaderPrecisionFormat: () => ({ precision: 23, rangeMin: 127, rangeMax: 127 }), getShaderParameter: () => true, getProgramParameter: (p, k) => k === 'ACTIVE_UNIFORMS' || k === 'ACTIVE_ATTRIBUTES' ? 0 : true, getShaderInfoLog: () => '', getProgramInfoLog: () => '', checkFramebufferStatus: () => 'FRAMEBUFFER_COMPLETE', getSupportedExtensions: () => [], getParameter: k => /VERSION/.test(k) ? 'WebGL 2.0' : /SCISSOR_BOX|VIEWPORT/.test(k) ? [0, 0, 1, 1] : /MAX/.test(k) ? 4096 : 0, getUniformLocation: () => null, getAttribLocation: () => -1, getError: () => 0, drawingBufferWidth: 1, drawingBufferHeight: 1, canvas: null, getActiveAttrib: () => ({ name: '' }), getUniformBlockIndex: () => -1 };
+  const base = { getExtension: () => ext, getContextAttributes: () => ({ alpha: true, antialias: false, depth: true, stencil: false }), isContextLost: () => false, getShaderPrecisionFormat: () => ({ precision: 23, rangeMin: 127, rangeMax: 127 }), getShaderParameter: () => true, getProgramParameter: (p, k) => k === 'ACTIVE_UNIFORMS' || k === 'ACTIVE_ATTRIBUTES' ? 0 : true, getShaderInfoLog: () => '', getProgramInfoLog: () => '', checkFramebufferStatus: () => 'FRAMEBUFFER_COMPLETE', getSupportedExtensions: () => [], getParameter: k => /VERSION/.test(k) ? 'WebGL 2.0' : /SCISSOR_BOX|VIEWPORT/.test(k) ? [0, 0, 1, 1] : k === 'MAX_VERTEX_ATTRIBS' ? 16 : /MAX/.test(k) ? 4096 : 0, getUniformLocation: () => null, getAttribLocation: () => -1, getError: () => 0, drawingBufferWidth: 1, drawingBufferHeight: 1, canvas: null, getActiveAttrib: () => ({ name: '' }), getUniformBlockIndex: () => -1 };
   return new Proxy(base, { get: (o, k) => k in o ? o[k] : typeof k !== 'string' ? undefined : /^[A-Z0-9_]+$/.test(k) ? k : k.startsWith('create') || k === 'fenceSync' ? () => ({ id: id++ }) : (...a) => { globalThis.glTap?.(k, a); }, set: (o, k, v) => { o[k] = v; return true; } });
 }
 /** MENUS=file with any of these tests writes down every menu that comes up, with about how high it stands on a phone held sideways (844 by 390, room for about 340): with ordinary letters, and with the biggest. python3 menus.py file */

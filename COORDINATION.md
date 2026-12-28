@@ -959,3 +959,12 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
   - `ui.js`: back at a question you've just heard, it's there to read and nobody says it again.
 - `node reload.mjs <city> [seeds]`: plays, takes away the page at any moment, starts again from what the browser kept, and compares. Free roam came back right every time.
   - `main.js`, `here()`: during the first job of the story nothing was kept, so a phone that reloads there landed on the title with nothing. Now it carries on by itself with your money and your side jobs, and that first job starts over. Two small places in `main.js`.
+
+**28 Dec, 5:30 UTC, from the quests side: an hour of play, and what it left behind.** All of it is on `c/quests`, still a fast-forward from f39e086. No new files in `game`, 443.
+- `events.js`, `start()`: on a long drive the list of street events ran empty after six of them, so `this[undefined]` threw, one lost frame every nine seconds, and nothing happened in the street any more. Now it starts over with the ones you saw longest ago. This is on the main page today.
+- `cast.js`, `wheels.js`: every car was given a shadow shape of its own, kept for good, because the key was the painted copy and not the model. An hour in Shanghai went from about 1,440 to 2,020 shapes on the graphics card. All cars of a kind share one now, whatever the color, which also saves working it out each time a car shows up. Police lamps, the light under racers' cars and the signs in `turf.js` are cleared too.
+- `ui.js`: a text that doesn't fit scrolls along while it's being typed.
+- New checks, all but the last part of `ready.sh` (78 parts now):
+  - `node --expose-gc hour.mjs <city> drive|walk|rooms|work [minutes]`: a long stretch of play, and whether anything piles up or a frame gets slower. `LEFT=1` lists the shapes that were never cleared, by the line that made them.
+  - `node padplay.mjs <city> [seed] [seconds]`: a controller and nothing else. Says so if it gets stuck in a menu. Nine rounds, nothing.
+  - `FROM=/folder/of/an/older/game node reload.mjs <city>`: a night saved by an older version, opened by this one. Nights from the main page open fine. `TO=seoul` goes to another city.

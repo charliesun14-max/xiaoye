@@ -24,7 +24,7 @@ class Board {
     if (CITY === 'seoul') { const L = T.flatMap(w => w.length > 3 ? [w.slice(0, Math.ceil(w.length / 2)), w.slice(Math.ceil(w.length / 2))] : [w]), s = Math.min(h / L.length * .9, 100); L.forEach((w, i) => { let q = s; g.font = `900 ${q}px NS, sans-serif`; const m = g.measureText(w).width; if (m > W - 30) g.font = `900 ${q *= (W - 30) / m}px NS, sans-serif`; g.fillText(w, W / 2, top + (i + .5) * h / L.length); }); } else { const s = Math.min(h / n * .94, 128); g.font = `900 ${s}px NS, sans-serif`; T.forEach((w, i) => g.fillText(w, W / 2, top + (i + .5) * h / n)); }
     g.shadowBlur = 0; g.fillStyle = sale ? '#17121c' : c; g.font = '800 26px GR, sans-serif'; const w = en.split(' '), L = ['']; for (const q of w) { const t = L[L.length - 1], u = t ? t + ' ' + q : q; if (g.measureText(u).width > W - 24 && t) L.push(q); else L[L.length - 1] = u; } L.forEach((t, i) => g.fillText(t, W / 2, H - 62 + (i - (L.length - 1) / 2) * 30)); if (off) { g.fillStyle = 'rgba(8,7,11,.72)'; g.fillRect(0, 0, W, H); } this.tx.needsUpdate = true; const q = new THREE.Color(sale ? '#ffd31c' : c).multiplyScalar(off ? .25 : 2.6); this.rim.color.copy(q); this.face.color.setScalar(off ? .8 : 1.3);
   }
-  off() { this.scene.remove(this.G); this.tx.dispose(); this.face.dispose(); this.rim.dispose(); }
+  off() { this.scene.remove(this.G); this.G.traverse(m => m.geometry?.dispose()); this.tx.dispose(); this.face.dispose(); this.rim.dispose(); }
 }
 
 export class Turf {
