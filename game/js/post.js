@@ -2,14 +2,14 @@
 import { THREE } from './core.js';
 
 const DEPTH = `uniform sampler2D d;uniform vec4 pj;float L(vec2 u){float z=textureLod(d,u,0.).r;return pj.z*pj.w/(pj.w-z*(pj.w-pj.z));}`;
-/** r: how much light reaches it. g: how far away it is */
+/** r: how much light reaches it (what you hold in your hand or eat from is looked at more finely, or a white cup turns grey). g: how far away it is */
 const AO = `${DEPTH}uniform vec2 px;uniform float seed;
 vec3 P(vec2 u){float z=L(u);return vec3((u*2.-1.)*pj.xy*z,z);}
 void main(){
   vec2 v=(floor(gl_FragCoord.xy)*2.+.5)*px;vec3 p=P(v);if(p.z>110.){gl_FragColor=vec4(1.,p.z,0.,1.);return;}
   vec3 l=p-P(v-vec2(px.x,0.)),r=P(v+vec2(px.x,0.))-p,b=p-P(v-vec2(0.,px.y)),t=P(v+vec2(0.,px.y))-p;
   vec3 n=normalize(cross(abs(l.z)<abs(r.z)?l:r,abs(b.z)<abs(t.z)?b:t));if(dot(n,p)>0.)n=-n;
-  float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,R=.62+p.z*.014,o=0.;vec2 k=.5*min(R/p.z,.42)/pj.xy;
+  float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,R=min(.62+p.z*.014,.05+p.z*.36),o=0.;vec2 k=.5*min(R/p.z,.42)/pj.xy;
   for(int i=0;i<N;i++){float f=(float(i)+.5)/float(N),h=a+float(i)*2.39996;vec3 q=P(v+vec2(cos(h),sin(h))*k*(f*.92+.08))-p;float m=dot(q,q);o+=max(0.,dot(q,n)-.006-p.z*.0016)/(m+.015)*max(0.,1.-m/(R*R*1.4));}
   gl_FragColor=vec4(mix(clamp(1.-o*STR*R/float(N),0.,1.),1.,smoothstep(60.,105.,p.z)),p.z,0.,1.);
 }`;
