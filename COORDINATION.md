@@ -968,3 +968,4 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
   - `node --expose-gc hour.mjs <city> drive|walk|rooms|work [minutes]`: a long stretch of play, and whether anything piles up or a frame gets slower. `LEFT=1` lists the shapes that were never cleared, by the line that made them.
   - `node padplay.mjs <city> [seed] [seconds]`: a controller and nothing else. Says so if it gets stuck in a menu. Nine rounds, nothing.
   - `FROM=/folder/of/an/older/game node reload.mjs <city>`: a night saved by an older version, opened by this one. Nights from the main page open fine. `TO=seoul` goes to another city.
+- `voices.js`: a line somebody had just called out in the street, or in a message, could start a second time when the conversation with them opened. It's said once now.
