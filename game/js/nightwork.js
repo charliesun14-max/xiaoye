@@ -5,7 +5,7 @@ import { streetAt } from './plan.js';
 
 const { hypot: hyp, round } = Math, $ = id => document.getElementById(id);
 /** which of the runs these are, and what each of them pays */
-export const NIGHT = { shift: [140, 380, 'a patient'], brk: [520, 0, 'a job, half if you\'re seen'], due: [280, 500, 'a door'], dark: [380, 820, 'a crossing'] };
+export const NIGHT = { shift: [140, 380, 'a patient'], brk: [520, 0, 'a job, half if you\'re seen'], due: [280, 500, 'a door'], dark: [380, 820, 'a crossing'], tail: [230, 370, 'a walk'] };
 /** what Auntie Lan says about each of them, once */
 const WORD = {
   taipei: {
@@ -13,18 +13,21 @@ const WORD = {
     brk: "Mrs. Ou cuts keys. She made half of the ones in this family. She's looking for somebody who doesn't need one. I didn't ask her why, and I'm not asking you.",
     due: "Miss Teng's got the account book out again. Some of those people can't pay, and I'd rather it was you at the door than one of the boys. Go and see her.",
     dark: "Skipper Yen's shoulder has gone. He ran boats for us before you were born. If you're by the river after dark, see if he needs a pair of hands. And wear something warm.",
+    tail: "Ms. Fang's knees are bad again. She follows people, for other people. She asked me if I know somebody nobody ever looks at twice. I didn't want to say it, but I thought of you.",
   },
   seoul: {
     shift: "My friend's a nurse over there. She says one of their paramedics has lost his driver, and he's standing outside the hospital asking strangers. You're a stranger.",
     brk: "There's a locksmith in Seoul, a Mr. Jeong. He opened a safe for your grandfather once, and he never told anybody. If he wants to talk to you, let him talk.",
     due: "Somebody called Ms. Gil is asking around for a person who'll knock on doors. It's not nice work. But there's nice, and then there's who does it instead of you.",
     dark: "Have you met Captain Cha? She used to have a ferry. She's got something smaller now, and she only takes it out at night. She might like some company.",
+    tail: "There's a Mr. Noh in Seoul who used to bring people their court papers. He brought us ours, twice. He was always polite. He needs a person to walk behind somebody.",
   },
   shanghai: {
     shift: "There's an old doctor in Shanghai whose driver's just had twins. He's got the siren on the roof and nobody at the wheel. I heard it from his sister.",
     brk: "Do you remember Mrs. Wei? No, you were too small. She cleaned for people, forty apartments. She still remembers all the doors. Go and say hello for me.",
     due: "Sister Luo counts everything. She's counting on somebody right now, I think. If she asks you to knock on a door, knock nicely.",
     dark: "Old Ge can't swim, did you know that? Forty years on the river. Somebody ought to go out with him at night. It could be you, if you're up.",
+    tail: "My cousin's put an umbrella up for her son at the marriage market. A Miss Qiu checks if it's all true. She's looking for help. Don't let anybody put you on an umbrella.",
   },
 }[CITY];
 /** steps of the story that can't be left waiting */
@@ -32,7 +35,7 @@ const RUSH = new Set(['race', 'fight', 'shoot', 'scene', 'chase', 'hunt', 'lose'
 export class NightWork {
   /** c: S ui snd env walk rider jobs runs happen world save money */
   constructor(c) {
-    Object.assign(this, c); this.quiet = 0; this.wait = FIRST; for (const k of ['shift', 'brk', 'due', 'dark']) if (this.runs[k]) this.runs[k].night = this; const me = this, R = this.runs, was = R.step.bind(R); R.step = (dt, p) => { was(dt, p); me.step(dt, p); };
+    Object.assign(this, c); this.quiet = 0; this.wait = FIRST; for (const k of ['shift', 'brk', 'due', 'dark', 'tail']) if (this.runs[k]) this.runs[k].night = this; const me = this, R = this.runs, was = R.step.bind(R); R.step = (dt, p) => { was(dt, p); me.step(dt, p); };
   }
   get told() { const r = (this.S.runs ||= {}); return (r.told ||= {})[CITY] ||= []; }
   /** everybody who has work, the nearest first. now: they'd give it to you at this hour */
@@ -52,7 +55,7 @@ export class NightWork {
   }
   /** a word from Auntie Lan, when you've had nothing on for a while: about somebody you haven't met, who'd have you at this hour */
   step(dt, playing) {
-    const S = this.S; if (!playing || S.mode !== 'ride' || this.world.frozen) return; if ((this.tt = (this.tt || 0) - dt) > 0) return; this.tt = 1; const J = this.jobs, busy = !this.happen.clear() || this.runs.shift?.live || this.runs.shift?.want || this.runs.brk?.on || this.runs.due?.on || this.runs.dark?.on || J.list.some(j => RUSH.has(j.do[j.i]?.[0])) || S.leg > 0 || !S.free && (S.fam.ph || 0) < 2; if (busy) { this.quiet = 0; return; } this.quiet++; this.wait--; if (this.wait > 0 || this.quiet < 25) return;
+    const S = this.S; if (!playing || S.mode !== 'ride' || this.world.frozen) return; if ((this.tt = (this.tt || 0) - dt) > 0) return; this.tt = 1; const J = this.jobs, busy = !this.happen.clear() || this.runs.shift?.live || this.runs.shift?.want || this.runs.brk?.on || this.runs.due?.on || this.runs.dark?.on || this.runs.tail?.on || J.list.some(j => RUSH.has(j.do[j.i]?.[0])) || S.leg > 0 || !S.free && (S.fam.ph || 0) < 2; if (busy) { this.quiet = 0; return; } this.quiet++; this.wait--; if (this.wait > 0 || this.quiet < 25) return;
     const T = this.told, r = this.list().find(q => q.now && !q.n0 && !T.includes(q.id) && WORD[q.id]); if (!r) { this.wait = 60; return; } this.wait = GAP; T.push(r.id); this.snd.msg?.(); this.ui.toast('Auntie Lan', WORD[r.id], 9500); setTimeout(() => S.mode === 'ride' && this.ui.pop('It\'s on your phone, under Jobs'), 5200); this.save();
   }
 }

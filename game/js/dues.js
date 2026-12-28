@@ -11,6 +11,7 @@ import { Breakin } from './breakin.js';
 import { fit } from './dress.js';
 import { DUES, SAID } from './duestext.js';
 import { note as noted } from './echoes.js';
+import * as NS from './nightsound.js';
 
 const { sin, cos, abs, min, random, hypot: hyp, atan2, PI } = Math, pick = a => a[random() * a.length | 0], K = { ...DUES.keep, look: fit(DUES.keep.look) }, DOORS = DUES.doors.map(D => ({ ...D, who: [D.who[0], fit(D.who[1], 1)] })), SPOTS = ['desk', 'bed', 'closet', 'kitchen', 'shelf', 'shoes'], HUE = '#c8a05a', LOOKS = 3, long = s => 1.7 + s.length * .058;
 /** where the one with the book stands: near [x, z] */
@@ -33,7 +34,7 @@ export class Dues {
     was('list', o => [...o(), { id: 'due', n: 'The account book', zh: '', c: HUE, who: me.mine.n ? `${K.n}, ${me.mine.n} ${me.mine.n === 1 ? 'door' : 'doors'} so far` : 'Somebody who needs money collected', at: me.stand, where: streetAt(...me.stand).en, t: '', m: -1, w: !!me.mine.n }]); was('step', (o, dt, p) => { me.inn = 1; o(dt, p); me.inn = 0; me.step(dt, p); });
   }
   // ================= whoever keeps the book =================
-  busy() { return this.runs.on || this.runs.shift?.live || this.brk?.on || this.runs.dark?.on || this.jobs.fighting || this.law.heat; }
+  busy() { return this.runs.on || this.runs.shift?.live || this.brk?.on || this.runs.dark?.on || this.runs.tail?.on || this.jobs.fighting || this.law.heat; }
   host() { const c = this.cam.position, [x, z] = this.stand, d = hyp(x - c.x, z - c.z), a = this.man; if (a) { if (d > 85) { a.off(); this.man = null; } return; } if (d > 78) return; const m = this.man = new Actor(this.scene, K.look, x, z, 0); let h = 0, b = -1; for (let i = 0; i < 8; i++) { const a = i * PI / 4; let q = 0; while (q < 7 && open(x + sin(a) * (q + .5), z + cos(a) * (q + .5), .2)) q += .5; if (q > b) { b = q; h = a; } } m.yaw = m.y0 = h; base(m.m, 'write'); }
   P(who, a, look) { this.known(who, look); return { name: who, zh: '', x: a.x, z: a.z, y: a.y + 1.5 * (a.h || 1), a }; }
   who() { return this.mine.n ? K.n : K.was; }
@@ -69,13 +70,13 @@ export class Dues {
   soon(t, f) { this.on?.due.push([t, f]); }
   note(t, ms) { this.brk.note(t, ms); }
   knock() {
-    const o = this.on, f = this.walk.foot, [x, z] = o.Q.out, D = o.D; o.st = 'knock'; f.x = x; f.z = z; f.h = f.yaw = o.R.yaw + PI; f.auto = null; f.pin = 1; o.busy = 1; act(f.m, 'press'); for (const w of [.1, .38, .66]) this.soon(w, () => this.snd.thud?.(.34)); this.soon(1.4, () => this.note(SAID.wait, 2400)); this.soon(1.7, () => this.snd.stroke?.(.12));
-    this.soon(2.8, () => { this.known(D.who[0], D.who[1]); this.ui.toast(D.who[0], D.in, long(D.in) * 1000 + 600); }); const w = 3 + long(D.in); this.soon(w, () => { this.snd.rack?.(); this.snd.clack(); });
-    this.soon(w + .7, () => { if (!o.a) this.body2(); o.R.locked = 0; if (o.door) o.door.want = 1; this.snd.slide?.(); o.busy = 0; f.pin = 0; o.st = 'in'; const a = o.a; a.path = null; [a.x, a.z] = o.Q.greet; a.yaw = o.R.yaw; this.ui.toast(D.who[0], D.hi, long(D.hi) * 1000 + 900); act(a.m, 'say1'); this.soon(1.6, () => { this.go(a, 'table', .95); }); this.soon(long(D.hi) + .6, () => { if (o.pick === undefined && !o.n) this.note(SAID.in, 5200); }); });
+    const o = this.on, f = this.walk.foot, [x, z] = o.Q.out, D = o.D; o.st = 'knock'; f.x = x; f.z = z; f.h = f.yaw = o.R.yaw + PI; f.auto = null; f.pin = 1; o.busy = 1; act(f.m, 'press'); this.soon(.1, () => NS.rap(this.snd, 3, .6)); this.soon(1.4, () => this.note(SAID.wait, 2400)); this.soon(1.7, () => this.snd.stroke?.(.12));
+    this.soon(2.8, () => { this.known(D.who[0], D.who[1]); this.ui.toast(D.who[0], D.in, long(D.in) * 1000 + 600); }); const w = 3 + long(D.in); this.soon(w, () => NS.bolt(this.snd, 1));
+    this.soon(w + .7, () => { if (!o.a) this.body2(); o.R.locked = 0; if (o.door) o.door.want = 1; NS.opens(this.snd); o.busy = 0; f.pin = 0; o.st = 'in'; const a = o.a; a.path = null; [a.x, a.z] = o.Q.greet; a.yaw = o.R.yaw; this.ui.toast(D.who[0], D.hi, long(D.hi) * 1000 + 900); act(a.m, 'say1'); this.soon(1.6, () => { this.go(a, 'table', .95); }); this.soon(long(D.hi) + .6, () => { if (o.pick === undefined && !o.n) this.note(SAID.in, 5200); }); });
   }
   body2() { const o = this.on, a = o.a = this.body(o.D.who[1], o.R, ...o.P.mid); this.known(o.D.who[0], o.D.who[1]); return a; }
   look(k) {
-    const o = this.on, f = this.walk.foot, [x, z] = o.Q[k], [u, v] = this.local(x, z), T = this.inner.world(o.R, ...(k === 'closet' || k === 'bed' ? [o.R.w, v] : k === 'desk' ? [u, -o.R.D] : [0, v])), [see, say] = o.D.see[k]; f.auto = null; f.pin = 1; o.busy = 1; f.h = atan2(T[0] - f.x, T[1] - f.z); act(f.m, k === 'closet' || k === 'kitchen' ? 'use' : 'look', { T: 1.5 }); this.snd.stroke?.(.1); o.found[k] = 1; o.n++;
+    const o = this.on, f = this.walk.foot, [x, z] = o.Q[k], [u, v] = this.local(x, z), T = this.inner.world(o.R, ...(k === 'closet' || k === 'bed' ? [o.R.w, v] : k === 'desk' ? [u, -o.R.D] : [0, v])), [see, say] = o.D.see[k]; f.auto = null; f.pin = 1; o.busy = 1; f.h = atan2(T[0] - f.x, T[1] - f.z); act(f.m, k === 'closet' || k === 'kitchen' ? 'use' : 'look', { T: 1.5 }); NS.rummage(this.snd, k, .7); o.found[k] = 1; o.n++;
     this.soon(1.2, () => { f.pin = 0; o.busy = 0; const ms = 2600 + see.length * 46; this.note(see, ms); const w = min(5.2, 1.2 + see.length * .021); this.soon(w, () => { if (o.pick === undefined && this.S.mode === 'ride') this.line(say, k === o.D.key ? 'no' : pick(['say3', 'shrug', 'say1'])); }); const left = LOOKS - o.n; this.soon(w + long(say) + .5, () => { if (o.pick !== undefined || o.n !== LOOKS - left) return; if (!left) this.line(pick(SAID.enough), 'point'); else this.note(SAID.left[LOOKS - 1 - left], 2600); }); });
   }
   line(t, how = 'say1') { const o = this.on, a = o?.a; if (!a) return; this.known(o.D.who[0]); this.ui.toast(o.D.who[0], t, long(t) * 1000 + 700); if (!a.path) act(a.m, ACTS[how] ? how : 'say1'); }
@@ -100,8 +101,8 @@ export class Dues {
     this.t += dt; const S = this.S; if (S.mode === 'title') { if (this.on) this.reset(); return; } if ((this.tt = (this.tt || 0) - dt) < 0) { this.tt = .4; this.host(); if (this.old1?.length) this.tidy(); } const m = this.man, c = this.cam.position, f = this.walk.foot, w = S.foot ? f : this.rider, live = playing && S.mode === 'ride' && !this.world.frozen;
     if (m) { const d = hyp(m.x - w.x, m.z - w.z); m.m.visible = hyp(m.x - c.x, m.z - c.z) < 70; const near = d < 7 && S.foot; m.face = near ? atan2(w.x - m.x, w.z - m.z) : m.y0; if (near !== !!m.up) { m.up = near; base(m.m, near ? null : 'write'); } if (!this.world.frozen) m.step(dt); if (live && S.foot && !f.room && d < 6 && !this.hey && !this.on && !this.busy()) { this.hey = 1; this.known(this.who(), K.look); this.ui.toast(this.who(), this.mine.n ? 'There you are. I\'ve got a name for you.' : 'You. You look like you can climb stairs. Come here a minute.', 3800); } }
     const o = this.on; if (!o) return; const R = o.R; if (R.built && R.shown && !o.door) { const d = R.built.doors.find(q => q.hw); if (d) { o.door = new Door(this.scene, R, o.F.hall.built ? stuff(o.F.hall.built) : this.mats.c, d); if (o.st === 'in') o.door.want = o.door.o = 0; } } if (R.built && !o.a && o.st !== 'back') this.body2(); R.house = .95;
-    const a = o.a; if (a) { a.m.visible = !!R.shown; this.lit(a); if (!this.world.frozen) { if (!a.path) a.face = f.room === R ? atan2(f.x - a.x, f.z - a.z) : a.face; a.step(dt); if (a.path && f.room === R && (a.stp = (a.stp || 0) - dt) < 0) { a.stp = .56; this.snd.step?.(1); } } }
-    if (o.door) { o.door.m.visible = !!R.shown; if (live) { if (!R.locked && S.foot && (f.room === R || f.room === o.F.hall)) { const q = o.door.d, n = hyp(q.x - f.x, q.z - f.z); if (n < 1.3) { if (!o.door.want) this.snd.slide?.(); o.door.want = 1; } else if (n > 2.1 && o.door.want) { o.door.want = 0; this.snd.thud?.(.12); } } o.door.step(dt); } } if (!live) return;
+    const a = o.a; if (a) { a.m.visible = !!R.shown; this.lit(a); if (!this.world.frozen) { if (!a.path) a.face = f.room === R ? atan2(f.x - a.x, f.z - a.z) : a.face; a.step(dt); if (a.path && f.room === R && (a.stp = (a.stp || 0) - dt) < 0) { a.stp = .56; NS.foot(this.snd, .5); } } }
+    if (o.door) { o.door.m.visible = !!R.shown; if (live) { if (!R.locked && S.foot && (f.room === R || f.room === o.F.hall)) { const q = o.door.d, n = hyp(q.x - f.x, q.z - f.z); if (n < 1.3) { if (!o.door.want) NS.opens(this.snd); o.door.want = 1; } else if (n > 2.1 && o.door.want) { o.door.want = 0; NS.shuts(this.snd, .8); } } o.door.step(dt); } } if (!live) return;
     for (const q of [...o.due]) if ((q[0] -= dt) < 0) { const i = o.due.indexOf(q); if (i < 0) continue; o.due.splice(i, 1); q[1](); if (this.on !== o) return; }
     if (o.busy && f.room !== o.F.hall && f.room !== R) { o.busy = 0; f.pin = 0; o.due = []; if (o.st === 'knock') o.st = 'go'; } if (o.pick !== undefined && !this.inside() && o.st !== 'back') { o.st = 'back'; }
     if (o.st === 'in' && o.pick === undefined && !this.inside()) { o.left = (o.left || 0) + dt; if (o.left > 40) { o.st = 'back'; this.note(''); } } else o.left = 0;
