@@ -23,6 +23,7 @@ import { SITES as KART } from './kartplan.js';
 import { HALLS as POOLS } from './poolplan.js';
 import { HALL } from './pooltext.js';
 import { $ } from './ui.js';
+import { NIGHT } from './nightwork.js';
 
 const hyp = Math.hypot, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // which way is up on the paper, for x and for z
@@ -39,6 +40,7 @@ const KIND = {
   biz: ['Businesses', '#6fe09a', 'M4 4h16l1.5 5a2.7 2.7 0 0 1-2 3v8.500h-6V15H10v5.500H4.500V12a2.700 2.700 0 0 1-2-3z'],
   play: ['Things to do', '#ff6fc8', 'M12 2.6a3.3 3.3 0 0 1 1.2 6.4v5.2H19v6.4H5v-6.4h5.8V9A3.3 3.3 0 0 1 12 2.6z'],
   home: ['Safehouses', '#7fe0a8', 'M12 3.4l9.2 8.4h-2.6V20h-4.8v-5h-3.6v5H5.4v-8.2H2.8z'],
+  night: ['Night work', '#6fd0e8', 'M14.6 3.2a9 9 0 1 0 6.2 11.6A7.4 7.4 0 0 1 14.6 3.2z'],
   race: ['Driving jobs', '#c9a0ff', 'M5.5 3h2.1v1.2H19l-2.6 4L19 12.4H7.6V21H5.5z'],
   ride: ['Your vehicles', '#6fdcc8', 'M5 11l1.7-4.6A2 2 0 0 1 8.6 5h6.8a2 2 0 0 1 1.9 1.4L19 11a2 2 0 0 1 2 2v5h-2v2h-3v-2H8v2H5v-2H3v-5a2 2 0 0 1 2-2zm2.2-.2h9.6l-1.3-3.6H8.5z'],
   stamp: ['Stamps', '#ff5a4a', 'M8 3.5h8l-1.2 7.3H19.5V16h-15v-5.2h4.7zM5 18h14v2.6H5z'],
@@ -115,7 +117,7 @@ export class Atlas {
     for (const b of this.turf?.list || []) { const P = this.turf.at(b), o = this.turf.of(b); if (P) this.add('biz', P.man[0], P.man[1], b.n, o ? o.hurt ? 'Yours. Closed until it\'s repaired' : `Yours. ${this.turf.money(Math.floor(o.till || 0))} in the till` : `For sale, ${this.turf.money(b.p)}`, { zh: b.zh, big: 1, dim: !o, R: null }); }
     if (this.teach) { const T = this.teach.T, l = Object.keys(T.moves).filter(k => !S.arts[k]).length; this.add('play', T.at[0], T.at[1], T.n, l ? `Teaches you to fight. ${l} to learn` : 'You\'ve learned everything here', { zh: T.zh, big: 1, dim: !l }); }
     for (const Y of this.yards?.list || []) { const o = this.yards.of(Y); this.add('biz', ...Y.at, Y.n, o ? 'Ours now' : `Guarded. ${Y.men} men, and a strongbox`, { zh: Y.zh, big: 1, dim: !!o, c: Y.c }); }
-    for (const r of this.runs.list()) this.add('race', r.at[0], r.at[1], r.n, `${r.who}${r.t ? `. Best: ${r.t}` : ''}`, { id: 'run:' + r.id, c: r.c, big: 1 });
+    for (const r of this.runs.list()) this.add(NIGHT[r.id] ? 'night' : 'race', r.at[0], r.at[1], r.n, `${r.who}${r.t ? `. Best: ${r.t}` : ''}`, { id: 'run:' + r.id, c: r.c, big: 1 });
     for (const m of this.drive.list) if (!m.npc && m !== this.drive.V && (m.mine || m.at && m.mine !== 0) && (m.mine || hyp(m.x - this.me().x, m.z - this.me().z) < 260)) this.add('ride', m.x, m.z, m.rec?.n || cap(m.q.n.replace(/^(an?|the) /, '')), m.mine ? 'Yours' : 'Parked, with the keys in it', { big: m.mine, small: !m.mine });
     if (this.ship) this.add('ride', SX + 38, SZ - 60, 'Cruise terminal', `The ${NAME.en} sails for ${Object.values(CITIES).filter(c => c !== CITIES[CITY]).map(c => c.n).join(' and ')}`, { zh: '郵輪碼頭', big: 1, c: '#2fb0ff' });
     if (this.arena) { const r = this.arena.rec.w; this.add('play', -396, 50.2, NAMES[CITY][1], `Basketball, five against five. ${r.hoops > 4 ? 'You\'re the champions' : `You\'ve beaten ${r.hoops || 0} of 5 teams`}`, { zh: NAMES[CITY][0], big: 1 }); this.add('play', -423, 79, 'Five-a-side pitch', `Soccer, with boards all round. ${r.soccer > 4 ? 'You\'ve beaten everybody' : `You\'ve beaten ${r.soccer || 0} of 5 teams`}`, { big: 1 }); this.add('play', -444, 53, 'Batting over the river', this.arena.rec.b.bat ? `Your record: ${this.arena.rec.b.bat} points` : 'Ten balls, and the whole river to hit them into', { big: 1 }); }
