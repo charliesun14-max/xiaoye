@@ -88,7 +88,7 @@ const LEAVE = ['Forget it. Just go. I\'m already late for work.', 'I\'m not call
 export class Knocks {
   constructor(c) { Object.assign(this, c); this.bits = new Bits(this.scene); this.t = 0; this.q = {}; this.hits = []; this.crowd.kn = this; this.traffic.kn = this; this.movers = []; }
   /** nothing else going on that this would get in the way of */
-  calm() { const S = this.S; return S.mode === 'ride' && !this.world.frozen && !this.brawl.on && !this.chaser.on && !this.law.heat && !this.jobs.job?.('x'); }
+  calm() { const S = this.S; return S.mode === 'ride' && !this.world.frozen && !this.brawl.on && !this.chaser.on && !this.law.heat && !this.jobs.job?.('x') && !this.rider.car?.guest; /* somebody else is driving */ }
   say(who, list, gap = 7) { if (!this.calm() || (this.q.say || 0) > this.t) return; this.q.say = this.t + gap; let l = one(list); if (l === this.q.last) l = one(list); this.q.last = l; this.ui.toast(who, l, 3000); }
   /** sparks and pieces where two hard things met. (nx, nz) points away from whatever was hit */
   burst(x, y, z, nx, nz, k, paint) {

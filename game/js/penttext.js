@@ -1,9 +1,10 @@
 // Everything the people in the penthouse say, and everything they can bring you. pent.js does it.
 /** the two who walk about. The chef and the masseuse stay where their work is: s_pent and s_pentup in shiptext.js */
-export const WHO = { c: ['Mr. Cheung', '張管家'], h: ['Miss Halim', '哈琳'] };
+export const WHO = { c: ['Mr. Cheung', '張管家'], h: ['Miss Halim', '哈琳'], n: ['Mr. Ngai', '倪先生'] };
 export const LOOK = {
   c: { hair: '#b9b4ae', hs: 6, h: 1.02, grim: 1, wear: 'suit', sleeve: 1, shirt: '#16171c', pants: '#16171c', shoe: '#0c0c0f', seed: 'cheung' },
   h: { f: 1, hair: '#17141a', bun: 1, h: .97, wear: 'suit', sleeve: 1, shirt: '#1f3a40', pants: '#17181c', shoe: '#0c0c0f', seed: 'halim' },
+  n: { hair: '#4a4644', hs: 4, h: .98, wear: 'suit', sleeve: 1, shirt: '#5a5348', pants: '#3a362f', shoe: '#2a2420', glasses: 1, seed: 'ngai' },
   cap: { shirt: '#f4f4f6', pants: '#f4f4f6', cap: '#f4f4f6', peak: 1, hair: '#d8d6d2', beard: '#d8d6d2', sleeve: 1, h: 1.02, seed: 'shen' },
 };
 export const HELLO = { morning: 'Good morning.', noon: 'Good afternoon.', night: 'Good evening.' };
@@ -107,7 +108,7 @@ export const LIGHTS = [
 export const EXAM = { ask: ['Do you want to help me? It\'s for the exam. I say what lights you\'d see in the dark, and you say what it is. If I have to explain it to you, it sticks.'], good: 'Three out of three. You should be on the bridge, and I should be carrying the tray.', ok: 'Not bad. We didn\'t hit anything that matters.', bad: 'We\'ve sunk. It\'s fine. I\'ve explained all three of them now, so I\'ll never forget them.', pass: ['I passed. The letter came this morning. Third Officer Halim. Mr. Cheung read it four times, and then he went into the pantry to look for a spoon. He was in there for ten minutes.', 'I\'m staying until spring, he needs somebody to complain about. This was my grandmother\'s. It\'s for people who get you across. I want you to have it.'] };
 /** what the head butler can arrange */
 export const ARRANGE = {
-  tour: 'Show me around', captain: 'Ask the captain to dinner', party: 'Throw a party', party0: 'Send everybody home', slow: 'Tell the bridge there\'s no hurry', fast: 'Tell the bridge to take us in', seats: 'Get me a seat at the show', car: 'Have a car waiting when we dock',
+  tour: 'Show me around', captain: 'Ask the captain to dinner', party: 'Throw a party', party0: 'Send everybody home', slow: 'Tell the bridge there\'s no hurry', fast: 'Tell the bridge to take us in', seats: 'Get me a seat at the show', car: 'Have a car waiting at the pier',
 };
 export const SLOW = ['I\'ll ring the bridge. We\'ll go around in a very wide, very pleasant circle until you say otherwise.', 'Of course. I\'ll tell the bridge we\'re ready when they are.'];
 export const SEATS = 'It\'s done. Stage manager Peng is holding the front table for you, on Deck 3, all night. You don\'t pay, and you don\'t wait.';
@@ -137,6 +138,21 @@ export const CARDS = [
   ['To nobody', 'You write: "I thought it would be louder up here." You read it twice, and put it in your pocket.', 'You keep it.'],
 ];
 export const PIANO = ['The lid\'s up. It plays by itself in the evenings, quietly, something slow.', 'The keys stop when you sit down. It\'s waiting for you.'];
+/** somebody at the door, one night */
+export const VISIT = {
+  door: 'There\'s a man outside. He\'s got a key card for Deck 3, and it isn\'t his. He asked for you by name.', ask: 'He says he only wants five minutes. What should I tell him?',
+  opt: ['Let him in', 'Ask Mr. Cheung to talk to him', 'Tell him nobody\'s home'],
+  in: 'All right. But I\'m leaving the door open, and I\'m standing in it.',
+  hello: ['My name\'s Ngai. I find people. Twenty years of it, and I\'ve never hurt one of them. I only say where they are.', 'Somebody paid me to say where Kuei Yun\'s kid sleeps. I told them I\'d need two days. That was yesterday.'],
+  q: 'So this is the bit where you decide what I tell them.', who: ['Who\'s paying you?', ['It\'s always a phone, and then cash. This time it was in a cookie tin. The voice was old, and polite, and it called you "the child."', 'I\'ve done this a long time. The polite ones are the ones who mean it.']],
+  pay: ['You never found me. Here\'s %', ['...That\'s twice what they gave me. All right.', 'You got off in the last port. You had a hat on. I lost you at the ferry. I\'m getting old, everybody knows it.'], 'He left the key card on the counter. I\'ll see it gets back to its owner. She\'s been looking for it since lunch.'],
+  tell: ['Tell them. Give them the deck and the door', ['You\'re sure? ...You are.', 'Your mother paid me, you know. Same ship, twenty years ago. She didn\'t want to be found. I think she\'d have liked you to pay me, too.'], 'I\'ve told the bridge, and I\'ve told Officer Tam. If somebody comes up those stairs, he\'ll come up slowly, with his hands where I can see them.'],
+  out: ['Mr. Cheung will see you out', ['Oh, I don\'t think that\'s... Mr. Cheung? From the house on the hill?', 'No. No, I can find the lift. Thank you. Good night.']],
+  talk: ['Of course. Give me a moment. Miss Halim, would you put the kettle on?', 'Mr. Ngai has decided to get off at the next port. We used to know the same house, in Taipei. He\'d forgotten who opened the door there.', 'I haven\'t. You won\'t hear from him again, and neither will the people who sent him.'],
+  no: ['He said thank you, and he went. He didn\'t believe me. I\'m a terrible liar, it\'s why I want to drive ships.', 'I followed him down. He got into the lift, and Officer Tam was in it. So that was nice.'],
+};
+/** the ship's own car */
+export const CAR = { ask: ['I\'ll ring the pier. A black car, by the side door of the terminal. The driver\'s called Mr. Lok. He doesn\'t talk, unless you do.', 'It\'s already there. Black, by the side door of the terminal, with Mr. Lok in it.'], here: 'I\'m outside. Black car, by the side door. Take your time.' };
 export const GUARD = ['Officer Tam, from security', 'The man on Deck 3 got off. I watched him go. I thought you\'d sleep better.'];
 /** taking it */
 export const TAKE = {
