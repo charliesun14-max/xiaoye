@@ -35,7 +35,13 @@ void main(){
   if(uSt<.5){ if(abs(p.x)<.003)p.x+=.012; if(abs(p.x-uSz.x)<.003)p.x-=.012; if(abs(p.z+uSz.y)<.003)p.z+=.012; if(abs(p.y-uSz.z)<.003)p.y-=.01; } // a finger's width inside the building's own walls
   vP=p; vN=n; vec4 w=modelMatrix*vec4(p,1.); vS=transpose(mat3(modelMatrix))*uSD;
   #ifdef FALL
-  { float h=aX.x==1.?-1.:max(p.y-.02,0.); vP.y=h; w.xz-=uSD.xz/max(uSD.y,.3)*max(h,0.); w.y=(modelMatrix*vec4(p.x,.024,p.z,1.)).y; vW=w.xyz; }
+  { float h=aX.x==1.?-1.:max(p.y-.02,0.); vP.y=h; 
+  #ifdef WINF
+  float lo=max(uSD.y*.4,.03);
+  #else
+  float lo=max(uSD.y,.3);
+  #endif
+  w.xz-=uSD.xz/lo*max(h,0.); w.y=(modelMatrix*vec4(p.x,.024,p.z,1.)).y; vW=w.xyz; }
   #endif
   vV=transpose(mat3(modelMatrix))*(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w;
 }`;
@@ -123,6 +129,12 @@ ${AIRY}
 void main(){ vec3 s=vS/max(vS.y,.3),q=vec3(vP.x-s.x*vP.y,.02,vP.z-s.z*vP.y); if(vP.y<.003||q.x<.02-uMar||q.z>uMar-.02||q.x>uSz.x-.02+uMar||q.z<.02-uSz.y-uMar||texture2D(map,vUv).a<.4)discard; vec2 e=texture2D(uSunS,(vW.xz-uLMR.xy)*uLMR.zw).rg; e=1.-smoothstep(vec2(.2),vec2(1.4),60.*e/(1.002-e)-vW.y-max(vW.y,0.)*.012);
   float a=.52*uSun*(1.-uRain*.9)*mix(e.g,e.r,uSunK)*airy(q,vS,uSz.x,uMar>0.?vec3(-99.,-99.,0.):uAir.xyz)*(1.-.35*clamp(vP.y/5.,0.,1.)); if(a<.012)discard; gl_FragColor=vec4(0.,0.,.012,a); }`;
 const fallMat = (u, mar) => new THREE.ShaderMaterial({ defines: { FALL: 1 }, vertexShader: VERT, fragmentShader: FALLEN, uniforms: { ...u, uMar: { value: mar } }, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp });
+/** the same for a room with windows: whatever stands in the sun that comes in throws a shadow across the floor (sunk in winlight.js) */
+const FALLIN = /* glsl */`uniform sampler2D map,uSunS; uniform vec4 uLMR; uniform vec3 uSz,uSD; uniform float uSun,uSunK,uRain; varying vec2 vUv; varying vec3 vP,vS,vW; varying vec4 vC;
+${WINL.replace(/vec3 dome\([\s\S]*?\n}\n/, '').replace(/vec3 through\([\s\S]*?\n}\n/, '').replace(/vec3 glint\([\s\S]*?\n}\n/, '')}
+void main(){ float l=max(vS.y*.4,.03); vec3 s=vS/l,q=vec3(vP.x-s.x*vP.y,.02,vP.z-s.z*vP.y); if(vP.y<.03||q.x<.02||q.z>-.02||q.x>uSz.x-.02||q.z<.02-uSz.y||texture2D(map,vUv).a<.4)discard;
+  float up=vP.y*length(vec3(vS.x,l,vS.z))/l,a=.68*uSun*(1.-uRain*.9)*sunk(q,vS,vW,up)*(1.-.4*smoothstep(1.,9.,up)); if(a<.012)discard; gl_FragColor=vec4(.0,.0,.014,a); }`;
+const fallIn = u => { const m = fallMat(u, 0); m.defines.WINF = 1; m.fragmentShader = FALLIN; return m; };
 const roomMat = R => new THREE.ShaderMaterial({ polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -12, vertexShader: VERT, fragmentShader: FRAG, uniforms: { map: { value: smap }, uLM: U.uLM, uLMR: U.uLMR, uTime: U.uTime, uSun: U.uSun, uSunS: U.uSunS, uSunK: U.uSunK, uSD: U.uSD, uSC: U.uSC, uAT: U.uAT, uAB: U.uAB, uHor: U.uHor, uZen: U.uZen, uCityGlow: U.uCityGlow, uNoise: U.uNoise, uRain: U.uRain, uAir: { value: new THREE.Vector4() }, uAirM: { value: new THREE.Matrix4() }, uAirW: { value: R.w }, uAirG: { value: 1 }, uOut: { value: R.outer || 0 }, uMo: { value: [0, 0, 0, 0, 0, 0] }, uNight: U.uNight, uSz: { value: new THREE.Vector3(R.w, R.D, R.H || H) }, uLc: { value: new THREE.Vector3(1, 1, 1) }, uAm: { value: new THREE.Vector3(.3, .3, .3) }, uWc: { value: new THREE.Vector3(1, 1, 1) }, uNa: { value: new THREE.Vector3() }, uNb: { value: new THREE.Vector3() }, uNk: { value: new THREE.Vector3() }, uLn: { value: new THREE.Vector4(2, 2, 1, .25) }, uBx: { value: Array.from({ length: MAXB }, () => new THREE.Vector4()) }, uBn: { value: 0 }, uOn: { value: 1 }, uOp: { value: new THREE.Vector4() }, uSt: { value: R.street || R.big ? 1 : 0 }, ...winU(), uDm: { value: new THREE.Vector2(.12, .2) }, uSg: { value: new THREE.Vector4() }, uSp: { value: new THREE.Vector4() }, uDk: { value: 0 }, uTk: { value: new THREE.Vector3() }, uPp: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uPn: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) } } });
 let gmat; const glassMat = () => gmat ||= new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, uniforms: { uHor: U.uHor, uZen: U.uZen, uNight: U.uNight, uLM: U.uLM, uLMR: U.uLMR },
@@ -287,7 +299,7 @@ export class Kit extends GB {
     windows(u, this); u.uAirM.value.makeRotationY(R.yaw || 0).setPosition(R.x || 0, R.fy || 0, R.z || 0).invert();
     const g = new THREE.Group(), a = new THREE.Mesh(pack(this.build()), m); g.add(a); if (this.glass.v) { const q = new THREE.Mesh(pack(this.glass.build()), glassMat()); q.renderOrder = 4; q.layers.set(1); g.add(q); } g.userData.mat = m;
     const air = R.air || (R.sky ? [] : R.street && R.key !== 'xtent' ? /^xm(?!at$)|^xcart$/.test(R.key) ? [0, 0, 2.3] : [] : 0); // a tent has a roof and walls of its own
-    if (air) { const [l = 0, r = 0, o = 0] = air; u.uAir.value.set(l, r, o, 1); if (this.neo) u.uAirG.value = 2.5; g.position.set(R.x, R.fy, R.z); g.rotation.y = R.yaw; g.updateMatrix(); u.uAirM.value.copy(g.matrix).invert(); if (!R.street || !CARE) { const s = g.fall = new THREE.Mesh(a.geometry, fallMat(u, R.street ? 3 : 0)); s.frustumCulled = false; s.renderOrder = 3; s.layers.set(1); s.visible = false; g.add(s); } } return g;
+    if (air) { const [l = 0, r = 0, o = 0] = air; u.uAir.value.set(l, r, o, 1); if (this.neo) u.uAirG.value = 2.5; g.position.set(R.x, R.fy, R.z); g.rotation.y = R.yaw; g.updateMatrix(); u.uAirM.value.copy(g.matrix).invert(); if (!R.street || !CARE) { const s = g.fall = new THREE.Mesh(a.geometry, fallMat(u, R.street ? 3 : 0)); s.frustumCulled = false; s.renderOrder = 3; s.layers.set(1); s.visible = false; g.add(s); } } else if (this.panes.length && !R.dome) { const s = g.fall = new THREE.Mesh(a.geometry, fallIn(u)); s.frustumCulled = false; s.renderOrder = 3; s.layers.set(1); s.visible = false; s.win = 1; g.add(s); } return g;
   }
 }
 export { SKIN, HAIR, TOPS, LEGS };

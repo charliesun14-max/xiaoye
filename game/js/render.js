@@ -100,6 +100,10 @@ float w=max(m*.8,.16); vec4 u=clamp(((v-l)/r-.5)/(2.*w)+.5,0.,1.); return mix(v,
 export const VERT = /* glsl */`
 #ifdef CAST
 uniform vec3 uLP[8],uSD;uniform float uLR,uDayS,uSunK;uniform sampler2D uSunS;uniform vec4 uLMR;varying vec2 vS;
+uniform vec4 uWn[4],uWp[4];uniform vec3 uWz;uniform float uWk;uniform mat4 uAirM;
+/** indoors by day: how much sun a point gets through the windows (see winlight.js). w: the same point outside, S0: where the sun is, in the room's own space */
+float winK(vec3 P,vec3 S0,vec3 w){ vec3 S=normalize(vec3(S0.x,S0.y*.4,S0.z)); float K=0.; for(int i=0;i<4;i++){ if(float(i)+.5>uWk)break; vec4 r=uWn[i],q=uWp[i]; bool bk=q.x<.5; float sg=q.x>1.5?1.:-1.,So=bk?-S.z:S.x*sg; if(So<.04)continue; float t=max(bk?P.z+uWz.y:q.x>1.5?uWz.x-P.x:P.x,0.)/So,s=.03+t*.02;
+  vec2 v=vec2((bk?P.x:P.z)+(bk?S.x:S.z)*t,P.y+S.y*t),a=smoothstep(r.xz-s,r.xz+s,v)*(1.-smoothstep(r.yw-s,r.yw+s,v)); vec3 o=w+vec3(uSD.x,uSD.y*.4,uSD.z)*t/length(vec3(uSD.x,uSD.y*.4,uSD.z))+uSD*min(3.2/max(bk?-S0.z:S0.x*sg,.05),14.); vec2 e=textureLod(uSunS,(o.xz-uLMR.xy)*uLMR.zw,0.).rg; e=1.-smoothstep(vec2(.1),vec2(1.4),60.*e/(1.002-e)-o.y); K=max(K,smoothstep(.04,.2,So)*a.x*a.y*mix(e.g,e.r,uSunK)); } return K; }
 #endif
 attribute vec4 aCol; attribute vec2 aX;
 #ifdef PERSON
@@ -172,7 +176,8 @@ ${POSE.glsl(POSE.POST)}
     #endif
     vec3 b=O[3].xyz,L=vec3(0.,-99.,0.); float d1=1e9,d2=1e9; for(int i=0;i<8;i++){ if(uLP[i].y<b.y+1.8||uLP[i].y>b.y+14.)continue; vec2 q=uLP[i].xz-b.xz; float d=dot(q,q); if(d<d1){ d2=d1; d1=d; L=uLP[i]; } else if(d<d2)d2=d; }
     d1=sqrt(d1); d2=sqrt(d2); float gy=b.y+.022,t=(L.y-gy)/max(L.y-w.y,.45); vS=vec2(L.y>-9.?smoothstep(uLR,uLR*.35,d1)*smoothstep(0.,uLR*.16,d2-d1):0.,clamp((w.y-b.y)/2.,0.,1.));
-    if(uDayS>.5){ vec2 e=textureLod(uSunS,(b.xz-uLMR.xy)*uLMR.zw,0.).rg;float hh=max(w.y-gy,0.); e=1.-smoothstep(vec2(.2),vec2(1.4),60.*e/(1.002-e)-b.y); vS=vec2(mix(e.g,e.r,uSunK),clamp(hh/3.2,0.,1.)); w.xyz=vec3(w.x-uSD.x/max(uSD.y,.3)*hh,gy,w.z-uSD.z/max(uSD.y,.3)*hh); } // by day it's the sun, for anybody the sun can reach
+    float ws=0.; if(uDayS>1.5){ vec3 P=(uAirM*vec4(b,1.)).xyz,S0=mat3(uAirM)*uSD; ws=winK(P+vec3(0.,.9,0.),S0,b+vec3(0.,.9,0.)); if(ws>.12){ float hh=max(w.y-gy,0.); vec2 o=-uSD.xz/max(uSD.y*.4,.03)*hh; vec3 q=vec3(w.x+o.x,gy,w.z+o.y); vS=vec2(min(LAK*smoothstep(.12,.5,ws)*winK((uAirM*vec4(q,1.)).xyz,S0,q),1.),clamp(hh/3.2,0.,1.)); w.xyz=q; } else vS.x*=1.-ws/.12; } // somebody in the sun from a window has that shadow, and nobody else's
+    if(ws>.12){} else if(uDayS>.5&&uDayS<1.5){ vec2 e=textureLod(uSunS,(b.xz-uLMR.xy)*uLMR.zw,0.).rg;float hh=max(w.y-gy,0.); e=1.-smoothstep(vec2(.2),vec2(1.4),60.*e/(1.002-e)-b.y); vS=vec2(mix(e.g,e.r,uSunK),clamp(hh/3.2,0.,1.)); w.xyz=vec3(w.x-uSD.x/max(uSD.y,.3)*hh,gy,w.z-uSD.z/max(uSD.y,.3)*hh); } // by day it's the sun, for anybody the sun can reach
     else w.xyz=vec3(L.x+(w.x-L.x)*t,gy,L.z+(w.z-L.z)*t); }
   #endif
   gl_Position=projectionMatrix*viewMatrix*w;

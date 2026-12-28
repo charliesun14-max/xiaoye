@@ -37,7 +37,7 @@ DESIGN.s_bridge = k => {
   const { R, w, D, H } = k, cx = w / 2, far = z => -D + z; base(k, { floor: '#27313f', pat: 5, ceil: '#1b222c', wall: '#8b98a8' }); k.lowL = -1; walls(k, { c: '#8b98a8', sides: 'F', ax: [0, 0] }); k.lamps(3, 2, .95, '#a9ccf4', '#5c6d8c', 'none'); R.tall = 0;
   // glass on three sides, from the hip to over your head, with wipers on the front
   for (const s of ['B', 'L', 'R']) k.along(s, L => {
-    const f = { x: 0, z: 0, tx: 1, tz: 0, nx: 0, nz: 1 }, n = Math.round(L / 1.93); k.wall(f, 0, L, 0, .75, 0, UVW, col('#aeb8c4')); k.wall(f, 0, L, 2.65, H, 0, UVW, col('#1a2028')); k.glass.wall(f, 0, L, .75, 2.65, 0, UVW, W1); k.b(L / 2, .73, .07, L, .035, .14, TOP, 0, SHINY); k.b(L / 2, 2.63, .04, L, .02, .03, CY, 2.4); k.b(L / 2, .1, .012, L, .1, .02, DARK);
+    const f = { x: 0, z: 0, tx: 1, tz: 0, nx: 0, nz: 1 }, n = Math.round(L / 1.93); k.panes.push([s, .05, L - .05, .8, 2.6, .05, L]); k.wall(f, 0, L, 0, .75, 0, UVW, col('#aeb8c4')); k.wall(f, 0, L, 2.65, H, 0, UVW, col('#1a2028')); k.glass.wall(f, 0, L, .75, 2.65, 0, UVW, W1); k.b(L / 2, .73, .07, L, .035, .14, TOP, 0, SHINY); k.b(L / 2, 2.63, .04, L, .02, .03, CY, 2.4); k.b(L / 2, .1, .012, L, .1, .02, DARK);
     for (let i = 0; i <= n; i++) k.b(clamp(i * L / n, .04, L - .04), .765, .035, .08, 1.865, .07, '#4d5966', 0, SHINY); if (s === 'B') for (let i = 0; i < n; i += 2) { const x = (i + .5) * L / n; k.limb([x, 2.58, .05], [x + .42, 1.62, .05], .011, .008, col('#0a0c10'), 0, undefined, 5); k.limb([x + .2, 1.3, .045], [x + .56, 2.02, .045], .012, .012, col('#0a0c10'), 0, undefined, 5); k.b(x, 2.54, .06, .16, .08, .07, DARK, 0, SHINY); } k.sol(L / 2, .04, L / 2, .1, 2);
   }, 1);
   // a ceiling with ribs, and a long lit channel down the middle

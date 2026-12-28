@@ -28,6 +28,12 @@ vec3 through(vec3 P,vec3 n,vec3 S,vec3 w){
       e=vec3(mix(r.x,r.y,.86)-a,-.9-P.y,d+2.6); k=pane(vec2(a,P.y)+e.xy*(d/e.z),r,q,s)*max(dot(N,normalize(e)),0.); L+=uWb*k*f; } }
   return L/(1.+.17*max(L.r,max(L.g,L.b)));
 }
+/** how much sun falls on that point through the windows, 0 to 1. S0: where the sun is, up: how far up its ray something is that might be in the way */
+float sunk(vec3 P,vec3 S0,vec3 w,float up){
+  vec3 S=normalize(vec3(S0.x,S0.y*.4,S0.z)); float K=0.; for(int i=0;i<4;i++){ if(float(i)+.5>uWk)break; vec4 r=uWn[i],q=uWp[i]; bool bk=q.x<.5; float sg=q.x>1.5?1.:-1.,So=bk?-S.z:S.x*sg; if(So<.04)continue;
+    float d=max(bk?P.z+uWz.y:q.x>1.5?uWz.x-P.x:P.x,0.),t=d/So; if(up>t+.2)continue; K=max(K,smoothstep(.04,.2,So)*pane(vec2((bk?P.x:P.z)+(bk?S.x:S.z)*t,P.y+S.y*t),r,vec4(q.x,q.y,1e4,q.w),.012+t*.011)*outSun(w+vec3(uSD.x,uSD.y*.4,uSD.z)*t/length(vec3(uSD.x,uSD.y*.4,uSD.z))+uSD*min(3.2/max(bk?-S0.z:S0.x*sg,.05),14.))); }
+  return K;
+}
 /** what a floor with a shine on it shows of the windows. R: the way the eye's ray leaves it */
 vec3 glint(vec3 P,vec3 R){
   vec3 L=vec3(0.); if(uVh.y>0.&&R.y>.08){ vec2 a=P.xz+R.xz*max(uVh.x-P.y,0.)/R.y,b=smoothstep(uVd.xz-.2,uVd.xz+.2,a)*(1.-smoothstep(uVd.yw-.2,uVd.yw+.2,a)); L+=b.x*b.y*grid(P.xz+R.xz*(uVh.y-P.y)/R.y,.12)*(uHor+uAT*.5)*.95*uSun; }
@@ -51,5 +57,5 @@ export function windows(u, k) {
   const { w, D, H, R } = k, L = k.panes.slice(0, 4), s = (Math.abs(Math.round((R.cx || 0) * 3 + (R.cz || 0) * 7 + (R.fy || 0) * 5))) % SIGNS.length, c = q => { const v = new THREE.Color(q); return [v.r, v.g, v.b].map(n => n * .86 + .1); };
   L.forEach(([q, a, b, y0, y1, o, p], i) => { const z = q === 'B' ? [a, b, o] : q === 'L' ? [-b, -a, -o] : [a - D, b - D, o - D]; u.uWn.value[i].set(z[0], z[1], y0, y1); u.uWp.value[i].set(q === 'B' ? 0 : q === 'L' ? 1 : 2, z[2], p, i / 4 + s / 9); });
   if (R.dome) { const [a, b, c, d, y, i, j] = R.dome; u.uVd.value.set(a, b, c, d); u.uVh.value.set(H, y, (b - a) / i, (d - c) / j); }
-  u.uWk.value = L.length; u.uWz.value.set(w, D, H); const g = R.b?.ship ? .12 /* nothing but sea out there */ : R.brk ? .62 : 1.1; u.uWa.value.set(...c(SIGNS[s][0])).multiplyScalar(g); u.uWb.value.set(...c(SIGNS[s][1])).multiplyScalar(g);
+  u.uWk.value = L.length; u.uWz.value.set(w, D, H); const sea = R.b?.ship, g = sea ? .16 /* nothing but the moon out there */ : R.brk ? .62 : 1.1; u.uWa.value.set(...c(sea ? '#a9bcf0' : SIGNS[s][0])).multiplyScalar(g); u.uWb.value.set(...c(sea ? '#7f9be0' : SIGNS[s][1])).multiplyScalar(sea ? g * .4 : g);
 }

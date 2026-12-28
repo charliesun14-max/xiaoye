@@ -6,7 +6,7 @@ import { DESIGN } from './rooms.js';
 import { base, walls, doorways, tor, longLight, openAir, edge, done, spread } from './shiprooms.js';
 
 const PI = Math.PI, { sin, cos } = Math, W1 = [1, 1, 1], F = { x: 0, z: 0, tx: 1, tz: 0, nx: 0, nz: 1 };
-const GOLD = '#c9a86a', NUT = '#54402f', CREAM = '#ece2d2', STONE = '#e9dfcf', DARK = '#15171f', IVORY = '#efe8da', TEAL = '#1f4a52', WINE = '#5a1f2c';
+const GOLD = '#c9a86a', NUT = '#54402f', CREAM = '#ece2d2', STONE = '#e9dfcf', FLOOR1 = '#c4b59d', DARK = '#15171f', IVORY = '#efe8da', TEAL = '#1f4a52', WINE = '#5a1f2c';
 /** where people sit, lie, stand and wait, in room space: [x, z, yaw] and how high the eyes are. pent.js reads it */
 export const SPOT = {
   s_pent: { dine: [13.72, -8.3, PI / 2, 1.18], head: [15, -10.7, 0], pantry: [3.4, -3.6, PI / 2], cook: [2.6, -1.5, PI], door: [9.91, -1.3, 0], line: [[8.2, -2.1, PI * .12], [8.2, -3.1, PI * .2], [11.6, -2.1, -PI * .12]], bar: [2.95, -9.4, -PI / 2, 1.34], tend: [.98, -9.4, PI / 2], gate: [9.91, -13.3], out: [5.95, -2.6] },
@@ -56,7 +56,7 @@ export const candle = (k, x, y, z, h = .26) => { k.c(x, y, z, .045, .012, GOLD, 
 
 // ================= the way in, the table, the bar, and the pantry =================
 DESIGN.s_pent = k => {
-  const { R, w, D, H, r } = k; own(k); base(k, { floor: STONE, pat: 9, ceil: '#d8cebd', wall: CREAM }); calm(k); walls(k, { c: CREAM, sides: 'LBF', low: 0, trim: NUT, ax: AX }); glazed(k, 'R', .1, 3.16, 2.33); longLight(k, 3, 3, 2.7, '#ffe2ba', '#7d7060'); const X = R.gates[0].u, T = SPOT.s_pent;
+  const { R, w, D, H, r } = k; own(k); base(k, { floor: FLOOR1, pat: 9, ceil: '#d8cebd', wall: CREAM }); calm(k); walls(k, { c: CREAM, sides: 'LBF', low: 0, trim: NUT, ax: AX }); glazed(k, 'R', .1, 3.16, 2.33); longLight(k, 3, 3, 2.7, '#ffe2ba', '#7d7060'); const X = R.gates[0].u, T = SPOT.s_pent;
   // walnut on the walls in tall panels, with a line of light between them
   k.along('B', L => { for (const [a, b] of [[.1, L - (X + 2.2)], [L - (X - 2.2), L - .1]]) { const [p, q] = [Math.min(a, b), Math.max(a, b)]; for (const x of spread(p, q, 1.1)) { k.b(x, .14, .02, (q - p) / Math.round((q - p) / 1.1) - .05, H - .34, .03, NUT, 0, WOOD); } } }, 1);
   k.along('F', L => { const g = L - X; for (const [a, b] of [[.1, g - 1.05], [g + 1.05, L - .1]]) for (const x of spread(a, b, 1.1)) k.b(x, .14, .02, (b - a) / Math.round((b - a) / 1.1) - .05, H - .34, .03, NUT, 0, WOOD); k.b(g, 2.62, .05, 1.9, .34, .06, DARK, 0, SHINY); k.sign('頂層主人套房|#15171f|#ffd9a0', g, 2.65, .084, 1.76, .28, 2.2); }, 1);
@@ -86,7 +86,7 @@ export function trolley(k, y = 0) { for (const s of [-1, 1]) for (const q of [-1
 
 // ================= the hall =================
 DESIGN.s_penthall = k => {
-  const { R, w, D, H, r } = k; own(k); const cz = [[-5.2, 0], [-9.6, 1]]; void cz; base(k, { floor: STONE, pat: 9, ceil: '#cfc5b4', wall: CREAM }); calm(k); walls(k, { c: CREAM, sides: 'LB', trim: NUT, ax: AX, H }); walls(k, { c: CREAM, sides: 'F', trim: NUT, ax: AX, H: 3.3 }); glazed(k, 'R', .1, 6.62, 2.32); longLight(k, 2, 2, 4.6, '#ffe0b4', '#837565'); const X = R.gates[0].u;
+  const { R, w, D, H, r } = k; own(k); const cz = [[-5.2, 0], [-9.6, 1]]; void cz; base(k, { floor: FLOOR1, pat: 9, ceil: '#cfc5b4', wall: CREAM }); calm(k); walls(k, { c: CREAM, sides: 'LB', trim: NUT, ax: AX, H }); walls(k, { c: CREAM, sides: 'F', trim: NUT, ax: AX, H: 3.3 }); glazed(k, 'R', .1, 6.62, 2.32); longLight(k, 2, 2, 4.6, '#ffe0b4', '#837565'); const X = R.gates[0].u;
   // under and over the floor upstairs
   k.b(w / 2, 3.3, .03, w, .32, .06, NUT, 0, WOOD); k.b(w / 2, 3.3, -.004, w, .02, .012, '#ffd9a0', 3); k.b(w / 2, 3.6, -.004, w, .02, .012, GOLD, .2, SHINY); glazedUp(k, 12.06, w); k.along('F', L => { for (const [a, b] of [[.1, L - X - 2.2], [L - X + 2.2, L - 2.4]]) for (const x of spread(a, b, 1.2)) k.b(x, .14, .02, (b - a) / Math.round((b - a) / 1.2) - .05, 3.0, .03, NUT, 0, WOOD); }, 1);
   k.b(w / 2, 3.32, -D + .012, w, .05, .02, GOLD, .15, SHINY); k.along('L', L => { for (const x of spread(.2, L - .2, 1.36)) k.b(x, 3.7, .016, 1.24, H - 3.95, .02, '#dccfb8'); k.b(L / 2, 3.6, .02, L - .1, .03, .03, '#ffd9a0', 2.6); }, 1);
