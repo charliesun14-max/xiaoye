@@ -24,7 +24,7 @@ class Mate {
   /** tie: a bandage round the hand that got shot */
   dress(tie) {
     const q = this, C = this.C; this.tie = tie; if (this.m) { for (const o of [this.m, this.bike]) C.scene.remove(o); this.m.geometry.dispose(); this.sit.geometry.dispose(); this.bike.children[0].geometry.dispose(); }
-    const look = { ...coat(q.k, q.look), tie }; this.m = person(look); give(this.m, q.gun, C.mats); this.ind = person.indoor(); this.out = this.m.material; this.sit = person({ ...look, cap: undefined, beanie: undefined, lid: q.helmet }); AT.bike.forEach((v, i) => { this.sit.joints[i >> 2].array[i & 3] = v; }); this.bike = new THREE.Group(); const b = new THREE.Mesh(paint(parkedGeo(1), q.paint), C.mats.v || C.mats.c); this.bike.add(b, this.sit); this.sit.position.set(0, .1, -.17); for (const o of [this.m, this.bike]) { o.visible = false; C.scene.add(o); }
+    const look = { ...coat(q.k, q.look), tie }; this.m = person(look); this.m.userData.mate = this; give(this.m, q.gun, C.mats); this.ind = person.indoor(); this.out = this.m.material; this.sit = person({ ...look, cap: undefined, beanie: undefined, lid: q.helmet }); AT.bike.forEach((v, i) => { this.sit.joints[i >> 2].array[i & 3] = v; }); this.bike = new THREE.Group(); const b = new THREE.Mesh(paint(parkedGeo(1), q.paint), C.mats.v || C.mats.c); this.bike.add(b, this.sit); this.sit.position.set(0, .1, -.17); for (const o of [this.m, this.bike]) { o.visible = false; C.scene.add(o); }
   }
   put(x, z, R, y) { this.x = x; this.z = z; this.R = R || null; this.y = y ?? floorAt(x, z, this.R); this.path.length = 0; this.v = 0; this.st = 'foot'; this.shown = true; this.wait = false; }
   get name1() { return this.name; }

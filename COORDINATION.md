@@ -1037,3 +1037,13 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `hotwater.js` takes a list of pools as a second argument now: `new HotWater(p, [{ key, at, s, b, li }])`. `ensuite.js` exports `hung, roll, pile, jars`.
 - `hull.js`: `lean(side, s0, s1, y0, y1, glow)` makes a lit window that follows the slope of the hull. The portholes use it.
 - Phones: the room picture sheet is smaller on the graphics chip there (`tex.px`, set by `letGo`). Signs painted afterwards were copied to full-size positions, so every `k.sign()` in a room was blank on a phone. `pics.js` scales them now.
+
+## 28 December: the captain's gala
+- `gala.js` (`ship.gala1`, act ids start with `gl`), `galatext.js`, `tower.js`. From 19:00 to 00:30 in `s_atrium`: ten guests, Captain Shen and a photographer. You pour the champagne tower if Deck 10 is yours, then a picture, a toast and a waltz you lead. What happened tonight is in `pent1.pn.gala`.
+- `outing.js`: a seventh outing, `gala`. Mr. Cheung brings the card, helps you dress and follows you down the stairs. The picture ends up in a frame on the table in `s_penthall`.
+- Clothes: `tux` and `gown` in `people.js` and `wardrobe.js`. `waltz1` and `waltz2` in `acts.js` were solved again so the hands meet at `r = .27`.
+- `acts.js`: what somebody holds is lit by the room they're in now (`lit()`), the way their body already was. `rx` on an act tips the thing in the hand forward.
+- `crew.js`, `voyage.js`: somebody who came along after the ship was built used to be invisible at sea. `m.userData.mate` tells the voyage who is aboard.
+- `shelldoor.js` (`ship.shell1`): doors to the gangway inside the atrium. They follow `voyage.k`. `shiprooms.js` `walls()` takes `wins` for real windows, and `WINS` in `shipplan.js` cuts the same holes in the hull.
+- `sim.js` `Shadows.only`: a box outside which no shadow is drawn. At sea it leaves out the cars on the quay.
+- `voices.js`: seven more voices (the gala guests and Photographer Lin).
