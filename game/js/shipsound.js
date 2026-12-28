@@ -2,7 +2,7 @@
 // Deck 1 is loud, the cabins only hum, and up at the rail the wind takes over.
 import { clamp } from './core.js';
 
-const OPEN = /^s_(prom|sun|sky|lido|top|heli|court|pentdeck)$/, { min, abs, sin, random } = Math;
+const OPEN = /^s_(prom|sun|sky|lido|top|heli|court|pentdeck|pentbow)$/, { min, abs, sin, random } = Math;
 /** how much of the engines comes up through the floor, by deck */
 const LOUD = [0, 1, .5, .3, .24, .2, .16, .13, .11, .1, .06, .06, .08, .06];
 

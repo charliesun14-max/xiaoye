@@ -72,7 +72,7 @@ export class SailAway {
   throw(x, y, z, vx, vy, vz) { if (this.paper) this.put(this.paper, this.i = (this.i + 1) % N, [x, y, z], [vx, vy, vz], pick(COLS)); }
   pop(X, s, y, n) { if (!this.bits) return; const [x, z] = at(X, s); for (let i = 0; i < n; i++) { const a = random() * TAU, r = random() ** .6 * 7; this.put(this.bits, this.j = (this.j + 1) % NC, [x, y, z], [cos(a) * r, rnd(8, 17), sin(a) * r], pick(COLS)); } const s1 = this.snd, d = hyp(x - this.cam.position.x, z - this.cam.position.z), v = clamp(1 - d / 90, 0, 1); if (s1.ok && v > .02 && this.open) { s1.kick(s1.c.currentTime, .4 * v, s1.sfx, 160); s1.noise(s1.c.currentTime, .3, .24 * v, 'bandpass', 1300, .8, s1.sfx); } }
   /** can you see out from here? */
-  get open() { const R = this.ship.here; return !!R && (R.sky || R.pent || /^s_(prom|sun|sky|lido|top|heli|court|bridge|pentdeck)$/.test(R.key) || R.leaf || R.key === 'suite'); }
+  get open() { const R = this.ship.here; return !!R && (R.sky || R.pent || /^s_(prom|sun|sky|lido|top|heli|court|bridge|pentdeck|pentbow)$/.test(R.key) || R.leaf || R.key === 'suite'); }
   text() { return this.tossed ? 'Throw another' : 'Throw a streamer'; }
   toss() {
     if (!this.on || this.busy > 0) return; this.busy = .85; const f = this.foot, g = this.cam.getWorldDirection(this.v ||= new THREE.Vector3()), a = clamp(atan2(g.z, max(.25, g.x)), -.9, .9); f.h = lerp(f.h, HALF, .6); this.walk.body('lob'); this.q.push([.42, () => { for (const o of [-.16, .14]) this.throw(f.x + .35, f.y + 1.75, f.z + o, cos(a) * rnd(7, 9.5), rnd(3.4, 5.4), sin(a) * rnd(6, 9) + rnd(-1, 1)); const s = this.snd; if (s.ok) s.noise(s.c.currentTime, .34, .05, 'bandpass', 2400, .7, s.sfx); }]);
