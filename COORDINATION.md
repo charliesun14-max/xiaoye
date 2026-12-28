@@ -1027,3 +1027,7 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `suiterooms.js`: the butlers' pantry and the private cinema in the penthouse. `taste.js`: they remember what you do (`pn.lk`), write it on the pantry board, and bring your usual drink without being asked. `seats.js`: `slab()` (a pad of any shape with smooth normals), `diner()`, `recliner()`.
 - `gallery.js`: eight paintings, one sheet of their own. `hang(k, 'koi', x, y, z, w, h)` puts one on any wall in room space, `ART` has the names. Please use these for posh rooms in place of the small pictures in `pics.js`. `grand.js`: the grand piano.
 - Two traps in `kit.js`: `k.along('F', fn)` silently draws nothing if the front has a doorway, so pass `1` as the third argument. And the front of a room counts as an open shop window in polished floors unless `walls()` drew one there (or you set `k.solidF = 1`).
+### 28 Dec, main: the Long Gallery and its auction
+- `rooms_gallery.js` (room `s_gallery`, Deck 2, beside the chapel), `sale.js` (`ship.sale1`), `saletext.js`. Four lots a sale, five people bidding against you, now and then a print sold as a painting. What you win is hung in the penthouse by a butler (`sale1.home()`), and you can have it moved.
+- `walk.sit({ fire, label })`: `label()` names the button while you're seated, `fire()` is what it does.
+- `voices.js`: the ten main people on the ship have a voice of their own now, and "The room" is narration, so nobody says it out loud.

@@ -6,6 +6,7 @@ const ROOM = {
   s_theater: 'Row C, seat 9 has a brass plate with a name on it. The usher dusts it before every show.',
   s_casino: 'There\'s no clock in here. There\'s a lighter patch on the wall where one used to hang.',
   s_chapel: 'Four religions share the room. The calendar by the door says who gets it when, and somebody has crossed out Sundays.',
+  s_gallery: 'The catalog has a page torn out. Lot nineteen, whatever it was, sold to nobody and left the ship in Shanghai.',
   s_ball: 'The floor has a dark ring where the piano stood until it slid, one bad night off Jeju.',
   s_bridge: 'A child\'s drawing of the ship is taped above the radar. The lanterns are all different colors.',
   s_dome: 'Rain sounds different in here. People come up just to listen to it.',
