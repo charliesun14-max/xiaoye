@@ -20,6 +20,10 @@ export const DOOR = { s: 84, hw: 1.9 };
 /** runs of cabins along one side: [from, to] */
 export const RUNS_OUT = [[26, 98], [98, 110], [110, 158], [158, 170], [170, 198]];
 export const RUNS_IN = [[26, 98], [110, 158], [170, 198]];
+/** the penthouse: decks 10 and 11, quay side, from the bow lifts to the bow. X0 to X1 across her, s0 to s1 along her. mid: where the hall that's two decks high starts. up: how far out the upper floor goes, before the terrace. door: the front door, and the way straight through. st: the middle of the stairs */
+export const PENT = { d: 10, X0: 2.04, X1: 19.9, s0: 170.02, mid: 184, s1: 197.94, up: 14.1, door: 11.95, st: 3.3 };
+/** is this side of this deck, forward of the bow lifts, part of it? */
+export const penthouse = (d, sd) => sd > 0 && d >= PENT.d && d <= CAB.d1;
 export const cells = ([a, b]) => { const n = Math.round((b - a) / CAB.cell); return Array.from({ length: n }, (_, i) => [a + i * CAB.cell, a + (i + 1) * CAB.cell]); };
 /** half as wide as she is at s, at height y */
 export function beam(s, y) {

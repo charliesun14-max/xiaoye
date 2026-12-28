@@ -150,4 +150,4 @@ export const LIFEABOARD = {
   live(dt) { const m = this.merry, R = this.here; if (m) { const on = !!R && R.deck >= 5 && (R.sky || R.s0 < 98) && R.deck !== 16 || this.near2; m.visible = on; if (on) { const t = this.S.mode === 'sit' && this.foot.m.visible ? 1.1 : .55; m.spin = damp(m.spin, t, .8, dt); m.rotation.y -= m.spin * dt; } } }
 };
 /** which passengers have a name of their own, and where they live: one cabin each */
-export function settle(rooms) { const l = rooms.filter(R => R.key === 'cabin' && R.pax >= 0), r = rng(77); PAX.forEach((_, i) => { const R = l[r() * l.length | 0]; if (R.star === undefined) R.star = i; else l.find(q => q.star === undefined).star = i; }); }
+export function settle(rooms) { const l = rooms.filter(R => R.key === 'cabin' && R.pax >= 0), r = rng(77); PAX.forEach((_, i) => { const R = l[r() * l.length | 0]; if (R.star === undefined) R.star = i; else l.find(q => q.star === undefined).star = i; }); for (const g of l) if (g.ghost && g.star !== undefined) { l.find(q => !q.ghost && q.star === undefined).star = g.star; } }

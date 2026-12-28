@@ -4,9 +4,10 @@ import { THREE, GB, col, clamp, UVW } from './core.js';
 import { Interiors } from './interiors.js';
 import { solid } from './plan.js';
 import { buildHull, K, TOWER } from './hull.js';
-import { SX, SZ, LEN, deckY, at, CORE, CAB, RUNS_OUT, RUNS_IN, cells, aft, beam, DOOR } from './shipplan.js';
+import { SX, SZ, LEN, deckY, at, CORE, CAB, RUNS_OUT, RUNS_IN, cells, aft, beam, DOOR, PENT, penthouse } from './shipplan.js';
 import { SHOPS4, SHOPS5, STREET3, INFO, HALLS, PAX, DECKS } from './shiptext.js';
 import './shiprooms.js';
+import './rooms_pent.js';
 import { palette } from './neon.js';
 import { buildPier } from './pier.js';
 import { DeckGames } from './deckgames.js';
@@ -30,7 +31,7 @@ function gate(R, side, X, s, hw, out, o = {}) { R.gates.push({ side, u: along(R,
 
 export class Ship {
   constructor(c) {
-    Object.assign(this, c); this.hull = buildHull(c.scene); this.root = this.hull.root; this.rooms = B.rooms = []; this.halls = []; this.lob = [[], []]; this.pier = buildPier(c.scene, this.hull.mat); this.layout(); this.term.shut = this.pier.shut; this.solids(); this.wasOn = 0; this.n = 0; this.doorsMesh(); settle(this.rooms); this.byWho = new Map(); for (const R of this.rooms) if (R.who && !R.leaf) this.byWho.set(R.who, R); this.round(); this.voyage = new Voyage({ ...c, ship: this }); this.games = new DeckGames({ ...c, ship: this }); this.aqua1 = new Dive({ ...c, ship: this }); this.party = new DeckBand({ ...c, ship: this }); this.sky = new SkyShow({ ...c, ship: this }); this.recall(); this.sign();
+    Object.assign(this, c); this.hull = buildHull(c.scene); this.root = this.hull.root; this.rooms = B.rooms = []; this.order = []; this.halls = []; this.lob = [[], []]; this.pier = buildPier(c.scene, this.hull.mat); this.layout(); this.term.shut = this.pier.shut; this.solids(); this.wasOn = 0; this.n = 0; this.doorsMesh(); settle(this.order); this.byWho = new Map(); for (const R of this.rooms) if (R.who && !R.leaf) this.byWho.set(R.who, R); this.round(); this.voyage = new Voyage({ ...c, ship: this }); this.games = new DeckGames({ ...c, ship: this }); this.aqua1 = new Dive({ ...c, ship: this }); this.party = new DeckBand({ ...c, ship: this }); this.sky = new SkyShow({ ...c, ship: this }); this.recall(); this.sign();
   }
   add(R) { this.rooms.push(R); return R; }
   /** one deck after the other */
@@ -64,16 +65,16 @@ export class Ship {
     // ---- decks 6 to 11: cabins
     for (let d = CAB.d0; d <= CAB.d1; d++) {
       const la = lobby(d, 0, -12.9, 12.9), lf = lobby(d, 1, -12.9, 12.9); for (const sd of [1, -1]) {
-        const cor = (a, b) => A('s_hall', d, sd > 0 ? 11 : -12.9, sd > 0 ? 12.9 : -11, a, b, 'A', { cab: 1, sd }), H = [cor(26, 97.98), la, cor(110.02, 157.98), lf, cor(170.02, 198)], X = sd * 11.95, u = X + 12.9;
-        gate(H[0], 'B', X, 98, .85, la); la.gates.push({ side: 'F', u, hw: .85, no: 1 }); gate(H[2], 'F', X, 110, .85, la); la.gates.push({ side: 'B', u, hw: .85, no: 1 }); gate(H[2], 'B', X, 158, .85, lf); lf.gates.push({ side: 'F', u, hw: .85, no: 1 }); gate(H[4], 'F', X, 170, .85, lf); lf.gates.push({ side: 'B', u, hw: .85, no: 1 });
-        const cabin = (P, a, b, X0, X1, face, no, o) => { const R = room('cabin', d, X0, X1, a + .06, b - .06, face, { no: d + '', cn: no, leaf: 1, ...o }), p = R.seed % 100; R.nm = `Cabin ${no}`; R.nzh = '客房'; R.ds = face === 'W' ? b - .06 - .85 : a + .06 + .85; R.pax = p < 64 ? R.seed % PAX.length : -1; if (R.pax < 0) R.vac = 1; R.who = 's_pax'; R.out = P; P.kids.push(R); this.rooms.push(R); return R; };
-        let i = 0; RUNS_OUT.forEach((run, h) => { for (const [a, b] of cells(run)) { const R = cabin(H[h], a, b, sd > 0 ? 12.98 : -19.93, sd > 0 ? 19.93 : -12.98, sd > 0 ? 'W' : 'E', `${d}${String(i * 2 + (sd > 0 ? 2 : 1)).padStart(2, '0')}`, { kind: 0 }); this.paint(R, [`${d}:${sd}:${i}`]); i++; } });
+        const cor = (a, b) => A('s_hall', d, sd > 0 ? 11 : -12.9, sd > 0 ? 12.9 : -11, a, b, 'A', { cab: 1, sd }), own = penthouse(d, sd), H = [cor(26, 97.98), la, cor(110.02, 157.98), lf, own ? null : cor(170.02, 198)], X = sd * 11.95, u = X + 12.9;
+        gate(H[0], 'B', X, 98, .85, la); la.gates.push({ side: 'F', u, hw: .85, no: 1 }); gate(H[2], 'F', X, 110, .85, la); la.gates.push({ side: 'B', u, hw: .85, no: 1 }); gate(H[2], 'B', X, 158, .85, lf); lf.gates.push({ side: 'F', u, hw: .85, no: 1 }); if (!own) { gate(H[4], 'F', X, 170, .85, lf); lf.gates.push({ side: 'B', u, hw: .85, no: 1 }); } else if (d === PENT.d) this.owner(A, lf);
+        const cabin = (P, a, b, X0, X1, face, no, o) => { const R = room('cabin', d, X0, X1, a + .06, b - .06, face, { no: d + '', cn: no, leaf: 1, ...o }), p = R.seed % 100; R.nm = `Cabin ${no}`; R.nzh = '客房'; R.ds = face === 'W' ? b - .06 - .85 : a + .06 + .85; R.pax = p < 64 ? R.seed % PAX.length : -1; if (R.pax < 0) R.vac = 1; R.who = 's_pax'; this.order.push(R); if (!P) { R.ghost = 1; return R; } /* the penthouse is there now. It keeps its place in the list, so that everybody else stays in the cabin they were in */ R.out = P; P.kids.push(R); this.rooms.push(R); return R; };
+        let i = 0; RUNS_OUT.forEach((run, h) => { for (const [a, b] of cells(run)) { const R = cabin(H[h], a, b, sd > 0 ? 12.98 : -19.93, sd > 0 ? 19.93 : -12.98, sd > 0 ? 'W' : 'E', `${d}${String(i * 2 + (sd > 0 ? 2 : 1)).padStart(2, '0')}`, { kind: 0 }); if (!R.ghost) this.paint(R, [`${d}:${sd}:${i}`]); i++; } });
         i = 0; RUNS_IN.forEach((run, h) => { for (const [a, b] of cells(run)) { const c = h === 0, R = cabin(H[h * 2], a, b, sd > 0 ? 7.04 : -10.92, sd > 0 ? 10.92 : -7.04, sd > 0 ? 'E' : 'W', `${d}${String(100 + i * 2 + (sd > 0 ? 2 : 1))}`, { kind: c ? 1 : 2 }); if (c) this.paint(R, [`${d}:${sd}:i${i}`]); i++; } });
         // the suites at both ends
         const suite = (P, R, no, X2, s) => { R.cn = no; R.leaf = 1; R.nm = `${R.fwd ? 'Bow' : 'Stern'} suite ${no}`; R.nzh = '套房'; R.ds = s; R.doorX = X2; R.who = 's_suite'; R.pax = R.seed % 7; R.out = P; P.kids.push(R); return R; };
         const S = suite(H[0], A('suite', d, sd > 0 ? 8.1 : -18.1, sd > 0 ? 18.1 : -8.1, aft(d) + .3, 25.92, 'F', { aft: 1 }), `${d}00${sd > 0 ? 2 : 1}`, X, 25.92); this.paint(S, [`${d}:${sd}:aft`]);
-        if (d < 11) { const s1 = 198 + (d - 5) * -.5 + .68 * (15 - (d - 5) * .9); suite(H[4], A('suite', d, sd > 0 ? .3 : -13.4, sd > 0 ? 13.4 : -.3, 198.08, s1, 'A', { fwd: 1 }), `${d}20${sd > 0 ? 2 : 1}`, X, 198.08); }
-        else { const br = this.bridge ||= A('s_bridge', 11, -23.2, 23.2, 198.08, 203.8, 'A', {}); if (sd > 0) this.paint(br, Array.from({ length: 24 }, (_, q) => `11:f:${q}`)); gate(br, 'F', X, 198, .8, H[4]); H[4].gates.push({ side: 'B', u: X - H[4].X0, hw: .8, no: 1 }); }
+        if (own && d < 11) { /* her bedroom */ } else if (d < 11) { const s1 = 198 + (d - 5) * -.5 + .68 * (15 - (d - 5) * .9); suite(H[4], A('suite', d, sd > 0 ? .3 : -13.4, sd > 0 ? 13.4 : -.3, 198.08, s1, 'A', { fwd: 1 }), `${d}20${sd > 0 ? 2 : 1}`, X, 198.08); }
+        else { const br = this.bridge ||= A('s_bridge', 11, -23.2, 23.2, 198.08, 203.8, 'A', {}); if (sd > 0) this.paint(br, Array.from({ length: 24 }, (_, q) => `11:f:${q}`)); if (!own) { gate(br, 'F', X, 198, .8, H[4]); H[4].gates.push({ side: 'B', u: X - H[4].X0, hw: .8, no: 1 }); } }
       }
     }
     // ---- deck 12: under the sky
@@ -85,6 +86,13 @@ export class Ship {
     const gw = this.gangway = A('s_gang', 2, 20.06, 28.94, DOOR.s - 1.5, DOOR.s + 1.5, 'E', { H: 3.0, no: '2' }), tm = this.term = A('s_term', 2, 29, 47, 62, 92, 'A', { fy: .16, H: 5.4, big: 1, up: 0, no: '1', land: 1 }); gate(at2, 'F', 20, DOOR.s, 1.3, gw); gw.gates.push({ side: 'B', u: 1.5, hw: 1.3, no: 1 }); gate(tm, 'L', 29, DOOR.s, 1.3, gw); gw.gates.push({ side: 'F', u: 1.5, hw: 1.3, no: 1 }); tm.gates.push({ side: 'F', u: 9, hw: 1.6, out: null }, { side: 'R', u: 8, hw: 1.6, out: null }); this.inner.list.push(tm); this.inner.index(tm);
     for (const R of this.rooms) if (R.kids.length || R.gates.length) this.halls.push(R);
     this.shut();
+  }
+  /** the penthouse: the front rooms, the hall that's two decks high, the bedroom over the bow, the floor upstairs and the terrace */
+  owner(A, lf) {
+    const P = PENT, d = P.d, m = P.mid - .06, lo = A('s_pent', d, P.X0, P.X1, P.s0, m, 'A', { cn: 'PH' }), hall = A('s_penthall', d, P.X0, P.X1, P.mid, P.s1, 'A', { H: 6.9 }), bed = A('s_pentbed', d, .3, 13.4, 198.08, 202.64, 'A', {}), up = A('s_pentup', d + 1, P.X0, P.up, P.s0, m, 'A', {}), ter = A('s_pentdeck', d + 1, P.up + .1, P.X1 + .04, P.s0, m, 'A', { air: [99, 1, 2.4] });
+    gate(lo, 'F', P.door, P.s0, .85, lf); lf.gates.push({ side: 'B', u: P.door + 12.9, hw: .85, no: 1 }); gate(hall, 'F', P.door, P.mid, 2.1, lo, { h: 2.9 }); lo.gates.push({ side: 'B', u: P.door - P.X0, hw: 2.1, h: 2.9, no: 1 }); gate(bed, 'F', P.door, 198, .8, hall); hall.gates.push({ side: 'B', u: P.door - P.X0, hw: .8, no: 1 }); gate(ter, 'L', P.up + .05, 177, 1.5, up); up.gates.push({ side: 'R', u: 177 - P.s0, hw: 1.5, no: 1 });
+    const [x, z] = at(P.st, 194.6), e = { x, z, dx: 0, dz: 1, L: 11, a: hall, b: up, y0: deckY(d), y1: deckY(d + 1), still: 1, w: .8 }; hall.esc = [e]; up.esc = [e]; hall.see.push(up); up.see.push(hall); for (const R of [lo, hall, bed, up, ter]) { R.pent = 1; R.late = 0; } this.pent = { lo, hall, bed, up, ter, all: [lo, hall, bed, up, ter] };
+    this.paint(lo, ['pent:0']); this.paint(hall, ['pent:1']); this.paint(up, ['pent:2']); this.paint(bed, Array.from({ length: 10 }, (_, k) => `10:f:${k}`));
   }
   /** the painted windows that stand for this room as long as nobody has furnished it */
   paint(R, keys) { const H = this.hull; if (R.shut) { R.shut.k.push(...keys); return; } R.shut = { k: keys, set visible(v) { for (const k of this.k) H.show(k, v); } }; }
