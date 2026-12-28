@@ -83,9 +83,12 @@ export class Settle {
   }
   mood(j, d) { const o = this.on; o.hot[j] = clamp(o.hot[j] + d, .05, 1); const v = this.voices?.(); if (v?.feel) v.feel(o.P[j].m, o.hot[j] > .6 ? 2 : o.know[j] ? 3 : 0, o.hot[j] > .6 || o.know[j] ? 60 : 0); }
   ask() {
-    const o = this.on, J = this.jobs, D = o.D, left = ASKS - o.k; if (left <= 0) { this.verdict(); return; } const L = [], hot = o.hot[0] > o.hot[1] ? 0 : 1, add = (j, Q) => Q.forEach((q, i) => { if (!o.asked[j + ':' + i]) L.push([`${(j ? D.b : D.a)[0]}: ${q[0]}`, () => this.answer(j, i, q)]); }); add(0, D.qa); add(1, D.qb); if (o.i % 2) L.reverse(); if (!o.poured && o.hot[hot] > .55) L.push([SAID.pour, () => this.pour()]); if (o.k) L.push([SAID.enough, () => this.verdict()]);
+    const o = this.on, J = this.jobs, D = o.D, left = ASKS - o.k; if (left <= 0) { this.verdict(); return; } const L = [], hot = o.hot[0] > o.hot[1] ? 0 : 1, add = (j, Q) => { if (Q.some((_, i) => !o.asked[j + ':' + i])) L.push([`Ask ${this.nm(j)}`, () => this.ask1(j, Q)]); }; add(0, D.qa); add(1, D.qb); if (o.i % 2) L.reverse(); if (!o.poured && o.hot[hot] > .55) L.push([SAID.pour, () => this.pour()]); if (o.k) L.push([SAID.enough, () => this.verdict()]);
     const P = this.Q(o.hot[hot] > .7 ? hot : 1 - (o.last || 0)); J.look?.(P); const h = o.hot[hot] > .7 ? SAID.hot[o.hot[hot] > .85 ? 0 : 1].replace('{n}', (hot ? D.b : D.a)[0]) + ' ' : ''; J.choose({ ...P, name: '' }, h + SAID.turn[ASKS - left], L);
   }
+  nm(j) { return (j ? this.on.D.b : this.on.D.a)[0].replace(/^The /, 'the '); }
+  /** what you could ask one of them. You look at them again first, and you see what you saw before */
+  ask1(j, Q) { const o = this.on, P = this.Q(j); o.last = j; this.turn(j); this.jobs.look?.(P); this.jobs.choose({ ...P, name: '' }, o.D.see[j], [...Q.map((q, i) => [q[0], () => this.answer(j, i, q), i]).filter(q => !o.asked[j + ':' + q[2]]), [SAID.other, () => this.ask()]]); }
   answer(j, i, q) {
     const o = this.on; o.k++; o.asked[j + ':' + i] = 1; if (q[4]) o.know[j] = 1; this.mood(j, q[2]); this.mood(1 - j, q[3]); this.says(j, [q[1]], () => { const up = o.hot[j] >= UP ? j : o.hot[1 - j] >= UP ? 1 - j : -1; if (up >= 0) this.walks(up); else this.ask(); });
   }

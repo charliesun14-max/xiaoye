@@ -114,5 +114,5 @@ const SHA = {
 };
 export const TABLE = { taipei: TPE, seoul: SEL, shanghai: SHA }[CITY];
 export const SAID = {
-  sit: 'You stand at the end of the table. Neither of them looks at the other.', turn: ['You\'ve got three questions. What do you want to know?', 'Two more questions.', 'One more question.'], pour: 'Pour the tea', poured: 'You pour. For a moment, there\'s only the sound of it.', enough: 'I\'ve heard enough', end: 'They\'re both looking at you. How\'s it going to be?', hot: ['{n} is halfway out of the chair.', '{n} isn\'t going to sit there for much longer.'], up: '{n} gets up. The chair goes over.',
+  sit: 'You stand at the end of the table. Neither of them looks at the other.', turn: ['You\'ve got three questions. What do you want to know?', 'Two more questions.', 'One more question.'], other: 'Never mind', pour: 'Pour the tea', poured: 'You pour. For a moment, there\'s only the sound of it.', enough: 'I\'ve heard enough', end: 'They\'re both looking at you. How\'s it going to be?', hot: ['{n} is halfway out of the chair.', '{n} isn\'t going to sit there for much longer.'], up: '{n} gets up. The chair goes over.',
 };
