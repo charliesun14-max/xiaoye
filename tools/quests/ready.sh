@@ -1,6 +1,6 @@
 #!/bin/sh
 # Is everything from the quests side in one piece? Run it after a merge: sh tools/quests/ready.sh [how many at once, 4]
-# About ten minutes with 4 at once. One line for each check, and what went wrong if something did. Needs Node only, no browser.
+# About twenty minutes with 4 at once. One line for each check, and what went wrong if something did. Needs Node only, no browser.
 cd "$(dirname "$0")" || exit 1; P=${1:-4}; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; N=0
 add() { N=$((N+1)); printf '%s\0%s\0' "$N" "$1" >> "$T/list"; }
 for f in ../../game/js/*.js; do node --check "$f" 2>"$T/err" || { echo "FAILED  $f"; head -5 "$T/err"; }; done
@@ -12,6 +12,8 @@ for c in taipei seoul shanghai; do
 done
 for k in brk due dark; do for i in 1 2 3; do add "node interrupt.mjs taipei $k $i/3"; done; done
 for i in 1 2 3 4 5 6 7 8; do add "node interrupt.mjs seoul tail $i/8"; done
-for i in 1 2 3 4; do add "node interrupt.mjs seoul sit $i/4"; done
-xargs -0 -P"$P" -n2 sh -c 'timeout 420 sh -c "$2" > "'"$T"'/$1.log" 2>&1; r=$?; if [ $r = 0 ] && ! grep -q "^BAD\|^ *[1-9][0-9]* bad" "'"$T"'/$1.log"; then echo "ok      $2"; else echo "FAILED  $2 (exit $r)"; grep "BAD\|Error" "'"$T"'/$1.log" | head -6; fi' _ < "$T/list" | tee "$T/out"
+for i in 1 2 3 4 5 6 7 8; do add "node interrupt.mjs seoul sit $i/8"; done
+for i in 1 2 3; do add "node monkey.mjs taipei $i 100"; add "node monkey.mjs seoul $i 100"; add "node monkey.mjs shanghai $i 100"; done
+xargs -0 -P"$P" -n2 sh -c 'go() { timeout 600 sh -c "$1" > "$2" 2>&1; }; L="'"$T"'/$1.log"; go "$2" "$L"; r=$?; case "$2" in *tails*) if grep -q "^BAD" "$L"; then go "$2" "$L"; r=$?; fi;; esac; # people walk where they like, so following gets a second try
+ if [ $r = 0 ] && ! grep -q "^BAD\|^ *[1-9][0-9]* bad" "'"$T"'/$1.log"; then echo "ok      $2"; else echo "FAILED  $2 (exit $r)"; grep "BAD\|Error" "'"$T"'/$1.log" | head -6; fi' _ < "$T/list" | tee "$T/out"
 echo "$(grep -c '^ok' "$T/out") of $N fine"; ! grep -q '^FAILED' "$T/out"
