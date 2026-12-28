@@ -41,7 +41,7 @@ export class Breakin {
     was('step', (o, dt, p) => { me.inn = 1; o(dt, p); me.inn = 0; me.step(dt, p); });
   }
   // ================= whoever asks =================
-  busy() { return this.runs.on || this.runs.shift?.live || this.runs.due?.on || this.runs.dark?.on || this.runs.tail?.on || this.jobs.fighting || this.law.heat; }
+  busy() { return this.runs.on || this.runs.shift?.live || this.runs.due?.on || this.runs.dark?.on || this.runs.tail?.on || this.runs.sit?.on || this.jobs.fighting || this.law.heat; }
   host() { const c = this.cam.position, [x, z] = this.stand, d = hyp(x - c.x, z - c.z), a = this.man; if (a) { if (d > 85) { a.off(); this.man = null; } return this.man; } if (d > 78) return null; const st = streetAt(x, z), m = this.man = new Actor(this.scene, M.look, x, z, 0); let h = 0, b = -1; for (let i = 0; i < 8; i++) { const a = i * PI / 4; let q = 0; while (q < 7 && open(x + sin(a) * (q + .5), z + cos(a) * (q + .5), .2)) q += .5; if (q > b) { b = q; h = a; } } m.yaw = m.y0 = h; return m; }
   P(who, a, look) { this.known(who, look); return { name: who, zh: '', x: a.x, z: a.z, y: a.y + 1.5 * (a.h || 1), a }; }
   /** a voice that goes with the face, coming from where they are and not down a phone */

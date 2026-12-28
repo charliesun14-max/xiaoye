@@ -32,7 +32,7 @@ export class Tail {
     was('list', o => [...o(), { id: 'tail', n: 'Following people', zh: '', c: HUE, who: me.mine.n ? `${K.n}, ${me.mine.n} so far` : 'Somebody who finds things out', at: me.stand, where: streetAt(...me.stand).en, t: '', m: -1, w: !!me.mine.n }]); was('step', (o, dt, p) => { me.inn = 1; o(dt, p); me.inn = 0; me.step(dt, p); });
   }
   // ================= whoever pays you =================
-  busy() { return this.runs.on || this.runs.shift?.live || this.brk?.on || this.runs.due?.on || this.runs.dark?.on || this.jobs.fighting || this.law.heat; }
+  busy() { return this.runs.on || this.runs.shift?.live || this.brk?.on || this.runs.due?.on || this.runs.dark?.on || this.runs.sit?.on || this.jobs.fighting || this.law.heat; }
   host() { const c = this.cam.position, [x, z] = this.stand, d = hyp(x - c.x, z - c.z), a = this.man; if (a) { if (d > 85) { a.off(); this.man = null; } return; } if (d > 78) return; const m = this.man = new Actor(this.scene, K.look, x, z, 0); m.yaw = m.y0 = this.clear(x, z); base(m.m, 'read'); }
   /** the way that has the most room in front of it, and the way that has the least */
   clear(x, z, least) { let h = 0, b = least ? 99 : -1; for (let i = 0; i < 8; i++) { const a = i * PI / 4; let q = 0; while (q < 7 && open(x + sin(a) * (q + .5), z + cos(a) * (q + .5), .2)) q += .5; if (least ? q < b : q > b) { b = q; h = a; } } return h; }

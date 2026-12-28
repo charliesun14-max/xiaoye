@@ -67,6 +67,7 @@ import { Breakin } from './breakin.js';
 import { Dues } from './dues.js';
 import { DarkRun } from './darkrun.js';
 import { Tail } from './tail.js';
+import { Settle } from './settle.js';
 import { NightWork } from './nightwork.js';
 import { sail } from './pursue.js';
 import { Drive, under } from './drive.js';
@@ -166,7 +167,7 @@ async function boot() {
   trainer = walk.trainer = new Trainer({ S, ui, snd, scene, mats, walk, rider, jobs, brawl, law, money, save, record: () => record, say: (k, t) => inp.touch ? t : pad?.on ? pad.say(k) : k, film: still }); atlas.teach = trainer;
   sneak = walk.sneak = brawl.sneak = new Sneak({ S, ui, snd, scene, cam, mats, inp, walk, brawl, weather: { thick: () => 1 - Math.min(.4, sky2.mist * 13) }, help, bits: (x, y, z, n, c) => { for (let i = 0; i < n; i++) knocks.bits.add(x, y, z, (Math.random() - .5) * 3, 1 + Math.random() * 2, (Math.random() - .5) * 3, .02 + Math.random() * .035, c, 3); }, record: () => record });
   yards = walk.yards = new Yards({ S, ui, snd, scene, mats, walk, rider, jobs, brawl, law, sneak, money, save, help, record: () => record }); atlas.yards = yards;
-  brk = new Breakin({ S, ui, snd, scene, cam, mats, env, walk, rider, jobs, runs, law, world, inner, city, save, money, inp, pad: () => pad, voices: () => quests?.voices }); new Dues({ S, ui, snd, scene, cam, mats, env, walk, rider, jobs, runs, law, world, inner, city, save, money, brk, voices: () => quests?.voices }); new DarkRun({ S, ui, snd, scene, cam, mats, env, walk, rider, drive, jobs, runs, law, world, save, money, brk, voices: () => quests?.voices }); new Tail({ S, ui, snd, scene, cam, mats, env, walk, rider, jobs, runs, law, world, save, money, brk, crowd, still, voices: () => quests?.voices });
+  brk = new Breakin({ S, ui, snd, scene, cam, mats, env, walk, rider, jobs, runs, law, world, inner, city, save, money, inp, pad: () => pad, voices: () => quests?.voices }); new Dues({ S, ui, snd, scene, cam, mats, env, walk, rider, jobs, runs, law, world, inner, city, save, money, brk, voices: () => quests?.voices }); new DarkRun({ S, ui, snd, scene, cam, mats, env, walk, rider, drive, jobs, runs, law, world, save, money, brk, voices: () => quests?.voices }); new Tail({ S, ui, snd, scene, cam, mats, env, walk, rider, jobs, runs, law, world, save, money, brk, crowd, still, voices: () => quests?.voices }); new Settle({ S, ui, snd, scene, cam, mats, env, walk, rider, jobs, runs, law, world, save, money, brk, voices: () => quests?.voices });
   hijack = walk.hijack = drive.hijack = new Hijack({ S, ui, snd, scene, cam, mats, rider, drive, walk, traffic, truck, chaser, law, brawl, world, jobs, taxi, chase, help, record: () => record });
   record = new Record({ S, ui, snd, walk, rider, drive, law, brawl, leap, flow, jobs, quests, garage, taxi, happen, weather: sky2, turf: () => turf, hunt: () => hunt, moves: () => trainer }); { const r = happen.record; happen.record = (k, n) => { r?.(k, n); if (k === 'help') street.regard.note('help'); }; }
   posse = new Posse({ S, ui, snd, scene, cam, mats, walk, rider, drive, brawl, sneak, yards, jobs, law, env, help, record: () => record });

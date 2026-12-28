@@ -36,7 +36,7 @@ export class DarkRun {
     was('list', o => [...o(), { id: 'dark', n: 'The night boat', zh: '', c: HUE, who: me.day ? `${me.mine.n ? K.n : 'Somebody by the water'}, after dark` : me.mine.n ? `${K.n}, ${me.mine.n} ${me.mine.n === 1 ? 'crossing' : 'crossings'} so far` : 'Somebody with a boat and no lights', at: me.stand, where: streetAt(...me.stand).en, t: '', m: -1, w: !!me.mine.n }]); was('step', (o, dt, p) => { me.inn = 1; o(dt, p); me.inn = 0; me.step(dt, p); });
   }
   // ================= the skipper =================
-  busy() { return this.runs.on || this.runs.shift?.live || this.brk?.on || this.runs.due?.on || this.runs.tail?.on || this.jobs.fighting || this.law.heat; }
+  busy() { return this.runs.on || this.runs.shift?.live || this.brk?.on || this.runs.due?.on || this.runs.tail?.on || this.runs.sit?.on || this.jobs.fighting || this.law.heat; }
   host() { const c = this.cam.position, [x, z] = this.stand, d = hyp(x - c.x, z - c.z), a = this.man; if (a) { if (d > 85) { a.off(); this.man = null; } return; } if (d > 78) return; const m = this.man = new Actor(this.scene, K.look, x, z, -PI / 2); m.y0 = -PI / 2; base(m.m, CITY === 'seoul' ? 'smoke' : 'hips'); }
   P(who, a, look) { this.known(who, look); return { name: who, zh: '', x: a.x, z: a.z, y: a.y + 1.5 * (a.h || 1), a }; }
   /** somebody sitting in a boat, to talk to */

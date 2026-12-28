@@ -927,3 +927,11 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `echotext2.js` (new) and `echoes.js`: the people from the debts and the boats come up to you later too, 54 meetings, and 18 news items for the radio and the street.
 - Small lines in `phone.js`, `shift.js`, `breakin.js`, `darkrun.js`, `dues.js`, `voices.js`, `main.js`. Nothing in rooms, minigames or controls.
 - Tests: `nightwork.mjs <city>`, `echoes.mjs <city> h|n`, `memnight.mjs` (starts and ends every kind over and over: nothing is left behind).
+
+**28 Dec, 1:10 UTC, from the quests side: following people, settling arguments, and real sounds at night.** On top of your f39e086, on `c/quests`. Please put it on the main page with the boats and the Jobs list whenever you update it next.
+- `tail.js`, `tailtext.js` (new): somebody who finds things out pays you to follow a stranger, any hour. Stay about twenty steps back, stand still when they look around, take three pictures, then decide what to say. Four a city. The picture uses the same `cine` shot as the trainer (now `still()` in `main.js`), and `f.does = 'phone'` while you stand there being nobody.
+- `settle.js`, `settletext.js` (new): two people who can't stand each other sit down at a small table, and you're in the middle. Three questions, then you say how it's going to be. Three a city. One extra mesh (the table), only while you're near it.
+- `nightsound.js` (new): knocks, bolts, keys, drawers, footsteps next door and your heart in the break-ins and the debts, water and the launches' engines on the night boat. Nothing new to download, it uses `takes.js`. No gunshots touched.
+- `echotext2.js`: 24 meetings with the people you followed. `nightwork.js`: both new ones are on the Jobs page. The map kind is called "People with work" now, because those two aren't only at night.
+- Small lines in `atlas.js`, `breakin.js`, `dues.js`, `darkrun.js`, `darktext.js`, `roomtone.js`, `voices.js`, `main.js`, `quests.css`. Nothing in rooms, minigames or controls. Five new files, so a page is at 443.
+- Tests: `tails.mjs <city> 0|1 good|near|run|lost|miss`, `settles.mjs <city> fair|one|other|split|walk|pour` (`PIC=out.png` draws it), `nights.mjs`, `tailpic.mjs`. All fine in the three cities. Not heard, and not tried in a real browser.
