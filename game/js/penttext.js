@@ -192,7 +192,7 @@ export const AGAIN = ['It\'s good to see you again. We\'ve changed the flowers, 
 /** going out with one of them */
 export const OUT = {
   ask: 'Where would you like to go? You\'ll be walked there, and you\'ll be walked back.', busy: 'Give us two minutes. We\'re one pair of hands short.',
-  list: { bridge: 'Up to the bridge', salon: 'The private room in the casino', show: 'The front row at the theater' },
+  list: { ashore: 'I\'m going ashore. Walk me down', bridge: 'Up to the bridge', salon: 'The private room in the casino', show: 'The front row at the theater' },
   other: { c: 'Miss Halim will take you. Please act as if it\'s nothing special. She won\'t manage it, so one of you should.', h: 'That\'s Mr. Cheung\'s. Everybody down there owes him a favor. I\'ll get him.' },
   bridge: {
     go: 'The bridge? You can just ask for that? Of course you can, you\'re the penthouse. One second. Is my collar straight?', again: 'Again? Yes. Yes, please. Let me find my good shoes.', port: 'Not while we\'re in port. The captain locks that door himself. Ask me again when we\'re at sea. Please ask me again.',
@@ -204,6 +204,12 @@ export const OUT = {
   salon: {
     go: 'The private room. Give me a moment to ring down, so they can move the people who owe them money.', again: 'Back to the table. Of course. I\'ll hold on to your car keys, so they can\'t.', hall: 'There are nine cameras along here. One of them has been broken for years. I won\'t say which.', rope: 'It\'s over in the corner, behind the rope.',
     ma: 'The penthouse. Good. I\'ve kept this corner empty since we sailed. This is from the house, to get you started.', ma2: 'Welcome back. Same table, same cards. Let\'s see if it\'s the same luck.', take: 'Take it. They\'ve already worked out how they\'ll get it back.', stay: 'I\'ll be here, by the sofa. If you start chasing it, I\'ll cough.', no: 'This one\'s for Deck 10. No offense. The tables out there pay just the same, only slower.',
+  },
+  ashore: {
+    go: 'Of course. Your bags went down an hour ago, so there\'s nothing to carry. I\'ll get my jacket.', again: 'Then I\'ll see you to the car. I always do.', cas: 'Some of them have been in here since the last port. They think it\'s Tuesday.', girl: 'Miss Halim isn\'t supposed to be down here. If anybody asks, I can\'t see her.', gang: 'Mind the step. It\'s higher on the way out.', car: 'That\'s Mr. Lok, outside the side door. He\'s been there since five.',
+    h: 'I took the crew stairs. I wanted to say it properly. Thank you for staying with us.', h2: 'I put the chocolates in your bag. All of them. Don\'t tell him, he counts.',
+    ask: 'This is as far as I go. I\'ve walked people to this door for thirty-one years, and I still don\'t like the part after.', by: ['That\'s too much. Half of it goes to Miss Halim. She\'ll say no, so I\'ll put it in her shoe.', 'You\'ve got a good handshake. I\'ve had presidents who didn\'t.', 'Don\'t say when. Just come. I make the bed up every morning either way.'],
+    dock: 'We\'re alongside. That\'s % out there. There\'s no hurry, but whenever you like, I\'ll walk you down.',
   },
   show: { go: 'The front row. Nobody ahead of you but the cast. Shall we?', again: 'I\'ll ring Peng. He\'ll have dusted the seats before we\'re out of the lift.', peng: 'There you are. These two are yours, and the one beside them is for your coat. What would you like to see?', after: 'I\'ve seen that one sixty times. I still look at the floor for the last minute. Shall we go up?' },
   ride: { c: ['I\'ve asked them to leave this car alone until we\'re back.', 'In the old days there was a boy in here to press the button. I was the boy.', 'If anybody stops you for a photograph, look at me, and I\'ll be rude to them.'], h: ['I know every sound this lift makes. That one\'s normal.', 'I usually take the stairs. You carry a tray up nine decks, you learn who your friends are.', 'My heart\'s going. Is yours going? Mine\'s going.'] },

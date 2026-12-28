@@ -30,7 +30,9 @@ export class Phone {
     s.innerHTML = '<div class="scr"><div class="phbar"><b id="phT"></b><button id="phX">Put away</button></div><div id="phB"></div><button id="phHome">Home</button></div>'; document.body.append(s); this.wall(); $('phX').onclick = () => this.close(); $('phHome').onclick = () => this.home(); $('hPhone').onclick = () => this.toggle();
     addEventListener('keydown', e => { if (!this.on) return; const c = e.code, B = [...s.querySelectorAll('button:not([disabled])')], a = document.activeElement, i = B.indexOf(a); if (c === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); this.close(); return; } if (c === 'Escape' || c === 'Backspace') { e.stopImmediatePropagation(); this.app ? this.home() : this.close(); return; } if (/^Arrow/.test(c)) { e.preventDefault(); e.stopImmediatePropagation(); this.move(B, i, c); return; } if ((c === 'Enter' || c === 'KeyE') && i >= 0) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) a.click(); } }, true);
     // everything anybody tells you is kept
-    const t = this.ui.toast.bind(this.ui); this.ui.toast = (who, text, ms) => { t(who, text, ms); if (ms !== undefined && ms < 2000) return; this.msgs.push({ who, text, at: this.clock(this.env.hour) }); if (this.msgs.length > 60) this.msgs.shift(); if (this.app !== 'msg' || !this.on) this.new++; this.badge(); if (this.on && this.app === 'msg') this.open('msg'); };
+    // everything anybody says is kept here, but only what really came by phone counts as unread
+    const S = this.snd, m0 = S?.msg?.bind(S); let mt = -1e9; if (m0) S.msg = () => { mt = performance.now(); m0(); };
+    const t = this.ui.toast.bind(this.ui); this.ui.toast = (who, text, ms) => { t(who, text, ms); if (ms !== undefined && ms < 2000) return; this.msgs.push({ who, text, at: this.clock(this.env.hour) }); if (this.msgs.length > 60) this.msgs.shift(); if ((this.app !== 'msg' || !this.on) && performance.now() - mt < 1500) { mt = -1e9; this.new++; } this.badge(); if (this.on && this.app === 'msg') this.open('msg'); };
     this.apps = this.list();
   }
   list() {
