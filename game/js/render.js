@@ -140,8 +140,14 @@ void main(){
     #ifdef POSE
 ${POSE.glsl(POSE.PRE)}
     #endif
+    float gw=part>.47&&part<.5?1.:0.; if(gw>.5){ // a long skirt goes where the legs under it go
+      float w1=smoothstep(.13,-.13,p.x),h=smoothstep(.93,.68,p.y),a1=sin(ph)*wk*.62,a2=-a1,k1=wk*.8*max(0.,-cos(ph)),k2=wk*.8*max(0.,cos(ph));
+      #ifdef POSE
+        a1+=iR.x; a2+=iR.z; k1+=iR.y; k2+=iR.w;
+      #endif
+      a=mix(a2,a1,w1)*h; kn=max(0.,mix(k2,k1,w1))*h*mix(.55,1.,smoothstep(.5,1.1,abs(a))); p.x+=sin(uTime*1.6+iA.w+p.y*4.)*.011*h; p.z+=cos(uTime*1.3+iA.w+p.y*3.)*.009*h; }
     float s=sin(a),c=cos(a);
-    vec2 q=vec2(p.y-piv.x,p.z); if(kn>0.&&q.x<-.38){float s2=sin(kn),c2=cos(kn);vec2 r=vec2(q.x+.38,q.y);q=vec2(r.x*c2-r.y*s2-.38,r.x*s2+r.y*c2);} if(part>.5){p.y=piv.x+q.x*c-q.y*s; p.z=q.x*s+q.y*c; float ny=n.y;n.y=ny*c-n.z*s;n.z=ny*s+n.z*c;}
+    vec2 q=vec2(p.y-piv.x,p.z); if(kn>0.&&q.x<-.38){float s2=sin(kn),c2=cos(kn);vec2 r=vec2(q.x+.38,q.y);q=vec2(r.x*c2-r.y*s2-.38,r.x*s2+r.y*c2);} if(part>.5||gw>.5){p.y=piv.x+q.x*c-q.y*s; p.z=q.x*s+q.y*c; float ny=n.y;n.y=ny*c-n.z*s;n.z=ny*s+n.z*c;}
     p.y+=abs(sin(ph))*.035*wk; if(md>16.5&&md<18.5)p.y-=.38*kk; else if(md>15.5)p.y+=(1.-abs(sin(ph*1.25)))*.05*kk-.015;
     #ifdef POSE
 ${POSE.glsl(POSE.POST)}
