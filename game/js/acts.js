@@ -9,6 +9,7 @@ const P = o => { const V = K.map(k => o[k] || 0); V[12] = dropOf(V[8], V[9], V[1
 /** T seconds; f: [[when from 0 to 1, pose]]; loop: goes round until told to stop; prop in the hand (side 0 right, 1 left) from..to; feet: 1 if the legs are needed, so that walking off ends it */
 const A = (T, f, o = {}) => ({ T, f: f.map(([t, p]) => [t, P(o.bare ? { ...p, bare: 1 } : p)]), ...o });
 const REST = { de: -.15, oe: -.15 }, low = { h1: -1.25, k1: 1.75, h2: -.35, k2: 1.55 }, half = { h1: -.7, k1: 1.15, h2: -.7, k2: 1.15 }, both = (s, e, u, x = {}) => ({ d: s, de: e, do: u, o: s, oe: e, oo: u, ...x });
+const SITS = { h1: -1.5, k1: .5, h2: -1.45, k2: .6, b: -.03 };
 export const ACTS = {
   // ---- things you do
   pick: A(.95, [[0, REST], [.42, { ...low, b: .75, d: -.75, de: -.15, o: -.2, oe: -.7, n: .15 }], [.55, { ...low, b: .75, d: -.8, de: -.2, o: -.2, oe: -.7, n: .15 }], [1, REST]], { feet: 1 }),
@@ -191,6 +192,11 @@ export const ACTS = {
   write: A(2.2, [[0, { d: -.7, de: -1.1, do: -.2, o: -.65, oe: -1, oo: -.15, n: .42, b: .12 }], [.4, { d: -.75, de: -1.05, do: -.05, o: -.65, oe: -1, oo: -.15, n: .42, b: .12 }], [.8, { d: -.7, de: -1.1, do: .06, o: -.65, oe: -1, oo: -.15, n: .4, b: .12, t: -.08 }], [1, { d: -.7, de: -1.1, do: -.2, o: -.65, oe: -1, oo: -.15, n: .42, b: .12 }]], { loop: 1 }),
   tend: A(2.4, [[0, { d: -1.1, de: -.9, do: -.05, o: -1, oe: -.9, oo: -.1, n: .18, b: .06 }], [.3, { d: -1.2, de: -.65, do: -.18, o: -1, oe: -.95, oo: -.05, n: .2, b: .08 }], [.6, { d: -1, de: -1, do: .08, o: -1.12, oe: -.7, oo: -.12, n: .15, b: .06, t: .1 }], [1, { d: -1.1, de: -.9, do: -.05, o: -1, oe: -.9, oo: -.1, n: .18, b: .06 }]], { loop: 1 }),
   /** pushing a car, walking behind a lantern or a flag, beating a drum that hangs from the neck, the corner of a shrine on one shoulder. The legs do their own walking */
+  /* at a table: eating, and talking with both hands, without getting up */
+  dine: A(5.2, [[0, both(-.42, -.75, -.1, SITS)], [.2, both(-.42, -.75, -.1, SITS)], [.34, { ...both(-.42, -.75, -.1, SITS), o: -.34, oe: -1.6, oo: -.36, n: .16 }], [.46, { ...both(-.42, -.75, -.1, SITS), o: -.62, oe: -2.1, oo: -.46, n: .08 }], [.56, { ...both(-.42, -.75, -.1, SITS), o: -.6, oe: -2.05, oo: -.44, n: .04 }], [.74, both(-.42, -.75, -.1, SITS)], [1, both(-.42, -.75, -.1, SITS)]], { loop: 1 }),
+  dsay: A(2.8, [[0, both(-.42, -.75, -.1, SITS)], [.22, both(-.5, -1.15, .06, { ...SITS, n: .03 })], [.45, both(-.58, -.95, .3, { ...SITS, n: .07 })], [.7, both(-.5, -1.12, .1, SITS)], [1, both(-.42, -.75, -.1, SITS)]]),
+  waiter: A(2, [[0, both(-.5, -1.28, -.08)], [1, both(-.5, -1.28, -.08)]], { loop: 1, prop: 'salver', size: 1, off: [.17, -.02, .09], over: 'arms' }),
+  mix: A(.5, [[0, both(-1.5, -1.5, -.22, { n: -.05 })], [.5, both(-1.85, -1.2, -.22, { n: -.08 })], [1, both(-1.5, -1.5, -.22, { n: -.05 })]], { loop: 1, prop: 'shaker', size: 1, off: [.13, -.02, .03] }),
   push: A(1, [[0, both(-1.42, -.35, .04, { b: .42, n: -.2 })], [.5, both(-1.38, -.42, .04, { b: .46, n: -.16 })], [1, both(-1.42, -.35, .04, { b: .42, n: -.2 })]], { loop: 1 }),
   lantern: A(2, [[0, { d: -.72, de: -.95, do: -.1, o: -.62, oe: -1.15, oo: -.42 }], [.5, { d: -.75, de: -.92, do: -.1, o: -.65, oe: -1.12, oo: -.42, n: .04 }], [1, { d: -.72, de: -.95, do: -.1, o: -.62, oe: -1.15, oo: -.42 }]], { loop: 1 }),
   drum: A(.84, [[0, { d: -.5, de: -1.05, do: -.1, o: -.95, oe: -1.35, oo: -.05, b: -.05 }], [.5, { d: -.95, de: -1.35, do: -.05, o: -.5, oe: -1.05, oo: -.1, b: -.05 }], [1, { d: -.5, de: -1.05, do: -.1, o: -.95, oe: -1.35, oo: -.05, b: -.05 }]], { loop: 1 }),

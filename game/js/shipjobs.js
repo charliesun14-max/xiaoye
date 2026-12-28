@@ -2,6 +2,8 @@
 /** who: [what you carry, to whom, what they ask, what the other one says] */
 export const JOB = {
   s_term: ['a passport somebody left on the counter', 's_atrium', 'Somebody left this on my counter and ran for the gangway. The purser will know the face.', 'Him? He told me he\'d never had a passport. Thank you.'],
+  s_pent: ['a jar of stock, still hot', 's_galley', 'Take this down to the main galley for me. He bet me I couldn\'t get that color without soy sauce. Don\'t say anything. Just let him look.', 'It\'s clear. ...It\'s completely clear. Tell her she\'s won, and that I\'m not happy about it.'],
+  s_pentup: ['a bottle of camphor oil', 's_crewbar', 'There\'s a deckhand with a bad shoulder who won\'t come up here, because he thinks it\'s only for rich people. Leave it at the crew bar. They\'ll know who.', 'That\'s for big Jun. He\'ll say he doesn\'t need it, and it\'ll be empty by Friday.'],
   s_atrium: ['the passenger list', 's_bridge', 'The captain signs this before we sail, and he won\'t come down for it. It\'s heavier than it looks.', 'One thousand nine hundred and four. Last trip we landed one short.'],
   s_dining: ['a bottle for table nine', 's_vip', 'It was ordered for table nine, but he\'s moved to the private lounge. Don\'t shake it.', 'He moved because of who sat down at table ten. Leave it here.'],
   s_theater: ['a torn costume', 's_uniform', 'The younger sister ripped her sleeve in the fight scene. We\'ve got forty minutes.', 'Again? Tell him to stop casting people who mean it.'],

@@ -1,0 +1,148 @@
+// Everything the people in the penthouse say, and everything they can bring you. pent.js does it.
+/** the two who walk about. The chef and the masseuse stay where their work is: s_pent and s_pentup in shiptext.js */
+export const WHO = { c: ['Mr. Cheung', '張管家'], h: ['Miss Halim', '哈琳'] };
+export const LOOK = {
+  c: { hair: '#b9b4ae', hs: 6, h: 1.02, grim: 1, wear: 'suit', sleeve: 1, shirt: '#16171c', pants: '#16171c', shoe: '#0c0c0f', seed: 'cheung' },
+  h: { f: 1, hair: '#17141a', bun: 1, h: .97, wear: 'suit', sleeve: 1, shirt: '#1f3a40', pants: '#17181c', shoe: '#0c0c0f', seed: 'halim' },
+  cap: { shirt: '#f4f4f6', pants: '#f4f4f6', cap: '#f4f4f6', peak: 1, hair: '#d8d6d2', beard: '#d8d6d2', sleeve: 1, h: 1.02, seed: 'shen' },
+};
+export const HELLO = { morning: 'Good morning.', noon: 'Good afternoon.', night: 'Good evening.' };
+/** the first time through the door, when it's yours */
+export const WELCOME = [
+  ['c', '% My name is Cheung. I look after this suite, and for as long as you\'re aboard, I look after you.'],
+  ['h', 'And I\'m Halim. I have the nights. Take one of these, please, they\'re cold.'],
+  ['c', 'There\'s a bell by your bed, one by the fire and one on the terrace. Ring, and one of us will come. If you don\'t want us, say so, and you won\'t see us at all.'],
+];
+export const BACK = [
+  ['c', 'Welcome back. The ice is fresh, and nobody has touched your things.'],
+  ['c', 'There you are. Would you like something, or would you like to be left alone? Both are easy.'],
+  ['h', 'Welcome home. I turned the lamps down a little. You looked tired when you left.'],
+  ['c', 'Good timing. Chef Odile has just asked me what you feel like eating.'],
+  ['h', 'You\'re back. Mr. Cheung said ten minutes. I said an hour. I owe him a coffee.'],
+];
+/** when you only came to look */
+export const LOOKING = ['% This is the owner\'s penthouse. Nobody has it tonight, so please, look around. Take your time.', 'If you\'d like to have it, talk to me. It comes with two butlers, a chef, and a very large bath.'];
+export const NOTYOURS = 'I\'d be glad to, if the suite were yours. It could be. Shall we talk about it?';
+/** walking round with you: [where he goes, which room, what he tells you] */
+export const TOUR = [
+  ['f5', 'lo', 'We\'ll start here. The compass in the floor is a real one. When she turns, you can watch the star point at where you were going.'],
+  ['b1', 'lo', 'The bar. Four hundred bottles, and I\'ve tried all of them, over the years, out of duty. You don\'t pay for anything in here.'],
+  ['t1', 'lo', 'The table seats eight. Chef Odile cooks behind that wall. Tell me when you\'re hungry, and what for. She likes it when it\'s difficult.'],
+  ['m2', 'hall', 'And this is the hall. That window is two decks high. When we leave port at night, the whole city goes by it, and people stop talking.'],
+  ['ff', 'hall', 'The fire is real. The captain hates it. There are eleven sensors in that wall because of him.'],
+  ['bs', 'bed', 'Your bedroom. You\'re over the bow here, so there\'s nothing in front of you but water. The curtains open when you want the morning, and not before.'],
+  ['ut', 'up', 'Mind the last step. Up here there\'s a cinema, a spa, a library, and a desk where a man once signed away three shipping lines before breakfast.'],
+  ['dt', 'deck', 'And the terrace. The water in the tub is thirty-nine degrees, always. I come out here myself, when nobody\'s aboard. Please don\'t tell the purser.'],
+];
+export const TOUREND = 'That\'s all of it. Is there anything I can bring you?';
+/** what he says when you talk to him, by how things are */
+export const TALK = {
+  c: ['What can I do for you?', 'Yes? Whatever it is, it\'s easier than you think.', 'I\'m here. What do you need?', 'You only have to say it.', 'Please. It\'s a quiet night, and I\'d like something to do.'],
+  h: ['Hi. What do you need?', 'Yes? Food, drink, bath, or advice? The advice is the weakest one.', 'I was hoping you\'d ask for something. He\'s made me polish the same spoons twice.', 'What can I get you?'],
+  dnd: { c: 'I heard you. I\'ll keep everybody out, me included. Ring when you want us.', h: 'Okay. We were never here.' }, un: { c: 'Good. It was getting dull in there.', h: 'Oh, good. He\'s been alphabetizing the tea.' },
+};
+/** him, about himself and about your family. One after another, over the crossings */
+export const CHEUNG = [
+  ['Thirty-one years on ships. Before that, two years in a big house in Taipei, for a family I won\'t name. You learn to walk quietly in a house like that.', 'You learn what a quiet room means, too. When I left, I asked for a job on the water. Fewer doors.'],
+  ['Your mother crossed with us once. Kuei Yun. It was twenty years ago, and she took this suite under another name.', 'She made her own bed every morning, before I could get to it. I\'ve looked after ministers. Nobody else has ever done that.'],
+  ['She stood at that window the whole first night. In the morning she asked me if I had children. I said no. She said, "Good. They notice everything."', 'I think about that. I don\'t know why I\'m telling you. Yes, I do.'],
+  ['A man on Deck 3 asked one of the stewards tonight which rooms were empty. I told Officer Tam, and then I told the steward to say all of them were full.', 'It\'s probably nothing. But I\'ve put the bolt on, and Miss Halim is sleeping by the door. She insisted.'],
+  ['People think this job is about champagne. It\'s about noticing. You sit where you can see the door, for example. You did it on your first night.', 'So I moved the good chair. You can see the door from it now, and the sea. I hoped you wouldn\'t have to choose.'],
+  ['When I stop working, I\'m going to live somewhere with one room, and no bell. I\'ve been saying that for ten years.', 'If you ever stop doing what you do, come and see me. I\'ll make the tea. You can wash up.'],
+];
+export const HALIM = [
+  ['I\'m from Penang. My father drives the ferry there, back and forth, fifteen minutes each way, thirty years. He\'s crossed the Pacific nine times and never left town.', 'I want to be an officer. The mate\'s exam is next month. Don\'t tell Mr. Cheung, he\'ll pretend to be happy.'],
+  ['He knows. He left a book of sea charts on my pillow, with no note. That\'s how he says things.'],
+  ['You know what I like about nights? At three in the morning the ship\'s a different place. The baker\'s up, the engine room\'s singing, and somebody rich is crying in a corridor.', 'I bring them tea. It\'s always tea.'],
+  ['I looked you up. I\'m not supposed to. You\'ve got an interesting family.', 'I don\'t mind. Mine smuggled cigarettes on a ferry. Only for eleven years, though.'],
+];
+/** drinks: [name, what it does, what's said when it's handed over, color] */
+export const DRINKS = [
+  ['Champagne', 'calm', 'It\'s dry, and it\'s cold. The rest of the bottle is on ice for you.', '#f4dc9a'],
+  ['Old whisky, one ice cube', 'calm', 'Older than Miss Halim. Please don\'t tell her.', '#c87a1a'],
+  ['Oolong, the good one', 'zip', 'From a hill above Pinglin. The farmer sends me one tin a year.', '#c8923a'],
+  ['Coffee, black', 'zip', 'Strong. You\'ll hear the engines.', '#3a2010'],
+  ['Mango juice and lime', 'full', 'Cut five minutes ago. Chef Odile won\'t do it any other way.', '#ffb02a'],
+  ['Surprise me', 'luck', 'Plum, ginger, and something I won\'t tell you. I made it for a film star once, and she asked to marry me.', '#d8486a'],
+];
+/** meals. what they're called, and what comes, one after the other: [kind, name, what's said when the cover comes off] */
+export const MEALS = {
+  breakfast: ['Breakfast', [
+    ['Rice porridge and eight small dishes', [['congee', 'Rice porridge', 'Rice porridge, cooked all night. Salted egg, bamboo shoots, pork floss, and peanuts that are still warm.'], ['egg', 'Scallion egg roll', 'An egg roll with scallions. She makes it on the back of a pan, like her neighbor taught her.'], ['fruit', 'Fruit', 'Guava, papaya and dragon fruit. The papaya was in Tainan yesterday.']]],
+    ['Eggs, toast and strong coffee', [['egg', 'Eggs', 'Eggs, very slowly. Twenty minutes with a wooden spoon. She counted out loud.'], ['bun', 'Pastries', 'Croissants, from First Light on Deck 5. I ran, so they\'re hot.'], ['fruit', 'Fruit', 'And something fresh, so you can say you had it.']]],
+    ['Dim sum', [['basket', 'Shrimp dumplings', 'Shrimp dumplings. Eleven folds. She says ten is lazy, and twelve is showing off.'], ['bun', 'Barbecue pork buns', 'Pork buns, baked. The top should crack a little. There.'], ['sweet', 'Egg tarts', 'Egg tarts. You should be careful, they\'re lava in there.']]]]],
+  lunch: ['Lunch', [
+    ['Lobster and cold noodles', [['soup', 'Clear soup', 'A clear soup first. It took two days, and it looks like water. That\'s the joke.'], ['fish', 'Lobster and cold noodles', 'Lobster, with cold noodles and sesame. Mix it all up. Don\'t be polite.'], ['sweet', 'Shaved ice', 'Shaved ice with mango. Eat quickly, the sun\'s winning.']]],
+    ['A sandwich, but a serious one', [['sandwich', 'Club sandwich', 'Three floors, and a pin to hold up the roof. The fries are cooked twice.'], ['sweet', 'Cheesecake', 'Cheesecake. A small one, she says. You can see what she thinks small means.']]]]],
+  tea: ['Afternoon tea', [
+    ['The whole stand, with everything on it', [['stand', 'Afternoon tea', 'Start at the bottom and work up. Sandwiches, scones, and then cakes. There\'s no other rule, whatever Mr. Cheung tells you.'], ['sweet', 'One more cake', 'She sent one more. She\'d been watching through the gap in the door.']]],
+    ['Tea, and pineapple cakes', [['bun', 'Pineapple cakes', 'Pineapple cakes from Taipei, warmed up. And Pinglin tea. That\'s all you really need.']]]]],
+  dinner: ['Dinner', [
+    ['The captain\'s dinner', [['oyster', 'Oysters', 'Oysters, from an hour outside Busan. Lemon first. Then don\'t think about it.'], ['soup', 'Crab soup', 'Crab soup, with a little ginger. Careful, the bowl\'s hot.'], ['fish', 'Sea bass', 'Sea bass, on the bone. Somebody caught it this morning, and he\'s sitting on Deck 3 telling everybody.'], ['sweet', 'Chocolate', 'And chocolate. When you put the spoon in, it sighs. I\'m told that\'s physics.']]],
+    ['A long Taipei dinner', [['cold', 'Cold plates', 'Cold plates to begin. Drunken chicken, wood ear, cucumber with garlic.'], ['basket', 'Soup dumplings', 'Soup dumplings. Bite the corner, drink, and then eat. In that order, or you\'ll need a new shirt.'], ['duck', 'Smoked duck', 'Duck, smoked over camphor and tea. My mother made this once a year. This is better. Please never repeat that.'], ['sweet', 'Almond tea', 'Almond tea, hot, with a cruller to dip. It\'s what you\'d get on a corner at midnight, only in a better cup.']]],
+    ['Steak, and nobody talks to me', [['steak', 'Steak', 'Steak, the way you\'d want it. I\'ll be in the pantry. You won\'t hear a thing.'], ['sweet', 'Something sweet', 'She couldn\'t help herself. I\'ll leave it here. I was never here.']]]]],
+  late: ['Something to eat', [
+    ['Beef noodles, whatever time it is', [['noodle', 'Beef noodles', 'Beef noodles. She keeps a pot going until four. She says that\'s when people tell the truth.']]],
+    ['Cheese on toast', [['sandwich', 'Cheese on toast', 'Cheese on toast, cut in triangles. I didn\'t ask why, and I never will.']]],
+    ['The captain\'s dinner, however late it is', [['oyster', 'Oysters', 'Oysters. The chef has decided it\'s still evening.'], ['steak', 'Steak', 'Steak, and the red wine I\'d been keeping for somebody nice.'], ['sweet', 'Chocolate', 'Chocolate. It sighs when you break it. So will you.']]]]],
+};
+export const MEALEND = ['I\'ll take that. Did you like it? I\'ll tell her. She\'ll say she doesn\'t care, and then she\'ll ask me what your face did.', 'Nothing left. That\'s the nicest thing you can say to her.', 'I\'ll clear up. Stay as long as you like. The view\'s included.'];
+/** the captain, across the table from you. One after each plate */
+export const CAPTAIN = [
+  'Thank you for asking me. I eat standing up, mostly. Forty-one years, and I couldn\'t tell you what half of it was.',
+  'You see that light, low down, on the left? That\'s a squid boat. There are nine men on it, and the oldest one taught me how to read the swell.',
+  'I knew somebody in your line of work. He booked a cabin to Shanghai, one way, and he sat in the lounge every night with his coat on. In the morning the bed was made, and he was gone. We were two hundred miles out.',
+  'I\'m not asking you anything. I only want to say this: on my ship, everybody I take out, I bring back. If somebody aboard makes that hard, you come to me first. Not after.',
+];
+export const ASKCAP = ['The captain says yes. He\'ll be up when your first plate is.', 'He asked if it was "the interesting one in the penthouse." I said I couldn\'t possibly comment. He\'s coming.'];
+/** lights at sea: [what you see, the three guesses, which one is right, why] */
+export const LIGHTS = [
+  ['Two lights, one over the other. Red on top, white underneath. What is it?', ['A boat that\'s fishing', 'A pilot boat', 'A lighthouse'], 0, 'Red over white, fishing tonight. That\'s how you remember it.'],
+  ['White on top this time, and red underneath.', ['A boat that\'s fishing', 'A pilot boat', 'A ship on fire'], 1, 'White over red, pilot ahead. They come out and bring you in.'],
+  ['Two red lights, one over the other, and nothing else.', ['She\'s parked', 'She\'s in a hurry', 'She can\'t steer'], 2, 'Red over red, the captain is dead. He usually isn\'t. The rudder is. Stay away from her.'],
+  ['Green on top, white underneath.', ['Pulling a net along the bottom', 'A police boat', 'Asking for help'], 0, 'Green over white, trawling tonight. There\'s half a kilometer of net behind her, so don\'t cut the corner.'],
+  ['You see a red light and a green one side by side, and white above them.', ['She\'s going away', 'She\'s coming straight at us', 'It\'s a buoy'], 1, 'Right. If you can see both sides of her at once, she\'s looking at you. Turn. To the right. Now.'],
+  ['One white light, low down. No red, no green. And we\'re getting closer.', ['We\'re catching somebody up', 'She\'s coming to meet us', 'It\'s the moon'], 0, 'That\'s her stern light. We\'re the fast one, so we go around. That\'s manners, and it\'s also the law.'],
+];
+export const EXAM = { ask: ['Do you want to help me? It\'s for the exam. I say what lights you\'d see in the dark, and you say what it is. If I have to explain it to you, it sticks.'], good: 'Three out of three. You should be on the bridge, and I should be carrying the tray.', ok: 'Not bad. We didn\'t hit anything that matters.', bad: 'We\'ve sunk. It\'s fine. I\'ve explained all three of them now, so I\'ll never forget them.', pass: ['I passed. The letter came this morning. Third Officer Halim. Mr. Cheung read it four times, and then he went into the pantry to look for a spoon. He was in there for ten minutes.', 'I\'m staying until spring, he needs somebody to complain about. This was my grandmother\'s. It\'s for people who get you across. I want you to have it.'] };
+/** what the head butler can arrange */
+export const ARRANGE = {
+  tour: 'Show me around', captain: 'Ask the captain to dinner', party: 'Throw a party', party0: 'Send everybody home', slow: 'Tell the bridge there\'s no hurry', fast: 'Tell the bridge to take us in', seats: 'Get me a seat at the show', car: 'Have a car waiting when we dock',
+};
+export const SLOW = ['I\'ll ring the bridge. We\'ll go around in a very wide, very pleasant circle until you say otherwise.', 'Of course. I\'ll tell the bridge we\'re ready when they are.'];
+export const SEATS = 'It\'s done. Stage manager Peng is holding the front table for you, on Deck 3, all night. You don\'t pay, and you don\'t wait.';
+export const PARTY = { go: 'Give me five minutes. I\'ll ask some people who\'ll be glad to come, and I\'ll leave out the ones who\'d be too glad.', on: ['Somebody\'s guest: "Is this yours? All of it?"', 'Somebody\'s guest: "I came for the oysters. I\'m staying for the window."', 'Somebody\'s guest: "Whose party is it?" "I don\'t know. Whose coat is this?"', 'Somebody\'s guest: "Don\'t look now, that\'s a judge."', 'Somebody\'s guest: "I\'ve been on this ship nine times and I didn\'t know there was an upstairs."'], end: ['Thank you, everybody. Good night. Mind the step.', 'That was a nice one. Only two broken glasses, and one of them was the judge.'] };
+/** the bed at night, the bath, and the morning */
+export const NIGHT = ['There\'s a chocolate on the pillow, and a card. "Sea is calm. Wind from the south. I\'ve locked the terrace. H."', 'There\'s a chocolate on the pillow, and a card. "Breakfast whenever you open your eyes. H."', 'There\'s a chocolate on the pillow, and a card. "He says you like the left side. How does he know that? H."'];
+export const MORNING = ['Good morning. It\'s % and the sea\'s flat. I\'ll open the curtains slowly, so you can still change your mind.', 'Good morning. You slept through a whole storm, a small one. Here\'s breakfast. Don\'t get up.', 'Good morning. Nobody rang, nobody knocked, and nobody asked for you. I thought you\'d like to hear that first.'];
+export const BATH = { go: ['I\'ll run it now. Give me a minute. Salt, or bubbles? You look like bubbles.', 'Of course. I\'ll draw it hot, and you can complain.'], ready: 'Your bath\'s ready. There are towels on the warm rail, and nobody will come in.', in: ['The bow goes up a little, and down a little. The water goes with it.', 'Nothing in front of you but dark water and one light. You could stay here until Shanghai.', 'Somewhere under you, a quarter of a million tons of ship pushes the sea out of your way.'] };
+export const TUBS = ['The steam goes over the rail and out to sea.', 'You can hear music from the pool deck, and somebody laughing who isn\'t you. Good.', 'Cold air, hot water. You don\'t think about anybody\'s business for four whole minutes.'];
+export const VIEWS = { sea: ['Black water, and the ship\'s own light sliding over it.', 'A boat goes the other way with one lamp on. Whoever it is, they\'re looking up at you.', 'The glass hums, very low. If you put your hand on it you can feel the engines.'], port: ['The whole city, and it doesn\'t make a sound from up here.', 'A scooter goes along the river with a red bag on it. Somebody\'s dinner. That was you, not long ago.', 'All those lit windows, and nobody in any of them knows you\'re watching.'] };
+export const FIRE = ['The logs settle. On the screen over them, a wave comes in and goes out.', 'You could count on one hand the evenings you\'ve sat by a fire. Now it\'s one more.', 'It smells of cedar. He said the captain hates it. You can see why he won\'t give it up.'];
+/** the shelves: whatever your hand lands on */
+export const BOOKS = [
+  ['A Pilot\'s Guide to the China Coast', '"The stranger is advised to wait for daylight. The person who knows these waters is advised to wait for daylight also."'],
+  ['Letters Home, 1931', '"I have seen the lights of eleven ports, and I would trade all of them for the lamp in your kitchen."'],
+  ['The Ship\'s Log, volume nine', '"02:10. Passenger reports man overboard. 02:40. Man found in the wrong cabin, asleep. 02:41. Different kind of report."'],
+  ['Poems from the Night Ferry', '"The bridge is behind me. The bridge is ahead of me. I am the only thing here that isn\'t a bridge."'],
+  ['How to Lose at Cards', '"Chapter one: Sit down."'],
+  ['Tides', 'Four hundred pages of numbers. In the margin, in pencil, somebody\'s written: "She comes back twice a day. Remember that."'],
+  ['The Butler\'s Handbook', '"A good servant is never seen. A great one is seen exactly once." There\'s a name inside the cover. Cheung.'],
+  ['An Honest Man in Shanghai', 'It\'s a very short book.'],
+];
+/** a card home, from the desk */
+export const CARDS = [
+  ['To your mother', 'You write: "The food is good. I\'m warm enough. You were right about the window." You don\'t sign it. She\'ll know.', 'Mr. Cheung holds the card for a moment longer than he has to. "I\'ll see that it goes tonight," he says.'],
+  ['To Auntie Lan', 'You write: "There\'s a man here who folds towels into birds. I ate noodles at four in the morning and they weren\'t as good as yours."', 'By the time you get home she\'ll have shown it to the whole street.'],
+  ['To nobody', 'You write: "I thought it would be louder up here." You read it twice, and put it in your pocket.', 'You keep it.'],
+];
+export const PIANO = ['The lid\'s up. It plays by itself in the evenings, quietly, something slow.', 'The keys stop when you sit down. It\'s waiting for you.'];
+export const GUARD = ['Officer Tam, from security', 'The man on Deck 3 got off. I watched him go. I thought you\'d sleep better.'];
+/** taking it */
+export const TAKE = {
+  dock: 'It\'s % for the crossing. That\'s everything: the suite, the food, the bar, the clothes in the wardrobe, and the two of us. Where would you like to go?', sea: 'It\'s % for the rest of this crossing, and nobody else is going to use it. I can have it ready in the time it takes you to say yes.', keep: 'The owner would sell you the suite for %. It would be yours every time she sails, wherever she goes, for as long as she floats. He doesn\'t need the money. He says he\'s tired of empty rooms.', kept: ['Then it\'s yours. Congratulations. I\'ll have the brass plate changed tonight.', 'May I say something? I\'ve handed over this key eleven times. This is the first time I\'ve hoped they\'d keep it.'], sold: 'Good. I\'ll tell the purser, and I\'ll tell the bridge. Give me your coat. You won\'t need it until we\'re there.', short: 'It\'s % and I\'m afraid she won\'t take it in pieces. It\'ll still be here.',
+};
+export const WEARS = ['Pressed this afternoon. It\'ll fit. I\'ve got an eye for these things.', 'That\'s the right one. People will move out of your way, and they won\'t know why.', 'I took the sleeves up a finger\'s width. Turn around. Yes.'];
+/** what they say as they pass you */
+export const PASS = { c: ['Don\'t get up.', 'I\'m only straightening things.', 'Quiet night.'], h: ['Hi. Just me.', 'Ignore me.', 'I\'m not here.'] };
+export const ANSWER = { c: 'You rang?', h: 'You rang?' };
