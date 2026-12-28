@@ -1,12 +1,15 @@
 // The Red Tide Casino, aboard the ship: cards, a wheel and a machine. You buy a stack of chips to sit down, and whatever is left of it goes back in your pocket when you get up.
 import { tip } from './hows.js';
 import { TAU, clamp, W, H, R, NE, ease, inout, back, near, shuf, text, zh, rect, box, disc, poly, ring, neonBox, neonRing, glow, burst, say, sparks } from './draw2d.js';
-import { price } from './where.js';
+import { price as cash1 } from './where.js';
 
 const LEFT = k => k === 'ArrowLeft' || k === 'KeyA', RIGHT = k => k === 'ArrowRight' || k === 'KeyD', UP = k => k === 'ArrowUp' || k === 'KeyW', DOWN = k => k === 'ArrowDown' || k === 'KeyS';
+/** the same games at a private table: every chip is worth this many times more */
+export const HIGH = { x: 1 };
+const price = n => cash1(n * HIGH.x), face = v => v * HIGH.x < 1000 ? String(v * HIGH.x) : v * HIGH.x / 1000 + 'K';
 export const STAKE = 500, CHIPS = [[20, '#e8e4da', '#2a2a34'], [50, '#d8202a', '#fff'], [100, '#1f6ae0', '#fff'], [250, '#1c9a58', '#fff'], [500, '#1a1a24', '#ffd37a']];
 /** one chip lying on the table */
-const chip = (g, x, y, r, v) => { const [, c, t] = CHIPS.find(q => q[0] === v) || CHIPS[1]; disc(g, 'rgba(0,0,0,.35)', x + 2, y + 4, r); disc(g, c, x, y, r); g.save(); g.translate(x, y); g.strokeStyle = v === 20 ? '#c43a5a' : '#fff6e2'; g.lineWidth = r * .22; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(0, 0, r * .87, i / 6 * TAU, i / 6 * TAU + .42); g.stroke(); } g.restore(); ring(g, 'rgba(255,255,255,.35)', x, y, r * .66, 1.5); text(g, String(v), x, y + 1, r * (v > 99 ? .58 : .7), t); };
+const chip = (g, x, y, r, v) => { const [, c, t] = CHIPS.find(q => q[0] === v) || CHIPS[1]; disc(g, 'rgba(0,0,0,.35)', x + 2, y + 4, r); disc(g, c, x, y, r); g.save(); g.translate(x, y); g.strokeStyle = v === 20 ? '#c43a5a' : '#fff6e2'; g.lineWidth = r * .22; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(0, 0, r * .87, i / 6 * TAU, i / 6 * TAU + .42); g.stroke(); } g.restore(); ring(g, 'rgba(255,255,255,.35)', x, y, r * .66, 1.5); text(g, face(v), x, y + 1, r * (v > 99 ? .58 : .7), t); };
 /** a bet as a little pile */
 const pile = (g, x, y, n, r = 17) => { const L = []; for (const [v] of [...CHIPS].reverse()) while (n >= v && L.length < 9) { L.push(v); n -= v; } L.forEach((v, i) => chip(g, x, y - i * 5, r, v)); return L.length; };
 const wood = g => { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#2a0f18'); q.addColorStop(1, '#14070c'); g.fillStyle = q; g.fillRect(0, 0, W, H); };
@@ -15,7 +18,7 @@ const btn = (g, b, on, s) => { const [x, y, w, h] = b.at; b.k = near(b.k || 0, o
 const inside = (b, x, y) => x > b.at[0] && x < b.at[0] + b.at[2] && y > b.at[1] - 4 && y < b.at[1] + b.at[3] + 4;
 /** the parts every table shares: a row of buttons, your stack, getting up again */
 const TABLE = {
-  left(s, c) { if (s.gone) return; s.gone = 1; const n = Math.round(s.cash + (this.owed?.(s) || 0)); if (n > 0) c.pay(-n); },
+  left(s, c) { if (s.gone) return; s.gone = 1; const n = Math.round(s.cash + (this.owed?.(s) || 0)); if (n > 0) c.pay(-n * HIGH.x); }, high: 1,
   up(s, c) { const n = Math.round(s.cash), d = n - STAKE; this.left(s, c); c.end(d > 0 ? `You cash in ${price(n)}. That's ${price(d)} of the ship's money.` : d === 0 ? 'You get up with exactly what you sat down with. Hardly anyone does.' : n > 0 ? `You cash in ${price(n)}. The boss looks sorry for you, almost.` : 'That was the last of it. The boss has already stopped looking at you.', 0, d > 0 ? 'luck' : undefined, { score: n, stars: d >= 500 ? 3 : d > 0 ? 2 : n > 0 ? 1 : 0, unit: '' }); },
   key(s, k, c) { const B = this.row(s), n = B.length; if (!n) return; s.kb = 1; if (LEFT(k) || RIGHT(k)) { const d = LEFT(k) ? -1 : 1; for (let i = 0; i < n; i++) { s.cur = (s.cur + d + n) % n; if (!B[s.cur].no) break; } c.tone(460, .03); } else if (/^Digit[1-5]$/.test(k) && s.ph === 'bet') { const v = CHIPS[+k[5] - 1][0]; if (v <= s.cash) { s.chip = v; c.tone(520, .04); } } else if (/^Bracket/.test(k) && s.ph === 'bet') { const L = CHIPS.map(q => q[0]).filter(v => v <= s.cash), i = L.indexOf(s.chip); if (L.length) { s.chip = L[Math.max(0, Math.min(L.length - 1, i + (k === 'BracketLeft' ? -1 : 1)))]; c.tone(520, .04); } } },
   press(s, c, x, y) { const B = this.row(s); if (x == null) { s.kb = 1; const b = B[Math.min(s.cur, B.length - 1)]; if (b && !b.no) b.f(); return; } s.kb = 0; const i = B.findIndex(b => inside(b, x, y)); if (i >= 0) { s.cur = i; if (!B[i].no) B[i].f(); return; } this.tap?.(s, c, x, y); },

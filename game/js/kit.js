@@ -205,6 +205,7 @@ export class Kit extends GB {
       else if (style === 'spot') { for (const o of [-.3, .3]) { this.c(x + o, H - .07, z, .1, .07, '#1a1d28', 0, 14); this.c(x + o, H - .075, z, .05, .01, c, 6, 10); on(x + o, H - .072, z, .085, col(alt), 3); } } else if (style === 'paper') { this.c(x, H - .4 + up, z, .006, .4 - up, '#222', 0, 4); on(x, H - .5 + up, z, .42, cc, 3.2); on(x, H - .62 + up, z, .29, col(P.a), 3.4); on(x, H - .72 + up, z, .16, col(P.b), 3.4); } } }
   /** everything on the street side(s). leaves a doorway hw*2 wide */
   front(style, { door = .5, hw = .8, frame = '#8d9499', panel = '#3a3a3e', low = 0, sideDoor = true, wallC = '#a89a84' } = {}) {
+    if (this.R.b?.ship && this.R.deck > 1 && !this.R.outer && (style === 'flat' || style === 'shut')) { style = 'wood'; frame = '#4a3224'; panel = '#3c2a1e'; } // nobody puts bars on a shop window at sea
     for (const F of this.R.fronts) { const main = F.side === 'F', L = F.side === 'F' || F.side === 'B' ? this.w : this.D, d = main ? clamp(L * door, hw + .15, L - hw - .15) : L / 2, HW = Math.min(hw, L / 2 - .2); this.at(...(main ? [0, 0, 0, 0] : F.side === 'R' ? [this.w, 0, 0, PI / 2] : F.side === 'L' ? [0, 0, -this.D, -PI / 2] : [this.w, 0, -this.D, PI]), () => { this.pane(style, L, d, HW, { frame, panel, low, wallC }); this.doors.push({ x: d, z: 0, yaw: 0, hw: HW, L }); }); }
   }
   pane(style, L, d, hw, { frame, panel, low, wallC }) {

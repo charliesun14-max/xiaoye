@@ -146,7 +146,7 @@ DESIGN.s_street = k => {
   strolling(k, 26, r, (x, z) => x > 1.3 && x < w - 1.3 && !hs.some(h => x > h[0] - .4 && x < h[2] + .4 && z > h[1] - .4 && z < h[3] + 1.4)); done(k);
 };
 DESIGN.s_theater = k => { // the show itself is in playbill.js: this is the hall, the frame round the stage, and the seats
-  const { w, D, H, r } = k, m = w / 2, G = '#c9a25a'; base(k, { floor: '#6e3040', pat: 5, ceil: '#4a3444', wall: '#8a3a4c' }); walls(k, { c: '#7a2c3c', low: 1, c2: '#3c2a1e', ax: [0, 0], trim: '#2a1c14' }); longLight(k, 3, 3, 3.6, '#ffc496', '#8a6068'); const zs = -D + STAGE.d, e = STAGE.hw + .35, T = STAGE.hi;
+  const { w, D, H, r } = k, m = w / 2, G = '#c9a25a'; base(k, { floor: '#6e3040', pat: 5, ceil: '#5a3a48', wall: '#9a4454' }); walls(k, { c: '#8a3446', low: 1, c2: '#3c2a1e', ax: [0, 0], trim: '#2a1c14' }); longLight(k, 3, 3, 5.6, '#ffd0a4', '#b88a86'); const zs = -D + STAGE.d, e = STAGE.hw + .35, T = STAGE.hi;
   k.b(m, 0, (zs - D) / 2, w - 2, 1.0, zs + D, '#2a1c18', 0, WOOD); k.sol(m, (zs - D) / 2, m - 1, (zs + D) / 2, 1); k.b(m, .94, zs + .02, w - 2, .05, .04, '#ffb03a', 3.4); for (let i = 0; i < 15; i++) k.s(2 + i * (w - 4) / 14, 1.04, zs - .16, .06, '#fff0c0', 4, 1, 6);
   // the frame: gold posts, red panels to the walls, and a header with a lotus in neon
   for (const s of [-1, 1]) { const x0 = m + s * e, x1 = s > 0 ? w : 0, c = (x0 + x1) / 2, L = Math.abs(x1 - x0); k.b(c, 1, zs - .3, L, H - 1, .24, '#6a1a2c'); k.b(x0 + s * .3, 0, zs - .1, .74, H, .62, G, .06, SHINY); k.b(x0 + s * .3, 0, zs + .24, .9, .5, .2, '#8a6a34', .04, SHINY); for (const q of [-.2, 0, .2]) k.b(x0 + s * (.3 + q), .6, zs + .222, .07, H - 1.2, .03, '#e8c88a', .12, SHINY); k.b(x0 - s * .1, 1.02, zs + .0, .03, T - 1.05, .03, '#ff2a6a', 3.2);

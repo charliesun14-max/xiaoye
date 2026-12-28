@@ -188,3 +188,25 @@ export const ESC = {
 };
 /** the same door, another trip */
 export const AGAIN = ['It\'s good to see you again. We\'ve changed the flowers, and nothing else.', 'You\'re back. Mr. Cheung said you would be. Here, they\'re cold.'];
+
+/** going out with one of them */
+export const OUT = {
+  ask: 'Where would you like to go? You\'ll be walked there, and you\'ll be walked back.', busy: 'Give us two minutes. We\'re one pair of hands short.',
+  list: { bridge: 'Up to the bridge', salon: 'The private room in the casino', show: 'The front row at the theater' },
+  other: { c: 'Miss Halim will take you. Please act as if it\'s nothing special. She won\'t manage it, so one of you should.', h: 'That\'s Mr. Cheung\'s. Everybody down there owes him a favor. I\'ll get him.' },
+  bridge: {
+    go: 'The bridge? You can just ask for that? Of course you can, you\'re the penthouse. One second. Is my collar straight?', again: 'Again? Yes. Yes, please. Let me find my good shoes.', port: 'Not while we\'re in port. The captain locks that door himself. Ask me again when we\'re at sea. Please ask me again.',
+    mid: 'From here on it\'s officers only. Nobody ever told me to stop. I just always did.', door: 'This is as far as I\'ve ever been. I knock, I hand in the tea, and I go back down.',
+    cap: ['Then today you\'ll come in, Miss Halim. Bring your guest.', 'So you\'re the one in the penthouse. And you\'re the one who\'s been reading my charts.', 'Mr. Cheung told me he was wrapping glasses in them. I didn\'t believe that either.'], h: 'Mr. Cheung said they were his.', cap2: 'Miss Halim. And guest. Come in, close the door, touch whatever isn\'t red.',
+    wheel: 'The wheel\'s free, if you\'d like to hold her for a while. She\'s heavy, and she answers late. Be patient with her.', now: 'Quiet hands. Good. Now you, Miss Halim. Don\'t look at me. Look out there.',
+    h1: 'She moved. I did that. That was me.', c1: 'A little to the left. Now wait for her. There. Do you feel her come round?', h2: 'My father let me hold the ferry\'s wheel once. I was nine. We went in a circle for half an hour, and he never said a word.', c2: 'Steady as she goes. When you sit that exam, write down tonight, and the name of this ship. I\'ll sign it.', thanks: 'I\'m going to be no use to anybody for the rest of the day. Thank you. I mean it.',
+  },
+  salon: {
+    go: 'The private room. Give me a moment to ring down, so they can move the people who owe them money.', again: 'Back to the table. Of course. I\'ll hold on to your car keys, so they can\'t.', hall: 'There are nine cameras along here. One of them has been broken for years. I won\'t say which.', rope: 'It\'s over in the corner, behind the rope.',
+    ma: 'The penthouse. Good. I\'ve kept this corner empty since we sailed. This is from the house, to get you started.', ma2: 'Welcome back. Same table, same cards. Let\'s see if it\'s the same luck.', take: 'Take it. They\'ve already worked out how they\'ll get it back.', stay: 'I\'ll be here, by the sofa. If you start chasing it, I\'ll cough.', no: 'This one\'s for Deck 10. No offense. The tables out there pay just the same, only slower.',
+  },
+  show: { go: 'The front row. Nobody ahead of you but the cast. Shall we?', again: 'I\'ll ring Peng. He\'ll have dusted the seats before we\'re out of the lift.', peng: 'There you are. These two are yours, and the one beside them is for your coat. What would you like to see?', after: 'I\'ve seen that one sixty times. I still look at the floor for the last minute. Shall we go up?' },
+  ride: { c: ['I\'ve asked them to leave this car alone until we\'re back.', 'In the old days there was a boy in here to press the button. I was the boy.', 'If anybody stops you for a photograph, look at me, and I\'ll be rude to them.'], h: ['I know every sound this lift makes. That one\'s normal.', 'I usually take the stairs. You carry a tray up nine decks, you learn who your friends are.', 'My heart\'s going. Is yours going? Mine\'s going.'] },
+  there: { c: ['Is there anything you need?', 'I\'m quite comfortable here. Take your time.'], h: ['Yes? I\'m here.', 'We don\'t have to go yet, do we?'] },
+  back: { c: 'Home, then. This way.', h: 'Back upstairs. This way.' }, home: { c: 'Here we are. I\'ll see to the lights.', h: 'Home. If you want anything, I can be down in the kitchen and back in six minutes.' }, free: { c: 'Of course. Ring when you want me.', h: 'Okay. Ring if you need me. I\'ll hear it.' },
+};

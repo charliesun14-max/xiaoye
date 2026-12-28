@@ -1,5 +1,6 @@
 // Runs one small game at a time in the dialog: input, the clock, and the score card at the end.
 import { GAMES } from './games.js';
+import { HIGH } from './games4.js';
 import { how, hand } from './hows.js';
 import { named } from './pad.js';
 import { price } from './where.js';
@@ -53,7 +54,7 @@ export class Arcade {
   step(dt) { if (!this.id) return; this.hand(); if (this.over) { const o = this.ot; this.ot += dt; if (o < .9 && this.ot >= .9) this.$('gClose').focus({ preventScroll: true }); /* not before: whoever's still pressing buttons would close it unread */ this.result(dt); return; } this.s.dt = dt; this.G.step(dt, this.s, this.C, this.g); }
   close() { if (this.id && !this.over) this.G.leave?.(this.s, this.C); this.id = null; this.$('game').classList.add('off'); }
   again() {
-    const p = this.G.cost || 0;
+    const p = (this.G.cost || 0) * (this.G.high ? HIGH.x : 1);
     if (p && !this.ctx.pay(p)) { this.$('gMsg').textContent = `Another go is ${price(p)}. Deliver something first.`; return; }
     this.open(this.id);
   }
@@ -80,7 +81,7 @@ export class Arcade {
     c.n = near(c.n, c.score, 7, dt); text(g, `${Math.round(c.n)}${c.unit || ''}`, W / 2, 228, 62);
     text(g, c.fresh ? 'Your best yet' : `Best ${c.best}${c.unit || ''}`, W / 2, 278, 22, c.fresh ? NE.gn : 'rgba(255,246,226,.7)', 'center', 700);
     wrap(g, c.text, W / 2, 322, 23, 430);
-    rect(g, NE.mg, W / 2 - 140, 418, 280, 60, 16); text(g, this.G.cost ? `Again, ${price(this.G.cost)}` : 'Again', W / 2 - 14, 449, 27, '#1a0614');
+    rect(g, NE.mg, W / 2 - 140, 418, 280, 60, 16); text(g, this.G.cost ? `Again, ${price(this.G.cost * (this.G.high ? HIGH.x : 1))}` : 'Again', W / 2 - 14, 449, 27, '#1a0614');
     if (this.hw !== 'touch') { const q = this.hw === 'pad' ? named(3) : 'A', w = q.length > 1 ? 66 : 30; rect(g, 'rgba(26,6,20,.8)', W / 2 + 126 - w, 434, w, 30, 7); text(g, q, W / 2 + 126 - w / 2, 450, w > 30 ? 14 : 19, '#fff'); }
     g.restore(); g.globalAlpha = 1;
   }

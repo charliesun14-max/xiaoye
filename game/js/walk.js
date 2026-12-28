@@ -12,6 +12,7 @@ import { HUBEN, PLAN } from './hub.js';
 import { SHOPS } from './paint.js';
 import { Interiors } from './interiors.js';
 import { Arcade, GAMES } from './games.js';
+import { HIGH } from './games4.js';
 import { RUNS } from './runtext.js';
 import { $, money } from './ui.js';
 
@@ -101,7 +102,7 @@ export class Walk {
     if (GAMES[a.id]) this.play(a.id);
   }
   pay(n) { if (this.S.money < n) { this.ui.pop(`That's ${money(n)}. Deliver something first`); this.snd.ding(0); return false; } this.S.money -= n; if (n) { this.body('pay'); this.snd.tick(); this.ui.pop('-' + money(n)); } return true; }
-  play(id) { const S = this.S; if (id === 'film' && this.theater?.pick(this.foot.room, 1)) return; if (id === 'stage') { this.bill?.pick(this.foot.room, 1); return; } const p = PRICE[id] || 0; if (p && !this.pay(p)) return; S.mode = 'game'; this.world.frozen = true; this.inp.touchReset?.(); if (this.S.foot) base(this.foot.m, playing(id)); this.arc.open(id, this.inp.k); if (id === 'film') this.arc.C.py = null; }
+  play(id, x = 1) { const S = this.S; HIGH.x = x; if (id === 'film' && this.theater?.pick(this.foot.room, 1)) return; if (id === 'stage') { this.bill?.pick(this.foot.room, 1); return; } const p = (PRICE[id] || 0) * x; if (p && !this.pay(p)) return; S.mode = 'game'; this.world.frozen = true; this.inp.touchReset?.(); if (this.S.foot) base(this.foot.m, playing(id)); this.arc.open(id, this.inp.k); if (id === 'film') this.arc.C.py = null; }
   closeGame() { if (this.S.mode !== 'game') return; const id = this.arc.id; this.arc.close(); base(this.foot.m, null); this.S.mode = 'ride'; this.world.frozen = false; if (id) this.did(id); }
   did(id) { if (!DOES[id] || this.S.did.has(id)) return; this.S.did.add(id); this.save(); if (this.S.did.size % 5) return; const n = this.S.did.size, t = Object.keys(DOES).length; setTimeout(() => this.ui.pop(`${DOES[id]}, new. ${n} of ${t}`), 500); }
   fx(k) { const S = this.S, B = S.buff, E = this.eats && { zip: ['a', 1.5], calm: ['c', 3], full: ['f', 3] }[k]; if (E) { this.eats.give(...E); setTimeout(() => this.ui.toast('You', FX[k], 4200), 700); return; } if (k === 'zip') B.zip = 90; else if (k === 'calm') B.calm = 150; else if (k === 'luck') B.luck = 1; else if (k === 'full') B.full = 1; else if (k === 'hair' || k === 'jacket' || k === 'paint') { const T = { hair: ['#1d1719', '#c8a25a', '#8f2a4a', '#3f6fae', '#e8e2dc', '#3f8f6a'], jacket: ['#4f79a8', '#c8352c', '#2f8a6a', '#e0a83a', '#1f2126', '#e07aa0'], paint: ['#7fc9b4', '#e8785a', '#8fb0e0', '#f0c23a', '#e8a0b8', '#3a3c44'] }[k]; S.look ||= {}; S.look[k] = ((S.look[k] || 0) + 1) % T.length; this.wear(); this.save(); return; } if (FX[k]) setTimeout(() => this.ui.toast('You', FX[k], 4200), 700); }

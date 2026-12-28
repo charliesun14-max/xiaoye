@@ -105,9 +105,27 @@ DESIGN.s_lobby = k => {
 };
 const sconceOn = (k, x, y) => k.at(x, 0, .1, 0, () => sconce(k, 0, y));
 
+// ================= the way through between the shops, and out to the helicopter =================
+const passage = (k, t) => {
+  const { R, w, D, r, H } = k, cx = w / 2, G = [GOLD, .14, SHINY], play = R.s0 > 100 && R.deck === 2; k.P = { ...k.P, a: t.a, b: '#ffcf9a' };
+  base(k, { floor: t.floor, pat: 9, ceil: '#fff2de', cem: .2, wall: CREAM }); k.lowL = -1; walls(k, { c: CREAM, low: 1, c2: t.nut, ax: [0, 0], trim: NUT2, lh: 2.45 }); const n = clamp(Math.round(D / 4.2), 1, 9), kids = R.kids.map(q => local(R, -400 + (q.X0 + q.X1) / 2, -306 - (q.s0 + q.s1) / 2)[1]); longLight(k, 1, n, 1.05 * Math.sqrt(n), '#ffdca8', '#a8987e');
+  // marble with a dark edge, and a runner down the middle
+  band(k, .1, -D + .1, w - .1, -.1, .16, t.inlay); { const a = play ? WINE : t.rug[0], F = (x0, x1, y, c) => k.flat(x0, -D + .5, x1, -.5, y, UVW, col(c), .02, [FLOOR, 5]); F(cx - .86, cx + .86, .01, a); for (const s of [-1, 1]) F(cx + s * .74 - .02, cx + s * .74 + .02, .015, GOLD); for (let z = -1.3, i = 0; z > -D + 1; z -= 1.25, i++) { const s = i % 2 ? .2 : .32; k.quad([cx, .015, z - s * 1.25], [cx - s, .015, z], [cx, .015, z + s * 1.25], [cx + s, .015, z], UVW, col(GOLD), .02, [FLOOR, 5]); if (!(i % 2)) k.quad([cx, .02, z - s * .8], [cx - s * .64, .02, z], [cx, .02, z + s * .8], [cx + s * .64, .02, z], UVW, col(a), .02, [FLOOR, 5]); } }
+  // the ceiling: a sunk square with a ring of light in it, a walnut beam, the next square
+  for (let i = 0; i < n; i++) { const z = -D * (i + .5) / n, h = D / n / 2 - .34; k.b(cx, H - .06, z, w - .5, .06, h * 2, '#e6dac4'); for (const [dx, dz, sx, sz] of [[0, h, w - .46, .05], [0, -h, w - .46, .05], [w / 2 - .25, 0, .05, h * 2], [.25 - w / 2, 0, .05, h * 2]]) k.b(cx + dx, H - .075, z + dz, sx, .06, sz, ...G); tor(k, cx, H - .11, z, .62, .035, LUXE, 2.1, HALF, 0, 40); tor(k, cx, H - .1, z, .7, .02, GOLD, .15, HALF, 0, 40); k.c(cx, H - .085, z, .12, .025, LUXE, 1.6, 20); if (i) { const q = -D * i / n; k.b(cx, H - .16, q, w, .16, .3, t.nut, 0, WOOD); k.b(cx, H - .172, q, w, .012, .06, ...G); } }
+  for (const s of [-1, 1]) k.b(cx + s * (cx - .05), H - .1, -D / 2, .025, .025, D - .1, t.a, 2.2);
+  // a post with a lamp on it wherever one shop ends and the next begins
+  const Z = new Set([0, -D]); for (const q of R.kids) for (const s of [q.s0, q.s1]) Z.add(Math.max(-D, Math.min(0, -(s - R.s0)))); const zs = [...Z].sort((a, b) => b - a).filter((z, i, l) => !i || l[i - 1] - z > .4); for (const s of [-1, 1]) for (const z of kids.length ? zs : [-.3, -D / 2, -D + .3]) { const Q = Math.max(-D + .2, Math.min(-.2, z)), x = cx + s * (cx - .07); if (kids.length && !R.kids.some(q => (s > 0 ? q.X0 > 0 : q.X0 < 0) && Math.min(Math.abs(q.s0 - R.s0 + z), Math.abs(q.s1 - R.s0 + z)) < .4)) continue; k.b(x, 0, Q, .14, H - .02, .34, t.nut, 0, WOOD); k.b(x, 0, Q, .18, .14, .38, ...G); for (const y of [1.18, 2.42]) k.b(x, y, Q, .16, .025, .36, ...G); k.at(x - s * .07, 0, Q, s > 0 ? -HALF : HALF, () => sconce(k, 0, 1.7)); k.sol(x, Q, .09, .19, H); }
+  if (!kids.length) for (const s of [-1, 1]) for (const z of [-D * .27, -D * .73]) k.at(s > 0 ? w : 0, 0, z, s > 0 ? -HALF : HALF, () => framed(k, ART[r() * ART.length | 0], 0, 1.36, .74, .92));
+  // where it goes, over each end
+  const sg = (z, y, zh, en, c) => k.at(cx, 0, z, y, () => { k.b(0, 2.5, .05, 2.3, .34, .06, NUT2, 0, WOOD); k.b(0, 2.485, .06, 2.34, .018, .09, ...G); k.b(0, 2.84, .06, 2.34, .018, .09, ...G); k.sign(`${zh}  ${en}|#3c2a1e|${c}`, 0, 2.67, .085, 2.1, .24, 1.8); }), at0 = R.gates.find(g => g.side === 'F'), at1 = R.gates.find(g => g.side === 'B');
+  if (play) { sg(-.02, PI, '賭場', 'CASINO', '#ffb84a'); sg(-D + .02, 0, '電梯', 'LIFTS', '#ffe6c0'); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) k.c(cx + s * (1.5 - i * .075), .02, -.42, .05, 2.45, i % 2 ? WINE : '#8a2e40', .03, 10); } else if (at1 && R.deck === 2) sg(-D + .02, 0, '中庭', 'ATRIUM', '#ffe6c0'); else if (at0) { sg(-.02, PI, '舞廳', 'BALLROOM', '#ffe6c0'); sg(-D + .02, 0, '停機坪', 'HELICOPTER', '#7ae0ff'); }
+  strolling(k, CARE ? 1 : 2, r, (x, z) => z < -1.4 && z > -D + 1.4); done(k);
+};
+const LUXE = '#ffe6c2';
 // ================= the corridors =================
 DESIGN.s_hall = k => {
-  const { R, w, D, r, H } = k, t = LOOK[R.deck]; if (!R.cab || !t) return hall1(k); k.P = { ...k.P, a: t.a, b: '#ffcf9a' };
+  const { R, w, D, r, H } = k, t = LOOK[R.deck]; if (!t || R.crew) return hall1(k); if (!R.cab) return passage(k, t); k.P = { ...k.P, a: t.a, b: '#ffcf9a' };
   base(k, { floor: t.rug[0], pat: 5, ceil: '#fff2de', cem: .2, wall: CREAM }); k.lowL = -1; walls(k, { c: CREAM, low: 1, c2: t.nut, ax: [0, 0], trim: NUT2, lh: 2.45 }); const n = clamp(Math.round(D / 5.6), 1, 13), cx = w / 2; longLight(k, 1, n, 1.05 * Math.sqrt(n), '#ffdca8', '#a8987e');
   // light in the ceiling, in gold frames, and a thin line of the deck's own color along both edges
   for (let i = 0; i < n; i++) { const z = -D * (i + .5) / n; k.b(cx, H - .05, z, 1.16, .05, 2.3, '#e6dac4'); k.b(cx, H - .058, z, 1.02, .008, 2.16, GOLD, .14, SHINY); k.b(cx, H - .066, z, .92, .008, 2.06, '#ffe6c2', 1.7); if (i) { const q = -D * i / n; k.b(cx, H - .09, q, w, .09, .16, '#f2e6d2', .08); k.b(cx, H - .097, q, w, .007, .04, GOLD, .16, SHINY); } }
