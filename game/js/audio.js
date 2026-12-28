@@ -122,6 +122,8 @@ export class Sound {
   /** a procession going by */
   drum(v = .5) { if (!this.ok || v < .02) return; const t = this.c.currentTime; this.kick(t, v, this.sfx, 105); this.noise(t, .05, v * .35, 'bandpass', 700, 1, this.sfx); this.osc('sine', 82, t, .1, v * .4, this.rev, { d: .25 }); }
   gong(v = .5) { if (!this.ok || v < .02) return; const t = this.c.currentTime; for (const [f, k] of [[196, 1], [271, .6], [409, .45], [588, .3], [811, .2]]) { const o = this.osc('sine', f * 1.02, t, .5, .12 * v * k, this.rev, { a: .006, d: 1.4, s: .3, r: .9 }); o.frequency.linearRampToValueAtTime(f * .985, t + .8); } this.noise(t, .6, .14 * v, 'bandpass', 3400, .8, this.rev); }
+  /** a brass bell on a ship: one stroke, bright, with a long tail */
+  shipbell(v = 1) { if (!this.ok) return; const t = this.c.currentTime; for (const [f, k, d] of [[1046, 1, 1.9], [2110, .55, 1.3], [2830, .4, .9], [3990, .22, .5], [523, .28, 2.2]]) this.osc('sine', f, t, .05, .1 * v * k, this.rev, { a: .002, d, s: .001, r: d }); this.noise(t, .03, .08 * v, 'highpass', 4200, .7, this.sfx); }
   /** an engine that doesn't want to, and then does */
   crank() { if (!this.ok) return; const t = this.c.currentTime; for (let i = 0; i < 7; i++) this.osc('sawtooth', 68 + (i % 2) * 14, t + i * .13, .06, .13, this.sfx, { d: .08, cut: 700 }); const o = this.osc('sawtooth', 48, t + 1, .7, .2, this.sfx, { a: .05, d: .8, s: .6, r: .4, cut: 620 }); o.frequency.linearRampToValueAtTime(150, t + 1.25); o.frequency.linearRampToValueAtTime(72, t + 1.8); }
   squeal(v = .4) { if (!this.ok) return; const t = this.c.currentTime; this.noise(t, .9, v * .7, 'bandpass', 1500, 5, this.sfx); this.noise(t, .8, v * .4, 'bandpass', 2300, 7, this.sfx); }
