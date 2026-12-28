@@ -146,3 +146,22 @@ export const WEARS = ['Pressed this afternoon. It\'ll fit. I\'ve got an eye for 
 /** what they say as they pass you */
 export const PASS = { c: ['Don\'t get up.', 'I\'m only straightening things.', 'Quiet night.'], h: ['Hi. Just me.', 'Ignore me.', 'I\'m not here.'] };
 export const ANSWER = { c: 'You rang?', h: 'You rang?' };
+
+/** the walk up from the pier, or from the purser's desk, with him a step ahead of you */
+export const ESC = {
+  pier: ['% You\'re the penthouse. My name is Cheung, and I look after it. Let me take you up.', 'We don\'t need the line. Come with me.'],
+  pier2: ['% Welcome back. It\'s all ready for you upstairs. Shall we?'],
+  desk: ['% I\'m Cheung. I look after the penthouse. The purser rang me before you\'d finished counting. Come, I\'ll take you up.'],
+  gang: 'Mind the step. That\'s the tide, not the builder.',
+  atrium: 'Everybody else signs in at that desk. You don\'t have to sign anything.',
+  casino: 'We\'ll cut through the casino. Some of them will look at you. You don\'t have to look back.',
+  credit: 'They\'ll offer you credit in here. Please say no. I\'ve seen what they take instead.',
+  hall: 'That\'s security, on the right. If somebody bothers you, tell me, and I\'ll tell them.',
+  lift: 'After you.',
+  up: ['A man asked for you this afternoon, on Deck 3. He had your name. I told him the penthouse was empty. I hope that was right.', 'Eight decks. I used to take the stairs. Then I turned sixty.', 'Chef Odile knows you\'re coming. She\'s already cross, so it\'ll be good.', 'I\'ve ridden this lift with a president and with a man in handcuffs. Same week. The second one tipped.'],
+  out: 'Just around the corner.',
+  door: 'This is you. It opens by itself. Go ahead.',
+  lag: ['Take your time.', 'This way.', 'I\'m over here.', 'No hurry. They can\'t start without you.'],
+};
+/** the same door, another trip */
+export const AGAIN = ['It\'s good to see you again. We\'ve changed the flowers, and nothing else.', 'You\'re back. Mr. Cheung said you would be. Here, they\'re cold.'];

@@ -45,7 +45,7 @@ export class Voyage {
   }
   // ================= leaving =================
   sail(to, f, by = ['Purser Yim', '登船大廳'], say) {
-    const l = this.ship.rooms.filter(R => R.leaf && (f[2] === 'PH' ? 0 : f[2] === 9 ? R.aft : R.key === 'cabin' && R.vac && R.kind === f[2])), R = f[2] === 'PH' ? this.ship.pent.lo : l.length ? l[Math.random() * l.length | 0] : null; this.tk = { to, cn: R?.cn || null }; this.ship.tk = this.tk; if (f[2] !== 'PH') this.ship.pent1.pn.stay = 0; if (R && !R.pent) { R.mine = 1; R.vac = 1; if (R.key === 'suite') { R.pax = -1; R.who = ''; } if (R.built) this.inner.drop(R); } this.to = to; this.at = 'cast'; this.t = 0; this.v = 0; this.lock(1); this.save?.();
+    const l = this.ship.rooms.filter(R => R.leaf && (f[2] === 'PH' ? 0 : f[2] === 9 ? R.aft : R.key === 'cabin' && R.vac && R.kind === f[2])), R = f[2] === 'PH' ? this.ship.pent.lo : l.length ? l[Math.random() * l.length | 0] : null; this.tk = { to, cn: R?.cn || null }; this.ship.tk = this.tk; { const q = this.ship.pent1; if (f[2] !== 'PH') q.pn.stay = 0; else if (by[0] === 'Purser Yim') { q.pn.met = 0; q.fetch('desk'); } } if (R && !R.pent) { R.mine = 1; R.vac = 1; if (R.key === 'suite') { R.pax = -1; R.who = ''; } if (R.built) this.inner.drop(R); } this.to = to; this.at = 'cast'; this.t = 0; this.v = 0; this.lock(1); this.save?.();
     this.ship.lines(by[0], by[1], say || [this.cabinWords(), 'That was the last ticket, so we\'re going. Listen for the horn. Then go up and watch, everybody should see it once.'], () => { this.ship.shut1(); this.ui.card(CITIES[to].zh, CITIES[to].n, 'Two nights at sea'); }); this.sign();
   }
   /** the doors to the shore */
