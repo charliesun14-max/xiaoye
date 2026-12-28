@@ -10,7 +10,7 @@ import { LAND_SEOUL } from './land_seoul.js';
 import { LAND_SHANGHAI, haze } from './land_shanghai.js';
 import { lm, LAMPS } from './city.js';
 import { set, water } from './water.js';
-import { mountain, signals, ranges, airliner, cats, swallowRoof, lantern, wire } from './landmarks.js';
+import { mountain, signals, ranges, farBank, airliner, cats, swallowRoof, lantern, wire } from './landmarks.js';
 import { harbour } from './harbour.js';
 import { papers } from './papers.js';
 import { Interiors } from './interiors.js';
@@ -72,6 +72,7 @@ function seoul({ scene, mats, city, r, live, put, at }) {
   { const I = at(LAND_SEOUL.ironworks(8, 4), 51.5, 43, -H2); AT.lathe = I.at.lathe; AT.latheEnd = I.at.end; pave(city, 51, 34, 95, 52, '#4a4844', 0, .146); const J = at(LAND_SEOUL.ironworks(8, 5), -650, 94, H2); AT.mullae = J.at.end; pave(city, -696, 84, -648, 104, '#46443f', 0, .02); }
   { const F = at(LAND_SEOUL.fishmarket(), -678.6, 57, H2); AT.fish = F; pave(city, -712, 30, -648, 84, '#4a4d50', 0, .01); }
   hall(g, city, floorOf('design'), live, scene, mats); palace(g, city, r, at); ranges(put, Math.PI, 1.5);
+  farBank(g, city, SHORE.x1 - .4, -876, [[-436, SHORE.z0 - .3], [SHORE.z1 + .3, 438]], 15); city.ground.flat(-876, SHORE.z0 - .3, SHORE.x0 - .05, SHORE.z1 + .3, .12, UVW, col('#5d6266'), 0, [1, 0]);
   // gardens and towers of flats on the south bank, seen from the road over there
   { const s = SHORE; for (let z = s.z0 + 12; z < s.z1; z += 13) { if (Math.abs(z + 170) < 16) continue; city.trees.add(-594.5, .14, z, r() * 6, .9 + r() * .4, [1, 1.05, .95]); if ((z | 0) % 2) lampPost(g, -589.4, z + 5, .14, '#eaf4ff', 5); } city.ground.flat(-600, -160, -592, 262, .15, UVW, col('#2b4528'), 0, [4, 0]); city.ground.flat(-600, -262, -592, -180, .15, UVW, col('#2b4528'), 0, [4, 0]); const f = { x: -586.3, z: s.z0, tx: 0, tz: 1, nx: 1, nz: 0 }; for (const [a, b] of [[0, 82], [102, 524]]) { for (let q = a; q < b; q += 2.4) g.box(f, q, q + .08, .14, 1.2, -.05, .05, UVW, col('#aab2b6'), 0, 'FBLR'); g.box(f, a, b, 1.15, 1.24, -.05, .05, UVW, col('#c8d0d4'), 0, 'FBTU'); g.box(f, a, b, .6, .65, -.03, .03, UVW, col('#aab2b6'), 0, 'FBT'); solid(s.x1 - .5, s.z0 + a, s.x1 + .3, s.z0 + b, 1.2); } }
   for (const [x, z] of [[-40 + 6.5, 47], [40 - 11.6, 62]]) lampPost(g, x, z, .14, '#ffd9a0', 3.6);

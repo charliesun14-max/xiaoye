@@ -31,7 +31,7 @@ const taipei = {
   market: { h: 0, c: -150, a: 14, b: 163 }, hill: { x: 436, z: 88, R: 142, H: 54, from: Math.PI, zh: '象山', en: 'Elephant Mountain' },
   piers: [{ x0: -414, x1: -376, z0: -2, z1: 2 }, { x0: -436, x1: -414, z0: -11, z1: 11, pad: 1 }, { x0: -408, x1: -376, z0: -172, z1: -168 }, { x0: -402, x1: -376, z0: 174, z1: 178 }, { x0: -450, x1: -384, z0: 20, z1: 104, deck: 1 }, { x0: -384, x1: -376, z0: 46.2, z1: 54.2, deck: 2 }, { x0: -384, x1: -376, z0: 88, z1: 93, deck: 2 }, { x0: -440, x1: -384, z0: -152, z1: -62, deck: 1 }, { x0: -384, x1: -376, z0: -116, z1: -108, deck: 2 }, { x0: -384, x1: -376, z0: -70.2, z1: -63.6, deck: 2 }, { x0: -409, x1: -385, z0: 126.4, z1: 145.6, deck: 1 }, { x0: -385, x1: -376, z0: 133.5, z1: 138.5, deck: 2 }, { x0: -434, x1: -384, z0: -256, z1: -213, deck: 1 }, { x0: -384, x1: -376, z0: -218.6, z1: -214.4, deck: 2 }, { x0: -460, x1: -384, z0: 183, z1: 228, deck: 1 }, { x0: -384, x1: -376, z0: 189.5, z1: 194, deck: 2 }],
   pads: [{ id: 'river', x: -425, z: 0, h: Math.PI / 2, k: 'heli', c: '#23262e', name: 'River platform' }, { id: 'pent', x: 121.9, z: 60.8, h: 0, k: 'heli', c: '#8a1f2c', name: 'Ren\'ai Tower' }, { id: 'police', x: 78, z: -276, h: Math.PI, k: 'pheli', c: '#ffffff', name: 'Minquan precinct' }, { id: 'hill', x: 437.5, z: 88, h: -Math.PI / 2, name: 'Elephant Mountain lookout' }],
-  beyond: [[-330, -440, 330, -312, 26], [-330, 312, 330, 440, 26], [-760, -330, -590, 330, 24], [-760, -420, -590, -330, 20], [-760, 330, -590, 440, 20], [340, -440, 560, -90, 26], [340, 270, 560, 440, 26], [-330, -560, 330, -450, 34]],
+  beyond: [[-330, -440, 330, -312, 26], [-330, 312, 330, 440, 26], [-760, -330, -590, 330, 24], [-760, -420, -590, -330, 20], [-760, 330, -590, 440, 20], [340, -440, 560, -90, 26], [340, 270, 560, 440, 26], [-330, -560, 330, -450, 34]], open: [[-590, -422, -560, 442]],
   quay: { zh: '大稻埕碼頭', en: 'Dadaocheng Wharf' }, lane: n => [n + '巷', `Lane ${n}`],
   areas: {
     old: { zh: '大稻埕', en: 'Dadaocheng', note: 'the old trading town' }, market: { zh: '夜市', en: 'The night market', note: 'watch the line' },
@@ -70,7 +70,7 @@ const seoul = {
   shore: { x0: -760, x1: -586, z0: -262, z1: 262 }, bridge: { z: -170, w: 20, top: 5.4, a: -376, b: -440, c: -540, d: -604 },
   pads: [{ id: 'river', x: -425, z: 0, h: Math.PI / 2, k: 'heli', c: '#23262e', name: 'River platform' }, { id: 'hill', x: -222, z: -52, h: 0, name: 'Namsan lookout' }],
   shops: [{ id: 'laundry', shop: 'cleaner', npc: [9.9, 40.4] }],
-  beyond: [[-330, -450, 330, -322, 26], [-330, 322, 330, 450, 26], [-860, -330, -700, 330, 24], [-740, -430, -600, -290, 22], [-740, 280, -600, 430, 22], [-330, -570, 330, -460, 34], [-330, 460, 330, 560, 34]], arcade: () => false, gaps: 5,
+  beyond: [[-330, -450, 330, -322, 26], [-330, 322, 330, 450, 26], [-860, -330, -700, 330, 24], [-740, -430, -600, -290, 22], [-740, 280, -600, 430, 22], [-330, -570, 330, -460, 34], [-330, 460, 330, 560, 34]], open: [[-600, -430, -586, -290], [-600, 280, -586, 430]], arcade: () => false, gaps: 5,
   quay: { zh: '한강공원', en: 'Hangang Park' }, lane: n => [n + '길', `${n}-gil`],
   areas: {
     old: { zh: '을지로', en: 'Euljiro', note: 'metal, lamps and paper, and a letter on every door' }, market: { zh: '포장마차', en: 'The tents', note: '' }, food: { zh: '한강 달빛 야시장', en: 'Han River Moonlight Market', note: 'twenty-two stalls, and the river for a dining room' },

@@ -77,6 +77,15 @@ export function signals(scene, city, live, put) {
     scene.add(new THREE.Mesh(g.build(), mm)); put(p);
 }
 /** hills all the way round, with a back to them, because from the sea you see them from the other side. low: towards which angle they go down */
+/** a riverside under the buildings on the far side, which are only looked at: a paved edge with a curb and a line of light, a strip of grass, trees and lamps. X = where the water starts */
+export function farBank(g, city, X, back, parts, wide = 4.6, c = '#46b8ff') {
+  const r = rng(414), K = [1, 0], grass = X - 1.9; for (const [a, b, x0 = back] of parts) {
+    city.ground.flat(x0, a, X, b, .12, UVW, col('#5d6266'), 0, K); g.quad([X, -.6, b], [X, -.6, a], [X, .12, a], [X, .12, b], UVW, col('#8a877f'), 0, K);
+    g.box({ x: X - .1, z: a, tx: 0, tz: 1, nx: 1, nz: 0 }, 0, b - a, .02, .07, .1, .16, UVW, col(c), 2.4, 'FT', [2, 0]);
+    for (let z = a + 5; z < b - 3; z += 11) { city.ground.flat(X - wide, z - 4.6, grass, z + 4.6, .135, UVW, col('#33502f'), 0, [4, 0]); city.trees.add((X - wide + grass) / 2 - (wide > 9 ? r() * (wide - 6) * .5 : 0), .13, z + r() * 2 - 1, r() * 6, .85 + r() * .5, [1, 1.05, .95]); if (wide > 9 && r() < .7) city.trees.add(X - wide + 2.4, .13, z + 3, r() * 6, .8 + r() * .5, [1.05, 1.05, .9]);
+      if ((z / 11 | 0) % 2) { const y = .13, q = z + 5.5; g.cyl(X - 1, y, y + 4.4, q, .07, .05, 6, col('#23282c')); g.ball(X - 1, y + 4.55, q, .2, col('#eaf4ff'), 3.4, [2, 0], 1, 7); LAMPS.push([X - 1, y + 4.4, q]); } }
+  }
+}
 export function ranges(put, low = Math.PI, H0 = 1) {
   const g = new GB(), N = 168, r = rng(41), W = col('#ffd9a0'), open = a => a < 3.7 ? 1 - smooth(2.9, 3.3, a) : smooth(4.95, 5.5, a); // the way out to sea, for the ship, and the port beside it
   for (const [R, H, k, off, dp] of [[860, 95, .82, 0, 260], [760, 52, 1, 40, 90]]) {
@@ -217,6 +226,7 @@ export function buildLandmarks(scene, mats, city, sheets) {
     houses(g, { open, lm, put }); const bz = 236, B = new GB(), deck = { x: -600, z: bz, tx: 1, tz: 0, nx: 0, nz: 1 }; B.box(deck, 0, 262, 13, 14.4, -7, 7, UVW, col('#a8aeb2'), 0, 'FBTU'); for (const s of [-1, 1]) { for (let x = 0; x < 262; x += 4) { const h = (x / 262) * .75; const c = new THREE.Color().setHSL(h, .9, .55); B.box(deck, x, x + 3.6, 13.3, 13.8, s * 7.05 - .05, s * 7.05 + .05, UVW, [c.r, c.g, c.b], 2.6, 'FB', [2, 0]); } }
     for (const px of [-520, -430]) { for (const s of [-1, 1]) B.limb([px, -1, bz + s * 7.5], [px, 52, bz], 1.3, .8, col('#dfe4e6'), .32, [2, 0], 8); for (let i = 1; i < 9; i++) for (const d of [-1, 1]) for (const s of [-1, 1]) B.limb([px, 50 - i * 1.6, bz], [px + d * i * 5.2, 14.4, bz + s * 6.6], .07, .07, new THREE.Color().setHSL((i / 9 + .5) % 1, .7, .6).toArray(), .9, [2, 0], 3); }
     for (let x = -588; x < -345; x += 24) B.cyl(x, -1, 13, bz, 1.2, 1.2, 8, col('#8f9598')); put(B);
+    farBank(g, city, -586.4, -772, [[-430, 446]]);
     for (let i = 0; i < 26; i++) { const z = -260 + i * 20 + r() * 6; g.cube(-592, 2, z, 1, 4 + r() * 4, 12, col('#4a4f55')); }
     put(g);
   }
