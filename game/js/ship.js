@@ -23,6 +23,9 @@ import { Flight } from './flight.js';
 import { Aboard } from './aboard.js';
 import { SailAway } from './sailaway.js';
 import { ShipSound } from './shipsound.js';
+import { Bridge } from './bridge.js';
+import './rooms_bridge.js';
+import './rooms_grand.js';
 import { CARE } from './lean.js';
 import { LIFEABOARD, person, settle } from './shiplife.js';
 
@@ -40,7 +43,7 @@ function gate(R, side, X, s, hw, out, o = {}) { R.gates.push({ side, u: along(R,
 
 export class Ship {
   constructor(c) {
-    Object.assign(this, c); this.hull = buildHull(c.scene); this.root = this.hull.root; this.rooms = B.rooms = []; this.order = []; this.halls = []; this.lob = [[], []]; this.pier = buildPier(c.scene, this.hull.mat); this.layout(); this.term.shut = this.pier.shut; this.solids(); this.wasOn = 0; this.n = 0; this.doorsMesh(); settle(this.order); this.byWho = new Map(); for (const R of this.rooms) if (R.who && !R.leaf) this.byWho.set(R.who, R); this.round(); this.voyage = new Voyage({ ...c, ship: this }); this.games = new DeckGames({ ...c, ship: this }); this.aqua1 = new Dive({ ...c, ship: this }); this.party = new DeckBand({ ...c, ship: this }); this.sky = new SkyShow({ ...c, ship: this }); this.pent1 = new Pent({ ...c, ship: this }); this.flight1 = new Flight({ ...c, ship: this }); this.sail1 = new SailAway({ ...c, ship: this, voyage: this.voyage }); this.sound1 = new ShipSound({ snd: c.snd, ship: this, S: c.S }); this.aboard1 = new Aboard({ ...c, ship: this }); this.recall(); this.sign();
+    Object.assign(this, c); this.hull = buildHull(c.scene); this.root = this.hull.root; this.rooms = B.rooms = []; this.order = []; this.halls = []; this.lob = [[], []]; this.pier = buildPier(c.scene, this.hull.mat); this.layout(); this.term.shut = this.pier.shut; this.solids(); this.wasOn = 0; this.n = 0; this.doorsMesh(); settle(this.order); this.byWho = new Map(); for (const R of this.rooms) if (R.who && !R.leaf) this.byWho.set(R.who, R); this.round(); this.voyage = new Voyage({ ...c, ship: this }); this.games = new DeckGames({ ...c, ship: this }); this.aqua1 = new Dive({ ...c, ship: this }); this.party = new DeckBand({ ...c, ship: this }); this.sky = new SkyShow({ ...c, ship: this }); this.pent1 = new Pent({ ...c, ship: this }); this.flight1 = new Flight({ ...c, ship: this }); this.sail1 = new SailAway({ ...c, ship: this, voyage: this.voyage }); this.sound1 = new ShipSound({ snd: c.snd, ship: this, S: c.S }); this.bridge1 = new Bridge({ ...c, ship: this, voyage: this.voyage }); this.aboard1 = new Aboard({ ...c, ship: this }); this.recall(); this.sign();
   }
   add(R) { this.rooms.push(R); return R; }
   /** one deck after the other */
@@ -133,7 +136,7 @@ export class Ship {
   get here() { const R = this.foot.room, q = R?.lift ? R.car.bay?.R : R; return this.S.foot && q?.b?.ship ? q : null; }
   /** before the rooms are shown and hidden */
   step(dt) {
-    const R = this.here, I = this.inner; if (R) { I.floor = { rooms: this.want(R) }; this.wasOn = 1; } else if (this.wasOn) { this.wasOn = 0; I.floor = null; } for (const [m, q, H] of this.fronts) m.visible = !!H.shown && !q.shown; this.stepDoors(dt); this.voyage.step(dt); this.live(dt); this.games.step(dt); this.aqua1.step(dt); this.party.step(dt); this.sky.step(dt); this.pent1.step(dt); this.flight1.step(dt); this.aboard1.step(dt); this.sail1.step(dt); this.sound1.step(dt); this.pier.port.step(dt, this.cam.position);
+    const R = this.here, I = this.inner; if (R) { I.floor = { rooms: this.want(R) }; this.wasOn = 1; } else if (this.wasOn) { this.wasOn = 0; I.floor = null; } for (const [m, q, H] of this.fronts) m.visible = !!H.shown && !q.shown; this.stepDoors(dt); this.voyage.step(dt); this.live(dt); this.games.step(dt); this.aqua1.step(dt); this.party.step(dt); this.sky.step(dt); this.pent1.step(dt); this.flight1.step(dt); this.aboard1.step(dt); this.sail1.step(dt); this.sound1.step(dt); this.bridge1.step(dt); this.pier.port.step(dt, this.cam.position);
     if ((this.n = (this.n + 1) % 45) === 0) { const l = this.rooms.filter(q => q.built && !q.shown && q !== this.term); if (l.length > 14) l.sort((a, b) => (a.used || 0) - (b.used || 0)).slice(0, l.length - 14).forEach(q => I.drop(q)); } if (R) for (const q of I.floor.rooms) q.used = performance.now();
   }
   /** where the lift you are standing in can go */
