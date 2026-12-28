@@ -229,7 +229,7 @@ export const AGAIN = ['It\'s good to see you again. We\'ve changed the flowers, 
 /** going out with one of them */
 export const OUT = {
   ask: 'Where would you like to go? You\'ll be walked there, and you\'ll be walked back.', busy: 'Give us two minutes. We\'re one pair of hands short.',
-  list: { ashore: 'I\'m going ashore. Walk me down', cabana: 'My cabana on the top deck', bridge: 'Up to the bridge', salon: 'The private room in the casino', show: 'The front row at the theater' },
+  list: { ashore: 'I\'m going ashore. Walk me down', cabana: 'My cabana on the top deck', bridge: 'Up to the bridge', spa: 'Down to the spa', salon: 'The private room in the casino', show: 'The front row at the theater' },
   other: { c: 'Miss Halim will take you. Please act as if it\'s nothing special. She won\'t manage it, so one of you should.', h: 'That\'s Mr. Cheung\'s. Everybody down there owes him a favor. I\'ll get him.' },
   bridge: {
     go: 'The bridge? You can just ask for that? Of course you can, you\'re the penthouse. One second. Is my collar straight?', again: 'Again? Yes. Yes, please. Let me find my good shoes.', port: 'Not while we\'re in port. The captain locks that door himself. Ask me again when we\'re at sea. Please ask me again.',
@@ -237,6 +237,14 @@ export const OUT = {
     cap: ['Then today you\'ll come in, Miss Halim. Bring your guest.', 'So you\'re the one in the penthouse. And you\'re the one who\'s been reading my charts.', 'Mr. Cheung told me he was wrapping glasses in them. I didn\'t believe that either.'], h: 'Mr. Cheung said they were his.', cap2: 'Miss Halim. And guest. Come in, close the door, touch whatever isn\'t red.',
     wheel: 'The wheel\'s free, if you\'d like to hold her for a while. She\'s heavy, and she answers late. Be patient with her.', now: 'Quiet hands. Good. Now you, Miss Halim. Don\'t look at me. Look out there.',
     h1: 'She moved. I did that. That was me.', c1: 'A little to the left. Now wait for her. There. Do you feel her come round?', h2: 'My father let me hold the ferry\'s wheel once. I was nine. We went in a circle for half an hour, and he never said a word.', c2: 'Steady as she goes. When you sit that exam, write down tonight, and the name of this ship. I\'ll sign it.', thanks: 'I\'m going to be no use to anybody for the rest of the day. Thank you. I mean it.',
+  },
+  spa: {
+    go: 'Slow Tide? Oh, good. You should. I\'ll ring down and tell them to keep the water still. Come on.', again: 'Again? Sunniva\'s going to start charging you rent. Come on, I\'ll walk you down.', way: 'It\'s the door on the left. It smells like oranges before you even get there.',
+    sun: 'Deck 10. Good evening, whatever the clock says. The water\'s ready, the salt\'s warm, and Thida\'s free. None of it costs you anything.', sun2: 'Deck 10. Same as last time? Hot, cold, lie down, tea. You know the way.', h: 'The robes are over there. I\'ll be by the pool with a towel. Take as long as you want. I mean it, I like it in here.', h2: 'I\'ll be by the pool. I brought a book this time. It\'s the exam book. It\'s not relaxing.',
+    halim: {
+      tray: [['Ginger and lime, cold', 'I told them no sugar, and then I put a little in. You looked like you needed it.', 'calm'], ['Melon on ice', 'Chef Odile says melon\'s the only thing you\'re allowed to eat in a bath. She was very serious about it.', 'full'], ['A cold towel', 'For the back of your neck. Trust me.', 'zip']],
+      towel: ['Towel. It\'s been on the warm rail. I put it there when you got in.', 'Here. Don\'t drip on the floor. Sunniva can hear it.'], window: 'My father\'s ferry would fit in that window. I think about that whenever I\'m down here.', bed: 'Don\'t get up. I\'m just turning the page.',
+    },
   },
   salon: {
     go: 'The private room. Give me a moment to ring down, so they can move the people who owe them money.', again: 'Back to the table. Of course. I\'ll hold on to your car keys, so they can\'t.', hall: 'There are nine cameras along here. One of them has been broken for years. I won\'t say which.', rope: 'It\'s over in the corner, behind the rope.',

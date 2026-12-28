@@ -50,6 +50,7 @@ const CAST = {
 Object.assign(CAST, {
   'Mr. Cheung': ['old', { b: 'alan', f: 98, k: .95, br: .2, ro: .12, tr: .05, ra: 4.1, mv: 2.2, na: .04, sh: .45, cl: .45, fr: .3, li: 0 }], 'Miss Halim': ['woman', { b: 'slt', f: 204, k: 1.13, br: .12, ro: .03, ra: 5.8, mv: 4.6, na: .08, sh: .5, cl: .15, fr: 0, li: 2 }],
   'Captain Shen': ['old', { b: 'bdl', f: 88, k: .92, br: .28, ro: .34, tr: .08, ra: 3.8, mv: 2.4, sh: .5, cl: .2, fr: .6, li: 0 }], 'Chef Odile': ['aunt', { b: 'clb', f: 172, k: 1.06, br: .1, ro: .3, ra: 6.2, mv: 5.4, na: .22, sh: .8, li: 3 }], 'Purser Yim': ['woman', { b: 'clb', f: 192, k: 1.1, br: .08, ra: 5.2, mv: 3, sh: .6, cl: .4, li: 2 }],
+  'Sunniva Dahl': ['woman', { b: 'slt', f: 171, k: 1.03, br: .2, ro: .04, ra: 4.6, mv: 3.4, na: .02, sh: .5, cl: .5, fr: .05, li: 2 }], Thida: ['granny', { b: 'clb', f: 188, k: 1.02, br: .16, ro: .1, tr: .06, ra: 4.5, mv: 5.2, na: .04, sh: .45, cl: .5, li: 2 }],
   'Maren Sorley': ['woman', { b: 'clb', f: 166, k: 1.05, br: .05, ro: .06, ra: 5.9, mv: 4.2, na: .03, sh: .85, cl: .65, fr: .1, li: 2 }], 'Mrs. Amory': ['granny', { b: 'slt', f: 184, k: 1.07, br: .22, ro: .18, tr: .2, ra: 4.1, mv: 4.4, sh: .4, li: 3 }], 'Mr. Rhee': ['man', { b: 'bdl', f: 112, k: .97, br: .06, ro: .1, ra: 5.6, mv: 1.6, sh: .75, cl: .6, li: 1 }],
   'Dr. Bellweather': ['old', { b: 'alan', f: 122, k: 1.02, br: .34, ro: .2, tr: .18, ra: 4.3, mv: 4.6, na: .16, sh: .3, li: 3 }], 'Paloma Vidal': ['woman', { b: 'slt', f: 170, k: 1.06, br: .32, ro: .12, ra: 4.8, mv: 2.6, sh: .35, fr: .5, li: 1 }],
 });

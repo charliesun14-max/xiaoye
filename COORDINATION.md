@@ -1031,3 +1031,8 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `rooms_gallery.js` (room `s_gallery`, Deck 2, beside the chapel), `sale.js` (`ship.sale1`), `saletext.js`. Four lots a sale, five people bidding against you, now and then a print sold as a painting. What you win is hung in the penthouse by a butler (`sale1.home()`), and you can have it moved.
 - `walk.sit({ fire, label })`: `label()` names the button while you're seated, `fire()` is what it does.
 - `voices.js`: the ten main people on the ship have a voice of their own now, and "The room" is narration, so nobody says it out loud.
+### 28 Dec, main: Slow Tide, the spa on Deck 2
+- `rooms_spa.js` (room `s_spa`, on the sea side of the chapel), `spa.js` (`ship.spa1`, act ids start with `sz`), `spatext.js`. A pool at a real window just over the water, a salt room, two weather showers, ice, tea, robes and Thida's massage table. Hot, cold, rest, tea in that order counts as one way round (`mark()`).
+- `outing.js`: a sixth outing, `spa`. Miss Halim walks you down, brings things to the edge of the pool and has a towel ready.
+- `hotwater.js` takes a list of pools as a second argument now: `new HotWater(p, [{ key, at, s, b, li }])`. `ensuite.js` exports `hung, roll, pile, jars`.
+- `hull.js`: `lean(side, s0, s1, y0, y1, glow)` makes a lit window that follows the slope of the hull. The portholes use it.

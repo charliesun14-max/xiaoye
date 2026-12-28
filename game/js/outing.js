@@ -15,6 +15,7 @@ export const HOME = [['lf', 0, 160], ['lf', 6, 160.3, 'out'], ['lf', 10.6, 161.8
 /** where each one is: who takes you, the lift lobby, what the lift shows, and the way from there */
 const WAY = {
   bridge: { k: 'h', lob: 'l11', no: '11', l: [['l11', -6, 160.3], ['l11', -11.2, 162.4], ['l11', -11.9, 163.4], ['l11', -11.95, 169], ['c11', -11.95, 184, 'mid'], ['c11', -11.95, 196.3]], in: [['br', -11.9, 198.7], ['br', -10.9, 199.2], ['br', -7.3, 199], ['br', -5.6, 198.65], ['br', -4.1, 198.65], ['br', -3, 199.3], ['br', -1.9, 199.9]] },
+  spa: { k: 'h', lob: 'l2f', no: '2', l: [['l2f', 0, 159.6], ['l2f', -5.6, 161.2], ['l2f', -9.6, 163.6, 'way'], ['l2f', -10.3, 168.2], ['spa', -10.3, 171.6], ['spa', -11.0, 174.2]], in: [['spa', -11.6, 177.2], ['spa', -12.6, 180.55]] },
   salon: { k: 'c', lob: 'l2f', no: '2', l: [['l2f', 0, 159.2], ['h2f', 0, 157], ['h2f', 0, 149.5, 'hall'], ['h2f', 0, 141.5], ['cas', 0, 139], ['cas', -4, 136.4, 'rope'], ['cas', -6.9, 134.4], ['cas', -8, 134.1]], in: [['cas', -10.9, 134.1]] },
   cabana: { k: 'c', lob: 'l12f', no: '12', l: [['l12f', 0, 160], ['l12f', -5.6, 160.6], ['l12f', -7.7, 163.7], ['sky', -10.3, 164], ['sky', -14.6, 163.9, 'look'], ['sky', -14.9, 161.2]], in: [['sky', -17.95, 161.35]] },
   ashore: { k: 'c', lob: 'l2f', no: '2', l: [['l2f', 0, 159.1], ['h2f', 0, 157], ['h2f', 0, 149.5], ['h2f', 0, 141.5], ['cas', 0, 138, 'cas'], ['cas', 3.2, 134.4], ['cas', 4.7, 128.5], ['cas', 4.85, 120.5], ['cas', 4.85, 111.4], ['l2a', 4.85, 108.7], ['l2a', 9.5, 106], ['l2a', 9.5, 102.3], ['l2a', 4.85, 99.6], ['at2', 4.85, 97.7, 'girl'], ['at2', 4.85, 95], ['at2', 6.2, 92.95], ['at2', 8.6, 90.5], ['at2', 9.2, 83.4], ['at2', 12.1, 82.95], ['at2', 14.5, 83.7], ['at2', 19, 84.4], ['gang', 20.4, 84.5, 'gang'], ['gang', 24.5, 84.5], ['term', 29.7, 84.5], ['term', 31.9, 83.7], ['term', 33.4, 80], ['term', 33.8, 72.5], ['term', 38, 69.2, 'car'], ['term', 45, 70]] },
@@ -23,7 +24,7 @@ const WAY = {
 
 export const TRIPS = {
   /** the rooms on the way. Called once, when the ship is there */
-  streets(F) { Object.assign(this.P, { l11: F('s_lobby', 11, 164), c11: this.ship.rooms.find(R => R.key === 's_hall' && R.deck === 11 && -306 - R.rect[1] > 190 && R.rect[0] < -400), br: this.ship.bridge, l3f: F('s_lobby', 3, 164), th: F('s_theater', 3, 184), l12f: F('s_lobby', 12, 164), sky: this.ship.rooms.find(R => R.key === 's_sky' && R.sd < 0) }); for (const k of ['l11', 'c11', 'br', 'l3f', 'th', 'l12f', 'sky']) if (this.P[k] && !this.all.includes(this.P[k])) this.all.push(this.P[k]); },
+  streets(F) { Object.assign(this.P, { l11: F('s_lobby', 11, 164), c11: this.ship.rooms.find(R => R.key === 's_hall' && R.deck === 11 && -306 - R.rect[1] > 190 && R.rect[0] < -400), br: this.ship.bridge, l3f: F('s_lobby', 3, 164), th: F('s_theater', 3, 184), l12f: F('s_lobby', 12, 164), sky: this.ship.rooms.find(R => R.key === 's_sky' && R.sd < 0), spa: F('s_spa', 2, 179) }); for (const k of ['l11', 'c11', 'br', 'l3f', 'th', 'l12f', 'sky', 'spa']) if (this.P[k] && !this.all.includes(this.P[k])) this.all.push(this.P[k]); },
   /** where to? */
   outs(a) {
     const O = T.OUT, V = this.ship.voyage, c = this.A.c, h = this.A.h, go = o => { const q = WAY[o].k === 'c' ? c : h; if (o === 'bridge' && V.at !== 'sea' && V.at !== 'out') return this.say(h || a, O.bridge.port); if (!q || q !== a && q.job && q.job !== 'greet') return this.say(a, O.busy); if (q !== a) { act(a.m, 'yes'); this.say(a, O.other[a.k]); } this.job(q, this.trip(q, o, q !== a), 'out'); };
@@ -99,6 +100,23 @@ export const TRIPS = {
   },
   /** something nobody asked for */
   *cool(a, O, n) { yield* this.table(a, 1.8); if (this.at !== 'cab') return; const [p, t, x] = O.more[(n >> 1) % O.more.length]; this.say(a, t); yield* this.wait(1.8); this.ui.pop(p); this.walk.fx(x); yield* this.wait(5); },
+  // ---------------- the spa. She has the towel ready before you know you want one
+  *spa(a, e, O, n) {
+    const P = this.P, R = P.spa, f = this.foot, S = this.S, sp = this.ship.spa1, H = O.halim, W = (x, z) => this.ship.spot(R, x, z), walk = function* (me, l, v = 1.25) { a.eyes = 0; a.face = null; a.go([[a.x, a.z], ...l.map(q => W(...q))], v); while (a.path) yield; void me; }, hands = p => { if (p) this.hold(a, p); else { this.hold(a, null); base(a.m, 'tend'); } };
+    a.eyes = 1; yield* this.host(R, 'Sunniva Dahl', n > 1 ? O.sun2 : O.sun); if (e.lost) return; this.say(a, n > 1 ? O.h2 : O.h); act(a.m, 'say2'); yield* this.wait(2.2); yield* this.inside(a, WAY.spa.in); a.eyes = 1; base(a.m, 'tend'); let t = 0, k = 0, wet = 0, bed = 0; sp.out = 0;
+    while (!e.back && !e.free) {
+      if (f.room !== R && S.mode === 'ride' && hyp(f.x - a.x, f.z - a.z) > 14) break; const at0 = sp.at; if (at0 === 'pool') { t += this.dt; wet = 1; } else t = 0;
+      // to the edge of the pool, on your right, with something on a tray
+      if (at0 === 'pool' && k < H.tray.length && t > (k ? 34 : 13)) {
+        e.busy = 1; const [p, l, x] = H.tray[k++]; yield* walk(this, [[7.2, -10.9], [8.0, -11.05]]); yield* this.turn(a, HALF); act(a.m, 'press'); this.clink(.05); yield* this.wait(1.5); hands('salver'); yield* walk(this, [[5.2, -10.6], [2.5, -10.55]], 1.1);
+        if (sp.at === 'pool') { a.eyes = 1; this.say(a, l); act(a.m, 'give', { prop: 'salver' }); yield* this.wait(1.7); this.ui.pop(p); this.walk.fx(x); this.walk.did('spa service'); yield* this.wait(3.4); if (k === 3 || k === 2 && n > 1) { this.say(a, H.window); yield* this.wait(4); } } hands(null); yield* walk(this, [[4.9, -10.49]]); a.eyes = 1; e.busy = 0; t = 0; continue;
+      }
+      // you're out, and there's a towel
+      if (wet && !at0 && S.mode === 'ride') { wet = 0; if (sp.lt > 9 && f.room === R) { e.busy = 1; hands('sztowel'); yield* walk(this, [[5.35, -9.6], [5.35, -7.4], [4.55, -6.35]], 1.7); a.eyes = 1; this.say(a, H.towel[sp.out++ % 2]); act(a.m, 'give', { prop: 'sztowel' }); if (S.mode === 'ride') this.walk.body('take', { prop: null }); yield* this.wait(1.6); hands(null); this.walk.did('spa towel'); yield* this.wait(1); yield* walk(this, [[5.35, -7.4], [5.3, -9.6], [4.9, -10.49]]); a.eyes = 1; e.busy = 0; } continue; }
+      if (at0 === 'bed' && !bed && sp.lb > 24) { bed = 1; this.say(a, H.bed); }
+      yield;
+    }
+  },
   // ---------------- off the ship: down to the car, with somebody to see you go
   /** Miss Halim got there first, by the crew stairs */
   seeOff(O) {

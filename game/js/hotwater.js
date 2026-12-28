@@ -51,7 +51,7 @@ const D3 = THREE.Vector3;
 const TUBS = [{ key: 'deck', at: [3.35, .562, -11.3], s: [1.25, 1.25, .92], b: [.42, .4], li: [[.3, .29, .33], [.95, .98, 1]] }, { key: 'bed', bath: 1, at: [1.5, .46, -3.35], s: [.815, .335, .34], b: [0, 0], li: [[.66, .58, .47], [.95, .95, .93]] }];
 
 export class HotWater {
-  constructor(p) { this.p = p; this.l = TUBS.map(o => ({ o, m: null, j: .55 })); this.t = 0; }
+  constructor(p, l = TUBS) { this.p = p; this.l = l.map(o => ({ o, m: null, j: .55 })); this.t = 0; }
   step(dt) {
     const p = this.p; this.t = (this.t + dt) % 600; const h = p.hour, day = Math.max(0, Math.min(1, h < 12 ? (h - 5.5) / 1.5 : (18.4 - h) / 1.4)); for (const q of this.l) {
       const o = q.o, R = p.P[o.key]; if (!R?.built || !R.shown) { if (q.m) { p.scene.remove(q.m); q.m.geometry.dispose(); q.m.material.dispose(); q.m = null; } continue; }

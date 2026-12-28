@@ -19,18 +19,18 @@ function arm(R) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N), 3)); g.setIndex(I); return g;
 }
 /** a jacket, a shirt, a dress or a robe on a hanger. y: the rail */
-function hung(k, x, y, z, len, c, o = {}) {
+export function hung(k, x, y, z, len, c, o = {}) {
   const w = o.w || .215, t = o.t || .04, C = col(c), g = cloth([[y - .1, .035, .02], [y - .115, .075, .028], [y - .135, w * .8, t * .8], [y - .165, w, t], [y - .3, w * .93, t * 1.05], [y - .1 - len * .5, w * (o.waist || .9), t], [y - .1 - len * .8, w * (o.hem || .97), t * 1.12], [y - .1 - len, w * (o.hem || .98) * 1.03, t * 1.2]], o.wave ?? .09, o.folds || 5, x * 9);
   k.geo(g, M(x, 0, z), C, 0); g.dispose(); if (!o.bare) for (const s of [-1, 1]) { const a = o.arm || .6, P = [[0, -.128, .7, .012], [.001, -.142, .82, .034], [.004, -.19, .97, .047], [.01, -.34, 1.07, .046], [.016, -.48, 1.09, .042], [.02, -.14 - a, 1.02, .038]]; const g = arm(P.map(([p, q, e, f]) => [x + p, y + q, z + s * w * e, f])); k.geo(g, M(0, 0, 0), C, 0); g.dispose(); }
   if (o.lapel) k.b(x + t + .002, y - .1 - len * .46, z, .004, len * .34, .05, o.lapel); if (o.tie) k.b(x + t + .006, y - .1 - len * .62, z, .006, .03, w * 1.9, mul(C, .9));
   k.geo(new THREE.TorusGeometry(.021, .003, 6, 14, 4.4), M(x, y - .004, z, 0, HALF, 0), col(GOLD), .1, S); k.limb([x, y - .024, z], [x, y - .1, z], .003, .003, col(GOLD), .1, S, 5);
 }
 /** a rolled towel, lying along x */
-const roll = (k, x, y, z, c = '#fbf8f2', r = .055, l = .3, yaw = 0) => k.at(x, y + r, z, yaw, () => { k.geo(new THREE.CylinderGeometry(r, r, l, 18, 1, true), M(0, 0, 0, 0, 0, HALF), col(c), 0); for (const s of [-1, 1]) { for (const [q, e] of [[1, 1], [.72, .8], [.42, .9]]) k.geo(new THREE.CircleGeometry(r * q, 18), M(s * (l / 2 + (1 - q) * .004), 0, 0, 0, s * HALF, 0), mul(col(c), e), 0); } });
+export const roll = (k, x, y, z, c = '#fbf8f2', r = .055, l = .3, yaw = 0) => k.at(x, y + r, z, yaw, () => { k.geo(new THREE.CylinderGeometry(r, r, l, 18, 1, true), M(0, 0, 0, 0, 0, HALF), col(c), 0); for (const s of [-1, 1]) { for (const [q, e] of [[1, 1], [.72, .8], [.42, .9]]) k.geo(new THREE.CircleGeometry(r * q, 18), M(s * (l / 2 + (1 - q) * .004), 0, 0, 0, s * HALF, 0), mul(col(c), e), 0); } });
 /** towels, folded, one on the other */
-const pile = (k, x, y, z, n = 3, w = .34, d = .22) => { for (let i = 0; i < n; i++) soft(k, x + sin(i * 2.4) * .004, y + .024 + i * .047, z, w - i * .008, .045, d - i * .006, .02, i === 1 ? '#e9dfcb' : '#fbf8f2', 0); };
+export const pile = (k, x, y, z, n = 3, w = .34, d = .22) => { for (let i = 0; i < n; i++) soft(k, x + sin(i * 2.4) * .004, y + .024 + i * .047, z, w - i * .008, .045, d - i * .006, .02, i === 1 ? '#e9dfcb' : '#fbf8f2', 0); };
 /** little bottles for the skin and the hair */
-const jars = (k, x, y, z, n = 3) => { for (let i = 0; i < n; i++) { const h = [.13, .11, .09][i % 3], q = x + i * .072; lathe(k, q, y, z, [[0, 0], [.022, 0], [.025, .004], [.025, h * .72], [.011, h * .82], [.011, h * .9]], ['#2b3a34', '#7a4a22', '#e8e0d0'][i % 3], 16, .05, S); k.c(q, y + h * .9, z, .013, .024, GOLD, .1, 12, .013, SHINY); k.b(q, y + h * .22, z + .0252, .026, h * .32, .001, '#f4ecd8', .06); } };
+export const jars = (k, x, y, z, n = 3) => { for (let i = 0; i < n; i++) { const h = [.13, .11, .09][i % 3], q = x + i * .072; lathe(k, q, y, z, [[0, 0], [.022, 0], [.025, .004], [.025, h * .72], [.011, h * .82], [.011, h * .9]], ['#2b3a34', '#7a4a22', '#e8e0d0'][i % 3], 16, .05, S); k.c(q, y + h * .9, z, .013, .024, GOLD, .1, 12, .013, SHINY); k.b(q, y + h * .22, z + .0252, .026, h * .32, .001, '#f4ecd8', .06); } };
 
 /** x: its middle along the front wall. Inside it's all light */
 export function wardrobe(k, x) {
