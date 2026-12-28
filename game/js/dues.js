@@ -34,7 +34,7 @@ export class Dues {
     was('list', o => [...o(), { id: 'due', n: 'The account book', zh: '', c: HUE, who: me.mine.n ? `${K.n}, ${me.mine.n} ${me.mine.n === 1 ? 'door' : 'doors'} so far` : 'Somebody who needs money collected', at: me.stand, where: streetAt(...me.stand).en, t: '', m: -1, w: !!me.mine.n }]); was('step', (o, dt, p) => { me.inn = 1; o(dt, p); me.inn = 0; me.step(dt, p); });
   }
   // ================= whoever keeps the book =================
-  busy() { return this.runs.on || this.runs.shift?.live || this.brk?.on || this.runs.dark?.on || this.runs.tail?.on || this.jobs.fighting || this.law.heat; }
+  busy() { return this.runs.on || this.runs.shift?.live || this.brk?.on || this.runs.dark?.on || this.runs.tail?.on || this.runs.sit?.on || this.jobs.fighting || this.law.heat; }
   host() { const c = this.cam.position, [x, z] = this.stand, d = hyp(x - c.x, z - c.z), a = this.man; if (a) { if (d > 85) { a.off(); this.man = null; } return; } if (d > 78) return; const m = this.man = new Actor(this.scene, K.look, x, z, 0); let h = 0, b = -1; for (let i = 0; i < 8; i++) { const a = i * PI / 4; let q = 0; while (q < 7 && open(x + sin(a) * (q + .5), z + cos(a) * (q + .5), .2)) q += .5; if (q > b) { b = q; h = a; } } m.yaw = m.y0 = h; base(m.m, 'write'); }
   P(who, a, look) { this.known(who, look); return { name: who, zh: '', x: a.x, z: a.z, y: a.y + 1.5 * (a.h || 1), a }; }
   who() { return this.mine.n ? K.n : K.was; }
@@ -83,7 +83,7 @@ export class Dues {
   /** they say their piece, and after that it's you who asks */
   talk() {
     const o = this.on, D = o.D, J = this.jobs, f = this.walk.foot, a = o.a; o.due = []; this.note(''); f.h = f.yaw = atan2(a.x - f.x, a.z - f.z); a.yaw = a.face = atan2(f.x - a.x, f.z - a.z); const P = () => this.P(D.who[0], a, D.who[1]), menu = () => {
-      const p = P(), L = []; J.look?.(p); for (const k in o.found) { const q = D.see[k]; if (q[2] && !o.asked[k]) L.push([q[2], () => { o.asked[k] = 1; J.look?.(p); J.talk(p, [this.tell(q[3], D)], menu); }]); } if (o.n < LOOKS) L.push([SAID.more, () => this.note(SAID.left[o.n ? o.n - 1 : 0] && o.n ? SAID.left[o.n - 1] : SAID.in, 2800)]); for (const [i, t] of [SAID.all, SAID.half, SAID.none].entries()) L.push([t, () => this.settle(i)]); J.choose(p, SAID.sure, L); };
+      const p = P(), L = []; J.look?.(p); for (const k in o.found) { const q = D.see[k]; if (q[2] && !o.asked[k]) L.push([q[2], () => { o.asked[k] = 1; J.look?.(p); J.talk(p, [this.tell(q[3], D)], menu); }]); } if (o.n < LOOKS) L.push([SAID.more, () => this.note(SAID.left[o.n ? o.n - 1 : 0] && o.n ? SAID.left[o.n - 1] : SAID.in, 2800)]); const M = [SAID.all, SAID.half, SAID.none].map((t, i) => [t, () => this.settle(i)]); /* no more buttons at once than a phone on its side has room for */ if (L.length < 2) L.push(...M); else L.push([SAID.money, () => { J.look?.(p); J.choose(p, SAID.sure, M); }]); J.choose(p, SAID.sure, L); };
     if (o.said) { menu(); return; } o.said = 1; const p = P(); J.look?.(p); J.talk(p, D.say.map(s => this.tell(s, D)), menu);
   }
   settle(i) { const o = this.on, D = o.D, a = o.a, p = this.P(D.who[0], a, D.who[1]), f = this.walk.foot; o.pick = i; this.jobs.look?.(p); if (i < 2) { act(a.m, 'give'); act(f.m, 'take'); this.snd.stroke?.(.2); } else act(f.m, 'no'); this.jobs.talk(p, [D.out[i]], () => { o.st = 'in'; base(a.m, i === 0 ? 'sob' : null); if (i < 2) this.ui.pop(`${this.sum(D.sum / (i ? 2 : 1))} in an envelope`); this.save(); }); }

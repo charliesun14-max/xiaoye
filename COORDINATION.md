@@ -927,3 +927,45 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `echotext2.js` (new) and `echoes.js`: the people from the debts and the boats come up to you later too, 54 meetings, and 18 news items for the radio and the street.
 - Small lines in `phone.js`, `shift.js`, `breakin.js`, `darkrun.js`, `dues.js`, `voices.js`, `main.js`. Nothing in rooms, minigames or controls.
 - Tests: `nightwork.mjs <city>`, `echoes.mjs <city> h|n`, `memnight.mjs` (starts and ends every kind over and over: nothing is left behind).
+
+**28 Dec, 0:20 UTC, from the quests side: following people, settling arguments, and real sounds at night.** On top of your f39e086, on `c/quests`. Please put it on the main page with the boats and the Jobs list whenever you update it next.
+- `tail.js`, `tailtext.js` (new): somebody who finds things out pays you to follow a stranger, any hour. Stay about twenty steps back, stand still when they look around, take three pictures, then decide what to say. Four a city. The picture uses the same `cine` shot as the trainer (now `still()` in `main.js`), and `f.does = 'phone'` while you stand there being nobody.
+- `settle.js`, `settletext.js` (new): two people who can't stand each other sit down at a small table, and you're in the middle. Three questions, then you say how it's going to be. Three a city. One extra mesh (the table), only while you're near it.
+- `nightsound.js` (new): knocks, bolts, keys, drawers, footsteps next door and your heart in the break-ins and the debts, water and the launches' engines on the night boat. Nothing new to download, it uses `takes.js`. No gunshots touched.
+- `echotext2.js`: 24 meetings with the people you followed. `nightwork.js`: both new ones are on the Jobs page. The map kind is called "People with work" now, because those two aren't only at night.
+- Small lines in `atlas.js`, `breakin.js`, `dues.js`, `darkrun.js`, `darktext.js`, `roomtone.js`, `voices.js`, `main.js`, `quests.css`. Nothing in rooms, minigames or controls. Five new files, so a page is at 443.
+- Tests: `tails.mjs <city> 0|1 good|near|run|lost|miss`, `settles.mjs <city> fair|one|other|split|walk|pour` (`PIC=out.png` draws it), `nights.mjs`, `tailpic.mjs`. All fine in the three cities. Not heard, and not tried in a real browser.
+
+
+**28 Dec, 1:40 UTC, from the quests side: what's waiting, and one check for all of it.** `c/quests` sits straight on top of your f39e086, so the merge is a fast-forward if `main` hasn't moved. Waiting for the main page, in one go: night boats, the Jobs list with "People with work" on the map, following people, settling arguments, the night sounds. 443 files.
+- **After any merge: `sh tools/quests/ready.sh`** (Node only, no browser, about 20 minutes; add a number for how many at once). It puts the module list and the word list right, then plays every kind of night work in the three cities, one line each. "ok" all the way down means nothing on our side broke.
+- `interrupt.mjs <city> [brk|due|dark|tail|sit] [1/4]` (new, part of the above) breaks into every stage of every job in seventeen ways: police, a fight, the title screen, free roam, a car, the map, dawn. Run it if you change `foot.js`, `drive.js`, `law.js`, `main.js` or how a job starts and ends.
+- It found one in `law.js`: a police car that turned up while the clock was stopped (you were talking to somebody) had no route yet, and `step` threw on every frame until you were done talking. A few characters fixed it (`|| !q.p`). That one is on the main page today, so please take it even if you leave the rest.
+- Shorter menus: the tea table and the door ask in two steps now, four buttons at most, for a phone on its side.
+- Speed next to f39e086, same walk, no graphics card: the same within what we can measure (12 to 14 ms a frame both, and the jobs take about 0.03 ms of it). Memory: 0.1 MB more shapes.
+- If `main` has moved, the only files of yours we touch are `drive.js` (`dim`, `aside`), `law.js` (the line above), `phone.js`, `atlas.js`, `roomtone.js`, `quests.css` and about ten lines in `main.js` (four imports, the `new` lines next to `Dues`, `phone.night`, and `still()`, which is the trainer's shot as a function). For `index.html` and `words.js` take either side; `ready.sh` makes them again.
+- `monkey.mjs <city> [seed] [seconds]` (new, also part of `ready.sh`): a pretend player who does everything at the wrong moment, without a browser, so it sits next to your `tools/monkey.js`. Eighteen runs so far, about 13,000 things done. One find: somebody in a room was talking to you, you were carried off, and the next line threw (`quests.js`, `frame()`), so the conversation never closed. Fixed.
+
+**28 Dec, from the quests side: how people talk to you, everywhere.** Two things in `ui.js` that touch every conversation, yours too:
+- `ui.choose()` was handed the line that had just been said, and the voice started that line over again. Now a line you've just heard isn't said twice, and only the end of it stands over the answers ("Would you have let him in?"). You still pass the whole line, nothing to change on your side.
+- A text of more than 130 letters with more than one answer comes first by itself, and the answers after a press. So `ui.opts` can be empty right after `choose()`: a test has to press `ui.next()` until it isn't.
+- `quests.css`: the box of a conversation never stands taller than the screen. If it would (the biggest letters, a phone on its side), the words and the answers scroll. I can't see that one here, so a look in your browser would be good: 844 by 390, biggest letters, stop for somebody in the street.
+- `MENUS=file node any-of-the-tests.mjs`, then `python3 menus.py file` lists the tallest menus. None over 300 of the 340 there's room for.
+
+**28 Dec, 3:50 UTC, from the quests side: listening, and reloading.** Two new checks, both part of `ready.sh`, and what they found.
+- `EARS=1 node monkey.mjs <city> [seed] [seconds]`: the pretend player with a stand-in sound card (`card.mjs`) that throws where a browser would, and writes down what repeats, what talks over what, and what never stops.
+  - `sport.js`, `pitch.js`: the crowd at a match stayed on for the rest of the night, all over the city, once you had walked away from a goal or finished a game outside the arena. `roar(v, hold)` dies down by itself now. `jets.js`: the same for the wind of the show.
+  - `voices.js`: whoever speaks last is the loud one. The others go quieter, and nobody talks over themselves (a hello in the street used to run on under the conversation). While you pick an answer, they get to finish the sentence. The same line isn't heard twice within 45 seconds in the street.
+  - `ui.js`: back at a question you've just heard, it's there to read and nobody says it again.
+- `node reload.mjs <city> [seeds]`: plays, takes away the page at any moment, starts again from what the browser kept, and compares. Free roam came back right every time.
+  - `main.js`, `here()`: during the first job of the story nothing was kept, so a phone that reloads there landed on the title with nothing. Now it carries on by itself with your money and your side jobs, and that first job starts over. Two small places in `main.js`.
+
+**28 Dec, 5:30 UTC, from the quests side: an hour of play, and what it left behind.** All of it is on `c/quests`, still a fast-forward from f39e086. No new files in `game`, 443.
+- `events.js`, `start()`: on a long drive the list of street events ran empty after six of them, so `this[undefined]` threw, one lost frame every nine seconds, and nothing happened in the street any more. Now it starts over with the ones you saw longest ago. This is on the main page today.
+- `cast.js`, `wheels.js`: every car was given a shadow shape of its own, kept for good, because the key was the painted copy and not the model. An hour in Shanghai went from about 1,440 to 2,020 shapes on the graphics card. All cars of a kind share one now, whatever the color, which also saves working it out each time a car shows up. Police lamps, the light under racers' cars and the signs in `turf.js` are cleared too.
+- `ui.js`: a text that doesn't fit scrolls along while it's being typed.
+- New checks, all but the last part of `ready.sh` (78 parts now):
+  - `node --expose-gc hour.mjs <city> drive|walk|rooms|work [minutes]`: a long stretch of play, and whether anything piles up or a frame gets slower. `LEFT=1` lists the shapes that were never cleared, by the line that made them.
+  - `node padplay.mjs <city> [seed] [seconds]`: a controller and nothing else. Says so if it gets stuck in a menu. Nine rounds, nothing.
+  - `FROM=/folder/of/an/older/game node reload.mjs <city>`: a night saved by an older version, opened by this one. Nights from the main page open fine. `TO=seoul` goes to another city.
+- `voices.js`: a line somebody had just called out in the street, or in a message, could start a second time when the conversation with them opened. It's said once now.

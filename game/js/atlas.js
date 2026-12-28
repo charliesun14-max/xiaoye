@@ -40,7 +40,7 @@ const KIND = {
   biz: ['Businesses', '#6fe09a', 'M4 4h16l1.5 5a2.7 2.7 0 0 1-2 3v8.500h-6V15H10v5.500H4.500V12a2.700 2.700 0 0 1-2-3z'],
   play: ['Things to do', '#ff6fc8', 'M12 2.6a3.3 3.3 0 0 1 1.2 6.4v5.2H19v6.4H5v-6.4h5.8V9A3.3 3.3 0 0 1 12 2.6z'],
   home: ['Safehouses', '#7fe0a8', 'M12 3.4l9.2 8.4h-2.6V20h-4.8v-5h-3.6v5H5.4v-8.2H2.8z'],
-  night: ['Night work', '#6fd0e8', 'M14.6 3.2a9 9 0 1 0 6.2 11.6A7.4 7.4 0 0 1 14.6 3.2z'],
+  night: ['People with work', '#6fd0e8', 'M14.6 3.2a9 9 0 1 0 6.2 11.6A7.4 7.4 0 0 1 14.6 3.2z'],
   race: ['Driving jobs', '#c9a0ff', 'M5.5 3h2.1v1.2H19l-2.6 4L19 12.4H7.6V21H5.5z'],
   ride: ['Your vehicles', '#6fdcc8', 'M5 11l1.7-4.6A2 2 0 0 1 8.6 5h6.8a2 2 0 0 1 1.9 1.4L19 11a2 2 0 0 1 2 2v5h-2v2h-3v-2H8v2H5v-2H3v-5a2 2 0 0 1 2-2zm2.2-.2h9.6l-1.3-3.6H8.5z'],
   stamp: ['Stamps', '#ff5a4a', 'M8 3.5h8l-1.2 7.3H19.5V16h-15v-5.2h4.7zM5 18h14v2.6H5z'],
