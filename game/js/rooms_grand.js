@@ -23,7 +23,7 @@ const chandelier = (k, x, y, z, R, rings = 3, drop = .4, top = k.H) => { k.c(x, 
 /** a brass wall lamp with a pleated glass shade */
 const sconce = (k, x, y, z = 0) => { k.b(x, y, z + .02, .1, .34, .03, GOLD, .1, SHINY); k.limb([x, y + .12, z + .03], [x, y + .14, z + .14], .012, .012, col(GOLD), .15, undefined, 5); lathe(k, x, y + .13, z + .15, [[.03, 0], [.065, .06], [.085, .22]], LUX, 12, 2); };
 /** velvet that hangs in folds, L wide */
-const drape = (k, x, y, z, L, h, c) => { const n = Math.round(L / .19), a = col(c), b = mul(a, .62); for (let i = 0; i < n; i++) k.c(x - L / 2 + (i + .5) * L / n, y, z, L / n * .54, h, i % 2 ? a : b, .02, 7); };
+export const drape = (k, x, y, z, L, h, c) => { const n = Math.round(L / .19), a = col(c), b = mul(a, .62); for (let i = 0; i < n; i++) k.c(x - L / 2 + (i + .5) * L / n, y, z, L / n * .54, h, i % 2 ? a : b, .02, 7); };
 /** a brass post, and a rope between two of them */
 const rope = (k, a, b, c = '#8a2438') => { for (const [x, z] of [a, b]) { lathe(k, x, 0, z, [[.15, 0], [.15, .02], [.03, .05], [.022, .9], [.045, .94], [.03, .99], [0, 1.0]], GOLD, 12, .1, [SHINY, 0]); k.sol(x, z, .08, .08, 1); } let p = [a[0], .88, a[1]]; for (let i = 1; i <= 8; i++) { const t = i / 8, q = [a[0] + (b[0] - a[0]) * t, .88 - sin(t * PI) * .2, a[1] + (b[1] - a[1]) * t]; k.limb(p, q, .02, .02, col(c), .04, undefined, 6); p = q; } };
 /** a place laid at a table, light enough to lay eighty of them */

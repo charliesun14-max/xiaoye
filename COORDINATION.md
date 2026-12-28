@@ -996,3 +996,10 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 **Ship: her own sound (28 Dec)**. `shipsound.js` is new: engines through the floor (loud on deck 1, faint in the cabins), thrusters when she leaves or reaches a quay, wind and water at the rail by speed, creaks inside. It runs beside `roomtone.js` and doesn't change it. It stops 5 s after you leave the ship.
 
 **Ship: the bridge, and four big rooms rebuilt (28 Dec)**. `bridge.js` and `rooms_bridge.js` are new: radar, chart, engine and safety screens that show the real voyage, a wheel that steers the ship (`voyage.steer()`, the captain takes over if she drifts too far off course), the horn, and a lookout who walks wing to wing. Acts whose id starts with `br` belong to `bridge.js`. `voyage.marks` lists what is out at sea (boats, wind farm, gas platform, lighthouse) if you need something to look at or talk about. `rooms_grand.js` is new: casino, main dining room, theater hall and chapel; tables, machines, seats and the stage are where they were. `walk.sitScope(a, out, d, up)` can now be told which way the view is, for a telescope you walk up to backwards.
+
+**Ship: going out with a butler, the farewell, and the sky deck (28 Dec, main session)**. `outing.js` is new (more methods of `Pent`): one of the butlers walks you to the bridge, the casino's private room, the front row at the theater, your cabana on Deck 12, or down to the car when she's in port. Other changes you might meet:
+- `walk.play(id, x)` takes a second number: the same game for x times the money (`HIGH.x` in `games4.js`). `arcade.js` charges that much too.
+- `kit.js`, `front()`: shop fronts on the ship's decks 2 and up are never barred or shuttered, they turn into wood ones.
+- `phone.js`: the red number on the phone only counts what really came by phone (`snd.msg()` just before the toast). Everything anybody says is still kept on the page.
+- `rooms_sky.js` is new: `s_sky`, the two strips beside the dome, with cabanas, a fire (`DeckFire`, stepped by `ship.js`) and hanging chairs. `drape` in `rooms_grand.js` is exported now.
+- The floor of the dome is round, like the dome.

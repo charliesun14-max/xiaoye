@@ -192,7 +192,7 @@ export const AGAIN = ['It\'s good to see you again. We\'ve changed the flowers, 
 /** going out with one of them */
 export const OUT = {
   ask: 'Where would you like to go? You\'ll be walked there, and you\'ll be walked back.', busy: 'Give us two minutes. We\'re one pair of hands short.',
-  list: { ashore: 'I\'m going ashore. Walk me down', bridge: 'Up to the bridge', salon: 'The private room in the casino', show: 'The front row at the theater' },
+  list: { ashore: 'I\'m going ashore. Walk me down', cabana: 'My cabana on the top deck', bridge: 'Up to the bridge', salon: 'The private room in the casino', show: 'The front row at the theater' },
   other: { c: 'Miss Halim will take you. Please act as if it\'s nothing special. She won\'t manage it, so one of you should.', h: 'That\'s Mr. Cheung\'s. Everybody down there owes him a favor. I\'ll get him.' },
   bridge: {
     go: 'The bridge? You can just ask for that? Of course you can, you\'re the penthouse. One second. Is my collar straight?', again: 'Again? Yes. Yes, please. Let me find my good shoes.', port: 'Not while we\'re in port. The captain locks that door himself. Ask me again when we\'re at sea. Please ask me again.',
@@ -204,6 +204,15 @@ export const OUT = {
   salon: {
     go: 'The private room. Give me a moment to ring down, so they can move the people who owe them money.', again: 'Back to the table. Of course. I\'ll hold on to your car keys, so they can\'t.', hall: 'There are nine cameras along here. One of them has been broken for years. I won\'t say which.', rope: 'It\'s over in the corner, behind the rope.',
     ma: 'The penthouse. Good. I\'ve kept this corner empty since we sailed. This is from the house, to get you started.', ma2: 'Welcome back. Same table, same cards. Let\'s see if it\'s the same luck.', take: 'Take it. They\'ve already worked out how they\'ll get it back.', stay: 'I\'ll be here, by the sofa. If you start chasing it, I\'ll cough.', no: 'This one\'s for Deck 10. No offense. The tables out there pay just the same, only slower.',
+  },
+  cabana: {
+    go: 'Good. It\'s been made up since this morning, and nobody\'s used it but the wind.', again: 'I hoped you\'d say that. I\'ve already sent the ice up.', look: 'The first one, with the name on it. There are people on this deck who\'d pay a lot for it, and I enjoy telling them no.', here: 'Lie down. I\'ll be right beside you, and I won\'t hear a thing.',
+    no: '"Reserved for the penthouse." Under it, smaller: "Thank you for understanding." There\'s a towel folded into a ship on the bed.',
+    ask: ['There. What can I open for you?', 'Another one? Nobody\'s counting. I am, but I\'m not nobody.'],
+    d: [['Champagne', 'calm', 'I\'ve opened maybe nine thousand of these. I still like the sound.'], ['Cold beer', 'calm', 'In a glass, please. You can drink it from the bottle when I\'m not looking.'], ['Coconut water and lime', 'full', 'The coconut came on in the last port. It was on a tree on Tuesday.']],
+    none: 'Then I\'ll just stand here and enjoy it with you.', nap: 'Close your eyes. I\'ll wake you a few minutes before.', eve: 'It\'s time. Look, just left of the lantern. It goes faster than you think.', dawn: 'It\'s time. I brought a blanket about four, you didn\'t notice. Look at that.',
+    more: [['A cold towel', 'It\'s been in the ice since noon. Put it on the back of your neck, that\'s where it counts.', 'zip'], ['Mango and pineapple, on ice', 'From Chef Odile. She cut it into little ships. Please eat them before she comes up to look.', 'full']],
+    day: ['The canvas moves, and the light on the bed moves with it.', 'Somebody\'s laughing down by the pool. Up here it\'s only wind.', 'You try to remember the last time you lay down in the daytime. You can\'t.'], night: ['The wake goes back and back, until it\'s just dark.', 'More stars than you\'ve seen in your whole life in the city.', 'One small light, very far out. Somebody\'s fishing.'], port: ['The cranes work all night. From here it\'s almost pretty.', 'You can hear the city, but only just. Like a radio in another room.'],
   },
   ashore: {
     go: 'Of course. Your bags went down an hour ago, so there\'s nothing to carry. I\'ll get my jacket.', again: 'Then I\'ll see you to the car. I always do.', cas: 'Some of them have been in here since the last port. They think it\'s Tuesday.', girl: 'Miss Halim isn\'t supposed to be down here. If anybody asks, I can\'t see her.', gang: 'Mind the step. It\'s higher on the way out.', car: 'That\'s Mr. Lok, outside the side door. He\'s been there since five.',
