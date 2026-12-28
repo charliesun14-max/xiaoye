@@ -398,7 +398,7 @@ export function groundMaterial(decals) {
           g+=(texture2D(uNoise,p*.031+vec2(t*.009,t*.013)).rg-.5)*.13+(texture2D(uNoise,p*.09+vec2(-t*.017,t*.011)).gr-.5)*.17*md+(texture2D(uNoise,p*.19+vec2(t*.021,-t*.027)).rg-.5)*.2*nr;
           N=normalize(vec3(-g.x,1.,-g.y)); vec2 fw=normalize(V.xz+1e-4),rt=vec2(-fw.y,fw.x);
           dist=vec2(dot(g,rt)*.16,dot(g,fw)*(.10+.5*c)); F=.03+.97*pow(1.-clamp(dot(N,V),0.,1.),4.2); rs=.16+.84*F; lod=1.6;
-          float sh=min(abs(p.x-uShore.x),abs(p.x-uShore.y)); float fo=smoothstep(.55,.8,texture2D(uNoise,p*.23+vec2(t*.02,0.)).g+.42*smoothstep(1.6,0.,sh+sin(p.y*.7+t)*.25)); fo*=smoothstep(2.4,.2,sh);
+          float sh=min(abs(p.x-uShore.x),abs(p.x-uShore.y))+max(0.,-880.-p.y)*9.; sh=min(sh,abs(p.y+880.)+max(0.,uShore.x-p.x)*9.); float fo=smoothstep(.55,.8,texture2D(uNoise,p*.23+vec2(t*.02,0.)).g+.42*smoothstep(1.6,0.,sh+sin(p.y*.7+t)*.25)); fo*=smoothstep(2.4,.2,sh);
           a=mix(a*.32,vec3(.55),fo*.7); rs*=1.-fo*.6; puddle=0.; wet=0.;
         } else {
           dist=(vec2(n2,n3)-.5)*mix(.016,.004,puddle);

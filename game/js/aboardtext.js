@@ -85,3 +85,15 @@ export const SPEAK = [
   { at: 'any', h: [10, 17], n: 'Attendant Xixi', t: 'The slide tower is open, on top of everything. Hold on to your glasses. We\'ve got a drawer full of glasses.' },
   { at: 'any', h: [23, 30], n: 'Captain Shen', t: 'It\'s late. The bridge is awake so that you don\'t have to be. Good night, everybody.' },
 ];
+
+// ---------------- leaving port (sailaway.js) ----------------
+/** the people who came to see somebody off */
+export const QUAY = [
+  lady('#c8453c', { hair: '#17141a', hs: 5, wear: 'suit', pants: '#2a2c34', seed: 'q1' }), man('#3a5a8a', { wear: 'suit', pants: '#23252c', hair: '#8a8a90', seed: 'q2' }), lady('#e8c86a', { hair: '#3a2418', hs: 3, seed: 'q3' }), man('#f0ece2', { wear: 'polo', pants: '#4a5a6a', seed: 'q4' }),
+  lady('#5a8a78', { hair: '#c8c8cc', bun: 1, wear: 'suit', pants: '#3a3630', seed: 'q5' }), man('#2a2c34', { wear: 'hood', pants: '#17181c', seed: 'q6' }), lady('#f0a0c0', { hair: '#17141a', wear: 'hood', pants: '#23303a', seed: 'q7' }), man('#d88a3a', { wear: 'polo', pants: '#2a2f3a', cap: '#d88a3a', seed: 'q8' }),
+];
+export const LEAVE = {
+  all: 'We\'re letting go the lines. There are paper streamers along every rail on the quay side, from Deck 4 up to Deck 12. Throw them at somebody you like.',
+  pent: 'They\'re letting go the lines. The terrace is open upstairs, and I\'ve put streamers by the rail. Please, go and throw some. Nobody\'s too important for that.',
+};
+export const TOSS = ['That one got there! Look, the woman in red has the other end. She won\'t let go until it breaks. That\'s how it\'s done.', 'My mother threw one of those at my father. He was on the ship. He came back, too, so go on, throw another.'];

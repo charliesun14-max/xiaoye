@@ -5,6 +5,7 @@ import { solid, PROM } from './plan.js';
 import { K, TXT } from './hull.js';
 import { SX, SZ, DOOR, deckY } from './shipplan.js';
 import { strings, lightQuay } from './quay.js';
+import { PORT, layPort, buildPort } from './port.js';
 
 const PI = Math.PI, Z0 = -300;
 /** how far north you can go on the quay, and the opening you come through */
@@ -12,9 +13,10 @@ export const PIER = { z0: -604, x0: PROM.x0, x1: PROM.x1 - .6, gap: [-346.4, -33
 /** before the ground is made: paving, the land behind it, and water all the way to the horizon */
 export function layPier(city) {
   const g = city.ground, A = (x0, z0, x1, z1, y, c, k) => g.flat(x0, z0, x1, z1, y, UVW, col(c), 0, [k, 0]), W = '#0d1a22', X0 = PROM.x0, X1 = PROM.x1, N = PIER.z0;
-  A(X0, N, X1, Z0, .14, '#9a958c', 5); A(X1, -1000, 620, Z0, 0, '#34363b', 0); A(X0, -1000, X1, N, 0, '#34363b', 0); g.quad([X1, 0, Z0], [X1, 0, N], [X1, .14, N], [X1, .14, Z0], UVW, col('#a8a59c'), 0, [1, 0]); g.quad([X0, -.5, -1000], [X0, -.5, Z0], [X0, .14, Z0], [X0, .14, -1000], UVW, col('#8a877f'), 0, [1, 0]);
-  A(-3200, -9600, 3200, -1000, -.02, W, 3); A(-3200, -1000, X0, -700, -.02, W, 3); A(-3200, -700, -900, 700, -.02, W, 3); A(-3200, 700, X0, 3200, -.02, W, 3);
+  A(X0, N, X1, Z0, .14, '#9a958c', 5); A(X1, N, 620, Z0, 0, '#34363b', 0); layPort(A, (a, b, c, d) => g.quad(a, b, c, d, UVW, col('#8a877f'), 0, [1, 0])); g.quad([X1, 0, Z0], [X1, 0, N], [X1, .14, N], [X1, .14, Z0], UVW, col('#a8a59c'), 0, [1, 0]); g.quad([X0, -.5, N], [X0, -.5, Z0], [X0, .14, Z0], [X0, .14, N], UVW, col('#8a877f'), 0, [1, 0]);
+  A(-3200, -9600, 3200, -1000, -.02, W, 3); A(X0, -1000, 3200, PORT.n, -.02, W, 3); A(-3200, -1000, X0, -700, -.02, W, 3); A(-3200, -700, -900, 700, -.02, W, 3); A(-3200, 700, X0, 3200, -.02, W, 3);
   for (let z = -314; z > N + 8; z -= 22) { city.lamps.add(X1 - 5, .14, z, PI); LAMPS.push([X1 - 6.9, 6.9, z]); solid(X1 - 5.15, z - .15, X1 - 4.85, z + .15, 1.5); if (z - 11 > N + 6) { city.trees.add(X1 - 3.4, .14, z - 11, z * 7 % 6, 1.15 + Math.abs(z * .37 % .4)); solid(X1 - 3.6, z - 11.2, X1 - 3.2, z - 10.8, 1.5); } }
+  for (let x = X1 + 12; x < -70; x += 23) city.trees.add(x, 0, N - 3, x * 5 % 6, 1.1 + Math.abs(x * .31 % .4)); // a line of green between the yards and the city
   lightQuay();
   // nobody wanders off behind the quay, or over the end of it
   solid(X1 - .5, N - 2, X1 - .1, -264.4, 3); solid(X0 - 1, N - 2, X1, N + .3, 3); solid(X0 - .6, N, X0 + .5, Z0, 1.2); { const s = solid(-371.3, SZ - 92.2, -352.7, SZ - 61.9, 6); if (s) s.door = 1; } solid(-376, SZ - DOOR.s - 1.75, -371, SZ - DOOR.s + 1.75, 3.7);
@@ -51,5 +53,5 @@ export function buildPier(scene, mat) {
   const d = new GB(); d.box({ x: 0, z: 1.4, tx: 0, tz: -1, nx: 1, nz: 0 }, 0, 2.8, y0 - .02, y0 + 2.9, -.05, .05, UVW, col(WH), .12, 'FB', K.paint); d.box({ x: 0, z: 1.2, tx: 0, tz: -1, nx: 1, nz: 0 }, 0, 2.4, y0 + 1.2, y0 + 1.27, .05, .06, UVW, col(CY), 2.4, 'F', K.paint); const hatch = new THREE.Mesh(d.build(), mat); hatch.name = 'her door'; hatch.position.set(SX + 20.02, 0, door + 3); hatch.visible = false; scene.add(hatch);
   // the glass at the front, until you are close enough to see in
   const s = new GB(), a0 = -371, w = 18; for (let i = 0; i < 6; i++) s.quad([a0 + i * w / 6 + .1, .2, z1], [a0 + (i + 1) * w / 6 - .1, .2, z1], [a0 + (i + 1) * w / 6 - .1, 4.3, z1], [a0 + i * w / 6 + .1, 4.3, z1], [0, 0, 1, 1], [1, 1, 1], 1, [K.pane, 2 + (i * 29 % 90) / 100]); const shut = new THREE.Mesh(s.build(), mat); shut.name = 'terminal front'; scene.add(shut); void TAU;
-  return { shore, lines, bridge, hatch, shut, move: [lines, bridge] };
+  return { shore, lines, bridge, hatch, shut, move: [lines, bridge], port: buildPort(scene, mat) };
 }

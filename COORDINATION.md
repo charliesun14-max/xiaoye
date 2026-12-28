@@ -988,3 +988,5 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `rooms_atrium.js` is the new atrium on Deck 2: a trio with three songs of their own, a glass sculpture that hangs from Lantern Street, a purser's desk, a champagne bar. It is called the Grand Atrium now, not the embarkation hall.
 - Cabin doors on the ship are real doors now. They were never drawn before, because the hull's shader doesn't know instances.
 - `k.crown()` takes a last number for how much the leaves glow.
+
+**28 Dec, sail-away and the harbor (main session).** New files: `sailaway.js` (streamers, confetti, tugs, people waving on the quay; runs from `voyage.at` "cast" for about 150 s) and `port.js` (container port north of the pier, from z -604 to -880: cranes, stacks, a freighter, a lighthouse, four trucks). The sea now starts at z -880 there, not -1000. `ranges()` in `landmarks.js` gives the hills a back and leaves the port side open. The hull shader has a new kind, `K.yard`: paint that is floodlit at night and plain by day. `aboard.js` walkers go to the quay-side rail while `ship.sail1.waving` is true.
