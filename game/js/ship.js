@@ -4,10 +4,11 @@ import { THREE, GB, col, clamp, UVW } from './core.js';
 import { Interiors } from './interiors.js';
 import { solid } from './plan.js';
 import { buildHull, K, TOWER } from './hull.js';
-import { SX, SZ, LEN, deckY, at, CORE, CAB, RUNS_OUT, RUNS_IN, cells, aft, beam, DOOR, PENT, penthouse } from './shipplan.js';
+import { SX, SZ, LEN, deckY, at, CORE, CAB, RUNS_OUT, RUNS_IN, cells, aft, beam, DOOR, PENT, WELL, penthouse } from './shipplan.js';
 import { SHOPS4, SHOPS5, STREET3, INFO, HALLS, PAX, DECKS } from './shiptext.js';
 import './shiprooms.js';
 import './rooms_pent.js';
+import './rooms_atrium.js';
 import { palette } from './neon.js';
 import { buildPier } from './pier.js';
 import { DeckGames } from './deckgames.js';
@@ -17,6 +18,7 @@ import { SkyShow } from './skyshow.js';
 import { Voyage } from './voyage.js';
 import { Pent } from './pent.js';
 import { Flight } from './flight.js';
+import { Aboard } from './aboard.js';
 import { CARE } from './lean.js';
 import { LIFEABOARD, person, settle } from './shiplife.js';
 
@@ -34,7 +36,7 @@ function gate(R, side, X, s, hw, out, o = {}) { R.gates.push({ side, u: along(R,
 
 export class Ship {
   constructor(c) {
-    Object.assign(this, c); this.hull = buildHull(c.scene); this.root = this.hull.root; this.rooms = B.rooms = []; this.order = []; this.halls = []; this.lob = [[], []]; this.pier = buildPier(c.scene, this.hull.mat); this.layout(); this.term.shut = this.pier.shut; this.solids(); this.wasOn = 0; this.n = 0; this.doorsMesh(); settle(this.order); this.byWho = new Map(); for (const R of this.rooms) if (R.who && !R.leaf) this.byWho.set(R.who, R); this.round(); this.voyage = new Voyage({ ...c, ship: this }); this.games = new DeckGames({ ...c, ship: this }); this.aqua1 = new Dive({ ...c, ship: this }); this.party = new DeckBand({ ...c, ship: this }); this.sky = new SkyShow({ ...c, ship: this }); this.pent1 = new Pent({ ...c, ship: this }); this.flight1 = new Flight({ ...c, ship: this }); this.recall(); this.sign();
+    Object.assign(this, c); this.hull = buildHull(c.scene); this.root = this.hull.root; this.rooms = B.rooms = []; this.order = []; this.halls = []; this.lob = [[], []]; this.pier = buildPier(c.scene, this.hull.mat); this.layout(); this.term.shut = this.pier.shut; this.solids(); this.wasOn = 0; this.n = 0; this.doorsMesh(); settle(this.order); this.byWho = new Map(); for (const R of this.rooms) if (R.who && !R.leaf) this.byWho.set(R.who, R); this.round(); this.voyage = new Voyage({ ...c, ship: this }); this.games = new DeckGames({ ...c, ship: this }); this.aqua1 = new Dive({ ...c, ship: this }); this.party = new DeckBand({ ...c, ship: this }); this.sky = new SkyShow({ ...c, ship: this }); this.pent1 = new Pent({ ...c, ship: this }); this.flight1 = new Flight({ ...c, ship: this }); this.aboard1 = new Aboard({ ...c, ship: this }); this.recall(); this.sign();
   }
   add(R) { this.rooms.push(R); return R; }
   /** one deck after the other */
@@ -58,7 +60,7 @@ export class Ship {
     for (const [key, sd, a, b, who] of [['sushi', 1, 27, 42, 's_sushi'], ['hotpot', 1, 43, 58, 's_hotpot'], ['drumgrill', -1, 27, 42, 's_grill'], ['cnnoodle', -1, 43, 58, 's_lamian']]) kid(din, A(key, 3, sd > 0 ? 6.98 : -16.4, sd > 0 ? 16.4 : -6.98, a, b, sd > 0 ? 'W' : 'E', { who }));
     for (const sd of [1, -1]) STREET3[sd > 0 ? 0 : 1].forEach(([key, who], i) => kid(str, A(key, 3, sd > 0 ? 7.06 : -16.4, sd > 0 ? 16.4 : -7.06, 62 + i * 8 + .12, 70 + i * 8 - .12, sd > 0 ? 'W' : 'E', { who, v: i % 4 })));
     // the stairs up from where you come aboard
-    this.stairs = []; for (const sd of [1, -1]) { const X = sd * 5, a = at(X, 77.2), e = { x: a[0], z: a[1], dx: 0, dz: -1, L: 11, a: at2, b: str, y0: deckY(2), y1: deckY(3), still: 1, w: 1.05 }; (at2.esc ||= []).push(e); (str.esc ||= []).push(e); str.holes.push([X - 1.5, X + 1.5, 77.9, 87.6]); } at2.see.push(str); str.see.push(at2); at2.holes = str.holes;
+    this.stairs = []; for (const sd of [1, -1]) { const X = sd * 5, a = at(X, 77.2), e = { x: a[0], z: a[1], dx: 0, dz: -1, L: 11, a: at2, b: str, y0: deckY(2), y1: deckY(3), still: 1, w: 1.05 }; (at2.esc ||= []).push(e); (str.esc ||= []).push(e); str.holes.push([X - 1.5, X + 1.5, 77.9, 87.6]); } str.holes.push([-WELL.X, WELL.X, WELL.s0, WELL.s1]); at2.see.push(str); str.see.push(at2); at2.holes = str.holes;
     // ---- deck 4: the promenade, right round under the lifeboats
     const l4a = lobby(4, 0, -16.5, 16.5), l4f = lobby(4, 1, -16.5, 16.5), pr = {}; for (const sd of [1, -1]) { const P = pr[sd] = A('s_prom', 4, sd > 0 ? 16.58 : -20.02, sd > 0 ? 20.02 : -16.58, 26.2, 199.6, 'A', { H: 7.0, big: 1, out4: 1, reach: 22, air: sd > 0 ? [99, 1, 3.4] : [1, 99, 3.4] }); for (const l of [l4a, l4f]) { const m = (l.s0 + l.s1) / 2; gate(l, sd > 0 ? 'R' : 'L', sd * 16.5, m, 1.6, P); } SHOPS4[sd > 0 ? 0 : 1].forEach(([key, who], i) => { const a = i < 9 ? 26 + i * 8 : 110 + (i - 9) * 8, c = Math.round((a - 26) / 4); const R = kid(P, A(key, 4, sd > 0 ? 7.1 : -16.5, sd > 0 ? 16.5 : -7.1, a + .1, a + 7.9, sd > 0 ? 'E' : 'W', { who, v: i % 4 })); this.paint(R, [`4:${sd}:${c}`, `4:${sd}:${c + 1}`]); }); this.paint(l4a, [`4:${sd}:19`]); this.paint(l4f, [`4:${sd}:34`]); }
     // ---- deck 5: the open-air court between the towers, the plaza, the ballroom, and the way out to the bow
@@ -103,13 +105,18 @@ export class Ship {
   shut() { this.fronts = []; for (const R of this.rooms) { const P = R.out; if (!P || R.leaf || R.shut) continue; const g = new GB(), v = (x, y, z) => [R.x + R.tx * x + R.nx * z, y, R.z + R.tz * x + R.nz * z], a = .02, b = R.w - .02, y1 = R.fy + 3.31; g.quad(v(a, R.fy + .02, -.04), v(b, R.fy + .02, -.04), v(b, y1, -.04), v(a, y1, -.04), [0, 0, 1, 1], col(palette(R).a), 1, [K.pane, 2.02 + R.seed % 95 / 100]); const m = new THREE.Mesh(g.build(), this.hull.mat); m.visible = false; m.name = 'shut'; m.userData.sea = 1; this.scene.add(m); this.fronts.push([m, R, P]); } }
   /** boats and swimmers go round her, and the terminal has walls */
   solids() { for (let s = 0; s < LEN; s += 25) { const w = Math.max(beam(s + 6, 3), beam(s + 19, 3)), [x0, z0] = at(-w, Math.min(LEN, s + 25)), [x1, z1] = at(w, s); solid(x0, z0, x1, z1, 62); } }
-  // ---- cabin doors that slide away when you come near
-  doorsMesh() { const g = new GB(), b = (x, y, z, sx, sy, sz, c, em = 0) => g.cube(x, y, z, sx, sy, sz, col(c), em, K.paint); b(0, 1.06, 0, 1.06, 2.12, .035, '#c9b48e'); for (const s of [-1, 1]) { b(0, 1.06, s * .019, .9, 1.94, .004, '#8a5a34', .06); b(.36, 1.02, s * .026, .035, .3, .02, '#ffe2a8', .7); b(-.3, 1.62, s * .023, .012, .5, .006, '#2fd0ff', 1.6); } this.leafs = new THREE.InstancedMesh(g.build(), this.hull.mat, 260); this.leafs.frustumCulled = false; this.leafs.count = 0; this.leafs.layers.set(1); this.leafs.name = 'cabin doors'; this.leafs.userData.sea = 1; this.root.userData.sea = 1; this.scene.add(this.leafs); this.M = new THREE.Matrix4(); }
+  // ---- cabin doors that open when you come near
+  doorsMesh() {
+    const g = new GB(), b = (x, y, z, sx, sy, sz, c, em = 0) => g.cube(x, y, z, sx, sy, sz, col(c), em); b(0, 1.06, 0, 1.06, 2.12, .034, '#6a4630', .03); for (const s of [-1, 1]) { for (const [y, h] of [[.62, .86], [1.56, .8]]) { b(0, y, s * .0185, .74, h, .003, '#4f3222', .03); b(0, y, s * .02, .68, h - .06, .004, '#7a5236', .04); } b(.41, 1.02, s * .022, .05, .2, .01, '#d8b46a', .3); b(.36, 1.02, s * .042, .15, .022, .022, '#e8c88a', .3); b(0, 1.56, s * .024, .03, .03, .006, '#f4e2b0', .5); b(-.47, 1.06, s * .0185, .012, 2.0, .004, '#2fd0ff', 1.1); }
+    const j = new GB(), J = (x, y, z, sx, sy, sz, c, em = 0) => j.cube(x, y, z, sx, sy, sz, col(c), em); for (const s of [-1, 1]) J(s * .555, 1.075, 0, .05, 2.15, .13, '#5a3a26', .03); J(0, 2.15, 0, 1.16, .05, .13, '#5a3a26', .03); J(0, .006, 0, 1.06, .008, .12, '#b89a5a', .1);
+    this.jambs = new THREE.InstancedMesh(j.build(), this.hull.mat, 260); this.jambs.name = 'cabin door frames'; for (const m of [this.jambs]) { m.frustumCulled = false; m.count = 0; m.visible = false; m.userData.sea = 1; this.scene.add(m); }
+    this.leafs = new THREE.InstancedMesh(g.build(), this.hull.mat, 260); this.leafs.frustumCulled = false; this.leafs.count = 0; this.leafs.visible = false; this.leafs.name = 'cabin doors'; this.leafs.userData.sea = 1; this.root.userData.sea = 1; this.scene.add(this.leafs); this.M = new THREE.Matrix4();
+  }
   stepDoors(dt) {
     const f = this.foot, M = this.M; let n = 0; for (const H of this.inner.live) { if (!H.b?.ship || !H.kids?.length) continue; for (const R of H.kids) {
-      if (!R.leaf || n > 258) continue; const D = R.dw ||= this.doorway(R), d = Math.hypot(f.x - D.x, f.z - D.z), on = d < 1.75 && Math.abs(f.y - R.fy) < 1 && R.built && R.shown && this.S.foot || d < .75 && Math.abs(f.y - R.fy) < 1; R.o = R.o || 0; const o0 = R.o; R.ov = clamp((R.ov || 0) + (on ? 1 : -1) * dt * 9, R.o <= 0 && !on ? 0 : -1, 1); R.o = clamp(R.o + (on ? Math.max(0, R.ov) : Math.min(0, R.ov)) * dt * 2.6, 0, 1); if (o0 === 0 && R.o > 0) this.snd.slide?.(); const q = R.built?.doors[0]; if (q) q.hw = R.o > .6 ? .5 : 0;
-      const e = R.o * R.o * (3 - 2 * R.o) * 1.02; M.set(D.tx, 0, D.nx, D.x + D.tx * e, 0, 1, 0, R.fy + .012, D.tz, 0, D.nz, D.z + D.tz * e, 0, 0, 0, 1); this.leafs.setMatrixAt(n++, M); } }
-    this.leafs.count = n; this.leafs.instanceMatrix.needsUpdate = true;
+      if (!R.leaf || n > 258) continue; const D = R.dw ||= this.doorway(R), d = Math.hypot(f.x - D.x, f.z - D.z), on = d < 1.75 && Math.abs(f.y - R.fy) < 1 && R.built && R.shown && this.S.foot || d < .75 && Math.abs(f.y - R.fy) < 1 || !!R.gst; R.o = R.o || 0; const o0 = R.o; R.ov = clamp((R.ov || 0) + (on ? 1 : -1) * dt * 9, R.o <= 0 && !on ? 0 : -1, 1); R.o = clamp(R.o + (on ? Math.max(0, R.ov) : Math.min(0, R.ov)) * dt * 2.6, 0, 1); if (o0 === 0 && R.o > 0) { this.snd.tick?.(); this.snd.swing?.(); } else if (o0 > 0 && R.o === 0) this.snd.thud?.(.09); const q = R.built?.doors[0]; if (q) q.hw = R.o > .6 ? .5 : 0;
+      const e = R.o * R.o * (3 - 2 * R.o) * 1.46, c = Math.cos(e), s = Math.sin(e), ax = c * D.tx - s * D.nx, az = c * D.tz - s * D.nz; /* hinged on the side of the wall, and swings into the cabin */ M.set(ax, 0, s * D.tx + c * D.nx, D.x + (ax - D.tx) * .53, 0, 1, 0, R.fy + .012, az, 0, s * D.tz + c * D.nz, D.z + (az - D.tz) * .53, 0, 0, 0, 1); this.leafs.setMatrixAt(n, M); M.set(D.tx, 0, D.nx, D.x, 0, 1, 0, R.fy, D.tz, 0, D.nz, D.z, 0, 0, 0, 1); this.jambs.setMatrixAt(n++, M); } }
+    this.leafs.count = this.jambs.count = n; this.leafs.instanceMatrix.needsUpdate = this.jambs.instanceMatrix.needsUpdate = true; const q = this.foot.room, H = q?.kids?.some?.(r => r.leaf) ? q : q?.leaf ? q.out : [...this.inner.live].find(r => r.cab && r.built), m = H?.built && this.aboard1?.mat(H); if (m) this.leafs.material = this.jambs.material = m; this.leafs.visible = this.jambs.visible = !!m && n > 0;
   }
   /** the middle of a cabin's doorway, and which way the door slides */
   doorway(R) { const H = R.out, side = R.face === 'E' ? 1 : -1; if (R.face === 'E' || R.face === 'W') { const X = R.face === 'E' ? R.X1 + .04 : R.X0 - .04, [x, z] = at(X, R.ds); return { x, z, tx: 0, tz: R.face === 'E' ? -1 : 1, nx: side, nz: 0 }; } const [x, z] = at(R.doorX, R.ds + (R.face === 'F' ? .04 : -.04)); return { x, z, tx: 1, tz: 0, nx: 0, nz: 1 }; }
@@ -122,7 +129,7 @@ export class Ship {
   get here() { const R = this.foot.room, q = R?.lift ? R.car.bay?.R : R; return this.S.foot && q?.b?.ship ? q : null; }
   /** before the rooms are shown and hidden */
   step(dt) {
-    const R = this.here, I = this.inner; if (R) { I.floor = { rooms: this.want(R) }; this.wasOn = 1; } else if (this.wasOn) { this.wasOn = 0; I.floor = null; } for (const [m, q, H] of this.fronts) m.visible = !!H.shown && !q.shown; this.stepDoors(dt); this.voyage.step(dt); this.live(dt); this.games.step(dt); this.aqua1.step(dt); this.party.step(dt); this.sky.step(dt); this.pent1.step(dt); this.flight1.step(dt);
+    const R = this.here, I = this.inner; if (R) { I.floor = { rooms: this.want(R) }; this.wasOn = 1; } else if (this.wasOn) { this.wasOn = 0; I.floor = null; } for (const [m, q, H] of this.fronts) m.visible = !!H.shown && !q.shown; this.stepDoors(dt); this.voyage.step(dt); this.live(dt); this.games.step(dt); this.aqua1.step(dt); this.party.step(dt); this.sky.step(dt); this.pent1.step(dt); this.flight1.step(dt); this.aboard1.step(dt);
     if ((this.n = (this.n + 1) % 45) === 0) { const l = this.rooms.filter(q => q.built && !q.shown && q !== this.term); if (l.length > 14) l.sort((a, b) => (a.used || 0) - (b.used || 0)).slice(0, l.length - 14).forEach(q => I.drop(q)); } if (R) for (const q of I.floor.rooms) q.used = performance.now();
   }
   /** where the lift you are standing in can go */

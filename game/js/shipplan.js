@@ -21,6 +21,8 @@ export const DOOR = { s: 84, hw: 1.9 };
 export const RUNS_OUT = [[26, 98], [98, 110], [110, 158], [158, 170], [170, 198]];
 export const RUNS_IN = [[26, 98], [110, 158], [170, 198]];
 /** the penthouse: decks 10 and 11, quay side, from the bow lifts to the bow. X0 to X1 across her, s0 to s1 along her. mid: where the hall that's two decks high starts. up: how far out the upper floor goes, before the terrace. door: the front door, and the way straight through. st: the middle of the stairs */
+/** the opening between the atrium on deck 2 and Lantern Street: half its width, where it begins and ends, and its middle */
+export const WELL = { X: 2.1, s0: 79, s1: 87, s: 83 };
 export const PENT = { d: 10, X0: 2.04, X1: 19.9, s0: 170.02, mid: 184, s1: 197.94, up: 14.1, door: 11.95, st: 3.3 };
 /** is this side of this deck, forward of the bow lifts, part of it? */
 export const penthouse = (d, sd) => sd > 0 && d >= PENT.d && d <= CAB.d1;

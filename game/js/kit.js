@@ -244,12 +244,12 @@ export class Kit extends GB {
   bowl(x, y, z, c = '#c4281c', f = '#c9762a', k = 1) { this.c(x, y, z, .055 * k, .075 * k, c, 0, 12, .105 * k, SHINY); this.c(x, y + .062 * k, z, .095 * k, .008, f, .1, 12); this.b(x + .02, y + .07 * k, z, .07 * k, .012, .03 * k, '#f2e6c8'); }
   cup(x, y, z, c = '#fff', r = .035, h = .1) { this.c(x, y, z, r * .8, h, c, 0, 9, r); }
   /** the crown of a tree: n leaves on a few overlapping balls, darker underneath and inside */
-  crown(x, y, z, R, Ry, n, cols, L = .17) {
+  crown(x, y, z, R, Ry, n, cols, L = .17, em = 0) {
     const r = rng(n + Math.abs(x * 13 + z * 5) | 0), C = cols.map(c => col(c)), B = [[0, .1, 0, .72], ...Array.from({ length: 6 }, (_, i) => [Math.cos(i * 1.05 + .3) * .55, (i % 3 - 1) * .3, Math.sin(i * 1.05 + .3) * .55, .5])];
     for (let i = 0; i < n; i++) { const b = B[i % 7], u = r() * 2 - 1, a = r() * TAU, q = Math.sqrt(1 - u * u), rr = b[3] * (.8 + r() * .2), nx = q * Math.cos(a), nz = q * Math.sin(a), p = [x + (b[0] + nx * rr) * R, y + (b[1] + u * rr) * Ry, z + (b[2] + nz * rr) * R], w = r() * TAU, l = L * (.8 + r() * .5);
       // a leaf lies nearly flat on the ball, its tip pointing out and down
       let tx = -Math.sin(a) * Math.cos(w) + nx * .5, ty = Math.sin(w) * .6 - .35, tz = Math.cos(a) * Math.cos(w) + nz * .5; const m = 1 / Math.hypot(tx, ty, tz); tx *= m; ty *= m; tz *= m; let sx = ty * nz - tz * u, sy = tz * nx - tx * nz, sz = tx * u - ty * nx; const o = .3 / (Math.hypot(sx, sy, sz) || 1); sx *= o; sy *= o; sz *= o;
-      const e = clamp(.62 + .3 * u + .22 * ((p[1] - y) / Ry), .34, 1.12), c = C[r() * C.length | 0].map(v => v * e), A = p, E = [p[0] + (tx * .5 + sx) * l, p[1] + (ty * .5 + sy) * l, p[2] + (tz * .5 + sz) * l], T = [p[0] + tx * l, p[1] + ty * l, p[2] + tz * l], F = [p[0] + (tx * .5 - sx) * l, p[1] + (ty * .5 - sy) * l, p[2] + (tz * .5 - sz) * l]; this.quad(A, E, T, F, UVW, c); this.quad(A, F, T, E, UVW, c.map(v => v * .8)); }
+      const e = clamp(.62 + .3 * u + .22 * ((p[1] - y) / Ry), .34, 1.12), c = C[r() * C.length | 0].map(v => v * e), A = p, E = [p[0] + (tx * .5 + sx) * l, p[1] + (ty * .5 + sy) * l, p[2] + (tz * .5 + sz) * l], T = [p[0] + tx * l, p[1] + ty * l, p[2] + tz * l], F = [p[0] + (tx * .5 - sx) * l, p[1] + (ty * .5 - sy) * l, p[2] + (tz * .5 - sz) * l]; this.quad(A, E, T, F, UVW, c, em); this.quad(A, F, T, E, UVW, c.map(v => v * .8), em); }
   }
   plant(x, z, s = 1, pot = '#a5552f') { this.c(x, 0, z, .14 * s, .28 * s, pot, 0, 12, .19 * s); if (this.neo) this.c(x, .24 * s, z, .192 * s, .018, this.P.a, 3, 14); const r = this.r; this.leaves(x, .28 * s, z, s, 9 + (r() * 5 | 0)); this.sol(x, z, .17 * s, .17 * s, .9); }
   /** arching blades, each a folded pair of triangles */

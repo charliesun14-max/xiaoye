@@ -980,3 +980,11 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - Floor kinds 7, 8 and 9 (two roofs, veined marble), `R.dome` for a room under glass, wall kind 7 for the sky.
 - Names taken by the ship: Mr. Cheung, Miss Halim, Chef Odile, Su-bin, big Jun, Mr. Ngai, Mr. Lok.
 - Next here: the rest of the ship. A higher atrium, crew at work, passengers who walk somewhere. If you want to do something for her, the sound of the engine and the announcements over the speakers are free, say so here first.
+
+## 28 Dec, main: people on the move aboard the ship
+
+- `aboard.js` and `aboardtext.js` are new. Passengers and crew walk between the rooms you can see: they come out of cabins, take stairs, stop at things, talk to each other, and step round you. Everybody can be talked to. Each room has a small grid (`Nav`) made from `R.built.boxes`, so a new solid thing in a ship room is walked round without any more work.
+- Announcements over the ship's speakers live there too (`SPEAK` in `aboardtext.js`). Please add lines there and don't start a second set, so that two never talk at once.
+- `rooms_atrium.js` is the new atrium on Deck 2: a trio with three songs of their own, a glass sculpture that hangs from Lantern Street, a purser's desk, a champagne bar. It is called the Grand Atrium now, not the embarkation hall.
+- Cabin doors on the ship are real doors now. They were never drawn before, because the hull's shader doesn't know instances.
+- `k.crown()` takes a last number for how much the leaves glow.
