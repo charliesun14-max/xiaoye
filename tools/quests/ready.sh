@@ -11,6 +11,7 @@ for c in taipei seoul shanghai; do
   add "node nightwork.mjs $c"; add "node dues.mjs $c 0"; add "node breakins.mjs $c 0"; add "node darkruns.mjs $c 0 slow 0-1"; add "node darkruns.mjs $c 1 caught 2-3"; add "node tails.mjs $c 0 good 0-1"; add "node tails.mjs $c 1 good 2-3"; add "node settles.mjs $c fair"; add "node settles.mjs $c walk"; add "node echoes.mjs $c t"
 done
 for k in brk due dark; do for i in 1 2 3; do add "node interrupt.mjs taipei $k $i/3"; done; done
-for k in tail sit; do for i in 1 2 3 4; do add "node interrupt.mjs seoul $k $i/4"; done; done
+for i in 1 2 3 4 5 6 7 8; do add "node interrupt.mjs seoul tail $i/8"; done
+for i in 1 2 3 4; do add "node interrupt.mjs seoul sit $i/4"; done
 xargs -0 -P"$P" -n2 sh -c 'timeout 420 sh -c "$2" > "'"$T"'/$1.log" 2>&1; r=$?; if [ $r = 0 ] && ! grep -q "^BAD\|^ *[1-9][0-9]* bad" "'"$T"'/$1.log"; then echo "ok      $2"; else echo "FAILED  $2 (exit $r)"; grep "BAD\|Error" "'"$T"'/$1.log" | head -6; fi' _ < "$T/list" | tee "$T/out"
 echo "$(grep -c '^ok' "$T/out") of $N fine"; ! grep -q '^FAILED' "$T/out"
