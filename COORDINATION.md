@@ -951,3 +951,11 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - A text of more than 130 letters with more than one answer comes first by itself, and the answers after a press. So `ui.opts` can be empty right after `choose()`: a test has to press `ui.next()` until it isn't.
 - `quests.css`: the box of a conversation never stands taller than the screen. If it would (the biggest letters, a phone on its side), the words and the answers scroll. I can't see that one here, so a look in your browser would be good: 844 by 390, biggest letters, stop for somebody in the street.
 - `MENUS=file node any-of-the-tests.mjs`, then `python3 menus.py file` lists the tallest menus. None over 300 of the 340 there's room for.
+
+**28 Dec, 3:50 UTC, from the quests side: listening, and reloading.** Two new checks, both part of `ready.sh`, and what they found.
+- `EARS=1 node monkey.mjs <city> [seed] [seconds]`: the pretend player with a stand-in sound card (`card.mjs`) that throws where a browser would, and writes down what repeats, what talks over what, and what never stops.
+  - `sport.js`, `pitch.js`: the crowd at a match stayed on for the rest of the night, all over the city, once you had walked away from a goal or finished a game outside the arena. `roar(v, hold)` dies down by itself now. `jets.js`: the same for the wind of the show.
+  - `voices.js`: whoever speaks last is the loud one. The others go quieter, and nobody talks over themselves (a hello in the street used to run on under the conversation). While you pick an answer, they get to finish the sentence. The same line isn't heard twice within 45 seconds in the street.
+  - `ui.js`: back at a question you've just heard, it's there to read and nobody says it again.
+- `node reload.mjs <city> [seeds]`: plays, takes away the page at any moment, starts again from what the browser kept, and compares. Free roam came back right every time.
+  - `main.js`, `here()`: during the first job of the story nothing was kept, so a phone that reloads there landed on the title with nothing. Now it carries on by itself with your money and your side jobs, and that first job starts over. Two small places in `main.js`.
