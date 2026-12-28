@@ -128,7 +128,7 @@ export class Tail {
     // ---- they look back
     if (o.st === 'go') {
       if (o.lk > 0) { const was = o.lk; o.lk -= dt; a.sp = .001; a.v = min(a.v, max(0, (o.lk - LOOK + .3) * 2)); if (o.lk <= LOOK) { if (was > LOOK) o.to = o.d < 34 ? atan2(w.x - a.x, w.z - a.z) : a.yaw + PI; a.turn(o.to, dt, 8); a.put(); } if (S.foot && o.d < 34 && moving < .5) this.easy(1); else if (moving > 1.2) this.easy(0); if (o.lk <= 0) { o.lk = 0; a.sp = PACE; o.next = 10 + random() * 9; this.easy(0); if (!o.dirty && eye && o.d < 32) this.hint2(); o.dirty = 0; } }
-      else { a.sp = o.d > FAR - 2 ? .9 : PACE; if ((o.next -= dt) < 0 && a.len - a.s > 7 && a.s > 6) { if (o.d < 46) { o.lk = SLOW + LOOK; this.hint('slow', 1); } else o.next = 3; } if (!a.path || a.s >= a.len - .2) this.there(); }
+      else { a.sp = o.d > FAR - 2 ? .9 : PACE; if ((o.next -= dt) < 0 && a.len - a.s > 7 && a.s > 6) { if (o.d < 46) { o.lk = SLOW + LOOK; this.hint('slow', 1); } else o.next = 3; } if (!a.path) this.there(); }
       if (o.d > FAR) this.hint('far', 6); o.gone = o.d > GONE ? o.gone + dt : max(0, o.gone - dt * 2); if (o.gone > 14) { this.lost(); return; } return;
     }
     if (o.st === 'stop') {

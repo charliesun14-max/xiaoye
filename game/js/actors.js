@@ -67,7 +67,7 @@ export class Actor {
   turn(a, dt, k = 8) { this.yaw += angDiff(this.yaw, a) * Math.min(1, dt * k); }
   step(dt) {
     if (this.path) { this.v = damp(this.v, this.s < this.len ? this.sp : 0, 6, dt); this.s += this.v * dt; const [x, z, a] = along(this.path, this.s); this.x = x; this.z = z; if (this.s < this.len) this.turn(a, dt, 7); else if (this.v < .1) { this.path = null; this.onEnd?.(); } }
-    else if (this.face !== null) this.turn(this.face, dt, 6);
+    else { if (this.v && !this.crumbs.length) this.v = this.v < .1 ? 0 : damp(this.v, 0, 9, dt); /* sent somewhere, and then told to stop: the legs stop too */ if (this.face !== null) this.turn(this.face, dt, 6); }
     if (!this.fixY) this.y = damp(this.y, ground(this.x, this.z), 14, dt); const amp = this.v > .15 ? .35 + Math.min(1.1, this.v / 3.4) * .75 : .06; if (Math.abs(amp - this.amp) > .01) { this.amp = amp; this.m.walk(amp); } this.put();
   }
   off() { this.scene.remove(this.m); this.m.geometry.dispose(); }

@@ -293,6 +293,7 @@ void main(){
         c+=sk*(a*vec3(.20,.055,.03)*lum*(1.-d*.6)+L0*.05*pow(max(dot(n,h),0.),22.)); // blood under the skin, and a little shine on it
         vec3 T=normalize(vec3(-n.x*n.y,1.-n.y*n.y+.001,-n.z*n.y)); float th=dot(T,h); c+=hr*L0*(a*1.4+.045)*pow(max(0.,1.-th*th),26.)*.9; // the ring of light on hair
         c+=cl*a*L0*.32*pow(max(1.-d,0.),3.); } // cloth catches light at its edges
+      { float m=max(c.r,max(c.g,c.b)); if(m>.55)c*=(.55+(m-.55)/(1.+(m-.55)*1.6))/m; } // a white shirt under a bright sign is a shirt, not a lamp
     #endif
     #ifdef PERSON
     c+=vec3(.42,.58,.85)*uRim*pow(1.-max(dot(n,normalize(cameraPosition-vW)),0.),2.2)*(.16+.84*smoothstep(5.,17.,distance(cameraPosition,vW))); // in a fight, an edge of light round everybody: black coats at night
