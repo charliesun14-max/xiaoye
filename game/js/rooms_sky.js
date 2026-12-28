@@ -1,8 +1,9 @@
 // The sky deck: the two quiet strips on Deck 12, either side of the glass dome. Cabanas along the rail with a bed in each that looks at the sea, grasses between them, and in front of the lift lobby a fire on a stone table (port) or chairs that hang from a hoop (starboard). The first cabana on the port side belongs to the penthouse.
 import { THREE, col, mul, lerp, UVW } from './core.js';
-import { FLOOR, SHINY, WOOD } from './kit.js';
+import { FLOOR, SHINY, TILE, WOOD } from './kit.js';
 import { DESIGN } from './rooms.js';
-import { xz, edge, openAir, strolling, done } from './shiprooms.js';
+import { xz, edge, openAir, strolling, done, tor } from './shiprooms.js';
+import { fins } from './rooms_atrium.js';
 import { tree, couch, shell, bouquet, candle, rug } from './rooms_pent.js';
 import { drape } from './rooms_grand.js';
 import { lathe } from './furnish.js';
@@ -88,3 +89,38 @@ export class DeckFire {
     const S = R.built.mat.uniforms, sun = S.uSun?.value || 0, k = 1 - .45 * sun, t = this.t, w = k * (.82 + .1 * sin(t * 7.3) + .08 * sin(t * 12.7 + 1)); this.g.visible = true; for (const u of this.u) { u.t.value = t; u.k.value = k; } if (S.uSp && S.uSg) { S.uSp.value.set(R.fire[0], .75, .1, R.fire[1]); S.uSg.value.set(1.0 * w, .46 * w, .15 * w, .5); }
   }
 }
+
+// ---------------- the pool side of the lift house: towels, the ship's lantern in gold, and two showers
+const TOWEL = ['#f6f1e6', '#5ac8d0', '#f6f1e6', '#ff9a7a'];
+const bathhouse = k => {
+  k.b(0, .02, .03, 7.2, 2.7, .06, '#1d3a44', 0, SHINY); k.b(0, 2.72, .06, 7.3, .05, .14, GOLD, .14, SHINY); k.b(0, 2.67, .08, 7.1, .03, .03, WARM, 2.6);
+  // the lantern
+  fins(k, 0, .08, 2.7, .5, 2.1, '#ffb86a', .8, .18); k.at(0, 1.78, .17, 0, () => { k.geo(new THREE.CylinderGeometry(.72, .72, .03, 48), new THREE.Matrix4().makeRotationX(HALF), col('#14272f'), .05); });
+  tor(k, 0, 1.78, .2, .72, .028, GOLD, .3, 0, 0, 52); tor(k, 0, 1.78, .2, .66, .009, WARM, 2.8, 0, 0, 52); k.s(0, 1.76, .26, .3, '#ff6a34', 1.25, 1.18, 22); for (let i = 0; i < 6; i++) k.geo(new THREE.TorusGeometry(.303, .007, 5, 30), new THREE.Matrix4().makeRotationY(i * PI / 6).scale(new THREE.Vector3(1, 1.18, 1)).setPosition(0, 1.76, .26), col(GOLD), .5);
+  for (const [y, r] of [[2.08, .12], [1.39, .12]]) k.c(0, y, .26, r, .05, GOLD, .3, 18, r, SHINY); k.limb([0, 2.13, .26], [0, 2.44, .24], .008, .008, col(GOLD), .3); for (let i = -2; i < 3; i++) k.limb([i * .018, 1.39, .26], [i * .026, 1.16, .26], .007, .007, col('#c8352c'), .3);
+  k.b(0, .58, .19, 2.06, .5, .02, '#14272f', 0, SHINY); for (const y of [.56, 1.08]) k.b(0, y, .195, 2.1, .02, .035, GOLD, .16, SHINY); k.sign('萬燈號|#14272f|#ffd9a0', 0, .8, .205, 1.3, .24, 1.5); k.sign('TEN THOUSAND LANTERNS|#14272f|#ffd9a0', 0, .62, .205, 1.9, .15, 1.3);
+  k.b(0, .38, .52, 2.4, .06, .4, TEAK, 0, WOOD); for (const e of [-1, 1]) k.b(e * 1.0, 0, .52, .07, .38, .34, TEAK, 0, WOOD); k.b(0, .36, .52, 2.0, .015, .05, WARM, 2.2); k.sol(0, .52, 1.2, .2, .5);
+  // towels, rolled
+  k.at(-2.5, 0, 0, 0, () => {
+    k.b(0, .1, .09, 1.9, 2.0, .04, '#caa57a', 0, WOOD); for (let i = 0; i <= 4; i++) { k.b(-.95 + i * .475, .1, .27, .035, 2.0, .36, CREAM, .02, SHINY); k.b(0, .1 + i * .49, .27, 1.93, .035, .36, CREAM, .02, SHINY); if (i) k.b(0, .085 + i * .49, .4, 1.84, .012, .02, WARM, 2.4); }
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) for (let j = 0; j < (r === 1 && c === 2 ? 2 : 5); j++) { const top = j > 2, x = -.7125 + c * .475 + (top ? (j - 3.5) * .14 : (j - 1) * .14), y = .1 + r * .49 + .035 + .068 + (top ? .12 : 0); k.geo(new THREE.CylinderGeometry(.067, .067, .3, CARE ? 8 : 12), new THREE.Matrix4().makeRotationX(HALF).setPosition(x, y, .29), col(TOWEL[(r + c) % 4]), .05); }
+    k.sign('毛巾|#1d3a44|#ffd9a0', -.42, 2.28, .08, .7, .24, 1.4); k.sign('TOWELS|#1d3a44|#ffd9a0', .4, 2.28, .08, .9, .24, 1.4); lathe(k, 1.16, 0, .5, [[0, .01], [.22, .01], [.27, .5], [.25, .5], [.2, .03]], WICKER, 18, 0, [0, 0]); k.s(1.16, .5, .5, .19, '#5ac8d0', .03, .5, 12); k.s(1.24, .53, .46, .12, '#f6f1e6', .03, .6, 10); k.sol(0, .25, .95, .24, 2); k.sol(1.16, .5, .27, .27, .6); k.act(0, .9, 'cabtowel', '', { r: 1.0, wide: .7 });
+  });
+  // showers
+  k.at(2.55, 0, 0, 0, () => {
+    k.b(0, .1, .09, 1.95, 2.5, .04, '#2f9aa6', .02, TILE); k.b(0, 0, .62, 1.95, .05, 1.1, '#cfc4b0', 0, SHINY); for (let i = 0; i < 9; i++) k.b(0, .05, .16 + i * .115, 1.8, .025, .085, TEAK, 0, WOOD);
+    for (const e of [-1, 1]) { const x = e * .5; k.limb([x, .1, .16], [x, 2.3, .16], .02, .02, col('#d8dde2'), .12, undefined, 10); k.limb([x, 2.3, .16], [x, 2.32, .6], .018, .018, col('#d8dde2'), .12, undefined, 10); k.c(x, 2.27, .6, .14, .025, '#d8dde2', .12, 24, .14, SHINY); k.c(x, 2.262, .6, .12, .008, '#bfeaf2', 1.6, 24); k.c(x, 1.08, .16, .045, .05, GOLD, .14, 14, .045, SHINY); k.b(x + .1, 1.1, .17, .1, .02, .03, GOLD, .14, SHINY); k.b(x, 1.4, .17, .22, .02, .12, GOLD, .14, SHINY); k.c(x - .05, 1.42, .17, .025, .13, '#f6f1e6', .05, 10); k.c(x + .05, 1.42, .17, .025, .11, '#5ac8d0', .05, 10); }
+    k.b(0, .1, .5, .02, 1.95, .8, '#bfe6ea', .06, SHINY); k.b(0, 2.05, .5, .035, .03, .84, GOLD, .14, SHINY); k.sign('淋浴 SHOWERS|#1d3a44|#ffd9a0', 0, 2.36, .125, 1.3, .22, 1.4); k.act(-.5, .75, 'cabrinse', '', { r: .9, wide: .6 }); k.act(.5, .75, 'cabrinse', '', { r: .9, wide: .6 }); k.sol(0, .5, .03, .42, 2);
+  });
+};
+const lido1 = DESIGN.s_lido; DESIGN.s_lido = k => { const [x, z] = xz(k.R, 0, 110); k.at(x, 0, z - .004, PI, () => bathhouse(k)); lido1(k); };
+
+// ---------------- the dark wall inside the dome: what's overhead tonight
+const STARS = [['北斗 BIG DIPPER', -7.25, 2.3, [[-.95, .3, 3], [-.55, .42, 3], [-.2, .3, 3], [.12, .12, 2], [.2, -.3, 3], [.75, -.34, 3], [.8, .08, 3]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]]], ['獵戶 ORION', -1.75, 2.7, [[-.42, .55, 4], [.4, .6, 3], [-.14, .02, 3], [0, .06, 3], [.14, .1, 3], [-.4, -.6, 3], [.44, -.55, 4]], [[0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6], [0, 1]]], ['天蠍 SCORPIUS', 1.75, 2.7, [[.72, .5, 3], [.6, .22, 2], [.64, .72, 2], [.22, .28, 4], [0, .04, 2], [-.1, -.3, 2], [-.3, -.6, 2], [-.7, -.62, 2], [-.86, -.36, 3], [-.7, -.2, 2]], [[2, 0], [0, 1], [0, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9]]], ['天鵝 CYGNUS', 7.25, 2.3, [[-.7, .35, 4], [-.24, .14, 3], [.2, -.05, 2], [.78, -.32, 3], [-.44, -.42, 3], [.04, .66, 3]], [[0, 1], [1, 2], [2, 3], [4, 1], [1, 5]]]];
+const starmap = k => {
+  for (const [n, X, W, P, L] of STARS) {
+    k.b(X, .7, .012, W, 1.66, .02, '#0c0f2a', .03, SHINY); for (const e of [-1, 1]) { k.b(X + e * W / 2, .7, .02, .03, 1.66, .035, GOLD, .16, SHINY); k.b(X, 1.53 + e * .83 - .015, .02, W + .03, .03, .035, GOLD, .16, SHINY); } const at = p => [X + p[0] * 1.02, 1.62 + p[1] * .82];
+    for (let i = 0; i < 26; i++) { const u = (k.r() - .5) * (W - .2), v = (k.r() - .5) * 1.46; k.b(X + u, 1.53 + v, .025, .012, .012, .004, '#cfd8ff', .8 + k.r()); } for (const [i, j] of L) k.limb([...at(P[i]), .03], [...at(P[j]), .03], .005, .005, col('#8a9aff'), 1.2, undefined, 4); for (const p of P) k.s(...at(p), .032, .011 * p[2], p[2] > 3 ? '#ffd9a0' : '#ffffff', 3.4, 1, 8); k.sign(`${n}|#0c0f2a|#ffd9a0`, X, .75, .03, 1.5, .17, 1.4);
+  }
+};
+const dome1 = DESIGN.s_dome; DESIGN.s_dome = k => { const [x] = xz(k.R, 0, 185); k.at(x, 0, -.102, PI, () => starmap(k)); dome1(k); };

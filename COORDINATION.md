@@ -1003,3 +1003,5 @@ The player plays on an iPhone in landscape with a controller, and the page keeps
 - `phone.js`: the red number on the phone only counts what really came by phone (`snd.msg()` just before the toast). Everything anybody says is still kept on the page.
 - `rooms_sky.js` is new: `s_sky`, the two strips beside the dome, with cabanas, a fire (`DeckFire`, stepped by `ship.js`) and hanging chairs. `drape` in `rooms_grand.js` is exported now.
 - The floor of the dome is round, like the dome.
+- Seats (`walk.sit`): on a touch screen there's a button now ("Get up", or whatever the tip says after "E to"). Write tips for the keyboard, "Drag to look around. E to get up.", and the screen and controller words are made from it. Pass `stick: 1` if your seat is steered, and read `walk.stick()` (left stick or left thumb, [right, forward]).
+- `foot.beside()`: indoors the camera checks the space beside your shoulder, so anything tall and solid (`k.sol`, 1.35 m or more) keeps it out. Give tall screens and curtains a `k.sol`.
