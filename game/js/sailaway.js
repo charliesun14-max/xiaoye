@@ -42,7 +42,7 @@ export class SailAway {
   /** c: ship voyage scene cam foot S ui snd walk env U */
   constructor(c) { Object.assign(this, c); this.on = 0; this.T = 0; this.next = 0; this.i = this.j = 0; this.q = []; this.tossed = 0; this.go = 0; }
   /** is it the time for standing at a rail and waving? */
-  get waving() { const V = this.voyage; return !!this.on && this.T < 74 || V.at === 'in' && V.t > 96; }
+  get waving() { const V = this.voyage; return !!this.on && this.T < 74 || V.at === 'in' && V.t > 96 || this.ship.sea1.see; }
   /** the rail on the quay side here, if this room has one: [X of the rail, from, to, how high] */
   rail(R) { if (!R) return null; const y = deckY(R.deck); if (R.key === 's_pentdeck') return [PENT.X1 - .05, PENT.s0 + .4, PENT.mid - .3, y]; return ['s_prom', 's_sun', 's_sky', 's_lido'].includes(R.key) && R.X1 > 15 ? [R.X1, R.s0, R.s1, y] : null; }
   make() {
